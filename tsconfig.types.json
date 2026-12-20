@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "es2015",
+    "module": "es2015",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": [],
+    "baseUrl": ".",
+    "paths": {
+      "ucoco": ["./@types/index.d.ts"]
+    }
+  },
+  "include": ["tests/types/index.ts", "@types/**/*.d.ts"]
+}

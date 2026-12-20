@@ -1,0 +1,16 @@
+[book]
+title = "ucoco"
+description = "ucoco — ESM-first Cocos2d-html5 compatible runtime"
+language = "en"
+src = "src"
+
+[build]
+build-dir = "../site/en"
+create-missing = false
+
+[output.html]
+additional-css = ["theme/language-picker.css"]
+additional-js = ["theme/language-picker.js"]
+
+[output.html.search]
+enable = true

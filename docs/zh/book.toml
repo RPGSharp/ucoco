@@ -1,0 +1,16 @@
+[book]
+title = "ucoco 中文文档"
+description = "ucoco —— 兼容 Cocos2d-html5 的 ESM 运行时"
+language = "zh-CN"
+src = "src"
+
+[build]
+build-dir = "../site/zh"
+create-missing = false
+
+[output.html]
+additional-css = ["theme/language-picker.css"]
+additional-js = ["theme/language-picker.js"]
+
+[output.html.search]
+enable = false

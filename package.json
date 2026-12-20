@@ -5,15 +5,29 @@
   "type": "module",
   "description": "",
   "license": "MIT",
+  "main": "./dist/ucoco.js",
+  "module": "./dist/ucoco.js",
+  "types": "./@types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./@types/index.d.ts",
+      "import": "./dist/ucoco.js"
+    }
+  },
   "scripts": {
     "dev": "tsdown --watch",
     "build": "tsdown",
-    "test": "bun test",
-    "smoke": "bun tests/smoke.mjs"
+    "test": "bun test && bun run test:types",
+    "test:types": "tsc -p tsconfig.types.json",
+    "smoke": "bun tests/smoke.mjs",
+    "docs:build": "bun docs/scripts/build-docs.mjs",
+    "docs:serve": "bun docs/scripts/serve-docs.mjs",
+    "docs:check": "bun docs/scripts/check-links.mjs"
   },
   "devDependencies": {
     "planck": "^1.5.1",
     "socket.io-client": "^4.8.4",
-    "tsdown": "^0.23.1"
+    "tsdown": "^0.23.1",
+    "typescript": "^5.9.2"
   }
 }

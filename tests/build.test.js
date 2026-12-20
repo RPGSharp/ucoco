@@ -17,6 +17,12 @@ describe('ESM-only build', () => {
         expect(content).not.toContain('BuilderReader')
         expect(content).not.toContain('CCGAFLoader')
         expect(content).not.toContain('window.cp')
+        expect(content).not.toContain('Class = eval(')
+
+        const classSource = fs.readFileSync(path.join(root, 'cocos2d', 'core', 'platform', 'CCClass.js'), 'utf8')
+        // Negative assertion: the removed dynamic constructor string must not come back.
+        expect(classSource).not.toContain('eval(constructor)')
+        expect(classSource).toContain('createClassConstructor')
     })
 
     test('uses npm dependencies and keeps license texts', () => {
@@ -26,6 +32,30 @@ describe('ESM-only build', () => {
         expect(content).toContain("from 'planck'")
         expect(fs.existsSync(path.join(root, 'licenses', 'LICENSE_socket.io-client.txt'))).toBe(true)
         expect(fs.existsSync(path.join(root, 'licenses', 'LICENSE_planck.txt'))).toBe(true)
+    })
+
+    test('ships local type declarations', () => {
+        const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
+        expect(pkg.types).toBe('./@types/index.d.ts')
+
+        const entry = path.join(root, '@types', 'index.d.ts')
+        expect(fs.existsSync(entry)).toBe(true)
+        const content = fs.readFileSync(entry, 'utf8')
+        for (const name of ['Class', 'director', 'game', 'loader', 'planck', 'sys', 'view']) {
+            expect(content).toContain(name)
+        }
+        expect(content).toContain('export default cc')
+        expect(fs.existsSync(path.join(root, 'LICENSE'))).toBe(true)
+    })
+
+    test('has a bilingual mdBook skeleton', () => {
+        for (const lang of ['en', 'zh']) {
+            expect(fs.existsSync(path.join(root, 'docs', lang, 'book.toml'))).toBe(true)
+            expect(fs.existsSync(path.join(root, 'docs', lang, 'src', 'SUMMARY.md'))).toBe(true)
+        }
+        expect(fs.existsSync(path.join(root, 'docs', 'theme', 'language-picker.js'))).toBe(true)
+        expect(fs.existsSync(path.join(root, 'docs', 'theme', 'language-picker.css'))).toBe(true)
+        expect(fs.existsSync(path.join(root, 'docs', 'scripts', 'build-docs.mjs'))).toBe(true)
     })
 
     test('removes legacy editor asset loaders and vendored externals', () => {

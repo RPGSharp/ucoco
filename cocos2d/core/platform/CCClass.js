@@ -139,6 +139,32 @@ var classManager = new ClassManager();
 (function () {
     var fnTest = /\b_super\b/;
 
+    function createClassConstructor(className) {
+        var Class = function (arg0, arg1, arg2, arg3, arg4) {
+            this.__instanceId = classManager.getNewInstanceId();
+            if (this.ctor) {
+                switch (arguments.length) {
+                case 0: this.ctor(); break;
+                case 1: this.ctor(arg0); break;
+                case 2: this.ctor(arg0, arg1); break;
+                case 3: this.ctor(arg0, arg1, arg2); break;
+                case 4: this.ctor(arg0, arg1, arg2, arg3); break;
+                case 5: this.ctor(arg0, arg1, arg2, arg3, arg4); break;
+                default: this.ctor.apply(this, arguments);
+                }
+            }
+        };
+
+        if (className) {
+            try {
+                Object.defineProperty(Class, "name", {value: className, configurable: true});
+            } catch (e) {
+                // Function#name is not configurable in some engines; keep the default name.
+            }
+        }
+        return Class;
+    }
+
     /**
      * The base Class implementation (does nothing)
      * @class
@@ -170,38 +196,8 @@ var classManager = new ClassManager();
         // The dummy Class constructor
         var Class;
         const game = getGame();
-        if (game && game.config && game.config[game.CONFIG_KEY.exposeClassName]) {
-            var constructor = "(function " + (props._className || "Class") + " (arg0, arg1, arg2, arg3, arg4, arg5) {\n";
-            constructor += "    this.__instanceId = classManager.getNewInstanceId();\n";
-            constructor += "    if (this.ctor) {\n";
-            constructor += "        switch (arguments.length) {\n";
-            constructor += "        case 0: this.ctor(); break;\n";
-            constructor += "        case 1: this.ctor(arg0); break;\n";
-            constructor += "        case 3: this.ctor(arg0, arg1, arg2); break;\n";
-            constructor += "        case 4: this.ctor(arg0, arg1, arg2, arg3); break;\n";
-            constructor += "        case 5: this.ctor(arg0, arg1, arg2, arg3, arg4); break;\n";
-            constructor += "        default: this.ctor.apply(this, arguments);\n";
-            constructor += "        }\n";
-            constructor += "    }\n";
-            constructor += "})";
-            Class = eval(constructor);
-        }
-        else {
-            Class = function (arg0, arg1, arg2, arg3, arg4) {
-                this.__instanceId = classManager.getNewInstanceId();
-                if (this.ctor) {
-                    switch (arguments.length) {
-                    case 0: this.ctor(); break;
-                    case 1: this.ctor(arg0); break;
-                    case 2: this.ctor(arg0, arg1); break;
-                    case 3: this.ctor(arg0, arg1, arg2); break;
-                    case 4: this.ctor(arg0, arg1, arg2, arg3); break;
-                    case 5: this.ctor(arg0, arg1, arg2, arg3, arg4); break;
-                    default: this.ctor.apply(this, arguments);
-                    }
-                }
-            };
-        }
+        var exposeClassName = game && game.config && game.config[game.CONFIG_KEY.exposeClassName];
+        Class = createClassConstructor(exposeClassName ? props._className : null);
 
         desc.value = classManager.getNewID();
         Object.defineProperty(prototype, '__pid', desc);
