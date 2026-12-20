@@ -46,8 +46,8 @@ describe('tsdown migration scaffold', () => {
     })
 
     test('tsdown emits ESM and IIFE artifacts', () => {
-        const esm = path.join(root, 'dist', 'index.js')
-        const iife = path.join(root, 'dist', 'ucoco.global.js')
+        const esm = path.join(root, 'dist', 'ucoco.js')
+        const iife = path.join(root, 'dist', 'ucoco.iife.js')
         expect(fs.existsSync(esm)).toBe(true)
         expect(fs.existsSync(iife)).toBe(true)
         expect(fs.readFileSync(esm, 'utf8')).toContain('cc as default')

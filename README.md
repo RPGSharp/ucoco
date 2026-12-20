@@ -20,8 +20,8 @@ bun run check:manifest
 
 Artifacts:
 
-- `dist/index.js` — ESM library entry (primary target).
-- `dist/ucoco.global.js` — IIFE compatibility build that exposes the global `cc`.
+- `dist/ucoco.js` — ESM library entry (primary target).
+- `dist/ucoco.iife.js` — IIFE compatibility build that exposes the global `cc`.
 
 `tools/generate-tsdown-entry.js` concatenates the legacy files in `moduleConfig.json` dependency order and applies a small set of strict-mode compatibility rewrites (legacy `delete _p`, top-level `this` IIFEs, implicit globals). Source files under `cocos2d/`, `extensions/` and `external/` are not modified.
 

@@ -41,12 +41,12 @@ ${body}
 
 const pages = {
     '/iife.html': page(`
-<script src="/dist/ucoco.global.js"></script>
+<script src="/dist/ucoco.iife.js"></script>
 <script>window.__boot(globalThis.cc);</script>
 `),
     '/esm.html': page(`
 <script type="module">
-import cc from '/dist/index.js';
+import cc from '/dist/ucoco.js';
 window.__boot(cc);
 </script>
 `),
@@ -59,7 +59,7 @@ const server = http.createServer((req, res) => {
         res.end(pages[url])
         return
     }
-    if (url === '/dist/ucoco.global.js' || url === '/dist/index.js') {
+    if (url === '/dist/ucoco.iife.js' || url === '/dist/ucoco.js') {
         const file = path.join(dist, path.basename(url))
         if (!fs.existsSync(file)) {
             res.writeHead(404)

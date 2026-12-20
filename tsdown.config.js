@@ -12,10 +12,11 @@ export default defineConfig({
   format: {
     esm: {
       sourcemap: true,
+      outputOptions: { entryFileNames: 'ucoco.js' },
     },
     iife: {
       sourcemap: true,
-      outputOptions: { entryFileNames: 'ucoco.global.js' },
+      outputOptions: { entryFileNames: 'ucoco.iife.js' },
     },
   },
 })
