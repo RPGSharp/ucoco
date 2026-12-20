@@ -233,7 +233,7 @@
             node = new cc.ParticleSystem(path);
             self.generalAttributes(node, json);
             node.setPositionType(cc.ParticleSystem.TYPE_GROUPED);
-            !cc.sys.isNative && node.setDrawMode(cc.ParticleSystem.TEXTURE_MODE);
+            node.setDrawMode(cc.ParticleSystem.TEXTURE_MODE);
 
             var blendData = json["BlendFunc"];
             if (json["BlendFunc"]) {
@@ -579,12 +579,8 @@
             var path = fontResource["Path"];
             //resoutceType = fontResource["Type"];
             if (path != null) {
-                if (cc.sys.isNative) {
-                    fontName = cc.path.join(cc.loader.resPath, resourcePath, path);
-                } else {
-                    fontName = path.match(/([^\/]+)\.(\S+)/);
-                    fontName = fontName ? fontName[1] : "";
-                }
+                fontName = path.match(/([^\/]+)\.(\S+)/);
+                fontName = fontName ? fontName[1] : "";
                 widget.setFontName(fontName);
             }
         }
@@ -663,12 +659,8 @@
             var path = fontResource["Path"];
             //resoutceType = fontResource["Type"];
             if (path != null) {
-                if (cc.sys.isNative) {
-                    fontName = cc.path.join(cc.loader.resPath, resourcePath, path);
-                } else {
-                    fontName = path.match(/([^\/]+)\.(\S+)/);
-                    fontName = fontName ? fontName[1] : "";
-                }
+                fontName = path.match(/([^\/]+)\.(\S+)/);
+                fontName = fontName ? fontName[1] : "";
                 widget.setTitleFontName(fontName);
             }
         }
@@ -1141,12 +1133,8 @@
             var path = fontResource["Path"];
             //resoutceType = fontResource["Type"];
             if (path != null) {
-                if (cc.sys.isNative) {
-                    fontName = cc.path.join(cc.loader.resPath, resourcePath, path);
-                } else {
-                    fontName = path.match(/([^\/]+)\.(\S+)/);
-                    fontName = fontName ? fontName[1] : "";
-                }
+                fontName = path.match(/([^\/]+)\.(\S+)/);
+                fontName = fontName ? fontName[1] : "";
                 widget.setFontName(fontName);
             }
         }
@@ -1160,8 +1148,6 @@
 
         if (!widget.isIgnoreContentAdaptWithSize()) {
             setContentSize(widget, json["Size"]);
-            if (cc.sys.isNative)
-                widget.getVirtualRenderer().setLineBreakWithoutSpace(true);
         }
 
 

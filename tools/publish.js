@@ -58,15 +58,6 @@ exec("cd " + realPublishDir + " && ant", function(err, data, info){
     });
     indexContent = indexContent.replace(/<script\s+src\s*=\s*("|')[^"']*CCBoot\.js("|')\s*><\/script>/g, externalScript);
     indexContent = indexContent.replace(/"main\.js"\s*/, '"' + buildOpt.outputFileName + '"');
-
-    externalScript = "";
-    [
-        "external/pluginx/platform/facebook_sdk.js",
-        "external/pluginx/platform/facebook.js"
-    ].forEach(function(external){
-        externalScript += "\n<script src=\"" + path.join("../../", engineDir, external) + "\"></script>";
-    });
-    indexContent += externalScript;
     fs.writeFileSync(path.join(realPublishDir, "index.html"), indexContent);
     console.log("Finished!")
 });

@@ -109,11 +109,10 @@ cc.LayerLoader = cc.NodeLoader.extend({
             //node.setMouseEnabled(check);
         } else if (propertyName === PROPERTY_KEYBOARD_ENABLED || propertyName === PROPERTY_IS_KEYBOARD_ENABLED) {
             // TODO XXX
-            if(node.setKeyboardEnabled && !cc.sys.isNative) {
+            if(node.setKeyboardEnabled) {
                 node.setKeyboardEnabled(check);
             } else {
                 cc.log("The property '" + PROPERTY_IS_KEYBOARD_ENABLED + "' is not supported!");
-                // This comes closest: ((CCLayer *)pNode).setKeypadEnabled(pCheck);
             }
         } else {
             cc.NodeLoader.prototype.onHandlePropTypeCheck.call(this, node, parent, propertyName, check, ccbReader);

@@ -489,15 +489,7 @@
         }
         var fn = options["fontName"];
         if (fn != null) {
-            if (cc.sys.isNative) {
-                if (regTTF.test(fn)) {
-                    widget.setFontName(cc.path.join(cc.loader.resPath, resourcePath, fn));
-                } else {
-                    widget.setFontName(fn);
-                }
-            } else {
-                widget._setFontName(fn.replace(regTTF, ''));
-            }
+            widget._setFontName(fn.replace(regTTF, ''));
         }
         var aw = options["areaWidth"] || 0;
         var ah = options["areaHeight"] || 0;
@@ -638,15 +630,7 @@
             widget.setFontSize(fs);
         var fn = options["fontName"];
         if (fn != null) {
-            if (cc.sys.isNative) {
-                if (regTTF.test(fn)) {
-                    widget.setFontName(cc.path.join(cc.loader.resPath, resourcePath, fn));
-                } else {
-                    widget.setFontName(fn);
-                }
-            } else {
-                widget.setFontName(fn.replace(regTTF, ''));
-            }
+            widget.setFontName(fn.replace(regTTF, ''));
         }
         var tsw = options["touchSizeWidth"] || 0;
         var tsh = options["touchSizeHeight"] || 0;

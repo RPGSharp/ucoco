@@ -788,72 +788,65 @@ cc.loader = (function () {
          * @param {function} [cb] arguments are : err, txt
          */
         loadTxt: function (url, cb) {
-            if (!cc._isNodeJs) {
-                var xhr = this.getXMLHttpRequest(),
-                    errInfo = "load " + url + " failed!";
-                xhr.open("GET", url, true);
-                if (/msie/i.test(navigator.userAgent) && !/opera/i.test(navigator.userAgent)) {
-                    // IE-specific logic here
-                    xhr.setRequestHeader("Accept-Charset", "utf-8");
-                    xhr.onreadystatechange = function () {
-                        if (xhr.readyState === 4)
-                            (xhr.status === 200||xhr.status === 0) ? cb(null, xhr.responseText) : cb({status:xhr.status, errorMessage:errInfo}, null);
-                    };
-                } else {
-                    if (xhr.overrideMimeType) xhr.overrideMimeType("text\/plain; charset=utf-8");
-                    var loadCallback = function () {
-                        xhr.removeEventListener('load', loadCallback);
-                        xhr.removeEventListener('error', errorCallback);
-                        if (xhr._timeoutId >= 0) {
-                            clearTimeout(xhr._timeoutId);
-                        }
-                        else {
-                            xhr.removeEventListener('timeout', timeoutCallback);
-                        }
-                        if (xhr.readyState === 4) {
-                            (xhr.status === 200||xhr.status === 0) ? cb(null, xhr.responseText) : cb({status:xhr.status, errorMessage:errInfo}, null);
-                        }
-                    };
-                    var errorCallback = function () {
-                        xhr.removeEventListener('load', loadCallback);
-                        xhr.removeEventListener('error', errorCallback);
-                        if (xhr._timeoutId >= 0) {
-                            clearTimeout(xhr._timeoutId);
-                        }
-                        else {
-                            xhr.removeEventListener('timeout', timeoutCallback);
-                        }
-                        cb({status: xhr.status, errorMessage: errInfo}, null);
-                    };
-                    var timeoutCallback = function () {
-                        xhr.removeEventListener('load', loadCallback);
-                        xhr.removeEventListener('error', errorCallback);
-                        if (xhr._timeoutId >= 0) {
-                            clearTimeout(xhr._timeoutId);
-                        }
-                        else {
-                            xhr.removeEventListener('timeout', timeoutCallback);
-                        }
-                        cb({status: xhr.status, errorMessage: "Request timeout: " + errInfo}, null);
-                    };
-                    xhr.addEventListener('load', loadCallback);
-                    xhr.addEventListener('error', errorCallback);
-                    if (xhr.ontimeout === undefined) {
-                        xhr._timeoutId = setTimeout(function () {
-                            timeoutCallback();
-                        }, xhr.timeout);
+            var xhr = this.getXMLHttpRequest(),
+                errInfo = "load " + url + " failed!";
+            xhr.open("GET", url, true);
+            if (/msie/i.test(navigator.userAgent) && !/opera/i.test(navigator.userAgent)) {
+                // IE-specific logic here
+                xhr.setRequestHeader("Accept-Charset", "utf-8");
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState === 4)
+                        (xhr.status === 200||xhr.status === 0) ? cb(null, xhr.responseText) : cb({status:xhr.status, errorMessage:errInfo}, null);
+                };
+            } else {
+                if (xhr.overrideMimeType) xhr.overrideMimeType("text\/plain; charset=utf-8");
+                var loadCallback = function () {
+                    xhr.removeEventListener('load', loadCallback);
+                    xhr.removeEventListener('error', errorCallback);
+                    if (xhr._timeoutId >= 0) {
+                        clearTimeout(xhr._timeoutId);
                     }
                     else {
-                        xhr.addEventListener('timeout', timeoutCallback);
+                        xhr.removeEventListener('timeout', timeoutCallback);
                     }
+                    if (xhr.readyState === 4) {
+                        (xhr.status === 200||xhr.status === 0) ? cb(null, xhr.responseText) : cb({status:xhr.status, errorMessage:errInfo}, null);
+                    }
+                };
+                var errorCallback = function () {
+                    xhr.removeEventListener('load', loadCallback);
+                    xhr.removeEventListener('error', errorCallback);
+                    if (xhr._timeoutId >= 0) {
+                        clearTimeout(xhr._timeoutId);
+                    }
+                    else {
+                        xhr.removeEventListener('timeout', timeoutCallback);
+                    }
+                    cb({status: xhr.status, errorMessage: errInfo}, null);
+                };
+                var timeoutCallback = function () {
+                    xhr.removeEventListener('load', loadCallback);
+                    xhr.removeEventListener('error', errorCallback);
+                    if (xhr._timeoutId >= 0) {
+                        clearTimeout(xhr._timeoutId);
+                    }
+                    else {
+                        xhr.removeEventListener('timeout', timeoutCallback);
+                    }
+                    cb({status: xhr.status, errorMessage: "Request timeout: " + errInfo}, null);
+                };
+                xhr.addEventListener('load', loadCallback);
+                xhr.addEventListener('error', errorCallback);
+                if (xhr.ontimeout === undefined) {
+                    xhr._timeoutId = setTimeout(function () {
+                        timeoutCallback();
+                    }, xhr.timeout);
                 }
-                xhr.send(null);
-            } else {
-                var fs = require("fs");
-                fs.readFile(url, function (err, data) {
-                    err ? cb(err) : cb(null, data.toString());
-                });
+                else {
+                    xhr.addEventListener('timeout', timeoutCallback);
+                }
             }
+            xhr.send(null);
         },
 
         loadCsb: function(url, cb){
@@ -1718,7 +1711,8 @@ var _initSys = function () {
     sys.BROWSER_TYPE_UNKNOWN = "unknown";
 
     /**
-     * Is native ? This is set to be true in jsb auto.
+     * Web-only engine, always false. Kept for source compatibility with code
+     * written for Cocos2d-JSB.
      * @memberof cc.sys
      * @name isNative
      * @type {Boolean}
@@ -2002,46 +1996,39 @@ var _initSys = function () {
     if (win.DeviceMotionEvent || win.DeviceOrientationEvent)
         capabilities["accelerometer"] = true;
 
+    // Web-only no-ops, kept for API compatibility with code written for Cocos2d-JSB.
     /**
-     * Forces the garbage collection, only available in JSB
+     * Web-only no-op, kept for API compatibility.
      * @memberof cc.sys
      * @name garbageCollect
      * @function
      */
-    sys.garbageCollect = function () {
-        // N/A in cocos2d-html5
-    };
+    sys.garbageCollect = function () {};
 
     /**
-     * Dumps rooted objects, only available in JSB
+     * Web-only no-op, kept for API compatibility.
      * @memberof cc.sys
      * @name dumpRoot
      * @function
      */
-    sys.dumpRoot = function () {
-        // N/A in cocos2d-html5
-    };
+    sys.dumpRoot = function () {};
 
     /**
-     * Restart the JS VM, only available in JSB
+     * Web-only no-op, kept for API compatibility.
      * @memberof cc.sys
      * @name restartVM
      * @function
      */
-    sys.restartVM = function () {
-        // N/A in cocos2d-html5
-    };
+    sys.restartVM = function () {};
 
     /**
-     * Clean a script in the JS VM, only available in JSB
+     * Web-only no-op, kept for API compatibility.
      * @memberof cc.sys
      * @name cleanScript
      * @param {String} jsfile
      * @function
      */
-    sys.cleanScript = function (jsfile) {
-        // N/A in cocos2d-html5
-    };
+    sys.cleanScript = function (jsfile) {};
 
     /**
      * Check whether an object is valid,

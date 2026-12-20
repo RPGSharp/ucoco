@@ -425,16 +425,6 @@
             "extensions/gui/scrollview/CCTableView.js"
         ],
 
-        "pluginx" : [
-            "core",
-
-            "external/pluginx/Plugin.js"
-        ],
-        "plugin-facebook" : [
-            "external/pluginx/platform/facebook_sdk.js",
-            "external/pluginx/platform/facebook.js"
-        ],
-
         "spine":[
             "core",
 
@@ -481,14 +471,10 @@
 
             "external/chipmunk/chipmunk.js"
         ],
-        "runtime":[
-            "core",
-            "extensions/runtime/CCLoaderLayer.js"
-        ],
         "socketio" : [
             "external/socketio/socket.io.min.js"
         ],
-        "external" : ["box2d", "chipmunk", "socketio", "pluginx", "gaf"]
+        "external" : ["box2d", "chipmunk", "socketio", "gaf"]
     },
     "bootFile" : "CCBoot.js"
 }

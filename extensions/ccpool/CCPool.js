@@ -124,8 +124,6 @@ cc.pool = /** @lends cc.pool# */{
             var obj = list.pop();
             // User implementation for re-enable the object
             obj.reuse && obj.reuse.apply(obj, args);
-            // JSB release to avoid memory leak
-            cc.sys.isNative && obj.release && this._autoRelease(obj);
             return obj;
         }
     },
