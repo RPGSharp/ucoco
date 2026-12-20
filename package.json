@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Web-only cocos2d-html5 fork, built with tsdown",
+  "description": "",
   "license": "MIT",
   "scripts": {
     "dev": "tsdown --watch",
@@ -12,6 +12,8 @@
     "smoke": "bun tests/smoke.mjs"
   },
   "devDependencies": {
+    "planck": "^1.5.1",
+    "socket.io-client": "^4.8.4",
     "tsdown": "^0.23.1"
   }
 }

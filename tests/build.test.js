@@ -14,6 +14,32 @@ describe('ESM-only build', () => {
         const content = fs.readFileSync(esm, 'utf8')
         expect(content).toContain('globalThis.cc = cc')
         expect(content).toContain('as default')
+        expect(content).not.toContain('BuilderReader')
+        expect(content).not.toContain('CCGAFLoader')
+        expect(content).not.toContain('window.cp')
+    })
+
+    test('uses npm dependencies and keeps license texts', () => {
+        const ccEntry = path.join(root, 'src', 'cc.js')
+        const content = fs.readFileSync(ccEntry, 'utf8')
+        expect(content).toContain("from 'socket.io-client'")
+        expect(content).toContain("from 'planck'")
+        expect(fs.existsSync(path.join(root, 'licenses', 'LICENSE_socket.io-client.txt'))).toBe(true)
+        expect(fs.existsSync(path.join(root, 'licenses', 'LICENSE_planck.txt'))).toBe(true)
+    })
+
+    test('removes legacy editor asset loaders and vendored externals', () => {
+        expect(fs.existsSync(path.join(root, 'extensions', 'ccb-reader'))).toBe(false)
+        expect(fs.existsSync(path.join(root, 'extensions', 'cocostudio', 'loader'))).toBe(false)
+        expect(fs.existsSync(path.join(root, 'external'))).toBe(false)
+
+        const content = fs.readFileSync(path.join(root, 'src', 'cc.js'), 'utf8')
+        expect(content).not.toContain('ccb-reader')
+        expect(content).not.toContain('cocostudio/loader')
+        expect(content).not.toContain('external/gaf')
+        expect(content).not.toContain('external/box2d')
+        expect(content).not.toContain('external/chipmunk')
+        expect(content).not.toContain('external/socketio')
     })
 
     test('keeps cc.js as the single compatibility barrel', () => {

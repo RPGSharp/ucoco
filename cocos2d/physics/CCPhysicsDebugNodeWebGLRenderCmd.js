@@ -1,8 +1,7 @@
 import { PhysicsDebugNode } from './CCPhysicsDebugNode.js'
 import { math } from '../kazmath/utility.js'
 import { Node } from '../core/base-nodes/CCNode.js'
-import { DrawShape } from './CCPhysicsDebugNode.js'
-import { DrawConstraint } from './CCPhysicsDebugNode.js'
+import { DrawShape, DrawConstraint, eachShape, eachConstraint } from './CCPhysicsDebugNode.js'
 import { glBlendFunc } from '../shaders/CCGLStateCache.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -47,8 +46,8 @@ import { glBlendFunc } from '../shaders/CCGLStateCache.js'
         if (!node._space)
             return;
 
-        node._space.eachShape(DrawShape.bind(node));
-        node._space.eachConstraint(DrawConstraint.bind(node));
+        eachShape(node._space, DrawShape.bind(node));
+        eachConstraint(node._space, DrawConstraint.bind(node));
 
         var wt = this._worldTransform;
         this._matrix.mat[0] = wt.a;

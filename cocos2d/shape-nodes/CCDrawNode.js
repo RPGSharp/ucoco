@@ -22,6 +22,7 @@ import { VERTEX_ATTRIB_COLOR } from '../core/platform/CCMacro.js'
 import { VERTEX_ATTRIB_TEX_COORDS } from '../core/platform/CCMacro.js'
 import { incrementGLDraws } from '../core/platform/CCMacro.js'
 import { pNormalizeIn } from '../core/support/CCPointExtension.js'
+import { GlobalVertexBuffer } from '../core/renderer/GlobalVertexBuffer.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org

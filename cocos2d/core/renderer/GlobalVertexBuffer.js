@@ -138,3 +138,5 @@ GlobalVertexBuffer.prototype = {
 return GlobalVertexBuffer;
 
 })();
+
+export { GlobalVertexBuffer };

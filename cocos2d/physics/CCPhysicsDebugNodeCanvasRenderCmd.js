@@ -1,7 +1,6 @@
 import { PhysicsDebugNode } from './CCPhysicsDebugNode.js'
 import { Node } from '../core/base-nodes/CCNode.js'
-import { DrawShape } from './CCPhysicsDebugNode.js'
-import { DrawConstraint } from './CCPhysicsDebugNode.js'
+import { DrawShape, DrawConstraint, eachShape, eachConstraint } from './CCPhysicsDebugNode.js'
 import { DrawNode } from '../shape-nodes/CCDrawNode.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -44,8 +43,8 @@ import { DrawNode } from '../shape-nodes/CCDrawNode.js'
         var node = this._node;
         if (!node._space)
             return;
-        node._space.eachShape(DrawShape.bind(node));
-        node._space.eachConstraint(DrawConstraint.bind(node));
+        eachShape(node._space, DrawShape.bind(node));
+        eachConstraint(node._space, DrawConstraint.bind(node));
         DrawNode.CanvasRenderCmd.prototype.rendering.call(this, ctx, scaleX, scaleY);
         node.clear();
     };

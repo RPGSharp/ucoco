@@ -3,6 +3,44 @@ import { arrayRemoveObject } from '../../../../cocos2d/core/platform/CCMacro.js'
 import { pointApplyAffineTransform } from '../../../../cocos2d/core/cocoa/CCAffineTransform.js'
 import { defineGetterSetter } from '../../../../cocos2d/core/platform/CCClass.js'
 import { ccs } from '../../CocoStudio.js'
+import * as planck from 'planck'
+
+const MAX_POLYGON_VERTICES = 8
+
+function toPhysicsVertices(vertexList, transform, calculatedVertexList) {
+    var vertices = []
+    for (var i = 0; i < vertexList.length; i++) {
+        var source = vertexList[i]
+        var point = transform
+            ? pointApplyAffineTransform(p(source.x, source.y), transform)
+            : p(source.x, source.y)
+
+        if (calculatedVertexList) {
+            calculatedVertexList[i] = p(point.x, point.y)
+        }
+        vertices.push(planck.Vec2(point.x / ccs.PT_RATIO, point.y / ccs.PT_RATIO))
+    }
+
+    if (vertices.length <= MAX_POLYGON_VERTICES) return vertices
+
+    var sampled = []
+    for (var j = 0; j < MAX_POLYGON_VERTICES; j++) {
+        sampled.push(vertices[Math.floor(j * vertices.length / MAX_POLYGON_VERTICES)])
+    }
+    return sampled
+}
+
+function createColliderFixture(body, shape, bone) {
+    if (!body || !shape) return null
+    return body.createFixture(shape, { sensor: true, userData: bone })
+}
+
+function destroyColliderFixture(fixture) {
+    if (!fixture) return
+    var body = fixture.getBody ? fixture.getBody() : null
+    if (body && body.destroyFixture) body.destroyFixture(fixture)
+}
+
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -50,18 +88,13 @@ ccs.ColliderFilter = ccs.Class.extend(/** @lends ccs.ColliderFilter# */{
         this._group = group || 0;
     },
 
-    updateShape: function (shape) {
-        if(shape instanceof cp.Shape){
-            shape.collision_type = this._collisionType;
-            shape.group = this._group;
-        }else if(shape instanceof Box2D.b2FilterData){
-            var filter = new Box2D.b2FilterData();
-            filter.categoryBits = this._categoryBits;
-            filter.groupIndex = this._groupIndex;
-            filter.maskBits = this._maskBits;
-
-            shape.SetFilterData(filter);
-        }
+    updateShape: function (fixture) {
+        if (!fixture || typeof fixture.setFilterData !== 'function') return
+        fixture.setFilterData({
+            categoryBits: this._categoryBits,
+            maskBits: this._maskBits,
+            groupIndex: this._groupIndex || this._group
+        })
     }
 });
 
@@ -247,20 +280,23 @@ ccs.ColliderDetector = ccs.Class.extend(/** @lends ccs.ColliderDetector# */{
         this._active = active;
 
         var locBody = this._body;
-        var locShape;
         if (locBody) {
             var colliderBody = null;
-            if (this._active) {
-                for (var i = 0; i < this._colliderBodyList.length; i++) {
-                    colliderBody = this._colliderBodyList[i];
-                    locShape = colliderBody.getShape();
-                    locBody.space.addShape(locShape);
-                }
-            } else {
-                for (var i = 0; i < this._colliderBodyList.length; i++) {
-                    colliderBody = this._colliderBodyList[i];
-                    locShape = colliderBody.getShape();
-                    locBody.space.removeShape(locShape);
+            var fixture = null;
+            for (var i = 0; i < this._colliderBodyList.length; i++) {
+                colliderBody = this._colliderBodyList[i];
+                fixture = colliderBody.getB2Fixture();
+                if (this._active) {
+                    if (!fixture) {
+                        fixture = createColliderFixture(locBody, colliderBody.getShape(), this._bone);
+                        if (fixture) {
+                            colliderBody.setB2Fixture(fixture);
+                            colliderBody.getColliderFilter().updateShape(fixture);
+                        }
+                    }
+                } else if (fixture) {
+                    destroyColliderFixture(fixture);
+                    colliderBody.setB2Fixture(null);
                 }
             }
         }
@@ -284,8 +320,9 @@ ccs.ColliderDetector = ccs.Class.extend(/** @lends ccs.ColliderDetector# */{
         for(var i=0; i< locBodyList.length; i++){
             var colliderBody = locBodyList[i];
             colliderBody.setColliderFilter(filter);
-            if (colliderBody.getShape())
-                colliderBody.getColliderFilter().updateShape(colliderBody.getShape());
+            var fixture = colliderBody.getB2Fixture();
+            if (fixture)
+                colliderBody.getColliderFilter().updateShape(fixture);
         }
     },
 
@@ -303,54 +340,17 @@ ccs.ColliderDetector = ccs.Class.extend(/** @lends ccs.ColliderDetector# */{
 
         var colliderBody = null;
         var locBody = this._body;
-        var locHelpPoint = this.helpPoint;
         for (var i = 0; i < this._colliderBodyList.length; i++) {
-
             colliderBody = this._colliderBodyList[i];
             var contourData = colliderBody.getContourData();
-
-            //default physics engine: Chipmunk
-            var shape = null;
-            if (locBody) {
-                //Box2d shape = (b2PolygonShape *)colliderBody->getB2Fixture()->GetShape();
-                shape = colliderBody.getShape();
-            }
-
             var vs = contourData.vertexList;
             var cvs = colliderBody.getCalculatedVertexList();
+            var calculatedVertexList = ccs.ENABLE_PHYSICS_SAVE_CALCULATED_VERTEX ? cvs : null;
+            var vertices = toPhysicsVertices(vs, t, calculatedVertexList);
 
-            for (var j = 0; j < vs.length; j++) {
-                locHelpPoint.x = vs[j].x;
-                locHelpPoint.y = vs[j].y;
-                locHelpPoint = pointApplyAffineTransform(locHelpPoint, t);
-
-                if (ccs.ENABLE_PHYSICS_SAVE_CALCULATED_VERTEX) {
-                    var v = p(0, 0);
-                    v.x = locHelpPoint.x;
-                    v.y = locHelpPoint.y;
-                    cvs[j] = v;
-                }
-
-                if (shape) {
-                    shape.verts[j * 2] = locHelpPoint.x;
-                    shape.verts[j * 2 + 1] = locHelpPoint.y;
-                }
-            }
-            if (shape) {
-                for (var j = 0; j < vs.length; j++) {
-                    var b = shape.verts[(j + 1) % shape.verts.length];
-                    var n = cp.v.normalize(cp.v.perp(cp.v.sub(b, shape.verts[j])));
-
-                    if(shape.planes){
-                        shape.planes[j].n = n;
-                        shape.planes[j].d = cp.v.dot(n, shape.verts[j]);
-                    }
-//                    var b = shape.verts[(i + 1) % shape.numVerts];
-//                    var n = cp.v.normalize(cp.v.perp(cp.v.sub(b, shape.verts[i])));
-//
-//                    shape.planes[i].n = n;
-//                    shape.planes[i].d = cp.v.dot(n, shape.verts[i]);
-                }
+            var shape = locBody ? colliderBody.getShape() : null;
+            if (shape && vertices.length >= 3 && typeof shape._set === 'function') {
+                shape._set(vertices);
             }
         }
     },
@@ -360,20 +360,23 @@ ccs.ColliderDetector = ccs.Class.extend(/** @lends ccs.ColliderDetector# */{
         var colliderBody, locBodyList = this._colliderBodyList;
         for (var i = 0; i < locBodyList.length; i++) {
             colliderBody = locBodyList[i];
-            var contourData = colliderBody.getContourData(), verts = [];
-            var vs = contourData.vertexList;
-            for (var j = 0; j < vs.length; j++) {
-                var v = vs[j];
-                verts.push(v.x);
-                verts.push(v.y);
-            }
-            var shape = new cp.PolyShape(this._body, verts, cp.vzero);
-            shape.sensor = true;
-            shape.data = this._bone;
-            if (this._active)
-                this._body.space.addShape(shape);
+            destroyColliderFixture(colliderBody.getB2Fixture());
+            colliderBody.setB2Fixture(null);
+
+            var contourData = colliderBody.getContourData();
+            var vertices = toPhysicsVertices(contourData.vertexList, null, null);
+            if (vertices.length < 3) continue;
+
+            var shape = new planck.Polygon(vertices);
             colliderBody.setShape(shape);
-            colliderBody.getColliderFilter().updateShape(shape);
+
+            if (this._active) {
+                var fixture = createColliderFixture(body, shape, this._bone);
+                if (fixture) {
+                    colliderBody.setB2Fixture(fixture);
+                    colliderBody.getColliderFilter().updateShape(fixture);
+                }
+            }
         }
     },
 

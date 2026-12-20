@@ -7,7 +7,7 @@ It currently supports canvas and WebGL renderer.
 
 Build
 ------------------
-This repository is organized as an ESM-first standalone JavaScript library, built with [tsdown](https://tsdown.dev/) and bun. The legacy `template/` game project has been removed; the build produces library files only.
+This repository is organized as an ESM-first standalone JavaScript library, built with [tsdown](https://tsdown.dev/) and bun. The legacy `template/` game project has been removed; the build produces library files only. npm dependencies are inlined into the bundle, so `dist/ucoco.js` remains a self-contained ESM file.
 
 ```bash
 bun install
@@ -21,7 +21,15 @@ Artifacts:
 
 - `dist/ucoco.js` — ESM library entry.
 
-Source files under `cocos2d/`, `extensions/` and `external/` are ESM modules with named exports. `src/cc.js` imports the full module graph, binds the legacy namespace onto `cc.xxx`, and is the single compatibility layer: after loading the ESM entry, `window.cc`, `globalThis.cc` and bare `cc` all refer to the same object. The recommended ESM usage is `import cc, { game, director } from 'ucoco'`.
+Source files under `cocos2d/` and `extensions/` are ESM modules with named exports. `src/cc.js` imports the full module graph, binds the legacy namespace onto `cc.xxx`, and is the single compatibility layer: after loading the ESM entry, `window.cc`, `globalThis.cc` and bare `cc` all refer to the same object. The recommended ESM usage is `import cc, { game, director } from 'ucoco'`.
+
+Dependencies and compatibility:
+
+- `socket.io-client@4` supplies `cc.io`; servers must speak the Socket.IO v4 protocol.
+- `planck@1.x` replaces the vendored Box2D/Chipmunk physics backends and is exported as `cc.planck` and as a package-level `planck` export.
+- Third-party license texts are kept in `licenses/`.
+- Legacy editor-asset loaders have been removed: Cocos Builder `.ccb/.ccbi`, Cocos Studio JSON/timeline loading, and GAF `.gaf/.gac`.
+- Runtime capabilities that can be created entirely in code remain available, including `ccs` armature/timeline/trigger, `ccui`, `gui`, `spine`, `editbox`, and physics sprites/debug nodes.
 
 -------------
 

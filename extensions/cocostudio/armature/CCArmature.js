@@ -473,7 +473,7 @@ ccs.Armature = ccs.Node.extend(/** @lends ccs.Armature# */{
             return;
 
         this._body = body;
-        this._body.data = this;
+        this._body.setUserData(this);
         var child, displayObject, locChildren = this._children;
         for (var i = 0; i < locChildren.length; i++) {
             child = locChildren[i];
@@ -490,9 +490,12 @@ ccs.Armature = ccs.Node.extend(/** @lends ccs.Armature# */{
     },
 
     getShapeList: function () {
-        if (this._body)
-            return this._body.shapeList;
-        return null;
+        if (!this._body) return null
+        var shapes = []
+        for (var fixture = this._body.getFixtureList(); fixture; fixture = fixture.getNext()) {
+            shapes.push(fixture.getShape())
+        }
+        return shapes
     },
 
     getBody: function () {

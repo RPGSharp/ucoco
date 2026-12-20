@@ -1,224 +1,157 @@
+import * as planck from 'planck'
+import { p } from '../core/cocoa/CCGeometry.js'
 export let __convertVerts
 export let ColorForBody
 export let DrawShape
 export let DrawConstraint
 export let CONSTRAINT_COLOR
 export let PhysicsDebugNode
+export let eachShape
+export let eachConstraint
 import { lerp } from '../core/platform/CCMacro.js'
 import { log } from '../../CCDebugger.js'
 import { DrawNode } from '../shape-nodes/CCDrawNode.js'
 import { _renderType } from '../../CCBoot.js'
 import { game } from '../../CCBoot.js'
 import { color } from '../core/platform/CCTypes.js'
-/****************************************************************************
- Copyright (c) 2008-2010 Ricardo Quesada
- Copyright (c) 2011-2012 cocos2d-x.org
- Copyright (c) 2013-2014 Chukong Technologies Inc.
- Copyright (c) 2012 Scott Lembcke and Howling Moon Software
 
- http://www.cocos2d-x.org
+var PTM_RATIO = 32
 
- Permission is hereby granted, free of charge, to any person obtaining a copy
- of this software and associated documentation files (the "Software"), to deal
- in the Software without restriction, including without limitation the rights
- to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- copies of the Software, and to permit persons to whom the Software is
- furnished to do so, subject to the following conditions:
+function toPoint(worldPoint) {
+    return p(worldPoint.x * PTM_RATIO, worldPoint.y * PTM_RATIO)
+}
 
- The above copyright notice and this permission notice shall be included in
- all copies or substantial portions of the Software.
-
- THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
- THE SOFTWARE.
- ****************************************************************************/
-
-/*
- IMPORTANT - READ ME!
-
- This file sets pokes around in the private API a lot to provide efficient
- debug rendering given nothing more than reference to a Chipmunk space.
- It is not recommended to write rendering code like this in your own games
- as the private API may change with little or no warning.
- */
-
-/**
- *  Converts an array of numbers into an array of vectors(x,y)
- *  @function
- *  @param {Array} verts
- *  @return {Array}
- */
 __convertVerts = function (verts) {
     var ret = [];
     for (var i = 0; i < verts.length / 2; i++) {
-        ret[i] = {x:verts[i * 2], y:verts[i * 2 + 1]};
+        ret[i] = {x: verts[i * 2], y: verts[i * 2 + 1]};
     }
     return ret;
 };
 
-/**
- * color for body
- * @function
- * @param {cp.Body} body
- * @return {cc.color}
- */
 ColorForBody = function (body) {
-    if (body.isRogue() || body.isSleeping()) {
+    if (body.isStatic() || !body.isAwake()) {
         return color(128, 128, 128, 128);
-    } else if (body.nodeIdleTime > body.space.sleepTimeThreshold) {
-        return color(84, 84, 84, 128);
+    }
+    return color(255, 0, 0, 128);
+};
+
+DrawShape = function (shape, renderer, body) {
+    body = body || shape.m_body;
+    if (!body) {
+        log("cc.DrawShape(): missing body");
+        return;
+    }
+    var shapeColor = ColorForBody(body);
+    var type = shape.getType && shape.getType();
+    var i, points, line;
+
+    if (type === 'circle') {
+        var center = toPoint(body.getWorldPoint(shape.m_p));
+        var radius = Math.max(shape.m_radius * PTM_RATIO, 1.0);
+        var axis = body.getWorldVector(planck.Vec2(1, 0));
+        var end = p(center.x + axis.x * radius, center.y + axis.y * radius);
+        this.drawDot(center, radius, shapeColor);
+        this.drawSegment(center, end, 1.0, shapeColor);
+    } else if (type === 'edge') {
+        this.drawSegment(
+            toPoint(body.getWorldPoint(shape.m_v1)),
+            toPoint(body.getWorldPoint(shape.m_v2)),
+            Math.max(shape.m_radius * PTM_RATIO, 2.0),
+            shapeColor,
+        );
+    } else if (type === 'polygon') {
+        line = color(shapeColor.r, shapeColor.g, shapeColor.b, lerp(shapeColor.a, 255, 0.5));
+        points = [];
+        for (i = 0; i < shape.m_count; i++) {
+            points.push(toPoint(body.getWorldPoint(shape.m_vertices[i])));
+        }
+        this.drawPoly(points, shapeColor, 1.0, line);
+    } else if (type === 'chain') {
+        points = shape.m_vertices;
+        for (i = 0; i < points.length - 1; i++) {
+            this.drawSegment(
+                toPoint(body.getWorldPoint(points[i])),
+                toPoint(body.getWorldPoint(points[i + 1])),
+                Math.max(shape.m_radius * PTM_RATIO, 2.0),
+                shapeColor,
+            );
+        }
     } else {
-        return color(255, 0, 0, 128);
+        log("cc.DrawShape(): Unsupported planck shape type " + type);
     }
 };
 
-/**
- * draw shape
- * @param {cp.Shape} shape
- * @param renderer
- */
-DrawShape = function (shape, renderer) {
-    var body = shape.body;
-    var color = ColorForBody(body);
-    switch (shape.collisionCode) {
-        case cp.CircleShape.prototype.collisionCode:
-            this.drawDot(shape.tc, Math.max(shape.r, 1.0), color);
-            this.drawSegment(shape.tc, cp.v.add(shape.tc, cp.v.mult(body.rot, shape.r)), 1.0, color);
-            break;
-        case cp.SegmentShape.prototype.collisionCode:
-            this.drawSegment(shape.ta, shape.tb, Math.max(shape.r, 2.0), color);
-            break;
-        case cp.PolyShape.prototype.collisionCode:
-            var line = color(color.r, color.g, color.b, lerp(color.a, 255, 0.5));
-            this.drawPoly(__convertVerts(shape.tVerts), color, 1.0, line);
-            break;
-        default:
-            log("cc.DrawShape(): Bad assertion in DrawShape()");
-            break;
-    }
-};
-
-/**
- * draw constraint
- * @param {cp.Constraint} constraint
- * @param renderer
- */
-DrawConstraint = function (constraint, renderer) {
-    var body_a = constraint.a;
-    var body_b = constraint.b;
+DrawConstraint = function (constraint) {
+    var bodyA = constraint.getBodyA && constraint.getBodyA();
+    var bodyB = constraint.getBodyB && constraint.getBodyB();
+    if (!bodyA || !bodyB) return;
+    var type = constraint.getType && constraint.getType();
+    var anchorA = constraint.m_localAnchorA;
+    var anchorB = constraint.m_localAnchorB;
     var a, b;
 
-    if (constraint instanceof cp.PinJoint) {
-        a = body_a.local2World(constraint.anchr1);
-        b = body_b.local2World(constraint.anchr2);
+    if (type === 'distance-joint' || type === 'revolute-joint' || type === 'prismatic-joint') {
+        if (!anchorA || !anchorB) return;
+        a = toPoint(bodyA.getWorldPoint(anchorA));
+        b = toPoint(bodyB.getWorldPoint(anchorB));
         this.drawDot(a, 3.0, CONSTRAINT_COLOR);
         this.drawDot(b, 3.0, CONSTRAINT_COLOR);
         this.drawSegment(a, b, 1.0, CONSTRAINT_COLOR);
-    } else if (constraint instanceof cp.SlideJoint) {
-        a = body_a.local2World(constraint.anchr1);
-        b = body_b.local2World(constraint.anchr2);
+    }
+    // Groove and spring joints have no direct planck equivalent; they are not drawn.
+};
 
-        this.drawDot(a, 3.0, CONSTRAINT_COLOR);
-        this.drawDot(b, 3.0, CONSTRAINT_COLOR);
-        this.drawSegment(a, b, 1.0, CONSTRAINT_COLOR);
-    } else if (constraint instanceof cp.PivotJoint) {
-        a = body_a.local2World(constraint.anchr1);
-        b = body_b.local2World(constraint.anchr2);
-        this.drawDot(a, 3.0, CONSTRAINT_COLOR);
-        this.drawDot(b, 3.0, CONSTRAINT_COLOR);
-    } else if (constraint instanceof cp.GrooveJoint) {
-        a = body_a.local2World(constraint.grv_a);
-        b = body_a.local2World(constraint.grv_b);
-        var c = body_b.local2World(constraint.anchr2);
+CONSTRAINT_COLOR = color(0, 255, 0, 128);
 
-        this.drawDot(c, 3.0, CONSTRAINT_COLOR);
-        this.drawSegment(a, b, 1.0, CONSTRAINT_COLOR);
-    } else if (constraint instanceof cp.DampedSpring) {
-        // TODO
-    } else {
-        //printf("Cannot draw constraint\n");
+eachShape = function (world, fn) {
+    if (!world || !fn) return;
+    for (var body = world.getBodyList(); body; body = body.getNext()) {
+        for (var fixture = body.getFixtureList(); fixture; fixture = fixture.getNext()) {
+            fn(fixture.getShape(), null, body);
+        }
     }
 };
 
-/**
- * @constant
- * @type {cc.color}
- */
-CONSTRAINT_COLOR = color(0, 255, 0, 128);
+eachConstraint = function (world, fn) {
+    if (!world || !fn) return;
+    for (var joint = world.getJointList(); joint; joint = joint.getNext()) {
+        fn(joint);
+    }
+};
 
-
-/**
- * <p>A Node that draws the components of a physics engine.<br/>
- * Supported physics engines:<br/>
- * - Chipmunk<br/>
- * - Objective-Chipmunk</p>
- *
- * @class
- * @extends cc.DrawNode
- *
- * @property {cp.Space} space     Physic world space
- */
 PhysicsDebugNode = DrawNode.extend({
-    _space:null,
-    _className:"PhysicsDebugNode",
+    _space: null,
+    _className: "PhysicsDebugNode",
 
-    /**
-     * constructor of cc.PhysicsDebugNode
-     * @param {cp.Space} space
-     */
     ctor: function (space) {
         DrawNode.prototype.ctor.call(this);
         this._space = space;
     },
 
-    /**
-     * get space
-     * @returns {cp.Space}
-     */
-    getSpace:function () {
+    getSpace: function () {
         return this._space;
     },
 
-    /**
-     * set space
-     * @param {cp.Space} space
-     */
-    setSpace:function (space) {
+    setSpace: function (space) {
         this._space = space;
     },
 
-    /**
-     * draw
-     * @param {object} context
-     */
-    draw:function (context) {
-        if (!this._space)
-            return;
-
-        this._space.eachShape(DrawShape.bind(this));
-        this._space.eachConstraint(DrawConstraint.bind(this));
+    draw: function (context) {
+        if (!this._space) return;
+        eachShape(this._space, DrawShape.bind(this));
+        eachConstraint(this._space, DrawConstraint.bind(this));
         DrawNode.prototype.draw.call(this);
         this.clear();
     },
 
-    _createRenderCmd: function(){
-        if(_renderType === game.RENDER_TYPE_CANVAS)
+    _createRenderCmd: function () {
+        if (_renderType === game.RENDER_TYPE_CANVAS)
             return new PhysicsDebugNode.CanvasRenderCmd(this);
-        else
-            return new PhysicsDebugNode.WebGLRenderCmd(this);
+        return new PhysicsDebugNode.WebGLRenderCmd(this);
     }
 });
 
-/**
- * Create a debug node for a regular Chipmunk space.
- * @deprecated since v3.0, please use new cc.PhysicsDebugNode(space)
- * @param {cp.Space} space
- * @return {cc.PhysicsDebugNode}
- */
 PhysicsDebugNode.create = function (space) {
     return new PhysicsDebugNode(space);
 };

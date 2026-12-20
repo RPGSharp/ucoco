@@ -10,6 +10,9 @@ const bootScript = `
 <script>
 window.__boot = function (cc, renderMode) {
   if (!globalThis.cc || globalThis.cc !== cc) throw new Error('global cc bridge missing');
+  if (!cc.planck) throw new Error('planck export missing');
+  if (!cc.io) throw new Error('io export missing');
+  if (cc.gaf !== undefined) throw new Error('legacy gaf bridge should be removed');
   cc.game.config = {
     id: 'gameCanvas',
     width: 800,
@@ -25,6 +28,36 @@ window.__boot = function (cc, renderMode) {
     var scene = new cc.Scene();
     var layer = new cc.LayerColor(cc.color(40, 40, 40, 255));
     scene.addChild(layer);
+
+    var world = new cc.planck.World({ gravity: cc.planck.Vec2(0, -10) });
+    var body = world.createDynamicBody(cc.planck.Vec2(0, 0));
+    body.createFixture(new cc.planck.Polygon([
+      cc.planck.Vec2(0, 0),
+      cc.planck.Vec2(1, 0),
+      cc.planck.Vec2(0, 1)
+    ]), { density: 1, friction: 0.3 });
+
+    var sprite = new cc.PhysicsSprite();
+    sprite.setBody(body);
+
+    var debugNode = new cc.PhysicsDebugNode(world);
+    layer.addChild(debugNode);
+
+    var detector = cc.ccs.ColliderDetector.create();
+    detector.addContourData({
+      vertexList: [
+        { x: 0, y: 0 },
+        { x: 32, y: 0 },
+        { x: 32, y: 32 },
+        { x: 0, y: 32 }
+      ]
+    });
+    detector.setBody(body);
+    detector.setActive(true);
+    detector.updateTransform({ a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 });
+
+    world.step(1 / 60);
+    document.body.setAttribute('data-physics-smoke', 'ok');
     cc.director.runScene(scene);
   };
   cc.game.run();
@@ -117,6 +150,10 @@ async function main() {
             console.error(`[${target}] version attr:`, version ? version[1] : 'none')
             console.error(`[${target}] stderr tail:`, stderrTail(result.stderr))
             throw new Error(`[${target}] engine version missing`)
+        }
+        if (!result.stdout.includes('data-physics-smoke="ok"')) {
+            console.error(`[${target}] stderr tail:`, stderrTail(result.stderr))
+            throw new Error(`[${target}] physics smoke missing`)
         }
         if (problems.length) {
             console.error(`[${target}] stderr tail:`, stderrTail(result.stderr))

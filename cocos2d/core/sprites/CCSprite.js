@@ -1,4 +1,4 @@
-import { rect as rect$cc } from '../cocoa/CCGeometry.js'
+import { rect as rect$cc, size as size$cc } from '../cocoa/CCGeometry.js'
 import { setClass } from '../../../src/runtime-state.js'
 import './SpritesPropertyDefine.js'
 export let Sprite
@@ -155,7 +155,7 @@ Sprite = Node.extend(/** @lends cc.Sprite# */{
         self._offsetPosition = p(0, 0);
         self._unflippedOffsetPositionFromCenter = p(0, 0);
         self._blendFunc = {src: BLEND_SRC, dst: BLEND_DST};
-        self._rect = rect(0, 0, 0, 0);
+        self._rect = rect$cc(0, 0, 0, 0);
 
         self._softInit(fileName, rect, rotated);
     },
@@ -224,7 +224,7 @@ Sprite = Node.extend(/** @lends cc.Sprite# */{
      * @return {cc.Rect}
      */
     getTextureRect: function () {
-        return rect(this._rect);
+        return rect$cc(this._rect);
     },
 
     /**
@@ -531,7 +531,7 @@ Sprite = Node.extend(/** @lends cc.Sprite# */{
 
         // updated in "useSelfRender"
         // Atlas: TexCoords
-        _t.setTextureRect(rect(0, 0, 0, 0), false, size(0, 0));
+        _t.setTextureRect(rect$cc(0, 0, 0, 0), false, size$cc(0, 0));
         return true;
     },
 
@@ -567,7 +567,7 @@ Sprite = Node.extend(/** @lends cc.Sprite# */{
 
         if (!rect) {
             var size = tex.getContentSize();
-            rect = rect(0, 0, size.width, size.height);
+            rect = rect$cc(0, 0, size.width, size.height);
         }
         return this.initWithTexture(tex, rect);
     },
@@ -627,7 +627,7 @@ Sprite = Node.extend(/** @lends cc.Sprite# */{
         }
 
         if (!rect)
-            rect = rect(0, 0, texture.width, texture.height);
+            rect = rect$cc(0, 0, texture.width, texture.height);
 
         this._renderCmd._checkTextureBoundary(texture, rect, rotated);
 
