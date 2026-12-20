@@ -1,3 +1,6 @@
+import { spriteFrameCache } from '../../../../cocos2d/core/sprites/CCSpriteFrameCache.js'
+import { TextureAtlas } from '../../../../cocos2d/core/textures/CCTextureAtlas.js'
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -38,7 +41,7 @@ ccs.spriteFrameCacheHelper = /** @lends ccs.spriteFrameCacheHelper# */ {
      * @param imagePath
      */
     addSpriteFrameFromFile:function (plistPath, imagePath) {
-        cc.spriteFrameCache.addSpriteFrames(plistPath, imagePath);
+        spriteFrameCache.addSpriteFrames(plistPath, imagePath);
     },
 
     /**
@@ -52,7 +55,7 @@ ccs.spriteFrameCacheHelper = /** @lends ccs.spriteFrameCacheHelper# */ {
         var textureName = texture.getName();
         var atlas = this._textureAtlasDic[textureName];
         if (atlas == null) {
-            atlas = new cc.TextureAtlas(texture, 20);
+            atlas = new TextureAtlas(texture, 20);
             this._textureAtlasDic[textureName] = atlas;
         }
         return atlas;

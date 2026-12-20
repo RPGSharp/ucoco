@@ -1,3 +1,26 @@
+function rect$cc(...args) { return rect(...args) }
+export let Point
+export let p
+export let pointEqualToPoint
+export let Size
+export let size
+export let sizeEqualToSize
+export let Rect
+export let rectEqualToRect
+export let _rectEqualToZero
+export let rectContainsRect
+export let rectGetMaxX
+export let rectGetMidX
+export let rectGetMinX
+export let rectGetMaxY
+export let rectGetMidY
+export let rectGetMinY
+export let rectContainsPoint
+export let rectIntersectsRect
+export let rectOverlapsRect
+export let rectUnion
+export let rectIntersection
+export let rect
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -34,7 +57,7 @@
  * @property y {Number}
  * @see cc.p
  */
-cc.Point = function (x, y) {
+Point = function (x, y) {
     this.x = x || 0;
     this.y = y || 0;
 };
@@ -51,7 +74,7 @@ cc.Point = function (x, y) {
  * var point3 = cc.p(point2);
  * var point4 = cc.p({x: 100, y: 100});
  */
-cc.p = function (x, y) {
+p = function (x, y) {
     // This can actually make use of "hidden classes" in JITs and thus decrease
     // memory usage and overall performance drastically
     // return cc.p(x, y);
@@ -72,7 +95,7 @@ cc.p = function (x, y) {
  * @param {cc.Point} point2
  * @return {Boolean}
  */
-cc.pointEqualToPoint = function (point1, point2) {
+pointEqualToPoint = function (point1, point2) {
     return point1 && point2 && (point1.x === point2.x) && (point1.y === point2.y);
 };
 
@@ -86,7 +109,7 @@ cc.pointEqualToPoint = function (point1, point2) {
  * @property {Number} height
  * @see cc.size
  */
-cc.Size = function (width, height) {
+Size = function (width, height) {
     this.width = width || 0;
     this.height = height || 0;
 };
@@ -103,7 +126,7 @@ cc.Size = function (width, height) {
  * var size3 = cc.size(size2);
  * var size4 = cc.size({width: 100, height: 100});
  */
-cc.size = function (w, h) {
+size = function (w, h) {
     // This can actually make use of "hidden classes" in JITs and thus decrease
     // memory usage and overall performance drastically
     //return cc.size(w, h);
@@ -124,7 +147,7 @@ cc.size = function (w, h) {
  * @param {cc.Size} size2
  * @return {Boolean}
  */
-cc.sizeEqualToSize = function (size1, size2) {
+sizeEqualToSize = function (size1, size2) {
     return (size1 && size2 && (size1.width === size2.width) && (size1.height === size2.height));
 };
 
@@ -144,7 +167,7 @@ cc.sizeEqualToSize = function (size1, size2) {
  *
  * @see cc.rect
  */
-cc.Rect = function (x, y, width, height) {
+Rect = function (x, y, width, height) {
     this.x = x||0;
     this.y = y||0;
     this.width = width||0;
@@ -165,7 +188,7 @@ cc.Rect = function (x, y, width, height) {
  * var rect3 = cc.rect(rect2);
  * var rect4 = cc.rect({x: 100, y: 100, width: 100, height: 100});
  */
-cc.rect = function (x, y, w, h) {
+rect = function (x, y, w, h) {
     if (x === undefined)
         return {x: 0, y: 0, width: 0, height: 0};
     if (y === undefined)
@@ -180,11 +203,11 @@ cc.rect = function (x, y, w, h) {
  * @param {cc.Rect} rect2
  * @return {Boolean}
  */
-cc.rectEqualToRect = function (rect1, rect2) {
+rectEqualToRect = function (rect1, rect2) {
     return rect1 && rect2 && (rect1.x === rect2.x) && (rect1.y === rect2.y) && (rect1.width === rect2.width) && (rect1.height === rect2.height);
 };
 
-cc._rectEqualToZero = function(rect){
+_rectEqualToZero = function(rect){
     return rect && (rect.x === 0) && (rect.y === 0) && (rect.width === 0) && (rect.height === 0);
 };
 
@@ -195,7 +218,7 @@ cc._rectEqualToZero = function(rect){
  * @param {cc.Rect} rect2
  * @return {Boolean}
  */
-cc.rectContainsRect = function (rect1, rect2) {
+rectContainsRect = function (rect1, rect2) {
     if (!rect1 || !rect2)
         return false;
     return !((rect1.x >= rect2.x) || (rect1.y >= rect2.y) ||
@@ -209,7 +232,7 @@ cc.rectContainsRect = function (rect1, rect2) {
  * @param {cc.Rect} rect
  * @return {Number} The rightmost x value
  */
-cc.rectGetMaxX = function (rect) {
+rectGetMaxX = function (rect) {
     return (rect.x + rect.width);
 };
 
@@ -219,7 +242,7 @@ cc.rectGetMaxX = function (rect) {
  * @param {cc.Rect} rect
  * @return {Number} The midpoint x value
  */
-cc.rectGetMidX = function (rect) {
+rectGetMidX = function (rect) {
     return (rect.x + rect.width / 2.0);
 };
 /**
@@ -228,7 +251,7 @@ cc.rectGetMidX = function (rect) {
  * @param {cc.Rect} rect
  * @return {Number} The leftmost x value
  */
-cc.rectGetMinX = function (rect) {
+rectGetMinX = function (rect) {
     return rect.x;
 };
 
@@ -238,7 +261,7 @@ cc.rectGetMinX = function (rect) {
  * @param {cc.Rect} rect
  * @return {Number} The topmost y value
  */
-cc.rectGetMaxY = function (rect) {
+rectGetMaxY = function (rect) {
     return(rect.y + rect.height);
 };
 
@@ -248,7 +271,7 @@ cc.rectGetMaxY = function (rect) {
  * @param {cc.Rect} rect
  * @return {Number} The midpoint y value
  */
-cc.rectGetMidY = function (rect) {
+rectGetMidY = function (rect) {
     return rect.y + rect.height / 2.0;
 };
 
@@ -258,7 +281,7 @@ cc.rectGetMidY = function (rect) {
  * @param {cc.Rect} rect
  * @return {Number} The bottommost y value
  */
-cc.rectGetMinY = function (rect) {
+rectGetMinY = function (rect) {
     return rect.y;
 };
 
@@ -269,9 +292,9 @@ cc.rectGetMinY = function (rect) {
  * @param {cc.Point} point
  * @return {Boolean}
  */
-cc.rectContainsPoint = function (rect, point) {
-    return (point.x >= cc.rectGetMinX(rect) && point.x <= cc.rectGetMaxX(rect) &&
-        point.y >= cc.rectGetMinY(rect) && point.y <= cc.rectGetMaxY(rect)) ;
+rectContainsPoint = function (rect, point) {
+    return (point.x >= rectGetMinX(rect) && point.x <= rectGetMaxX(rect) &&
+        point.y >= rectGetMinY(rect) && point.y <= rectGetMaxY(rect)) ;
 };
 
 /**
@@ -281,7 +304,7 @@ cc.rectContainsPoint = function (rect, point) {
  * @param {cc.Rect} rectB
  * @return {Boolean}
  */
-cc.rectIntersectsRect = function (ra, rb) {
+rectIntersectsRect = function (ra, rb) {
     var maxax = ra.x + ra.width,
         maxay = ra.y + ra.height,
         maxbx = rb.x + rb.width,
@@ -296,7 +319,7 @@ cc.rectIntersectsRect = function (ra, rb) {
  * @param {cc.Rect} rectB
  * @return {Boolean}
  */
-cc.rectOverlapsRect = function (rectA, rectB) {
+rectOverlapsRect = function (rectA, rectB) {
     return !((rectA.x + rectA.width < rectB.x) ||
         (rectB.x + rectB.width < rectA.x) ||
         (rectA.y + rectA.height < rectB.y) ||
@@ -310,8 +333,8 @@ cc.rectOverlapsRect = function (rectA, rectB) {
  * @param {cc.Rect} rectB
  * @return {cc.Rect}
  */
-cc.rectUnion = function (rectA, rectB) {
-    var rect = cc.rect(0, 0, 0, 0);
+rectUnion = function (rectA, rectB) {
+    var rect = rect$cc(0, 0, 0, 0);
     rect.x = Math.min(rectA.x, rectB.x);
     rect.y = Math.min(rectA.y, rectB.y);
     rect.width = Math.max(rectA.x + rectA.width, rectB.x + rectB.width) - rect.x;
@@ -326,13 +349,13 @@ cc.rectUnion = function (rectA, rectB) {
  * @param {cc.Rect} rectB
  * @return {cc.Rect}
  */
-cc.rectIntersection = function (rectA, rectB) {
-    var intersection = cc.rect(
-        Math.max(cc.rectGetMinX(rectA), cc.rectGetMinX(rectB)),
-        Math.max(cc.rectGetMinY(rectA), cc.rectGetMinY(rectB)),
+rectIntersection = function (rectA, rectB) {
+    var intersection = rect(
+        Math.max(rectGetMinX(rectA), rectGetMinX(rectB)),
+        Math.max(rectGetMinY(rectA), rectGetMinY(rectB)),
         0, 0);
 
-    intersection.width = Math.min(cc.rectGetMaxX(rectA), cc.rectGetMaxX(rectB)) - cc.rectGetMinX(intersection);
-    intersection.height = Math.min(cc.rectGetMaxY(rectA), cc.rectGetMaxY(rectB)) - cc.rectGetMinY(intersection);
+    intersection.width = Math.min(rectGetMaxX(rectA), rectGetMaxX(rectB)) - rectGetMinX(intersection);
+    intersection.height = Math.min(rectGetMaxY(rectA), rectGetMaxY(rectB)) - rectGetMinY(intersection);
     return intersection;
 };

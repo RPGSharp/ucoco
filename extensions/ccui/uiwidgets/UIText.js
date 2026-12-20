@@ -1,3 +1,9 @@
+import { size } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { LabelTTF } from '../../../cocos2d/core/labelttf/CCLabelTTF.js'
+import { log } from '../../../CCDebugger.js'
+import { ProtectedNode } from '../base-classes/CCProtectedNode.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -66,7 +72,7 @@ ccui.Text = ccui.Widget.extend(/** @lends ccui.Text# */{
      */
     ctor: function (textContent, fontName, fontSize) {
         this._type = ccui.Text.Type.SYSTEM;
-        this._textAreaSize = cc.size(0, 0);
+        this._textAreaSize = size(0, 0);
         ccui.Widget.prototype.ctor.call(this);
 
         if (fontSize !== undefined) {
@@ -79,7 +85,7 @@ ccui.Text = ccui.Widget.extend(/** @lends ccui.Text# */{
     },
 
     _initRenderer: function () {
-        this._labelRenderer = new cc.LabelTTF();
+        this._labelRenderer = new LabelTTF();
         this.addProtectedChild(this._labelRenderer, ccui.Text.RENDERER_ZORDER, -1);
     },
 
@@ -89,7 +95,7 @@ ccui.Text = ccui.Widget.extend(/** @lends ccui.Text# */{
      * @param {String} text
      */
     setText: function (text) {
-        cc.log("Please use the setString");
+        log("Please use the setString");
         this.setString(text);
     },
 
@@ -115,7 +121,7 @@ ccui.Text = ccui.Widget.extend(/** @lends ccui.Text# */{
      * @returns {String}
      */
     getStringValue: function () {
-        cc.log("Please use the getString");
+        log("Please use the getString");
         return this._labelRenderer.getString();
     },
 
@@ -186,7 +192,7 @@ ccui.Text = ccui.Widget.extend(/** @lends ccui.Text# */{
     },
 
     _setFont: function (font) {
-        var res = cc.LabelTTF._fontStyleRE.exec(font);
+        var res = LabelTTF._fontStyleRE.exec(font);
         if (res) {
             this._fontSize = parseInt(res[1]);
             this._fontName = res[2];
@@ -354,7 +360,7 @@ ccui.Text = ccui.Widget.extend(/** @lends ccui.Text# */{
             this._labelRenderer.setScale(1.0);
             this._normalScaleValueX = this._normalScaleValueY = 1;
         } else {
-            this._labelRenderer.setDimensions(cc.size(locContentSize.width, locContentSize.height));
+            this._labelRenderer.setDimensions(size(locContentSize.width, locContentSize.height));
             var textureSize = this._labelRenderer.getContentSize();
             if (textureSize.width <= 0.0 || textureSize.height <= 0.0) {
                 this._labelRenderer.setScale(1.0);
@@ -454,7 +460,7 @@ ccui.Text = ccui.Widget.extend(/** @lends ccui.Text# */{
     },
 
     setColor: function (color) {
-        cc.ProtectedNode.prototype.setColor.call(this, color);
+        ProtectedNode.prototype.setColor.call(this, color);
         this._labelRenderer.setColor(color);
     },
 
@@ -472,31 +478,31 @@ var _p = ccui.Text.prototype;
 // Extended properties
 /** @expose */
 _p.boundingWidth;
-cc.defineGetterSetter(_p, "boundingWidth", _p._getBoundingWidth, _p._setBoundingWidth);
+defineGetterSetter(_p, "boundingWidth", _p._getBoundingWidth, _p._setBoundingWidth);
 /** @expose */
 _p.boundingHeight;
-cc.defineGetterSetter(_p, "boundingHeight", _p._getBoundingHeight, _p._setBoundingHeight);
+defineGetterSetter(_p, "boundingHeight", _p._getBoundingHeight, _p._setBoundingHeight);
 /** @expose */
 _p.string;
-cc.defineGetterSetter(_p, "string", _p.getString, _p.setString);
+defineGetterSetter(_p, "string", _p.getString, _p.setString);
 /** @expose */
 _p.stringLength;
-cc.defineGetterSetter(_p, "stringLength", _p.getStringLength);
+defineGetterSetter(_p, "stringLength", _p.getStringLength);
 /** @expose */
 _p.font;
-cc.defineGetterSetter(_p, "font", _p._getFont, _p._setFont);
+defineGetterSetter(_p, "font", _p._getFont, _p._setFont);
 /** @expose */
 _p.fontSize;
-cc.defineGetterSetter(_p, "fontSize", _p.getFontSize, _p.setFontSize);
+defineGetterSetter(_p, "fontSize", _p.getFontSize, _p.setFontSize);
 /** @expose */
 _p.fontName;
-cc.defineGetterSetter(_p, "fontName", _p.getFontName, _p.setFontName);
+defineGetterSetter(_p, "fontName", _p.getFontName, _p.setFontName);
 /** @expose */
 _p.textAlign;
-cc.defineGetterSetter(_p, "textAlign", _p.getTextHorizontalAlignment, _p.setTextHorizontalAlignment);
+defineGetterSetter(_p, "textAlign", _p.getTextHorizontalAlignment, _p.setTextHorizontalAlignment);
 /** @expose */
 _p.verticalAlign;
-cc.defineGetterSetter(_p, "verticalAlign", _p.getTextVerticalAlignment, _p.setTextVerticalAlignment);
+defineGetterSetter(_p, "verticalAlign", _p.getTextVerticalAlignment, _p.setTextVerticalAlignment);
 
 _p = null;
 

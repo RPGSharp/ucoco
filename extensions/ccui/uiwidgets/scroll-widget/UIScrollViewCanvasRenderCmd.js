@@ -1,3 +1,7 @@
+import { renderer } from '../../../../CCBoot.js'
+import { view } from '../../../../CCBoot.js'
+import { _renderContext } from '../../../../CCBoot.js'
+import { ccui } from '../../system/CocosGUI.js'
 (function () {
     if (!ccui.ProtectedNode.CanvasRenderCmd)
         return;
@@ -12,10 +16,10 @@
 
     proto.rendering = function (ctx) {
         var currentID = this._node.__instanceId;
-        var i, locCmds = cc.renderer._cacheToCanvasCmds[currentID], len,
-            scaleX = cc.view.getScaleX(),
-            scaleY = cc.view.getScaleY();
-        var context = ctx || cc._renderContext;
+        var i, locCmds = renderer._cacheToCanvasCmds[currentID], len,
+            scaleX = view.getScaleX(),
+            scaleY = view.getScaleY();
+        var context = ctx || _renderContext;
         context.computeRealOffsetY();
 
         this._node.updateChildren();

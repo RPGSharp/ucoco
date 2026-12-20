@@ -1,3 +1,14 @@
+export let TextFieldDelegate
+export let TextFieldTTF
+import { Class } from '../core/platform/CCClass.js'
+import { LabelTTF } from '../core/labelttf/CCLabelTTF.js'
+import { color } from '../core/platform/CCTypes.js'
+import { imeDispatcher } from './CCIMEDispatcher.js'
+import { isUndefined } from '../../CCBoot.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
+import { _renderContext } from '../../CCBoot.js'
+import { defineGetterSetter } from '../core/platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -29,7 +40,7 @@
  * @class
  * @extends cc.Class
  */
-cc.TextFieldDelegate = cc.Class.extend(/** @lends cc.TextFieldDelegate# */{
+TextFieldDelegate = Class.extend(/** @lends cc.TextFieldDelegate# */{
     /**
      * If the sender doesn't want to attach with IME, return true;
      * @param {cc.TextFieldTTF} sender
@@ -103,7 +114,7 @@ cc.TextFieldDelegate = cc.Class.extend(/** @lends cc.TextFieldDelegate# */{
  * // When three parameters
  * var textField = new cc.TextFieldTTF("<click here for input>", "Arial", 32);
  */
-cc.TextFieldTTF = cc.LabelTTF.extend(/** @lends cc.TextFieldTTF# */{
+TextFieldTTF = LabelTTF.extend(/** @lends cc.TextFieldTTF# */{
     delegate: null,
     colorSpaceHolder: null,
 
@@ -124,9 +135,9 @@ cc.TextFieldTTF = cc.LabelTTF.extend(/** @lends cc.TextFieldTTF# */{
      * @param {Number} fontSize
      */
     ctor: function (placeholder, dimensions, alignment, fontName, fontSize) {
-        this.colorSpaceHolder = cc.color(127, 127, 127);
-        this._colorText = cc.color(255, 255, 255, 255);
-        cc.LabelTTF.prototype.ctor.call(this);
+        this.colorSpaceHolder = color(127, 127, 127);
+        this._colorText = color(255, 255, 255, 255);
+        LabelTTF.prototype.ctor.call(this);
 
         if (fontSize !== undefined) {
             this.initWithPlaceHolder("", dimensions, alignment, fontName, fontSize);
@@ -140,13 +151,13 @@ cc.TextFieldTTF = cc.LabelTTF.extend(/** @lends cc.TextFieldTTF# */{
     },
 
     onEnter: function () {
-        cc.LabelTTF.prototype.onEnter.call(this);
-        cc.imeDispatcher.addDelegate(this);
+        LabelTTF.prototype.onEnter.call(this);
+        imeDispatcher.addDelegate(this);
     },
 
     onExit: function () {
-        cc.LabelTTF.prototype.onExit.call(this);
-        cc.imeDispatcher.removeDelegate(this);
+        LabelTTF.prototype.onExit.call(this);
+        imeDispatcher.removeDelegate(this);
     },
 
     /**
@@ -178,7 +189,7 @@ cc.TextFieldTTF = cc.LabelTTF.extend(/** @lends cc.TextFieldTTF# */{
      * @return {cc.Color}
      */
     getColorSpaceHolder: function () {
-        return cc.color(this.colorSpaceHolder);
+        return color(this.colorSpaceHolder);
     },
 
     /**
@@ -189,7 +200,7 @@ cc.TextFieldTTF = cc.LabelTTF.extend(/** @lends cc.TextFieldTTF# */{
         this.colorSpaceHolder.r = value.r;
         this.colorSpaceHolder.g = value.g;
         this.colorSpaceHolder.b = value.b;
-        this.colorSpaceHolder.a = cc.isUndefined(value.a) ? 255 : value.a;
+        this.colorSpaceHolder.a = isUndefined(value.a) ? 255 : value.a;
         if (!this._inputText.length)
             this.setColor(this.colorSpaceHolder);
     },
@@ -202,7 +213,7 @@ cc.TextFieldTTF = cc.LabelTTF.extend(/** @lends cc.TextFieldTTF# */{
         this._colorText.r = textColor.r;
         this._colorText.g = textColor.g;
         this._colorText.b = textColor.b;
-        this._colorText.a = cc.isUndefined(textColor.a) ? 255 : textColor.a;
+        this._colorText.a = isUndefined(textColor.a) ? 255 : textColor.a;
         if (this._inputText.length)
             this.setColor(this._colorText);
     },
@@ -251,13 +262,13 @@ cc.TextFieldTTF = cc.LabelTTF.extend(/** @lends cc.TextFieldTTF# */{
 
         // if there is no input text, display placeholder instead
         if (!this._inputText.length) {
-            cc.LabelTTF.prototype.setString.call(this, this._placeHolder);
+            LabelTTF.prototype.setString.call(this, this._placeHolder);
             this.setColor(this.colorSpaceHolder);
         } else {
-            cc.LabelTTF.prototype.setString.call(this, this._inputText);
+            LabelTTF.prototype.setString.call(this, this._inputText);
             this.setColor(this._colorText);
         }
-        if (cc._renderType === cc.game.RENDER_TYPE_CANVAS)
+        if (_renderType === game.RENDER_TYPE_CANVAS)
             this._renderCmd._updateTexture();
         this._charCount = this._inputText.length;
     },
@@ -278,7 +289,7 @@ cc.TextFieldTTF = cc.LabelTTF.extend(/** @lends cc.TextFieldTTF# */{
     setPlaceHolder: function (text) {
         this._placeHolder = text || "";
         if (!this._inputText.length) {
-            cc.LabelTTF.prototype.setString.call(this, this._placeHolder);
+            LabelTTF.prototype.setString.call(this, this._placeHolder);
             this.setColor(this.colorSpaceHolder);
         }
     },
@@ -298,11 +309,11 @@ cc.TextFieldTTF = cc.LabelTTF.extend(/** @lends cc.TextFieldTTF# */{
      */
     draw: function (ctx) {
         //console.log("size",this._contentSize);
-        var context = ctx || cc._renderContext;
+        var context = ctx || _renderContext;
         if (this.delegate && this.delegate.onDraw(this))
             return;
 
-        cc.LabelTTF.prototype.draw.call(this, context);
+        LabelTTF.prototype.draw.call(this, context);
     },
 
     //////////////////////////////////////////////////////////////////////////
@@ -313,7 +324,7 @@ cc.TextFieldTTF = cc.LabelTTF.extend(/** @lends cc.TextFieldTTF# */{
      * @return {Boolean}
      */
     attachWithIME: function () {
-        return cc.imeDispatcher.attachDelegateWithIME(this);
+        return imeDispatcher.attachDelegateWithIME(this);
     },
 
     /**
@@ -321,7 +332,7 @@ cc.TextFieldTTF = cc.LabelTTF.extend(/** @lends cc.TextFieldTTF# */{
      * @return {Boolean}
      */
     detachWithIME: function () {
-        return cc.imeDispatcher.detachDelegateWithIME(this);
+        return imeDispatcher.detachDelegateWithIME(this);
     },
 
     /**
@@ -372,7 +383,7 @@ cc.TextFieldTTF = cc.LabelTTF.extend(/** @lends cc.TextFieldTTF# */{
         if (strLen <= deleteLen) {
             this._inputText = "";
             this._charCount = 0;
-            cc.LabelTTF.prototype.setString.call(this, this._placeHolder);
+            LabelTTF.prototype.setString.call(this, this._placeHolder);
             this.setColor(this.colorSpaceHolder);
             return;
         }
@@ -385,7 +396,7 @@ cc.TextFieldTTF = cc.LabelTTF.extend(/** @lends cc.TextFieldTTF# */{
      *  Remove delegate
      */
     removeDelegate: function () {
-        cc.imeDispatcher.removeDelegate(this);
+        imeDispatcher.removeDelegate(this);
     },
 
     _tipMessage: "please enter your word:",
@@ -465,15 +476,15 @@ cc.TextFieldTTF = cc.LabelTTF.extend(/** @lends cc.TextFieldTTF# */{
     }
 });
 
-var _p = cc.TextFieldTTF.prototype;
+var _p = TextFieldTTF.prototype;
 
 // Extended properties
 /** @expose */
 _p.charCount;
-cc.defineGetterSetter(_p, "charCount", _p.getCharCount);
+defineGetterSetter(_p, "charCount", _p.getCharCount);
 /** @expose */
 _p.placeHolder;
-cc.defineGetterSetter(_p, "placeHolder", _p.getPlaceHolder, _p.setPlaceHolder);
+defineGetterSetter(_p, "placeHolder", _p.getPlaceHolder, _p.setPlaceHolder);
 
 /**
  * Please use new TextFieldTTF instead. <br />
@@ -486,7 +497,7 @@ cc.defineGetterSetter(_p, "placeHolder", _p.getPlaceHolder, _p.setPlaceHolder);
  * @param {Number} fontSize
  * @return {cc.TextFieldTTF|Null}
  */
-cc.TextFieldTTF.create = function (placeholder, dimensions, alignment, fontName, fontSize) {
-    return new cc.TextFieldTTF(placeholder, dimensions, alignment, fontName, fontSize);
+TextFieldTTF.create = function (placeholder, dimensions, alignment, fontName, fontSize) {
+    return new TextFieldTTF(placeholder, dimensions, alignment, fontName, fontSize);
 };
 

@@ -1,3 +1,5 @@
+export let EventHelper
+import { setGamePreparer } from '../../../src/runtime-state.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2015 Chukong Technologies Inc.
@@ -24,17 +26,17 @@
  ****************************************************************************/
 
 // The event helper
-cc.EventHelper = function () {
+EventHelper = function () {
 };
 
-cc.EventHelper.prototype = {
-    constructor: cc.EventHelper,
+EventHelper.prototype = {
+    constructor: EventHelper,
 
     apply: function (object) {
-        object.addEventListener = cc.EventHelper.prototype.addEventListener;
-        object.hasEventListener = cc.EventHelper.prototype.hasEventListener;
-        object.removeEventListener = cc.EventHelper.prototype.removeEventListener;
-        object.dispatchEvent = cc.EventHelper.prototype.dispatchEvent;
+        object.addEventListener = EventHelper.prototype.addEventListener;
+        object.hasEventListener = EventHelper.prototype.hasEventListener;
+        object.removeEventListener = EventHelper.prototype.removeEventListener;
+        object.dispatchEvent = EventHelper.prototype.dispatchEvent;
     },
 
     addEventListener: function (type, listener, target) {
@@ -135,4 +137,6 @@ cc.EventHelper.prototype = {
     }
 };
 
-cc.EventHelper.prototype.apply(cc.game);
+setGamePreparer(function (game) {
+    EventHelper.prototype.apply(game);
+});

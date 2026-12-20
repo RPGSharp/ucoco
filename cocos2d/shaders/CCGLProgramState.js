@@ -1,3 +1,7 @@
+export let UniformValue
+export let GLProgramState
+import { glBindTexture2DN } from './CCGLStateCache.js'
+import { log } from '../../CCDebugger.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -38,7 +42,7 @@ var types =
 
 
 
-cc.UniformValue = function (uniform, glprogram) {
+UniformValue = function (uniform, glprogram) {
     this._uniform = uniform;
     this._glprogram = glprogram;
 
@@ -46,7 +50,7 @@ cc.UniformValue = function (uniform, glprogram) {
     this._type = -1;
 };
 
-cc.UniformValue.prototype = {
+UniformValue.prototype = {
     setFloat: function setFloat(value) {
         this._value = value;
         this._type = types.GL_FLOAT;
@@ -128,7 +132,7 @@ cc.UniformValue.prototype = {
             break;
         case types.GL_TEXTURE:
             this._glprogram.setUniformLocationWith1i(this._uniform._location, this._value);
-            cc.glBindTexture2DN(this._value, this._textureId);
+            glBindTexture2DN(this._value, this._textureId);
             break;
         default:
             ;
@@ -136,7 +140,7 @@ cc.UniformValue.prototype = {
     },
 };
 
-cc.GLProgramState = function (glprogram) {
+GLProgramState = function (glprogram) {
     this._glprogram = glprogram;
     this._uniforms = {};
     this._boundTextureUnits = {};
@@ -150,13 +154,13 @@ cc.GLProgramState = function (glprogram) {
         if (uniform.name.indexOf("CC_") !== 0) {
             uniform._location = glprogram._glContext.getUniformLocation(glprogram._programObj, uniform.name);
             uniform._location._name = uniform.name;
-            var uniformValue = new cc.UniformValue(uniform, glprogram);
+            var uniformValue = new UniformValue(uniform, glprogram);
             this._uniforms[uniform.name] = uniformValue;
         }
     }
 };
 
-cc.GLProgramState.prototype = {
+GLProgramState.prototype = {
     apply: function apply(modelView) {
         this._glprogram.use();
         if (modelView) {
@@ -189,7 +193,7 @@ cc.GLProgramState.prototype = {
         if (v) {
             v.setInt(value);
         } else {
-            cc.log("cocos2d: warning: Uniform not found: " + uniform);
+            log("cocos2d: warning: Uniform not found: " + uniform);
         }
     },
 
@@ -198,7 +202,7 @@ cc.GLProgramState.prototype = {
         if (v) {
             v.setFloat(value);
         } else {
-            cc.log("cocos2d: warning: Uniform not found: " + uniform);
+            log("cocos2d: warning: Uniform not found: " + uniform);
         }
     },
 
@@ -207,7 +211,7 @@ cc.GLProgramState.prototype = {
         if (v) {
             v.setVec2(v1, v2);
         } else {
-            cc.log("cocos2d: warning: Uniform not found: " + uniform);
+            log("cocos2d: warning: Uniform not found: " + uniform);
         }
     },
 
@@ -216,7 +220,7 @@ cc.GLProgramState.prototype = {
         if (v) {
             v.setVec2v(value);
         } else {
-            cc.log("cocos2d: warning: Uniform not found: " + uniform);
+            log("cocos2d: warning: Uniform not found: " + uniform);
         }
     },
 
@@ -225,7 +229,7 @@ cc.GLProgramState.prototype = {
         if (v) {
             v.setVec3(v1, v2, v3);
         } else {
-            cc.log("cocos2d: warning: Uniform not found: " + uniform);
+            log("cocos2d: warning: Uniform not found: " + uniform);
         }
     },
 
@@ -234,7 +238,7 @@ cc.GLProgramState.prototype = {
         if (v) {
             v.setVec3v(value);
         } else {
-            cc.log("cocos2d: warning: Uniform not found: " + uniform);
+            log("cocos2d: warning: Uniform not found: " + uniform);
         }
     },
 
@@ -243,7 +247,7 @@ cc.GLProgramState.prototype = {
         if (v) {
             v.setVec4(v1, v2, v3, v4);
         } else {
-            cc.log("cocos2d: warning: Uniform not found: " + uniform);
+            log("cocos2d: warning: Uniform not found: " + uniform);
         }
     },
 
@@ -252,7 +256,7 @@ cc.GLProgramState.prototype = {
         if (v) {
             v.setVec4v(value);
         } else {
-            cc.log("cocos2d: warning: Uniform not found: " + uniform);
+            log("cocos2d: warning: Uniform not found: " + uniform);
         }
     },
 
@@ -262,7 +266,7 @@ cc.GLProgramState.prototype = {
         if (v) {
             v.setMat4(value);
         } else {
-            cc.log("cocos2d: warning: Uniform not found: " + uniform);
+            log("cocos2d: warning: Uniform not found: " + uniform);
         }
 
     },
@@ -272,7 +276,7 @@ cc.GLProgramState.prototype = {
         if (v) {
             v.setCallback(callback);
         } else {
-            cc.log("cocos2d: warning: Uniform not found: " + uniform);
+            log("cocos2d: warning: Uniform not found: " + uniform);
         }
 
     },
@@ -291,12 +295,12 @@ cc.GLProgramState.prototype = {
     }
 };
 
-cc.GLProgramState._cache = {};
-cc.GLProgramState.getOrCreateWithGLProgram = function (glprogram) {
-    var programState = cc.GLProgramState._cache[glprogram.__instanceId];
+GLProgramState._cache = {};
+GLProgramState.getOrCreateWithGLProgram = function (glprogram) {
+    var programState = GLProgramState._cache[glprogram.__instanceId];
     if (!programState) {
-        programState = new cc.GLProgramState(glprogram);
-        cc.GLProgramState._cache[glprogram.__instanceId] = programState;
+        programState = new GLProgramState(glprogram);
+        GLProgramState._cache[glprogram.__instanceId] = programState;
     }
 
     return programState;

@@ -1,3 +1,5 @@
+import { log } from '../../../CCDebugger.js'
+import { ccs } from '../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -198,7 +200,7 @@ ccs.TriggerObj = ccs.Class.extend(/** @lends ccs.TriggerObj# */{
             var classname = subDict["classname"];
             var con = ccs.objectFactory.createObject(classname);
             if (!con) {
-                cc.log("class named classname(" + classname + ") can not implement!");
+                log("class named classname(" + classname + ") can not implement!");
                 continue;
             }
 
@@ -213,7 +215,7 @@ ccs.TriggerObj = ccs.Class.extend(/** @lends ccs.TriggerObj# */{
             var classname = subDict["classname"];
             var act = ccs.objectFactory.createObject(classname);
             if (!act) {
-                cc.log("class named classname(" + classname + ") can not implement!");
+                log("class named classname(" + classname + ") can not implement!");
                 continue;
             }
 

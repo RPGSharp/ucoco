@@ -1,3 +1,10 @@
+import { rectUnion } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { _rectApplyAffineTransformIn } from '../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { assert } from '../../../src/runtime-state.js'
+import { log } from '../../../CCDebugger.js'
+import { affineTransformEqualToTransform } from '../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { gaf } from '../GAFMacros.js'
 
 gaf.TimeLine = gaf.Object.extend
 ({
@@ -59,15 +66,15 @@ gaf.TimeLine = gaf.Object.extend
                 }
                 else
                 {
-                    result = cc.rectUnion(result, bb);
+                    result = rectUnion(result, bb);
                 }
             }
         });
-        return cc._rectApplyAffineTransformIn(result, this._container.getNodeToParentTransform());
+        return _rectApplyAffineTransformIn(result, this._container.getNodeToParentTransform());
     },
     setFps: function (fps)
     {
-        cc.assert(fps !== 0, 'Error! Fps is set to zero.');
+        assert(fps !== 0, 'Error! Fps is set to zero.');
         this._fps = fps;
         this._frameTime = 1/fps;
     },
@@ -103,7 +110,7 @@ gaf.TimeLine = gaf.Object.extend
             {
                 throw e;
             }
-            cc.log("Sequence incorrect: `" + name + "` At: `" + BreakException.lastElement + "`");
+            log("Sequence incorrect: `" + name + "` At: `" + BreakException.lastElement + "`");
             return null;
         }
         return result;
@@ -303,13 +310,13 @@ gaf.TimeLine = gaf.Object.extend
     {
         this._super(scale);
         this._objects = [];
-        cc.assert(gafTimeLineProto,  "Error! Missing mandatory parameter.");
+        assert(gafTimeLineProto,  "Error! Missing mandatory parameter.");
         this._gafproto = gafTimeLineProto;
     },
 
     setExternalTransform: function(affineTransform)
     {
-        if(!cc.affineTransformEqualToTransform(this._container._additionalTransform, affineTransform))
+        if(!affineTransformEqualToTransform(this._container._additionalTransform, affineTransform))
         {
            this._container.setAdditionalTransform(affineTransform);
         }
@@ -321,7 +328,7 @@ gaf.TimeLine = gaf.Object.extend
         this._currentSequenceEnd = this._gafproto.getTotalFrames();
         this._totalFrameCount = this._currentSequenceEnd;
         this.setFps(this._gafproto.getFps());
-        this._container = new cc.Node();
+        this._container = new Node();
         this.addChild(this._container);
 
         var self = this;
@@ -331,7 +338,7 @@ gaf.TimeLine = gaf.Object.extend
         this._gafproto.getObjects().forEach(function(object)
         {
             var objectProto = asset._getProtos()[object];
-            cc.assert(objectProto, "Error. GAF proto for type: " + object.type + " and reference id: " + object + " not found.");
+            assert(objectProto, "Error. GAF proto for type: " + object.type + " and reference id: " + object + " not found.");
             self._objects[object] = objectProto._gafConstruct();
         });
     },
@@ -474,7 +481,7 @@ gaf.TimeLine = gaf.Object.extend
             if(state.hasMask)
             {
                 parent = objects[state.maskObjectIdRef]._getNode();
-                cc.assert(parent, "Error! Mask not found.");
+                assert(parent, "Error! Mask not found.");
             }
             object._lastVisibleInFrame = 1 + frameIndex;
             gaf.TimeLine.rearrangeSubobject(parent, object, state.depth);

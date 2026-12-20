@@ -6454,5 +6454,5 @@ var spine;
 	spine.SwirlEffect = SwirlEffect;
 })(spine || (spine = {}));
 
-var sp = sp || {};
+export const sp = {}
 sp.spine = spine;

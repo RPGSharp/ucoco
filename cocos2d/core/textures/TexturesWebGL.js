@@ -1,3 +1,28 @@
+import { setClass } from '../../../src/runtime-state.js'
+import { getClass } from '../../../src/runtime-state.js'
+export let Texture2D
+import { _tmp } from '../platform/CCCommon.js'
+import { Class } from '../platform/CCClass.js'
+import { size } from '../cocoa/CCGeometry.js'
+import { _renderContext } from '../../../CCBoot.js'
+import { loader } from '../../../CCBoot.js'
+import { contentScaleFactor } from '../platform/CCMacro.js'
+import { glBindTexture2D } from '../../shaders/CCGLStateCache.js'
+import { assert } from '../../../src/runtime-state.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { shaderCache } from '../../shaders/CCShaderCache.js'
+import { SHADER_POSITION_TEXTURE } from '../platform/CCMacro.js'
+import { VERTEX_ATTRIB_POSITION } from '../platform/CCMacro.js'
+import { VERTEX_ATTRIB_TEX_COORDS } from '../platform/CCMacro.js'
+import { log } from '../../../CCDebugger.js'
+import { configuration } from '../CCConfiguration.js'
+import { game } from '../../../CCBoot.js'
+import { NextPOT } from '../../render-texture/CCRenderTexture.js'
+import { VERTEX_ATTRIB_COLOR } from '../platform/CCMacro.js'
+import { TEXTURE_ATLAS_USE_TRIANGLE_STRIP } from '../platform/CCConfig.js'
+import { g_NumberOfDraws, incGNumberOfDraws } from '../CCDirector.js'
+import { textureCache } from './CCTextureCache.js'
+import { path } from '../../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -24,7 +49,7 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc._tmp.WebGLTexture2D = function () {
+_tmp.WebGLTexture2D = function () {
 
     /**
      * <p>
@@ -48,7 +73,7 @@ cc._tmp.WebGLTexture2D = function () {
      * @property {Number}           maxT            - Texture max T
      */
         //Original : Texture2DWebGL
-    cc.Texture2D = cc.Class.extend(/** @lends cc.Texture2D# */{
+    Texture2D = Class.extend(/** @lends cc.Texture2D# */{
         // By default PVR images are treated as if they don't have the alpha channel premultiplied
         _pVRHaveAlphaPremultiplied: true,
         _pixelFormat: null,
@@ -73,8 +98,8 @@ cc._tmp.WebGLTexture2D = function () {
          * constructor of cc.Texture2D
          */
         ctor: function () {
-            this._contentSize = cc.size(0, 0);
-            this._pixelFormat = cc.Texture2D.defaultPixelFormat;
+            this._contentSize = size(0, 0);
+            this._pixelFormat = Texture2D.defaultPixelFormat;
         },
 
         /**
@@ -82,9 +107,9 @@ cc._tmp.WebGLTexture2D = function () {
          */
         releaseTexture: function () {
             if (this._webTextureObj)
-                cc._renderContext.deleteTexture(this._webTextureObj);
+                _renderContext.deleteTexture(this._webTextureObj);
             this._htmlElementObj = null;
-            cc.loader.release(this.url);
+            loader.release(this.url);
         },
 
         /**
@@ -124,14 +149,14 @@ cc._tmp.WebGLTexture2D = function () {
          * @return {cc.Size}
          */
         getContentSize: function () {
-            return cc.size(this._contentSize.width / cc.contentScaleFactor(), this._contentSize.height / cc.contentScaleFactor());
+            return size(this._contentSize.width / contentScaleFactor(), this._contentSize.height / contentScaleFactor());
         },
 
         _getWidth: function () {
-            return this._contentSize.width / cc.contentScaleFactor();
+            return this._contentSize.width / contentScaleFactor();
         },
         _getHeight: function () {
-            return this._contentSize.height / cc.contentScaleFactor();
+            return this._contentSize.height / contentScaleFactor();
         },
 
         /**
@@ -239,11 +264,11 @@ cc._tmp.WebGLTexture2D = function () {
          * @return {Boolean}
          */
         initWithData: function (data, pixelFormat, pixelsWide, pixelsHigh, contentSize) {
-            var self = this, tex2d = cc.Texture2D;
-            var gl = cc._renderContext;
+            var self = this, tex2d = Texture2D;
+            var gl = _renderContext;
             var format = gl.RGBA, type = gl.UNSIGNED_BYTE;
 
-            var bitsPerPixel = cc.Texture2D._B[pixelFormat];
+            var bitsPerPixel = Texture2D._B[pixelFormat];
 
             var bytesPerRow = pixelsWide * bitsPerPixel / 8;
             if (bytesPerRow % 8 === 0) {
@@ -257,7 +282,7 @@ cc._tmp.WebGLTexture2D = function () {
             }
 
             self._webTextureObj = gl.createTexture();
-            cc.glBindTexture2D(self);
+            glBindTexture2D(self);
 
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -291,7 +316,7 @@ cc._tmp.WebGLTexture2D = function () {
                     format = gl.LUMINANCE;
                     break;
                 default:
-                    cc.assert(0, cc._LogInfos.Texture2D_initWithData);
+                    assert(0, _LogInfos.Texture2D_initWithData);
             }
             gl.texImage2D(gl.TEXTURE_2D, 0, format, pixelsWide, pixelsHigh, 0, format, type, data);
 
@@ -306,7 +331,7 @@ cc._tmp.WebGLTexture2D = function () {
 
             self._hasPremultipliedAlpha = false;
             self._hasMipmaps = false;
-            self.shaderProgram = cc.shaderCache.programForKey(cc.SHADER_POSITION_TEXTURE);
+            self.shaderProgram = shaderCache.programForKey(SHADER_POSITION_TEXTURE);
 
             self._textureLoaded = true;
 
@@ -329,7 +354,7 @@ cc._tmp.WebGLTexture2D = function () {
                     self.maxS, self.maxT,
                     0.0, 0.0,
                     self.maxS, 0.0],
-                gl = cc._renderContext;
+                gl = _renderContext;
 
             var width = self._pixelsWide * self.maxS,
                 height = self._pixelsHigh * self.maxT;
@@ -343,12 +368,12 @@ cc._tmp.WebGLTexture2D = function () {
             self._glProgramState.apply();
             self._glProgramState._glprogram.setUniformsForBuiltins();
 
-            cc.glBindTexture2D(self);
+            glBindTexture2D(self);
 
-            gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
-            gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_TEX_COORDS);
-            gl.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 2, gl.FLOAT, false, 0, vertices);
-            gl.vertexAttribPointer(cc.VERTEX_ATTRIB_TEX_COORDS, 2, gl.FLOAT, false, 0, coordinates);
+            gl.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
+            gl.enableVertexAttribArray(VERTEX_ATTRIB_TEX_COORDS);
+            gl.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 2, gl.FLOAT, false, 0, vertices);
+            gl.vertexAttribPointer(VERTEX_ATTRIB_TEX_COORDS, 2, gl.FLOAT, false, 0, coordinates);
 
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         },
@@ -373,13 +398,13 @@ cc._tmp.WebGLTexture2D = function () {
             self._glProgramState.apply();
             self._glProgramState._glprogram.setUniformsForBuiltins();
 
-            cc.glBindTexture2D(self);
+            glBindTexture2D(self);
 
-            var gl = cc._renderContext;
-            gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
-            gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_TEX_COORDS);
-            gl.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 2, gl.FLOAT, false, 0, vertices);
-            gl.vertexAttribPointer(cc.VERTEX_ATTRIB_TEX_COORDS, 2, gl.FLOAT, false, 0, coordinates);
+            var gl = _renderContext;
+            gl.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
+            gl.enableVertexAttribArray(VERTEX_ATTRIB_TEX_COORDS);
+            gl.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 2, gl.FLOAT, false, 0, vertices);
+            gl.vertexAttribPointer(VERTEX_ATTRIB_TEX_COORDS, 2, gl.FLOAT, false, 0, coordinates);
 
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         },
@@ -396,16 +421,16 @@ cc._tmp.WebGLTexture2D = function () {
          */
         initWithImage: function (uiImage) {
             if (uiImage == null) {
-                cc.log(cc._LogInfos.Texture2D_initWithImage);
+                log(_LogInfos.Texture2D_initWithImage);
                 return false;
             }
 
             var imageWidth = uiImage.getWidth();
             var imageHeight = uiImage.getHeight();
 
-            var maxTextureSize = cc.configuration.getMaxTextureSize();
+            var maxTextureSize = configuration.getMaxTextureSize();
             if (imageWidth > maxTextureSize || imageHeight > maxTextureSize) {
-                cc.log(cc._LogInfos.Texture2D_initWithImage_2, imageWidth, imageHeight, maxTextureSize, maxTextureSize);
+                log(_LogInfos.Texture2D_initWithImage_2, imageWidth, imageHeight, maxTextureSize, maxTextureSize);
                 return false;
             }
             this._textureLoaded = true;
@@ -421,7 +446,7 @@ cc._tmp.WebGLTexture2D = function () {
         initWithElement: function (element) {
             if (!element)
                 return;
-            this._webTextureObj = cc._renderContext.createTexture();
+            this._webTextureObj = _renderContext.createTexture();
             this._htmlElementObj = element;
             this._textureLoaded = true;
             // Textures should be loaded with premultiplied alpha in order to avoid gray bleeding
@@ -456,7 +481,7 @@ cc._tmp.WebGLTexture2D = function () {
                     ? premultiplied
                     : self._hasPremultipliedAlpha;
             // Not sure about this ! Some texture need to be updated even after loaded
-            if (!cc.game._rendererInitialized)
+            if (!game._rendererInitialized)
                 return;
             if (!self._htmlElementObj)
                 return;
@@ -464,9 +489,9 @@ cc._tmp.WebGLTexture2D = function () {
                 return;
 
             //upload image to buffer
-            var gl = cc._renderContext;
+            var gl = _renderContext;
 
-            cc.glBindTexture2D(self);
+            glBindTexture2D(self);
 
             gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
             if (premultiplied)
@@ -480,8 +505,8 @@ cc._tmp.WebGLTexture2D = function () {
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
-            self.shaderProgram = cc.shaderCache.programForKey(cc.SHADER_POSITION_TEXTURE);
-            cc.glBindTexture2D(null);
+            self.shaderProgram = shaderCache.programForKey(SHADER_POSITION_TEXTURE);
+            glBindTexture2D(null);
             if (premultiplied)
                 gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 0);
 
@@ -490,7 +515,7 @@ cc._tmp.WebGLTexture2D = function () {
 
             self._pixelsWide = self._contentSize.width = pixelsWide;
             self._pixelsHigh = self._contentSize.height = pixelsHigh;
-            self._pixelFormat = cc.Texture2D.PIXEL_FORMAT_RGBA8888;
+            self._pixelFormat = Texture2D.PIXEL_FORMAT_RGBA8888;
             self.maxS = 1;
             self.maxT = 1;
 
@@ -519,7 +544,7 @@ cc._tmp.WebGLTexture2D = function () {
          * @return {Boolean}
          */
         initWithString: function (text, fontName, fontSize, dimensions, hAlignment, vAlignment) {
-            cc.log(cc._LogInfos.Texture2D_initWithString);
+            log(_LogInfos.Texture2D_initWithString);
             return null;
         },
 
@@ -530,7 +555,7 @@ cc._tmp.WebGLTexture2D = function () {
          * @return {Boolean}
          */
         initWithETCFile: function (file) {
-            cc.log(cc._LogInfos.Texture2D_initWithETCFile_2);
+            log(_LogInfos.Texture2D_initWithETCFile_2);
             return false;
         },
 
@@ -540,7 +565,7 @@ cc._tmp.WebGLTexture2D = function () {
          * @return {Boolean}
          */
         initWithPVRFile: function (file) {
-            cc.log(cc._LogInfos.Texture2D_initWithPVRFile_2);
+            log(_LogInfos.Texture2D_initWithPVRFile_2);
             return false;
         },
 
@@ -560,7 +585,7 @@ cc._tmp.WebGLTexture2D = function () {
          * @return {Boolean}
          */
         initWithPVRTCData: function (data, level, bpp, hasAlpha, length, pixelFormat) {
-            cc.log(cc._LogInfos.Texture2D_initWithPVRTCData_2);
+            log(_LogInfos.Texture2D_initWithPVRTCData_2);
             return false;
         },
 
@@ -574,16 +599,16 @@ cc._tmp.WebGLTexture2D = function () {
          */
         setTexParameters: function (texParams, magFilter, wrapS, wrapT) {
             var _t = this;
-            var gl = cc._renderContext;
+            var gl = _renderContext;
 
             if (magFilter !== undefined)
                 texParams = {minFilter: texParams, magFilter: magFilter, wrapS: wrapS, wrapT: wrapT};
 
-            cc.assert((_t._pixelsWide === cc.NextPOT(_t._pixelsWide) && _t._pixelsHigh === cc.NextPOT(_t._pixelsHigh)) ||
+            assert((_t._pixelsWide === NextPOT(_t._pixelsWide) && _t._pixelsHigh === NextPOT(_t._pixelsHigh)) ||
                 (texParams.wrapS === gl.CLAMP_TO_EDGE && texParams.wrapT === gl.CLAMP_TO_EDGE),
                 "WebGLRenderingContext.CLAMP_TO_EDGE should be used in NPOT textures");
 
-            cc.glBindTexture2D(_t);
+            glBindTexture2D(_t);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, texParams.minFilter);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, texParams.magFilter);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, texParams.wrapS);
@@ -596,9 +621,9 @@ cc._tmp.WebGLTexture2D = function () {
          *  - GL_TEXTURE_MAG_FILTER = GL_NEAREST
          */
         setAntiAliasTexParameters: function () {
-            var gl = cc._renderContext;
+            var gl = _renderContext;
 
-            cc.glBindTexture2D(this);
+            glBindTexture2D(this);
             if (!this._hasMipmaps)
                 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
             else
@@ -612,9 +637,9 @@ cc._tmp.WebGLTexture2D = function () {
          *   GL_TEXTURE_MAG_FILTER = GL_NEAREST
          */
         setAliasTexParameters: function () {
-            var gl = cc._renderContext;
+            var gl = _renderContext;
 
-            cc.glBindTexture2D(this);
+            glBindTexture2D(this);
             if (!this._hasMipmaps)
                 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
             else
@@ -628,10 +653,10 @@ cc._tmp.WebGLTexture2D = function () {
          */
         generateMipmap: function () {
             var _t = this;
-            cc.assert(_t._pixelsWide === cc.NextPOT(_t._pixelsWide) && _t._pixelsHigh === cc.NextPOT(_t._pixelsHigh), "Mimpap texture only works in POT textures");
+            assert(_t._pixelsWide === NextPOT(_t._pixelsWide) && _t._pixelsHigh === NextPOT(_t._pixelsHigh), "Mimpap texture only works in POT textures");
 
-            cc.glBindTexture2D(_t);
-            cc._renderContext.generateMipmap(cc._renderContext.TEXTURE_2D);
+            glBindTexture2D(_t);
+            _renderContext.generateMipmap(_renderContext.TEXTURE_2D);
             _t._hasMipmaps = true;
         },
 
@@ -640,7 +665,7 @@ cc._tmp.WebGLTexture2D = function () {
          * @return {String}
          */
         stringForFormat: function () {
-            return cc.Texture2D._M[this._pixelFormat];
+            return Texture2D._M[this._pixelFormat];
         },
 
         /**
@@ -649,20 +674,20 @@ cc._tmp.WebGLTexture2D = function () {
          */
         bitsPerPixelForFormat: function (format) {//TODO I want to delete the format argument, use this._pixelFormat
             format = format || this._pixelFormat;
-            var value = cc.Texture2D._B[format];
+            var value = Texture2D._B[format];
             if (value != null) return value;
-            cc.log(cc._LogInfos.Texture2D_bitsPerPixelForFormat, format);
+            log(_LogInfos.Texture2D_bitsPerPixelForFormat, format);
             return -1;
         },
 
         _initPremultipliedATextureWithImage: function (uiImage, width, height) {
-            var tex2d = cc.Texture2D;
+            var tex2d = Texture2D;
             var tempData = uiImage.getData();
             var inPixel32 = null;
             var inPixel8 = null;
             var outPixel16 = null;
             var hasAlpha = uiImage.hasAlpha();
-            var imageSize = cc.size(uiImage.getWidth(), uiImage.getHeight());
+            var imageSize = size(uiImage.getWidth(), uiImage.getHeight());
             var pixelFormat = tex2d.defaultPixelFormat;
             var bpp = uiImage.getBitsPerComponent();
 
@@ -671,7 +696,7 @@ cc._tmp.WebGLTexture2D = function () {
                 if (bpp >= 8) {
                     pixelFormat = tex2d.PIXEL_FORMAT_RGB888;
                 } else {
-                    cc.log(cc._LogInfos.Texture2D__initPremultipliedATextureWithImage);
+                    log(_LogInfos.Texture2D__initPremultipliedATextureWithImage);
                     pixelFormat = tex2d.PIXEL_FORMAT_RGB565;
                 }
             }
@@ -776,13 +801,14 @@ cc._tmp.WebGLTexture2D = function () {
             this.removeEventTarget("load", target);
         }
     });
+    setClass('Texture2D', Texture2D)
 };
 
-cc._tmp.WebGLTextureAtlas = function () {
-    var _p = cc.TextureAtlas.prototype;
+_tmp.WebGLTextureAtlas = function () {
+    var _p = getClass('TextureAtlas').prototype;
     _p._setupVBO = function () {
         var _t = this;
-        var gl = cc._renderContext;
+        var gl = _renderContext;
         //create WebGLBuffer
         _t._buffersVBO[0] = gl.createBuffer();
         _t._buffersVBO[1] = gl.createBuffer();
@@ -793,7 +819,7 @@ cc._tmp.WebGLTextureAtlas = function () {
 
     _p._mapBuffers = function () {
         var _t = this;
-        var gl = cc._renderContext;
+        var gl = _renderContext;
 
         gl.bindBuffer(gl.ARRAY_BUFFER, _t._quadsWebBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, _t._quadsArrayBuffer, gl.DYNAMIC_DRAW);
@@ -816,8 +842,8 @@ cc._tmp.WebGLTextureAtlas = function () {
         if (0 === n || !_t.texture || !_t.texture.isLoaded())
             return;
 
-        var gl = cc._renderContext;
-        cc.glBindTexture2D(_t.texture);
+        var gl = _renderContext;
+        glBindTexture2D(_t.texture);
 
         //
         // Using VBO without VAO
@@ -832,42 +858,42 @@ cc._tmp.WebGLTextureAtlas = function () {
             _t.dirty = false;
         }
 
-        gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
-        gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_COLOR);
-        gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_TEX_COORDS);
+        gl.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
+        gl.enableVertexAttribArray(VERTEX_ATTRIB_COLOR);
+        gl.enableVertexAttribArray(VERTEX_ATTRIB_TEX_COORDS);
 
-        gl.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 3, gl.FLOAT, false, 24, 0);               // vertices
-        gl.vertexAttribPointer(cc.VERTEX_ATTRIB_COLOR, 4, gl.UNSIGNED_BYTE, true, 24, 12);          // colors
-        gl.vertexAttribPointer(cc.VERTEX_ATTRIB_TEX_COORDS, 2, gl.FLOAT, false, 24, 16);            // tex coords
+        gl.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 3, gl.FLOAT, false, 24, 0);               // vertices
+        gl.vertexAttribPointer(VERTEX_ATTRIB_COLOR, 4, gl.UNSIGNED_BYTE, true, 24, 12);          // colors
+        gl.vertexAttribPointer(VERTEX_ATTRIB_TEX_COORDS, 2, gl.FLOAT, false, 24, 16);            // tex coords
 
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, _t._buffersVBO[1]);
 
-        if (cc.TEXTURE_ATLAS_USE_TRIANGLE_STRIP)
+        if (TEXTURE_ATLAS_USE_TRIANGLE_STRIP)
             gl.drawElements(gl.TRIANGLE_STRIP, n * 6, gl.UNSIGNED_SHORT, start * 6 * _t._indices.BYTES_PER_ELEMENT);
         else
             gl.drawElements(gl.TRIANGLES, n * 6, gl.UNSIGNED_SHORT, start * 6 * _t._indices.BYTES_PER_ELEMENT);
 
-        cc.g_NumberOfDraws++;
+        incGNumberOfDraws();
         //cc.checkGLErrorDebug();
     };
 };
 
-cc._tmp.WebGLTextureCache = function () {
-    var _p = cc.textureCache;
+_tmp.WebGLTextureCache = function () {
+    var _p = textureCache;
 
     _p.handleLoadedTexture = function (url, img) {
         var locTexs = this._textures, tex, ext;
         //remove judge(webgl)
-        if (!cc.game._rendererInitialized) {
+        if (!game._rendererInitialized) {
             locTexs = this._loadedTexturesBefore;
         }
         tex = locTexs[url];
         if (!tex) {
-            tex = locTexs[url] = new cc.Texture2D();
+            tex = locTexs[url] = new Texture2D();
             tex.url = url;
         }
         tex.initWithElement(img);
-        ext = cc.path.extname(url);
+        ext = path.extname(url);
         if (ext === ".png") {
             tex.handleLoadedTexture(true);
         }
@@ -892,14 +918,14 @@ cc._tmp.WebGLTextureCache = function () {
      * cc.textureCache.addImage("hello.png");
      */
     _p.addImage = function (url, cb, target) {
-        cc.assert(url, cc._LogInfos.Texture2D_addImage_2);
+        assert(url, _LogInfos.Texture2D_addImage_2);
 
         var locTexs = this._textures;
         //remove judge(webgl)
-        if (!cc.game._rendererInitialized) {
+        if (!game._rendererInitialized) {
             locTexs = this._loadedTexturesBefore;
         }
-        var tex = locTexs[url] || locTexs[cc.loader._getAliase(url)];
+        var tex = locTexs[url] || locTexs[loader._getAliase(url)];
         if (tex) {
             if (tex.isLoaded()) {
                 cb && cb.call(target, tex);
@@ -913,14 +939,14 @@ cc._tmp.WebGLTextureCache = function () {
             }
         }
 
-        tex = locTexs[url] = new cc.Texture2D();
+        tex = locTexs[url] = new Texture2D();
         tex.url = url;
-        var basePath = cc.loader.getBasePath ? cc.loader.getBasePath() : cc.loader.resPath;
-        cc.loader.loadImg(cc.path.join(basePath || "", url), function (err, img) {
+        var basePath = loader.getBasePath ? loader.getBasePath() : loader.resPath;
+        loader.loadImg(path.join(basePath || "", url), function (err, img) {
             if (err)
                 return cb && cb.call(target, err);
 
-            var texResult = cc.textureCache.handleLoadedTexture(url, img);
+            var texResult = textureCache.handleLoadedTexture(url, img);
             cb && cb.call(target, texResult);
         });
 

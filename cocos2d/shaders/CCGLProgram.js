@@ -1,3 +1,30 @@
+import { director } from '../../CCBoot.js'
+export let GLProgram
+export let setProgram
+import { Class } from '../core/platform/CCClass.js'
+import { log } from '../../CCDebugger.js'
+import { _renderContext } from '../../CCBoot.js'
+import { checkGLErrorDebug } from '../core/platform/CCMacro.js'
+import { loader } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
+import { glDeleteProgram } from './CCGLStateCache.js'
+import { glUseProgram } from './CCGLStateCache.js'
+import { UNIFORM_PMATRIX_S } from '../core/platform/CCMacro.js'
+import { UNIFORM_MVMATRIX_S } from '../core/platform/CCMacro.js'
+import { UNIFORM_MVPMATRIX_S } from '../core/platform/CCMacro.js'
+import { UNIFORM_TIME_S } from '../core/platform/CCMacro.js'
+import { UNIFORM_SINTIME_S } from '../core/platform/CCMacro.js'
+import { UNIFORM_COSTIME_S } from '../core/platform/CCMacro.js'
+import { UNIFORM_RANDOM01_S } from '../core/platform/CCMacro.js'
+import { UNIFORM_SAMPLER_S } from '../core/platform/CCMacro.js'
+import { math } from '../kazmath/utility.js'
+import { kmGLGetMatrix } from '../kazmath/gl/matrix.js'
+import { KM_GL_PROJECTION } from '../kazmath/gl/matrix.js'
+import { KM_GL_MODELVIEW } from '../kazmath/gl/matrix.js'
+import { kmMat4Multiply } from '../kazmath/mat4.js'
+import { getMat4MultiplyValue } from '../kazmath/mat4.js'
+import { projection_matrix_stack } from '../kazmath/gl/matrix.js'
+import { modelview_matrix_stack } from '../kazmath/gl/matrix.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -31,7 +58,7 @@
  * @class
  * @extends cc.Class
  */
-cc.GLProgram = cc.Class.extend(/** @lends cc.GLProgram# */{
+GLProgram = Class.extend(/** @lends cc.GLProgram# */{
     _glContext: null,
     _programObj: null,
     _vertShader: null,
@@ -83,7 +110,7 @@ cc.GLProgram = cc.Class.extend(/** @lends cc.GLProgram# */{
         if (!source || !shader)
             return false;
 
-        var preStr = cc.GLProgram._isHighpSupported() ? "precision highp float;\n" : "precision mediump float;\n";
+        var preStr = GLProgram._isHighpSupported() ? "precision highp float;\n" : "precision mediump float;\n";
         source = preStr
             + "uniform mat4 CC_PMatrix;         \n"
             + "uniform mat4 CC_MVMatrix;        \n"
@@ -100,11 +127,11 @@ cc.GLProgram = cc.Class.extend(/** @lends cc.GLProgram# */{
         var status = this._glContext.getShaderParameter(shader, this._glContext.COMPILE_STATUS);
 
         if (!status) {
-            cc.log("cocos2d: ERROR: Failed to compile shader:\n" + this._glContext.getShaderSource(shader));
+            log("cocos2d: ERROR: Failed to compile shader:\n" + this._glContext.getShaderSource(shader));
             if (type === this._glContext.VERTEX_SHADER)
-                cc.log("cocos2d: \n" + this.vertexShaderLog());
+                log("cocos2d: \n" + this.vertexShaderLog());
             else
-                cc.log("cocos2d: \n" + this.fragmentShaderLog());
+                log("cocos2d: \n" + this.fragmentShaderLog());
         }
         return ( status === true );
     },
@@ -118,7 +145,7 @@ cc.GLProgram = cc.Class.extend(/** @lends cc.GLProgram# */{
     ctor: function (vShaderFileName, fShaderFileName, glContext) {
         this._uniforms = {};
         this._hashForUniforms = {};
-        this._glContext = glContext || cc._renderContext;
+        this._glContext = glContext || _renderContext;
 
         vShaderFileName && fShaderFileName && this.init(vShaderFileName, fShaderFileName);
     },
@@ -152,7 +179,7 @@ cc.GLProgram = cc.Class.extend(/** @lends cc.GLProgram# */{
         if (vertShaderStr) {
             this._vertShader = locGL.createShader(locGL.VERTEX_SHADER);
             if (!this._compileShader(this._vertShader, locGL.VERTEX_SHADER, vertShaderStr)) {
-                cc.log("cocos2d: ERROR: Failed to compile vertex shader");
+                log("cocos2d: ERROR: Failed to compile vertex shader");
             }
         }
 
@@ -160,20 +187,20 @@ cc.GLProgram = cc.Class.extend(/** @lends cc.GLProgram# */{
         if (fragShaderStr) {
             this._fragShader = locGL.createShader(locGL.FRAGMENT_SHADER);
             if (!this._compileShader(this._fragShader, locGL.FRAGMENT_SHADER, fragShaderStr)) {
-                cc.log("cocos2d: ERROR: Failed to compile fragment shader");
+                log("cocos2d: ERROR: Failed to compile fragment shader");
             }
         }
 
         if (this._vertShader)
             locGL.attachShader(this._programObj, this._vertShader);
-        cc.checkGLErrorDebug();
+        checkGLErrorDebug();
 
         if (this._fragShader)
             locGL.attachShader(this._programObj, this._fragShader);
 
         if (Object.keys(this._hashForUniforms).length > 0) this._hashForUniforms = {};
 
-        cc.checkGLErrorDebug();
+        checkGLErrorDebug();
         return true;
     },
 
@@ -194,9 +221,9 @@ cc.GLProgram = cc.Class.extend(/** @lends cc.GLProgram# */{
      * @return {Boolean}
      */
     initWithVertexShaderFilename: function (vShaderFilename, fShaderFileName) {
-        var vertexSource = cc.loader.getRes(vShaderFilename);
+        var vertexSource = loader.getRes(vShaderFilename);
         if (!vertexSource) throw new Error("Please load the resource firset : " + vShaderFilename);
-        var fragmentSource = cc.loader.getRes(fShaderFileName);
+        var fragmentSource = loader.getRes(fShaderFileName);
         if (!fragmentSource) throw new Error("Please load the resource firset : " + fShaderFileName);
         return this.initWithVertexShaderByteArray(vertexSource, fragmentSource);
     },
@@ -226,7 +253,7 @@ cc.GLProgram = cc.Class.extend(/** @lends cc.GLProgram# */{
      */
     link: function () {
         if (!this._programObj) {
-            cc.log("cc.GLProgram.link(): Cannot link invalid program");
+            log("cc.GLProgram.link(): Cannot link invalid program");
             return false;
         }
 
@@ -240,11 +267,11 @@ cc.GLProgram = cc.Class.extend(/** @lends cc.GLProgram# */{
         this._vertShader = null;
         this._fragShader = null;
 
-        if (cc.game.config[cc.game.CONFIG_KEY.debugMode]) {
+        if (game.config[game.CONFIG_KEY.debugMode]) {
             var status = this._glContext.getProgramParameter(this._programObj, this._glContext.LINK_STATUS);
             if (!status) {
-                cc.log("cocos2d: ERROR: Failed to link program: " + this._glContext.getProgramInfoLog(this._programObj));
-                cc.glDeleteProgram(this._programObj);
+                log("cocos2d: ERROR: Failed to link program: " + this._glContext.getProgramInfoLog(this._programObj));
+                glDeleteProgram(this._programObj);
                 this._programObj = null;
                 return false;
             }
@@ -257,7 +284,7 @@ cc.GLProgram = cc.Class.extend(/** @lends cc.GLProgram# */{
      * it will call glUseProgram()
      */
     use: function () {
-        cc.glUseProgram(this._programObj);
+        glUseProgram(this._programObj);
     },
 
     /**
@@ -268,19 +295,19 @@ cc.GLProgram = cc.Class.extend(/** @lends cc.GLProgram# */{
      *  cc.UNIFORM_SAMPLER
      */
     updateUniforms: function () {
-        this._addUniformLocation(cc.UNIFORM_PMATRIX_S);
-        this._addUniformLocation(cc.UNIFORM_MVMATRIX_S);
-        this._addUniformLocation(cc.UNIFORM_MVPMATRIX_S);
-        this._addUniformLocation(cc.UNIFORM_TIME_S);
-        this._addUniformLocation(cc.UNIFORM_SINTIME_S);
-        this._addUniformLocation(cc.UNIFORM_COSTIME_S);
-        this._addUniformLocation(cc.UNIFORM_RANDOM01_S);
-        this._addUniformLocation(cc.UNIFORM_SAMPLER_S);
-        this._usesTime = (this._uniforms[cc.UNIFORM_TIME_S] != null || this._uniforms[cc.UNIFORM_SINTIME_S] != null || this._uniforms[cc.UNIFORM_COSTIME_S] != null);
+        this._addUniformLocation(UNIFORM_PMATRIX_S);
+        this._addUniformLocation(UNIFORM_MVMATRIX_S);
+        this._addUniformLocation(UNIFORM_MVPMATRIX_S);
+        this._addUniformLocation(UNIFORM_TIME_S);
+        this._addUniformLocation(UNIFORM_SINTIME_S);
+        this._addUniformLocation(UNIFORM_COSTIME_S);
+        this._addUniformLocation(UNIFORM_RANDOM01_S);
+        this._addUniformLocation(UNIFORM_SAMPLER_S);
+        this._usesTime = (this._uniforms[UNIFORM_TIME_S] != null || this._uniforms[UNIFORM_SINTIME_S] != null || this._uniforms[UNIFORM_COSTIME_S] != null);
 
         this.use();
         // Since sample most probably won't change, set it to 0 now.
-        this.setUniformLocationWith1i(this._uniforms[cc.UNIFORM_SAMPLER_S], 0);
+        this.setUniformLocationWith1i(this._uniforms[UNIFORM_SAMPLER_S], 0);
     },
 
     _addUniformLocation: function (name) {
@@ -310,7 +337,7 @@ cc.GLProgram = cc.Class.extend(/** @lends cc.GLProgram# */{
      * @returns {WebGLUniformLocation}
      */
     getUniformMVPMatrix: function () {
-        return this._uniforms[cc.UNIFORM_MVPMATRIX_S];
+        return this._uniforms[UNIFORM_MVPMATRIX_S];
     },
 
     /**
@@ -318,7 +345,7 @@ cc.GLProgram = cc.Class.extend(/** @lends cc.GLProgram# */{
      * @returns {WebGLUniformLocation}
      */
     getUniformSampler: function () {
-        return this._uniforms[cc.UNIFORM_SAMPLER_S];
+        return this._uniforms[UNIFORM_SAMPLER_S];
     },
 
     /**
@@ -538,7 +565,7 @@ cc.GLProgram = cc.Class.extend(/** @lends cc.GLProgram# */{
             }
         } else {
             this._glContext.uniform4f(location, f1, f2, f3, f4);
-            cc.log('uniform4f', f1, f2, f3, f4);
+            log('uniform4f', f1, f2, f3, f4);
         }
     },
 
@@ -593,7 +620,7 @@ cc.GLProgram = cc.Class.extend(/** @lends cc.GLProgram# */{
             }
         } else {
             this._glContext.uniform4fv(location, floatArray);
-            cc.log('uniform4fv', floatArray);
+            log('uniform4fv', floatArray);
         }
     },
 
@@ -675,97 +702,95 @@ cc.GLProgram = cc.Class.extend(/** @lends cc.GLProgram# */{
      * will update the builtin uniforms if they are different than the previous call for this same shader program.
      */
     setUniformsForBuiltins: function () {
-        var matrixP = new cc.math.Matrix4();
-        var matrixMV = new cc.math.Matrix4();
-        var matrixMVP = new cc.math.Matrix4();
+        var matrixP = new math.Matrix4();
+        var matrixMV = new math.Matrix4();
+        var matrixMVP = new math.Matrix4();
 
-        cc.kmGLGetMatrix(cc.KM_GL_PROJECTION, matrixP);
-        cc.kmGLGetMatrix(cc.KM_GL_MODELVIEW, matrixMV);
+        kmGLGetMatrix(KM_GL_PROJECTION, matrixP);
+        kmGLGetMatrix(KM_GL_MODELVIEW, matrixMV);
 
-        cc.kmMat4Multiply(matrixMVP, matrixP, matrixMV);
+        kmMat4Multiply(matrixMVP, matrixP, matrixMV);
 
-        this.setUniformLocationWithMatrix4fv(this._uniforms[cc.UNIFORM_PMATRIX_S], matrixP.mat, 1);
-        this.setUniformLocationWithMatrix4fv(this._uniforms[cc.UNIFORM_MVMATRIX_S], matrixMV.mat, 1);
-        this.setUniformLocationWithMatrix4fv(this._uniforms[cc.UNIFORM_MVPMATRIX_S], matrixMVP.mat, 1);
+        this.setUniformLocationWithMatrix4fv(this._uniforms[UNIFORM_PMATRIX_S], matrixP.mat, 1);
+        this.setUniformLocationWithMatrix4fv(this._uniforms[UNIFORM_MVMATRIX_S], matrixMV.mat, 1);
+        this.setUniformLocationWithMatrix4fv(this._uniforms[UNIFORM_MVPMATRIX_S], matrixMVP.mat, 1);
 
         if (this._usesTime) {
-            var director = cc.director;
-            // This doesn't give the most accurate global time value.
+// This doesn't give the most accurate global time value.
             // Cocos2D doesn't store a high precision time value, so this will have to do.
             // Getting Mach time per frame per shader using time could be extremely expensive.
             var time = director.getTotalFrames() * director.getAnimationInterval();
 
-            this.setUniformLocationWith4f(this._uniforms[cc.UNIFORM_TIME_S], time / 10.0, time, time * 2, time * 4);
-            this.setUniformLocationWith4f(this._uniforms[cc.UNIFORM_SINTIME_S], time / 8.0, time / 4.0, time / 2.0, Math.sin(time));
-            this.setUniformLocationWith4f(this._uniforms[cc.UNIFORM_COSTIME_S], time / 8.0, time / 4.0, time / 2.0, Math.cos(time));
+            this.setUniformLocationWith4f(this._uniforms[UNIFORM_TIME_S], time / 10.0, time, time * 2, time * 4);
+            this.setUniformLocationWith4f(this._uniforms[UNIFORM_SINTIME_S], time / 8.0, time / 4.0, time / 2.0, Math.sin(time));
+            this.setUniformLocationWith4f(this._uniforms[UNIFORM_COSTIME_S], time / 8.0, time / 4.0, time / 2.0, Math.cos(time));
         }
 
-        if (this._uniforms[cc.UNIFORM_RANDOM01_S] !== -1)
-            this.setUniformLocationWith4f(this._uniforms[cc.UNIFORM_RANDOM01_S], Math.random(), Math.random(), Math.random(), Math.random());
+        if (this._uniforms[UNIFORM_RANDOM01_S] !== -1)
+            this.setUniformLocationWith4f(this._uniforms[UNIFORM_RANDOM01_S], Math.random(), Math.random(), Math.random(), Math.random());
     },
 
     _setUniformsForBuiltinsForRenderer: function (node) {
         if (!node || !node._renderCmd)
             return;
 
-        var matrixP = new cc.math.Matrix4();
+        var matrixP = new math.Matrix4();
         //var matrixMV = new cc.kmMat4();
-        var matrixMVP = new cc.math.Matrix4();
+        var matrixMVP = new math.Matrix4();
 
-        cc.kmGLGetMatrix(cc.KM_GL_PROJECTION, matrixP);
+        kmGLGetMatrix(KM_GL_PROJECTION, matrixP);
         //cc.kmGLGetMatrix(cc.KM_GL_MODELVIEW, node._stackMatrix);
 
-        cc.kmMat4Multiply(matrixMVP, matrixP, node._renderCmd._stackMatrix);
+        kmMat4Multiply(matrixMVP, matrixP, node._renderCmd._stackMatrix);
 
-        this.setUniformLocationWithMatrix4fv(this._uniforms[cc.UNIFORM_PMATRIX_S], matrixP.mat, 1);
-        this.setUniformLocationWithMatrix4fv(this._uniforms[cc.UNIFORM_MVMATRIX_S], node._renderCmd._stackMatrix.mat, 1);
-        this.setUniformLocationWithMatrix4fv(this._uniforms[cc.UNIFORM_MVPMATRIX_S], matrixMVP.mat, 1);
+        this.setUniformLocationWithMatrix4fv(this._uniforms[UNIFORM_PMATRIX_S], matrixP.mat, 1);
+        this.setUniformLocationWithMatrix4fv(this._uniforms[UNIFORM_MVMATRIX_S], node._renderCmd._stackMatrix.mat, 1);
+        this.setUniformLocationWithMatrix4fv(this._uniforms[UNIFORM_MVPMATRIX_S], matrixMVP.mat, 1);
 
         if (this._usesTime) {
-            var director = cc.director;
-            // This doesn't give the most accurate global time value.
+// This doesn't give the most accurate global time value.
             // Cocos2D doesn't store a high precision time value, so this will have to do.
             // Getting Mach time per frame per shader using time could be extremely expensive.
             var time = director.getTotalFrames() * director.getAnimationInterval();
 
-            this.setUniformLocationWith4f(this._uniforms[cc.UNIFORM_TIME_S], time / 10.0, time, time * 2, time * 4);
-            this.setUniformLocationWith4f(this._uniforms[cc.UNIFORM_SINTIME_S], time / 8.0, time / 4.0, time / 2.0, Math.sin(time));
-            this.setUniformLocationWith4f(this._uniforms[cc.UNIFORM_COSTIME_S], time / 8.0, time / 4.0, time / 2.0, Math.cos(time));
+            this.setUniformLocationWith4f(this._uniforms[UNIFORM_TIME_S], time / 10.0, time, time * 2, time * 4);
+            this.setUniformLocationWith4f(this._uniforms[UNIFORM_SINTIME_S], time / 8.0, time / 4.0, time / 2.0, Math.sin(time));
+            this.setUniformLocationWith4f(this._uniforms[UNIFORM_COSTIME_S], time / 8.0, time / 4.0, time / 2.0, Math.cos(time));
         }
 
-        if (this._uniforms[cc.UNIFORM_RANDOM01_S] !== -1)
-            this.setUniformLocationWith4f(this._uniforms[cc.UNIFORM_RANDOM01_S], Math.random(), Math.random(), Math.random(), Math.random());
+        if (this._uniforms[UNIFORM_RANDOM01_S] !== -1)
+            this.setUniformLocationWith4f(this._uniforms[UNIFORM_RANDOM01_S], Math.random(), Math.random(), Math.random(), Math.random());
     },
 
     /**
      * will update the MVP matrix on the MVP uniform if it is different than the previous call for this same shader program.
      */
     setUniformForModelViewProjectionMatrix: function () {
-        this.setUniformLocationWithMatrix4fv(this._uniforms[cc.UNIFORM_MVPMATRIX_S],
-            cc.getMat4MultiplyValue(cc.projection_matrix_stack.top, cc.modelview_matrix_stack.top));
+        this.setUniformLocationWithMatrix4fv(this._uniforms[UNIFORM_MVPMATRIX_S],
+            getMat4MultiplyValue(projection_matrix_stack.top, modelview_matrix_stack.top));
     },
 
     setUniformForModelViewProjectionMatrixWithMat4: function (swapMat4) {
-        cc.kmMat4Multiply(swapMat4, cc.projection_matrix_stack.top, cc.modelview_matrix_stack.top);
-        this.setUniformLocationWithMatrix4fv(this._uniforms[cc.UNIFORM_MVPMATRIX_S], swapMat4.mat);
+        kmMat4Multiply(swapMat4, projection_matrix_stack.top, modelview_matrix_stack.top);
+        this.setUniformLocationWithMatrix4fv(this._uniforms[UNIFORM_MVPMATRIX_S], swapMat4.mat);
     },
 
     setUniformForModelViewAndProjectionMatrixWithMat4: function () {
-        this.setUniformLocationWithMatrix4fv(this._uniforms[cc.UNIFORM_MVMATRIX_S], cc.modelview_matrix_stack.top.mat);
-        this.setUniformLocationWithMatrix4fv(this._uniforms[cc.UNIFORM_PMATRIX_S], cc.projection_matrix_stack.top.mat);
+        this.setUniformLocationWithMatrix4fv(this._uniforms[UNIFORM_MVMATRIX_S], modelview_matrix_stack.top.mat);
+        this.setUniformLocationWithMatrix4fv(this._uniforms[UNIFORM_PMATRIX_S], projection_matrix_stack.top.mat);
     },
 
     _setUniformForMVPMatrixWithMat4: function (modelViewMatrix) {
         if (!modelViewMatrix)
             throw new Error("modelView matrix is undefined.");
-        this.setUniformLocationWithMatrix4fv(this._uniforms[cc.UNIFORM_MVMATRIX_S], modelViewMatrix.mat);
-        this.setUniformLocationWithMatrix4fv(this._uniforms[cc.UNIFORM_PMATRIX_S], cc.projection_matrix_stack.top.mat);
+        this.setUniformLocationWithMatrix4fv(this._uniforms[UNIFORM_MVMATRIX_S], modelViewMatrix.mat);
+        this.setUniformLocationWithMatrix4fv(this._uniforms[UNIFORM_PMATRIX_S], projection_matrix_stack.top.mat);
     },
 
     _updateProjectionUniform: function () {
-        var stack = cc.projection_matrix_stack;
+        var stack = projection_matrix_stack;
         if (stack.lastUpdated !== this._projectionUpdated) {
-            this._glContext.uniformMatrix4fv(this._uniforms[cc.UNIFORM_PMATRIX_S], false, stack.top.mat);
+            this._glContext.uniformMatrix4fv(this._uniforms[UNIFORM_PMATRIX_S], false, stack.top.mat);
             this._projectionUpdated = stack.lastUpdated;
         }
     },
@@ -862,19 +887,19 @@ cc.GLProgram = cc.Class.extend(/** @lends cc.GLProgram# */{
  * @param {String} fShaderFileName
  * @returns {cc.GLProgram}
  */
-cc.GLProgram.create = function (vShaderFileName, fShaderFileName) {
-    return new cc.GLProgram(vShaderFileName, fShaderFileName);
+GLProgram.create = function (vShaderFileName, fShaderFileName) {
+    return new GLProgram(vShaderFileName, fShaderFileName);
 };
 
-cc.GLProgram._highpSupported = null;
+GLProgram._highpSupported = null;
 
-cc.GLProgram._isHighpSupported = function () {
-    var ctx = cc._renderContext;
-    if (ctx.getShaderPrecisionFormat && cc.GLProgram._highpSupported == null) {
+GLProgram._isHighpSupported = function () {
+    var ctx = _renderContext;
+    if (ctx.getShaderPrecisionFormat && GLProgram._highpSupported == null) {
         var highp = ctx.getShaderPrecisionFormat(ctx.FRAGMENT_SHADER, ctx.HIGH_FLOAT);
-        cc.GLProgram._highpSupported = highp.precision !== 0;
+        GLProgram._highpSupported = highp.precision !== 0;
     }
-    return cc.GLProgram._highpSupported;
+    return GLProgram._highpSupported;
 };
 
 /**
@@ -890,7 +915,7 @@ cc.GLProgram._isHighpSupported = function () {
  * @example
  * cc.setGLProgram(node, cc.shaderCache.programForKey(cc.SHADER_POSITION_TEXTURECOLOR));
  */
-cc.setProgram = function (node, program) {
+setProgram = function (node, program) {
     node.shaderProgram = program;
 
     var children = node.children;
@@ -898,5 +923,5 @@ cc.setProgram = function (node, program) {
         return;
 
     for (var i = 0; i < children.length; i++)
-        cc.setProgram(children[i], program);
+        setProgram(children[i], program);
 };

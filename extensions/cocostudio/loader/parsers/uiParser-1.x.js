@@ -1,3 +1,12 @@
+import { size as size$cc } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { spriteFrameCache } from '../../../../cocos2d/core/sprites/CCSpriteFrameCache.js'
+import { log } from '../../../../CCDebugger.js'
+import { director } from '../../../../CCBoot.js'
+import { color } from '../../../../cocos2d/core/platform/CCTypes.js'
+import { p } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { rect } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { ccui } from '../../../ccui/system/CocosGUI.js'
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -31,7 +40,7 @@
         addSpriteFrame: function (textures, resourcePath) {
             if (!textures) return;
             for (var i = 0; i < textures.length; i++) {
-                cc.spriteFrameCache.addSpriteFrames(resourcePath + textures[i]);
+                spriteFrameCache.addSpriteFrames(resourcePath + textures[i]);
             }
         },
 
@@ -56,7 +65,7 @@
                 className = curr["classname"];
                 parser = this.parsers[className];
                 if (!parser) {
-                    cc.log("Can't find the parser : %s", className);
+                    log("Can't find the parser : %s", className);
                     continue;
                 }
                 node = new parser.object();
@@ -141,7 +150,7 @@
         var w = 0, h = 0;
         var adaptScreen = options["adaptScreen"];
         if (adaptScreen) {
-            var screenSize = cc.director.getWinSize();
+            var screenSize = director.getWinSize();
             w = screenSize.width;
             h = screenSize.height;
         } else {
@@ -212,7 +221,7 @@
         var colorR = options["colorR"];
         var colorG = options["colorG"];
         var colorB = options["colorB"];
-        widget.setColor(cc.color((colorR == null) ? 255 : colorR, (colorG == null) ? 255 : colorG, (colorB == null) ? 255 : colorB));
+        widget.setColor(color((colorR == null) ? 255 : colorR, (colorG == null) ? 255 : colorG, (colorB == null) ? 255 : colorB));
 
         widget.setFlippedX(options["flipX"]);
         widget.setFlippedY(options["flipY"]);
@@ -234,14 +243,14 @@
         var w = 0, h = 0;
         var adaptScreen = options["adaptScreen"];
         if (adaptScreen) {
-            var screenSize = cc.director.getWinSize();
+            var screenSize = director.getWinSize();
             w = screenSize.width;
             h = screenSize.height;
         } else {
             w = options["width"] || 0;
             h = options["height"] || 0;
         }
-        widget.setSize(cc.size(w, h));
+        widget.setSize(size(w, h));
 
         widget.setClippingEnabled(options["clipAble"]);
 
@@ -261,14 +270,14 @@
 
         var bgcv1 = options["vectorX"] || 0;
         var bgcv2 = options["vectorY"] || 0;
-        widget.setBackGroundColorVector(cc.p(bgcv1, bgcv2));
+        widget.setBackGroundColorVector(p(bgcv1, bgcv2));
 
         var co = options["bgColorOpacity"] || 0;
 
         var colorType = options["colorType"] || 0;
         widget.setBackGroundColorType(colorType/*ui.LayoutBackGroundColorType(colorType)*/);
-        widget.setBackGroundColor(cc.color(scr, scg, scb), cc.color(ecr, ecg, ecb));
-        widget.setBackGroundColor(cc.color(cr, cg, cb));
+        widget.setBackGroundColor(color(scr, scg, scb), color(ecr, ecg, ecb));
+        widget.setBackGroundColor(color(cr, cg, cb));
         widget.setBackGroundColorOpacity(co);
 
 
@@ -284,7 +293,7 @@
             var cy = options["capInsetsY"] || 0;
             var cw = isNaN(options["capInsetsWidth"]) ? 1 : options["capInsetsWidth"];
             var ch = isNaN(options["capInsetsHeight"]) ? 1 : options["capInsetsHeight"];
-            widget.setBackGroundImageCapInsets(cc.rect(cx, cy, cw, ch));
+            widget.setBackGroundImageCapInsets(rect(cx, cy, cw, ch));
         }
         if (options["layoutType"]) {
             widget.setLayoutType(options["layoutType"]);
@@ -316,11 +325,11 @@
             var cw = isNaN(options["capInsetsWidth"]) ? 1 : options["capInsetsWidth"];
             var ch = isNaN(options["capInsetsHeight"]) ? 1 : options["capInsetsHeight"];
 
-            button.setCapInsets(cc.rect(cx, cy, cw, ch));
+            button.setCapInsets(rect(cx, cy, cw, ch));
             var sw = options["scale9Width"] || 0;
             var sh = options["scale9Height"] || 0;
             if (sw != null && sh != null)
-                button.setSize(cc.size(sw, sh));
+                button.setSize(size(sw, sh));
         }
         var text = options["text"] || "";
         if (text) {
@@ -333,7 +342,7 @@
             var cgi = (cg !== null) ? options["textColorG"] : 255;
             var cbi = (cb !== null) ? options["textColorB"] : 255;
 
-            button.setTitleColor(cc.color(cri, cgi, cbi));
+            button.setTitleColor(color(cri, cgi, cbi));
             var fs = options["fontSize"];
             if (fs != null)
                 button.setTitleFontSize(options["fontSize"]);
@@ -409,7 +418,7 @@
             if (sw && sh) {
                 var swf = options["scale9Width"] || 0;
                 var shf = options["scale9Height"] || 0;
-                widget.setSize(cc.size(swf, shf));
+                widget.setSize(size(swf, shf));
             }
 
             var cx = options["capInsetsX"] || 0;
@@ -417,7 +426,7 @@
             var cw = isNaN(options["capInsetsWidth"]) ? 1 : options["capInsetsWidth"];
             var ch = isNaN(options["capInsetsHeight"]) ? 1 : options["capInsetsHeight"];
 
-            widget.setCapInsets(cc.rect(cx, cy, cw, ch));
+            widget.setCapInsets(rect(cx, cy, cw, ch));
 
         }
     };
@@ -441,7 +450,7 @@
                     widget.setProperty(sv, cmf_tp, iw, ih, scm);
                     break;
                 case 1:
-                    cc.log("Wrong res type of LabelAtlas!");
+                    log("Wrong res type of LabelAtlas!");
                     break;
                 default:
                     break;
@@ -462,7 +471,7 @@
                 widget.setFntFile(cmf_tp);
                 break;
             case 1:
-                cc.log("Wrong res type of LabelAtlas!");
+                log("Wrong res type of LabelAtlas!");
                 break;
             default:
                 break;
@@ -494,7 +503,7 @@
         var aw = options["areaWidth"] || 0;
         var ah = options["areaHeight"] || 0;
         if (aw && ah) {
-            var size = cc.size(options["areaWidth"], options["areaHeight"]);
+            var size = size$cc(options["areaWidth"], options["areaHeight"]);
             widget._setTextAreaSize(size);
         }
         var ha = options["hAlignment"] || 0;
@@ -537,11 +546,11 @@
             var cw = isNaN(options["capInsetsWidth"]) ? 1 : options["capInsetsWidth"];
             var ch = isNaN(options["capInsetsHeight"]) ? 1 : options["capInsetsHeight"];
 
-            widget.setCapInsets(cc.rect(cx, cy, cw, ch));
+            widget.setCapInsets(rect(cx, cy, cw, ch));
 
             var width = options["width"] || 0;
             var height = options["height"] || 0;
-            widget.setSize(cc.size(width, height));
+            widget.setSize(size(width, height));
         }
 
         widget.setDirection(options["direction"] || 0);
@@ -558,7 +567,7 @@
         parser.LayoutAttributes(widget, options, resoutcePath);
         var innerWidth = options["innerWidth"] != null ? options["innerWidth"] : 200;
         var innerHeight = options["innerHeight"] != null ? options["innerHeight"] : 200;
-        widget.setInnerContainerSize(cc.size(innerWidth, innerHeight));
+        widget.setInnerContainerSize(size(innerWidth, innerHeight));
 
         var direction = options["direction"] != null ? options["direction"] : 1;
         widget.setDirection(direction);
@@ -585,7 +594,7 @@
                 getPath(resourcePath, imageFileType, imageFileName, function (path, type) {
                     slider.loadBarTexture(path, type);
                 });
-                slider.setSize(cc.size(barLength, slider.getContentSize().height));
+                slider.setSize(size(barLength, slider.getContentSize().height));
             }
         } else {
             getPath(resourcePath, imageFileType, imageFileName, function (path, type) {
@@ -657,7 +666,7 @@
         var aw = options["areaWidth"] || 0;
         var ah = options["areaHeight"] || 0;
         if (aw && ah) {
-            var size = cc.size(aw, ah);
+            var size = size$cc(aw, ah);
             widget.setTextAreaSize(size);
         }
         var ha = options["hAlignment"] || 0;
@@ -670,7 +679,7 @@
         var r = isNaN(options["colorR"]) ? 255 : options["colorR"];
         var g = isNaN(options["colorG"]) ? 255 : options["colorG"];
         var b = isNaN(options["colorB"]) ? 255 : options["colorB"];
-        widget.setTextColor(cc.color(r, g, b));
+        widget.setTextColor(color(r, g, b));
     };
 
     parser.parsers = {

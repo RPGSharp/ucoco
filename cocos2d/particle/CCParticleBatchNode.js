@@ -1,3 +1,21 @@
+export let PARTICLE_DEFAULT_CAPACITY
+export let ParticleBatchNode
+import { Node } from '../core/base-nodes/CCNode.js'
+import { BLEND_SRC } from '../core/platform/CCMacro.js'
+import { BLEND_DST } from '../core/platform/CCMacro.js'
+import { isString } from '../../CCBoot.js'
+import { Texture2D } from '../core/textures/CCTexture2D.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
+import { TextureAtlas } from '../core/textures/CCTextureAtlas.js'
+import { textureCache } from '../core/textures/CCTextureCache.js'
+import { renderer } from '../../CCBoot.js'
+import { ParticleSystem } from './CCParticleSystem.js'
+import { log } from '../../CCDebugger.js'
+import { SRC_ALPHA } from '../core/platform/CCMacro.js'
+import { ONE_MINUS_SRC_ALPHA } from '../core/platform/CCMacro.js'
+import { BlendFunc } from '../core/platform/CCTypes.js'
+import { defineGetterSetter } from '../core/platform/CCClass.js'
 /**
  * Copyright (c) 2008-2010 Ricardo Quesada
  * Copyright (c) 2011-2012 cocos2d-x.org
@@ -32,7 +50,7 @@
  * @constant
  * @type Number
  */
-cc.PARTICLE_DEFAULT_CAPACITY = 500;
+PARTICLE_DEFAULT_CAPACITY = 500;
 
 /**
  * <p>
@@ -70,7 +88,7 @@ cc.PARTICLE_DEFAULT_CAPACITY = 500;
  * var texture = cc.TextureCache.getInstance().addImage("res/grossini_dance.png");
  * var particleBatchNode = new cc.ParticleBatchNode(texture, 30);
  */
-cc.ParticleBatchNode = cc.Node.extend(/** @lends cc.ParticleBatchNode# */{
+ParticleBatchNode = Node.extend(/** @lends cc.ParticleBatchNode# */{
     textureAtlas: null,
     //the blend function used for drawing the quads
     _blendFunc: null,
@@ -92,20 +110,20 @@ cc.ParticleBatchNode = cc.Node.extend(/** @lends cc.ParticleBatchNode# */{
      * var particleBatchNode = new cc.ParticleBatchNode(texture, 30);
      */
     ctor: function (fileImage, capacity) {
-        cc.Node.prototype.ctor.call(this);
-        this._blendFunc = {src: cc.BLEND_SRC, dst: cc.BLEND_DST};
-        if (cc.isString(fileImage)) {
+        Node.prototype.ctor.call(this);
+        this._blendFunc = {src: BLEND_SRC, dst: BLEND_DST};
+        if (isString(fileImage)) {
             this.init(fileImage, capacity);
-        } else if (fileImage instanceof cc.Texture2D) {
+        } else if (fileImage instanceof Texture2D) {
             this.initWithTexture(fileImage, capacity);
         }
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_CANVAS)
-            return new cc.ParticleBatchNode.CanvasRenderCmd(this);
+        if (_renderType === game.RENDER_TYPE_CANVAS)
+            return new ParticleBatchNode.CanvasRenderCmd(this);
         else
-            return new cc.ParticleBatchNode.WebGLRenderCmd(this);
+            return new ParticleBatchNode.WebGLRenderCmd(this);
     },
 
     /**
@@ -115,7 +133,7 @@ cc.ParticleBatchNode = cc.Node.extend(/** @lends cc.ParticleBatchNode# */{
      * @return {Boolean}
      */
     initWithTexture: function (texture, capacity) {
-        this.textureAtlas = new cc.TextureAtlas();
+        this.textureAtlas = new TextureAtlas();
         this.textureAtlas.initWithTexture(texture, capacity);
 
         // no lazy alloc in this node
@@ -132,7 +150,7 @@ cc.ParticleBatchNode = cc.Node.extend(/** @lends cc.ParticleBatchNode# */{
      * @return {Boolean}
      */
     initWithFile: function (fileImage, capacity) {
-        var tex = cc.textureCache.addImage(fileImage);
+        var tex = textureCache.addImage(fileImage);
         return this.initWithTexture(tex, capacity);
     },
 
@@ -143,7 +161,7 @@ cc.ParticleBatchNode = cc.Node.extend(/** @lends cc.ParticleBatchNode# */{
      * @return {Boolean}
      */
     init: function (fileImage, capacity) {
-        var tex = cc.textureCache.addImage(fileImage);
+        var tex = textureCache.addImage(fileImage);
         return this.initWithTexture(tex, capacity);
     },
 
@@ -157,7 +175,7 @@ cc.ParticleBatchNode = cc.Node.extend(/** @lends cc.ParticleBatchNode# */{
         }
 
         cmd.visit(parentCmd);
-        cc.renderer.pushRenderCommand(cmd);
+        renderer.pushRenderCommand(cmd);
         cmd._dirtyFlag = 0;
     },
 
@@ -170,7 +188,7 @@ cc.ParticleBatchNode = cc.Node.extend(/** @lends cc.ParticleBatchNode# */{
     addChild: function (child, zOrder, tag) {
         if (!child)
             throw new Error("cc.ParticleBatchNode.addChild() : child should be non-null");
-        if (!(child instanceof cc.ParticleSystem))
+        if (!(child instanceof ParticleSystem))
             throw new Error("cc.ParticleBatchNode.addChild() : only supports cc.ParticleSystem as children");
         zOrder = (zOrder == null) ? child.zIndex : zOrder;
         tag = (tag == null) ? child.tag : tag;
@@ -184,7 +202,7 @@ cc.ParticleBatchNode = cc.Node.extend(/** @lends cc.ParticleBatchNode# */{
             this.setBlendFunc(childBlendFunc);
         else {
             if ((childBlendFunc.src !== this._blendFunc.src) || (childBlendFunc.dst !== this._blendFunc.dst)) {
-                cc.log("cc.ParticleSystem.addChild() : Can't add a ParticleSystem that uses a different blending function");
+                log("cc.ParticleSystem.addChild() : Can't add a ParticleSystem that uses a different blending function");
                 return;
             }
         }
@@ -241,14 +259,14 @@ cc.ParticleBatchNode = cc.Node.extend(/** @lends cc.ParticleBatchNode# */{
         if (child == null)
             return;
 
-        if (!(child instanceof cc.ParticleSystem))
+        if (!(child instanceof ParticleSystem))
             throw new Error("cc.ParticleBatchNode.removeChild(): only supports cc.ParticleSystem as children");
         if (this._children.indexOf(child) === -1) {
-            cc.log("cc.ParticleBatchNode.removeChild(): doesn't contain the sprite. Can't remove it");
+            log("cc.ParticleBatchNode.removeChild(): doesn't contain the sprite. Can't remove it");
             return;
         }
 
-        cc.Node.prototype.removeChild.call(this, child, cleanup);
+        Node.prototype.removeChild.call(this, child, cleanup);
 
         var locTextureAtlas = this.textureAtlas;
         // remove child helper
@@ -271,10 +289,10 @@ cc.ParticleBatchNode = cc.Node.extend(/** @lends cc.ParticleBatchNode# */{
     reorderChild: function (child, zOrder) {
         if (!child)
             throw new Error("cc.ParticleBatchNode.reorderChild(): child should be non-null");
-        if (!(child instanceof cc.ParticleSystem))
+        if (!(child instanceof ParticleSystem))
             throw new Error("cc.ParticleBatchNode.reorderChild(): only supports cc.QuadParticleSystems as children");
         if (this._children.indexOf(child) === -1) {
-            cc.log("cc.ParticleBatchNode.reorderChild(): Child doesn't belong to batch");
+            log("cc.ParticleBatchNode.reorderChild(): Child doesn't belong to batch");
             return;
         }
 
@@ -329,7 +347,7 @@ cc.ParticleBatchNode = cc.Node.extend(/** @lends cc.ParticleBatchNode# */{
         for (var i = 0; i < locChildren.length; i++) {
             locChildren[i].setBatchNode(null);
         }
-        cc.Node.prototype.removeAllChildren.call(this, doCleanup);
+        Node.prototype.removeAllChildren.call(this, doCleanup);
         this.textureAtlas.removeAllQuads();
     },
 
@@ -361,9 +379,9 @@ cc.ParticleBatchNode = cc.Node.extend(/** @lends cc.ParticleBatchNode# */{
 
         // If the new texture has No premultiplied alpha, AND the blendFunc hasn't been changed, then update it
         var locBlendFunc = this._blendFunc;
-        if (texture && !texture.hasPremultipliedAlpha() && ( locBlendFunc.src === cc.BLEND_SRC && locBlendFunc.dst === cc.BLEND_DST )) {
-            locBlendFunc.src = cc.SRC_ALPHA;
-            locBlendFunc.dst = cc.ONE_MINUS_SRC_ALPHA;
+        if (texture && !texture.hasPremultipliedAlpha() && ( locBlendFunc.src === BLEND_SRC && locBlendFunc.dst === BLEND_DST )) {
+            locBlendFunc.src = SRC_ALPHA;
+            locBlendFunc.dst = ONE_MINUS_SRC_ALPHA;
         }
     },
 
@@ -387,7 +405,7 @@ cc.ParticleBatchNode = cc.Node.extend(/** @lends cc.ParticleBatchNode# */{
      * @return {cc.BlendFunc}
      */
     getBlendFunc: function () {
-        return new cc.BlendFunc(this._blendFunc.src, this._blendFunc.dst);
+        return new BlendFunc(this._blendFunc.src, this._blendFunc.dst);
     },
 
     _updateAllAtlasIndexes: function () {
@@ -401,12 +419,12 @@ cc.ParticleBatchNode = cc.Node.extend(/** @lends cc.ParticleBatchNode# */{
     },
 
     _increaseAtlasCapacityTo: function (quantity) {
-        cc.log("cocos2d: cc.ParticleBatchNode: resizing TextureAtlas capacity from [" + this.textureAtlas.getCapacity()
+        log("cocos2d: cc.ParticleBatchNode: resizing TextureAtlas capacity from [" + this.textureAtlas.getCapacity()
             + "] to [" + quantity + "].");
 
         if (!this.textureAtlas.resizeCapacity(quantity)) {
             // serious problems
-            cc.log("cc.ParticleBatchNode._increaseAtlasCapacityTo() : WARNING: Not enough memory to resize the atlas");
+            log("cc.ParticleBatchNode._increaseAtlasCapacityTo() : WARNING: Not enough memory to resize the atlas");
         }
     },
 
@@ -472,7 +490,7 @@ cc.ParticleBatchNode = cc.Node.extend(/** @lends cc.ParticleBatchNode# */{
         if (!child)
             throw new Error("cc.ParticleBatchNode._addChildHelper(): child should be non-null");
         if (child.parent) {
-            cc.log("cc.ParticleBatchNode._addChildHelper(): child already added. It can't be added again");
+            log("cc.ParticleBatchNode._addChildHelper(): child already added. It can't be added again");
             return null;
         }
 
@@ -488,16 +506,16 @@ cc.ParticleBatchNode = cc.Node.extend(/** @lends cc.ParticleBatchNode# */{
         child._setLocalZOrder(z);
         child.parent = this;
         if (this._running) {
-            child._performRecursive(cc.Node._stateCallbackType.onEnter);
-            child._performRecursive(cc.Node._stateCallbackType.onEnterTransitionDidFinish);
+            child._performRecursive(Node._stateCallbackType.onEnter);
+            child._performRecursive(Node._stateCallbackType.onEnterTransitionDidFinish);
         }
         return pos;
     },
 
     _updateBlendFunc: function () {
         if (!this.textureAtlas.texture.hasPremultipliedAlpha()) {
-            this._blendFunc.src = cc.SRC_ALPHA;
-            this._blendFunc.dst = cc.ONE_MINUS_SRC_ALPHA;
+            this._blendFunc.src = SRC_ALPHA;
+            this._blendFunc.dst = ONE_MINUS_SRC_ALPHA;
         }
     },
 
@@ -518,12 +536,12 @@ cc.ParticleBatchNode = cc.Node.extend(/** @lends cc.ParticleBatchNode# */{
     }
 });
 
-var _p = cc.ParticleBatchNode.prototype;
+var _p = ParticleBatchNode.prototype;
 
 // Extended properties
 /** @expose */
 _p.texture;
-cc.defineGetterSetter(_p, "texture", _p.getTexture, _p.setTexture);
+defineGetterSetter(_p, "texture", _p.getTexture, _p.setTexture);
 
 
 /**
@@ -533,6 +551,6 @@ cc.defineGetterSetter(_p, "texture", _p.getTexture, _p.setTexture);
  * @param {Number} capacity
  * @return {cc.ParticleBatchNode}
  */
-cc.ParticleBatchNode.create = function (fileImage, capacity) {
-    return new cc.ParticleBatchNode(fileImage, capacity);
+ParticleBatchNode.create = function (fileImage, capacity) {
+    return new ParticleBatchNode(fileImage, capacity);
 };

@@ -1,3 +1,30 @@
+export let Waves3D
+export let waves3D
+export let FlipX3D
+export let flipX3D
+export let FlipY3D
+export let flipY3D
+export let Lens3D
+export let lens3D
+export let Ripple3D
+export let ripple3D
+export let Shaky3D
+export let shaky3D
+export let Liquid
+export let liquid
+export let Waves
+export let waves
+export let Twirl
+export let twirl
+import { Grid3DAction } from './CCActionGrid.js'
+import { GridAction } from './CCActionGrid.js'
+import { p } from '../core/cocoa/CCGeometry.js'
+import { size } from '../core/cocoa/CCGeometry.js'
+import { log } from '../../CCDebugger.js'
+import { Vertex3F } from '../core/platform/CCTypes.js'
+import { pointEqualToPoint } from '../core/cocoa/CCGeometry.js'
+import { pLength } from '../core/support/CCPointExtension.js'
+import { rand } from '../core/platform/CCMacro.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -34,7 +61,7 @@
  * @param {Number} waves
  * @param {Number} amplitude
  */
-cc.Waves3D = cc.Grid3DAction.extend(/** @lends cc.Waves3D# */{
+Waves3D = Grid3DAction.extend(/** @lends cc.Waves3D# */{
     _waves: 0,
     _amplitude: 0,
     _amplitudeRate: 0,
@@ -48,7 +75,7 @@ cc.Waves3D = cc.Grid3DAction.extend(/** @lends cc.Waves3D# */{
 	 * @param {Number} amplitude
 	 */
     ctor:function (duration, gridSize, waves, amplitude) {
-        cc.GridAction.prototype.ctor.call(this);
+        GridAction.prototype.ctor.call(this);
 		amplitude !== undefined && this.initWithDuration(duration, gridSize, waves, amplitude);
     },
 
@@ -93,7 +120,7 @@ cc.Waves3D = cc.Grid3DAction.extend(/** @lends cc.Waves3D# */{
      * @return {Boolean}
      */
     initWithDuration:function (duration, gridSize, waves, amplitude) {
-        if (cc.Grid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
+        if (Grid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
             this._waves = waves;
             this._amplitude = amplitude;
             this._amplitudeRate = 1.0;
@@ -109,7 +136,7 @@ cc.Waves3D = cc.Grid3DAction.extend(/** @lends cc.Waves3D# */{
      */
     update:function (dt) {
         var locGridSize = this._gridSize;
-        var locAmplitude = this._amplitude, locPos = cc.p(0, 0);
+        var locAmplitude = this._amplitude, locPos = p(0, 0);
         var locAmplitudeRate = this._amplitudeRate, locWaves = this._waves;
         for (var i = 0; i < locGridSize.width + 1; ++i) {
             for (var j = 0; j < locGridSize.height + 1; ++j) {
@@ -132,8 +159,8 @@ cc.Waves3D = cc.Grid3DAction.extend(/** @lends cc.Waves3D# */{
  * @param {Number} waves
  * @param {Number} amplitude
  */
-cc.waves3D = function (duration, gridSize, waves, amplitude) {
-    return new cc.Waves3D(duration, gridSize, waves, amplitude);
+waves3D = function (duration, gridSize, waves, amplitude) {
+    return new Waves3D(duration, gridSize, waves, amplitude);
 };
 /**
  * Please use cc.waves3D instead. <br />
@@ -145,7 +172,7 @@ cc.waves3D = function (duration, gridSize, waves, amplitude) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.waves3D instead.
  */
-cc.Waves3D.create = cc.waves3D;
+Waves3D.create = waves3D;
 
 /**
  * cc.FlipX3D action. <br />
@@ -155,7 +182,7 @@ cc.Waves3D.create = cc.waves3D;
  * @extends cc.Grid3DAction
  * @param {Number} duration
  */
-cc.FlipX3D = cc.Grid3DAction.extend(/** @lends cc.FlipX3D# */{
+FlipX3D = Grid3DAction.extend(/** @lends cc.FlipX3D# */{
 
 	/**
      * Constructor function, override it to extend the construction behavior, remember to call "this._super()" in the extended "ctor" function. <br />
@@ -164,8 +191,8 @@ cc.FlipX3D = cc.Grid3DAction.extend(/** @lends cc.FlipX3D# */{
 	 */
 	ctor: function(duration) {
 		if (duration !== undefined)
-			cc.GridAction.prototype.ctor.call(this, duration, cc.size(1, 1));
-		else cc.GridAction.prototype.ctor.call(this);
+			GridAction.prototype.ctor.call(this, duration, size(1, 1));
+		else GridAction.prototype.ctor.call(this);
 	},
 
     /**
@@ -174,7 +201,7 @@ cc.FlipX3D = cc.Grid3DAction.extend(/** @lends cc.FlipX3D# */{
      * @return {Boolean}
      */
     initWithDuration:function (duration) {
-        return cc.Grid3DAction.prototype.initWithDuration.call(this, duration, cc.size(1, 1));
+        return Grid3DAction.prototype.initWithDuration.call(this, duration, size(1, 1));
     },
 
     /**
@@ -186,10 +213,10 @@ cc.FlipX3D = cc.Grid3DAction.extend(/** @lends cc.FlipX3D# */{
     initWithSize:function (gridSize, duration) {
         if (gridSize.width !== 1 || gridSize.height !== 1) {
             // Grid size must be (1,1)
-            cc.log("Grid size must be (1,1)");
+            log("Grid size must be (1,1)");
             return false;
         }
-        return  cc.Grid3DAction.prototype.initWithDuration.call(this, duration, gridSize);
+        return  Grid3DAction.prototype.initWithDuration.call(this, duration, gridSize);
     },
 
     /**
@@ -203,8 +230,8 @@ cc.FlipX3D = cc.Grid3DAction.extend(/** @lends cc.FlipX3D# */{
         angle = angle / 2.0; // x calculates degrees from 0 to 90
         var mx = Math.cos(angle);
 
-        var diff = new cc.Vertex3F();
-        var tempVer = cc.p(0, 0);
+        var diff = new Vertex3F();
+        var tempVer = p(0, 0);
         tempVer.x = tempVer.y = 1;
         var v0 = this.originalVertex(tempVer);
         tempVer.x = tempVer.y = 0;
@@ -217,17 +244,17 @@ cc.FlipX3D = cc.Grid3DAction.extend(/** @lends cc.FlipX3D# */{
 
         if (x0 > x1) {
             // Normal Grid
-            a = cc.p(0, 0);
-            b = cc.p(0, 1);
-            c = cc.p(1, 0);
-            d = cc.p(1, 1);
+            a = p(0, 0);
+            b = p(0, 1);
+            c = p(1, 0);
+            d = p(1, 1);
             x = x0;
         } else {
             // Reversed Grid
-            c = cc.p(0, 0);
-            d = cc.p(0, 1);
-            a = cc.p(1, 0);
-            b = cc.p(1, 1);
+            c = p(0, 0);
+            d = p(0, 1);
+            a = p(1, 0);
+            b = p(1, 1);
             x = x1;
         }
 
@@ -267,8 +294,8 @@ cc.FlipX3D = cc.Grid3DAction.extend(/** @lends cc.FlipX3D# */{
  * @param {Number} duration
  * @return {cc.FlipX3D}
  */
-cc.flipX3D = function (duration) {
-    return new cc.FlipX3D(duration);
+flipX3D = function (duration) {
+    return new FlipX3D(duration);
 };
 
 /**
@@ -280,7 +307,7 @@ cc.flipX3D = function (duration) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.flipX3D instead.
  */
-cc.FlipX3D.create = cc.flipX3D;
+FlipX3D.create = flipX3D;
 
 /**
  * cc.FlipY3D action. <br />
@@ -290,7 +317,7 @@ cc.FlipX3D.create = cc.flipX3D;
  * @extends cc.FlipX3D
  * @param {Number} duration
  */
-cc.FlipY3D = cc.FlipX3D.extend(/** @lends cc.FlipY3D# */{
+FlipY3D = FlipX3D.extend(/** @lends cc.FlipY3D# */{
 
 	/**
      * Constructor function, override it to extend the construction behavior, remember to call "this._super()" in the extended "ctor" function. <br />
@@ -299,8 +326,8 @@ cc.FlipY3D = cc.FlipX3D.extend(/** @lends cc.FlipY3D# */{
 	 */
 	ctor: function(duration) {
 		if (duration !== undefined)
-			cc.GridAction.prototype.ctor.call(this, duration, cc.size(1, 1));
-		else cc.GridAction.prototype.ctor.call(this);
+			GridAction.prototype.ctor.call(this, duration, size(1, 1));
+		else GridAction.prototype.ctor.call(this);
 	},
 
     /**
@@ -314,9 +341,9 @@ cc.FlipY3D = cc.FlipX3D.extend(/** @lends cc.FlipY3D# */{
         angle = angle / 2.0;     // x calculates degrees from 0 to 90
         var my = Math.cos(angle);
 
-        var diff = new cc.Vertex3F();
+        var diff = new Vertex3F();
 
-        var tempP = cc.p(0, 0);
+        var tempP = p(0, 0);
         tempP.x = tempP.y = 1;
         var v0 = this.originalVertex(tempP);
         tempP.x = tempP.y = 0;
@@ -329,17 +356,17 @@ cc.FlipY3D = cc.FlipX3D.extend(/** @lends cc.FlipY3D# */{
 
         if (y0 > y1) {
             // Normal Grid
-            a = cc.p(0, 0);
-            b = cc.p(0, 1);
-            c = cc.p(1, 0);
-            d = cc.p(1, 1);
+            a = p(0, 0);
+            b = p(0, 1);
+            c = p(1, 0);
+            d = p(1, 1);
             y = y0;
         } else {
             // Reversed Grid
-            b = cc.p(0, 0);
-            a = cc.p(0, 1);
-            d = cc.p(1, 0);
-            c = cc.p(1, 1);
+            b = p(0, 0);
+            a = p(0, 1);
+            d = p(1, 0);
+            c = p(1, 1);
             y = y1;
         }
 
@@ -379,8 +406,8 @@ cc.FlipY3D = cc.FlipX3D.extend(/** @lends cc.FlipY3D# */{
  * @param {Number} duration
  * @return {cc.FlipY3D}
  */
-cc.flipY3D = function (duration) {
-    return new cc.FlipY3D(duration);
+flipY3D = function (duration) {
+    return new FlipY3D(duration);
 };
 
 /**
@@ -391,7 +418,7 @@ cc.flipY3D = function (duration) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.flipY3D instead.
  */
-cc.FlipY3D.create = cc.flipY3D;
+FlipY3D.create = flipY3D;
 
 /**
  * cc.Lens3D action. <br />
@@ -404,7 +431,7 @@ cc.FlipY3D.create = cc.flipY3D;
  * @param {cc.Point} position
  * @param {Number} radius
  */
-cc.Lens3D = cc.Grid3DAction.extend(/** @lends cc.Lens3D# */{
+Lens3D = Grid3DAction.extend(/** @lends cc.Lens3D# */{
     //lens center position
     _position:null,
     _radius:0,
@@ -423,9 +450,9 @@ cc.Lens3D = cc.Grid3DAction.extend(/** @lends cc.Lens3D# */{
 	 * @param {Number} radius
 	 */
     ctor:function (duration, gridSize, position, radius) {
-        cc.GridAction.prototype.ctor.call(this);
+        GridAction.prototype.ctor.call(this);
 
-        this._position = cc.p(0, 0);
+        this._position = p(0, 0);
 		radius !== undefined && this.initWithDuration(duration, gridSize, position, radius);
     },
 
@@ -466,7 +493,7 @@ cc.Lens3D = cc.Grid3DAction.extend(/** @lends cc.Lens3D# */{
      * @param {cc.Point} position
      */
     setPosition:function (position) {
-        if (!cc.pointEqualToPoint(position, this._position)) {
+        if (!pointEqualToPoint(position, this._position)) {
             this._position.x = position.x;
             this._position.y = position.y;
             this._dirty = true;
@@ -482,7 +509,7 @@ cc.Lens3D = cc.Grid3DAction.extend(/** @lends cc.Lens3D# */{
      * @return {Boolean}
      */
     initWithDuration:function (duration, gridSize, position, radius) {
-        if (cc.Grid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
+        if (Grid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
             this.setPosition(position);
             this._radius = radius;
             this._lensEffect = 0.7;
@@ -501,8 +528,8 @@ cc.Lens3D = cc.Grid3DAction.extend(/** @lends cc.Lens3D# */{
         if (this._dirty) {
             var locGridSizeWidth = this._gridSize.width, locGridSizeHeight = this._gridSize.height;
             var locRadius = this._radius, locLensEffect = this._lensEffect;
-            var locPos = cc.p(0, 0);
-            var vect = cc.p(0, 0);
+            var locPos = p(0, 0);
+            var vect = p(0, 0);
             var v, r, l, new_r, pre_log;
             for (var i = 0; i < locGridSizeWidth + 1; ++i) {
                 for (var j = 0; j < locGridSizeHeight + 1; ++j) {
@@ -511,7 +538,7 @@ cc.Lens3D = cc.Grid3DAction.extend(/** @lends cc.Lens3D# */{
                     v = this.originalVertex(locPos);
                     vect.x = this._position.x - v.x;
                     vect.y = this._position.y - v.y;
-                    r = cc.pLength(vect);
+                    r = pLength(vect);
 
                     if (r < locRadius) {
                         r = locRadius - r;
@@ -522,14 +549,14 @@ cc.Lens3D = cc.Grid3DAction.extend(/** @lends cc.Lens3D# */{
                         l = Math.log(pre_log) * locLensEffect;
                         new_r = Math.exp(l) * locRadius;
 
-                        r = cc.pLength(vect);
+                        r = pLength(vect);
                         if (r > 0) {
                             vect.x = vect.x / r;
                             vect.y = vect.y / r;
 
                             vect.x = vect.x * new_r;
                             vect.y = vect.y * new_r;
-                            v.z += cc.pLength(vect) * locLensEffect;
+                            v.z += pLength(vect) * locLensEffect;
                         }
                     }
                     this.setVertex(locPos, v);
@@ -549,8 +576,8 @@ cc.Lens3D = cc.Grid3DAction.extend(/** @lends cc.Lens3D# */{
  * @param {Number} radius
  * @return {cc.Lens3D}
  */
-cc.lens3D = function (duration, gridSize, position, radius) {
-    return new cc.Lens3D(duration, gridSize, position, radius);
+lens3D = function (duration, gridSize, position, radius) {
+    return new Lens3D(duration, gridSize, position, radius);
 };
 
 /**
@@ -564,7 +591,7 @@ cc.lens3D = function (duration, gridSize, position, radius) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.lens3D instead.
  */
-cc.Lens3D.create = cc.lens3D;
+Lens3D.create = lens3D;
 
 /**
  * cc.Ripple3D action. <br />
@@ -578,7 +605,7 @@ cc.Lens3D.create = cc.lens3D;
  * @param {Number} waves
  * @param {Number} amplitude
  */
-cc.Ripple3D = cc.Grid3DAction.extend(/** @lends cc.Ripple3D# */{
+Ripple3D = Grid3DAction.extend(/** @lends cc.Ripple3D# */{
     /* center position */
     _position: null,
     _radius: 0,
@@ -597,9 +624,9 @@ cc.Ripple3D = cc.Grid3DAction.extend(/** @lends cc.Ripple3D# */{
 	 * @param {Number} amplitude
 	 */
     ctor:function (duration, gridSize, position, radius, waves, amplitude) {
-        cc.GridAction.prototype.ctor.call(this);
+        GridAction.prototype.ctor.call(this);
 
-        this._position = cc.p(0, 0);
+        this._position = p(0, 0);
 		amplitude !== undefined && this.initWithDuration(duration, gridSize, position, radius, waves, amplitude);
     },
 
@@ -663,7 +690,7 @@ cc.Ripple3D = cc.Grid3DAction.extend(/** @lends cc.Ripple3D# */{
      * @return {Boolean}
      */
     initWithDuration:function (duration, gridSize, position, radius, waves, amplitude) {
-        if (cc.Grid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
+        if (Grid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
             this.setPosition(position);
             this._radius = radius;
             this._waves = waves;
@@ -681,9 +708,9 @@ cc.Ripple3D = cc.Grid3DAction.extend(/** @lends cc.Ripple3D# */{
      */
     update:function (dt) {
         var locGridSizeWidth = this._gridSize.width, locGridSizeHeight = this._gridSize.height;
-        var locPos = cc.p(0, 0), locRadius = this._radius;
+        var locPos = p(0, 0), locRadius = this._radius;
         var locWaves = this._waves, locAmplitude = this._amplitude, locAmplitudeRate = this._amplitudeRate;
-        var v, r, tempPos = cc.p(0, 0);
+        var v, r, tempPos = p(0, 0);
         for (var i = 0; i < (locGridSizeWidth + 1); ++i) {
             for (var j = 0; j < (locGridSizeHeight + 1); ++j) {
                 locPos.x = i;
@@ -692,7 +719,7 @@ cc.Ripple3D = cc.Grid3DAction.extend(/** @lends cc.Ripple3D# */{
 
                 tempPos.x = this._position.x - v.x;
                 tempPos.y = this._position.y - v.y;
-                r = cc.pLength(tempPos);
+                r = pLength(tempPos);
 
                 if (r < locRadius) {
                     r = locRadius - r;
@@ -716,8 +743,8 @@ cc.Ripple3D = cc.Grid3DAction.extend(/** @lends cc.Ripple3D# */{
  * @param {Number} amplitude
  * @return {cc.Ripple3D}
  */
-cc.ripple3D = function (duration, gridSize, position, radius, waves, amplitude) {
-    return new cc.Ripple3D(duration, gridSize, position, radius, waves, amplitude);
+ripple3D = function (duration, gridSize, position, radius, waves, amplitude) {
+    return new Ripple3D(duration, gridSize, position, radius, waves, amplitude);
 };
 
 /**
@@ -733,7 +760,7 @@ cc.ripple3D = function (duration, gridSize, position, radius, waves, amplitude) 
  * @static
  * @deprecated since v3.0 <br /> Please use cc.ripple3D instead.
  */
-cc.Ripple3D.create = cc.ripple3D;
+Ripple3D.create = ripple3D;
 
 /**
  * cc.Shaky3D action. <br />
@@ -745,7 +772,7 @@ cc.Ripple3D.create = cc.ripple3D;
  * @param {Number} range
  * @param {Boolean} shakeZ
  */
-cc.Shaky3D = cc.Grid3DAction.extend(/** @lends cc.Shaky3D# */{
+Shaky3D = Grid3DAction.extend(/** @lends cc.Shaky3D# */{
     _randRange: 0,
     _shakeZ: false,
 
@@ -758,7 +785,7 @@ cc.Shaky3D = cc.Grid3DAction.extend(/** @lends cc.Shaky3D# */{
 	 * @param {Boolean} shakeZ
 	 */
     ctor:function (duration, gridSize, range, shakeZ) {
-        cc.GridAction.prototype.ctor.call(this);
+        GridAction.prototype.ctor.call(this);
 		shakeZ !== undefined && this.initWithDuration(duration, gridSize, range, shakeZ);
     },
 
@@ -771,7 +798,7 @@ cc.Shaky3D = cc.Grid3DAction.extend(/** @lends cc.Shaky3D# */{
      * @return {Boolean}
      */
     initWithDuration:function (duration, gridSize, range, shakeZ) {
-        if (cc.Grid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
+        if (Grid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
             this._randRange = range;
             this._shakeZ = shakeZ;
             return true;
@@ -786,17 +813,17 @@ cc.Shaky3D = cc.Grid3DAction.extend(/** @lends cc.Shaky3D# */{
      */
     update:function (dt) {
         var locGridSizeWidth = this._gridSize.width, locGridSizeHeight = this._gridSize.height;
-        var locRandRange = this._randRange, locShakeZ = this._shakeZ, locP = cc.p(0, 0);
+        var locRandRange = this._randRange, locShakeZ = this._shakeZ, locP = p(0, 0);
         var v;
         for (var i = 0; i < (locGridSizeWidth + 1); ++i) {
             for (var j = 0; j < (locGridSizeHeight + 1); ++j) {
                 locP.x = i;
                 locP.y = j;
                 v = this.originalVertex(locP);
-                v.x += (cc.rand() % (locRandRange * 2)) - locRandRange;
-                v.y += (cc.rand() % (locRandRange * 2)) - locRandRange;
+                v.x += (rand() % (locRandRange * 2)) - locRandRange;
+                v.y += (rand() % (locRandRange * 2)) - locRandRange;
                 if (locShakeZ)
-                    v.z += (cc.rand() % (locRandRange * 2)) - locRandRange;
+                    v.z += (rand() % (locRandRange * 2)) - locRandRange;
                 this.setVertex(locP, v);
             }
         }
@@ -812,8 +839,8 @@ cc.Shaky3D = cc.Grid3DAction.extend(/** @lends cc.Shaky3D# */{
  * @param {Boolean} shakeZ
  * @return {cc.Shaky3D}
  */
-cc.shaky3D = function (duration, gridSize, range, shakeZ) {
-    return new cc.Shaky3D(duration, gridSize, range, shakeZ);
+shaky3D = function (duration, gridSize, range, shakeZ) {
+    return new Shaky3D(duration, gridSize, range, shakeZ);
 };
 
 /**
@@ -827,7 +854,7 @@ cc.shaky3D = function (duration, gridSize, range, shakeZ) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.shaky3D instead.
  */
-cc.Shaky3D.create = cc.shaky3D;
+Shaky3D.create = shaky3D;
 
 /**
  * cc.Liquid action. <br />
@@ -839,7 +866,7 @@ cc.Shaky3D.create = cc.shaky3D;
  * @param {Number} waves
  * @param {Number} amplitude
  */
-cc.Liquid = cc.Grid3DAction.extend(/** @lends cc.Liquid# */{
+Liquid = Grid3DAction.extend(/** @lends cc.Liquid# */{
     _waves: 0,
     _amplitude: 0,
     _amplitudeRate: 0,
@@ -853,7 +880,7 @@ cc.Liquid = cc.Grid3DAction.extend(/** @lends cc.Liquid# */{
 	 * @param {Number} amplitude
 	 */
     ctor: function (duration, gridSize, waves, amplitude) {
-        cc.GridAction.prototype.ctor.call(this);
+        GridAction.prototype.ctor.call(this);
 		amplitude !== undefined && this.initWithDuration(duration, gridSize, waves, amplitude);
     },
 
@@ -898,7 +925,7 @@ cc.Liquid = cc.Grid3DAction.extend(/** @lends cc.Liquid# */{
      * @return {Boolean}
      */
     initWithDuration:function (duration, gridSize, waves, amplitude) {
-        if (cc.Grid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
+        if (Grid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
             this._waves = waves;
             this._amplitude = amplitude;
             this._amplitudeRate = 1.0;
@@ -913,7 +940,7 @@ cc.Liquid = cc.Grid3DAction.extend(/** @lends cc.Liquid# */{
      * @param {Number}  dt
      */
     update:function (dt) {
-        var locSizeWidth = this._gridSize.width, locSizeHeight = this._gridSize.height, locPos = cc.p(0, 0);
+        var locSizeWidth = this._gridSize.width, locSizeHeight = this._gridSize.height, locPos = p(0, 0);
         var locWaves = this._waves, locAmplitude = this._amplitude, locAmplitudeRate = this._amplitudeRate;
         var v;
         for (var i = 1; i < locSizeWidth; ++i) {
@@ -938,8 +965,8 @@ cc.Liquid = cc.Grid3DAction.extend(/** @lends cc.Liquid# */{
  * @param {Number} amplitude
  * @return {cc.Liquid}
  */
-cc.liquid = function (duration, gridSize, waves, amplitude) {
-    return new cc.Liquid(duration, gridSize, waves, amplitude);
+liquid = function (duration, gridSize, waves, amplitude) {
+    return new Liquid(duration, gridSize, waves, amplitude);
 };
 
 /**
@@ -953,7 +980,7 @@ cc.liquid = function (duration, gridSize, waves, amplitude) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.liquid instead.
  */
-cc.Liquid.create = cc.liquid;
+Liquid.create = liquid;
 
 /**
  * cc.Waves action. <br />
@@ -967,7 +994,7 @@ cc.Liquid.create = cc.liquid;
  * @param {Boolean} horizontal
  * @param {Boolean} vertical
  */
-cc.Waves = cc.Grid3DAction.extend(/** @lends cc.Waves# */{
+Waves = Grid3DAction.extend(/** @lends cc.Waves# */{
     _waves: 0,
     _amplitude: 0,
     _amplitudeRate: 0,
@@ -985,7 +1012,7 @@ cc.Waves = cc.Grid3DAction.extend(/** @lends cc.Waves# */{
 	 * @param {Boolean} vertical
 	 */
     ctor: function (duration, gridSize, waves, amplitude, horizontal, vertical) {
-        cc.GridAction.prototype.ctor.call(this);
+        GridAction.prototype.ctor.call(this);
 		vertical !== undefined && this.initWithDuration(duration, gridSize, waves, amplitude, horizontal, vertical);
     },
 
@@ -1032,7 +1059,7 @@ cc.Waves = cc.Grid3DAction.extend(/** @lends cc.Waves# */{
      * @return {Boolean}
      */
     initWithDuration:function (duration, gridSize, waves, amplitude, horizontal, vertical) {
-        if (cc.Grid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
+        if (Grid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
             this._waves = waves;
             this._amplitude = amplitude;
             this._amplitudeRate = 1.0;
@@ -1049,7 +1076,7 @@ cc.Waves = cc.Grid3DAction.extend(/** @lends cc.Waves# */{
      * @param {Number}  dt
      */
     update:function (dt) {
-        var locSizeWidth = this._gridSize.width, locSizeHeight = this._gridSize.height, locPos = cc.p(0, 0);
+        var locSizeWidth = this._gridSize.width, locSizeHeight = this._gridSize.height, locPos = p(0, 0);
         var locVertical = this._vertical, locHorizontal = this._horizontal;
         var locWaves = this._waves, locAmplitude = this._amplitude, locAmplitudeRate = this._amplitudeRate;
         var v;
@@ -1079,8 +1106,8 @@ cc.Waves = cc.Grid3DAction.extend(/** @lends cc.Waves# */{
  * @param {Boolean} vertical
  * @return {cc.Waves}
  */
-cc.waves = function (duration, gridSize, waves, amplitude, horizontal, vertical) {
-    return new cc.Waves(duration, gridSize, waves, amplitude, horizontal, vertical);
+waves = function (duration, gridSize, waves, amplitude, horizontal, vertical) {
+    return new Waves(duration, gridSize, waves, amplitude, horizontal, vertical);
 };
 
 /**
@@ -1096,7 +1123,7 @@ cc.waves = function (duration, gridSize, waves, amplitude, horizontal, vertical)
  * @static
  * @deprecated since v3.0 <br /> Please use cc.waves instead.
  */
-cc.Waves.create = cc.waves;
+Waves.create = waves;
 
 /** @brief  */
 /**
@@ -1110,7 +1137,7 @@ cc.Waves.create = cc.waves;
  * @param {Number} twirls
  * @param {Number} amplitude
  */
-cc.Twirl = cc.Grid3DAction.extend(/** @lends cc.Twirl# */{
+Twirl = Grid3DAction.extend(/** @lends cc.Twirl# */{
     /* twirl center */
     _position: null,
     _twirls: 0,
@@ -1127,9 +1154,9 @@ cc.Twirl = cc.Grid3DAction.extend(/** @lends cc.Twirl# */{
 	 * @param {Number} amplitude
 	 */
     ctor:function (duration, gridSize, position, twirls, amplitude) {
-        cc.GridAction.prototype.ctor.call(this);
+        GridAction.prototype.ctor.call(this);
 
-        this._position = cc.p(0, 0);
+        this._position = p(0, 0);
 		amplitude !== undefined && this.initWithDuration(duration, gridSize, position, twirls, amplitude);
     },
 
@@ -1184,7 +1211,7 @@ cc.Twirl = cc.Grid3DAction.extend(/** @lends cc.Twirl# */{
 
     /** initializes the action with center position, number of twirls, amplitude, a grid size and duration */
     initWithDuration:function (duration, gridSize, position, twirls, amplitude) {
-        if (cc.Grid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
+        if (Grid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
             this.setPosition(position);
             this._twirls = twirls;
             this._amplitude = amplitude;
@@ -1201,10 +1228,10 @@ cc.Twirl = cc.Grid3DAction.extend(/** @lends cc.Twirl# */{
      */
     update:function (dt) {
         var c = this._position;
-        var locSizeWidth = this._gridSize.width, locSizeHeight = this._gridSize.height, locPos = cc.p(0, 0);
+        var locSizeWidth = this._gridSize.width, locSizeHeight = this._gridSize.height, locPos = p(0, 0);
         var amp = 0.1 * this._amplitude * this._amplitudeRate;
         var locTwirls = this._twirls;
-        var v, a, dX, dY, avg = cc.p(0, 0);
+        var v, a, dX, dY, avg = p(0, 0);
         for (var i = 0; i < (locSizeWidth + 1); ++i) {
             for (var j = 0; j < (locSizeHeight + 1); ++j) {
                 locPos.x = i;
@@ -1214,7 +1241,7 @@ cc.Twirl = cc.Grid3DAction.extend(/** @lends cc.Twirl# */{
                 avg.x = i - (locSizeWidth / 2.0);
                 avg.y = j - (locSizeHeight / 2.0);
 
-                a = cc.pLength(avg) * Math.cos(Math.PI / 2.0 + dt * Math.PI * locTwirls * 2) * amp;
+                a = pLength(avg) * Math.cos(Math.PI / 2.0 + dt * Math.PI * locTwirls * 2) * amp;
 
                 dX = Math.sin(a) * (v.y - c.y) + Math.cos(a) * (v.x - c.x);
                 dY = Math.cos(a) * (v.y - c.y) - Math.sin(a) * (v.x - c.x);
@@ -1238,8 +1265,8 @@ cc.Twirl = cc.Grid3DAction.extend(/** @lends cc.Twirl# */{
  * @param {Number} amplitude
  * @return {cc.Twirl}
  */
-cc.twirl = function (duration, gridSize, position, twirls, amplitude) {
-    return new cc.Twirl(duration, gridSize, position, twirls, amplitude);
+twirl = function (duration, gridSize, position, twirls, amplitude) {
+    return new Twirl(duration, gridSize, position, twirls, amplitude);
 };
 
 /**
@@ -1254,4 +1281,4 @@ cc.twirl = function (duration, gridSize, position, twirls, amplitude) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.twirl instead.
  */
-cc.Twirl.create = cc.twirl;
+Twirl.create = twirl;

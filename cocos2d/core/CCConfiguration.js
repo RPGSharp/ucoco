@@ -1,3 +1,14 @@
+export let configuration
+import { ENGINE_VERSION } from './platform/CCConfig.js'
+import { ENABLE_GL_STATE_CACHE } from './platform/CCConfig.js'
+import { log } from '../../CCDebugger.js'
+import { _LogInfos } from '../../CCDebugger.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
+import { _renderContext } from '../../CCBoot.js'
+import { checkGLErrorDebug } from './platform/CCMacro.js'
+import { loader } from '../../CCBoot.js'
+import { assert } from '../../src/runtime-state.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -31,7 +42,7 @@
  * @example
  * var textureSize = cc.configuration.getMaxTextureSize();
  */
-cc.configuration = /** @lends cc.configuration# */{
+configuration = /** @lends cc.configuration# */{
 	// Type constants
 	/*
 	 * ERROR type
@@ -89,9 +100,9 @@ cc.configuration = /** @lends cc.configuration# */{
 
 	_init:function () {
 		var locValueDict = this._valueDict;
-		locValueDict["cocos2d.x.version"] = cc.ENGINE_VERSION;
+		locValueDict["cocos2d.x.version"] = ENGINE_VERSION;
 		locValueDict["cocos2d.x.compiled_with_profiler"] = false;
-		locValueDict["cocos2d.x.compiled_with_gl_state_cache"] = cc.ENABLE_GL_STATE_CACHE;
+		locValueDict["cocos2d.x.compiled_with_gl_state_cache"] = ENABLE_GL_STATE_CACHE;
 		this._inited = true;
 	},
 
@@ -220,10 +231,10 @@ cc.configuration = /** @lends cc.configuration# */{
      * Dumps the current configuration on the console
      */
     dumpInfo: function(){
-         if(cc.ENABLE_GL_STATE_CACHE === 0){
-             cc.log("");
-             cc.log(cc._LogInfos.configuration_dumpInfo);
-             cc.log("")
+         if(ENABLE_GL_STATE_CACHE === 0){
+             log("");
+             log(_LogInfos.configuration_dumpInfo);
+             log("")
          }
     },
 
@@ -231,12 +242,12 @@ cc.configuration = /** @lends cc.configuration# */{
      * gathers OpenGL / GPU information
      */
     gatherGPUInfo: function(){
-        if(cc._renderType === cc.game.RENDER_TYPE_CANVAS)
+        if(_renderType === game.RENDER_TYPE_CANVAS)
             return;
 
 	    if(!this._inited)
 		    this._init();
-        var gl = cc._renderContext;
+        var gl = _renderContext;
         var locValueDict = this._valueDict;
         locValueDict["gl.vendor"] = gl.getParameter(gl.VENDOR);
         locValueDict["gl.renderer"] = gl.getParameter(gl.RENDERER);
@@ -267,7 +278,7 @@ cc.configuration = /** @lends cc.configuration# */{
         this._supportsShareableVAO = this.checkForGLExtension("vertex_array_object");
         locValueDict["gl.supports_vertex_array_object"] = this._supportsShareableVAO;
 
-        cc.checkGLErrorDebug();
+        checkGLErrorDebug();
     },
 
     /**
@@ -277,13 +288,13 @@ cc.configuration = /** @lends cc.configuration# */{
     loadConfigFile: function( url){
 	    if(!this._inited)
 		    this._init();
-        var dict = cc.loader.getRes(url);
+        var dict = loader.getRes(url);
         if(!dict) throw new Error("Please load the resource first : " + url);
-        cc.assert(dict, cc._LogInfos.configuration_loadConfigFile_2, url);
+        assert(dict, _LogInfos.configuration_loadConfigFile_2, url);
 
         var getDatas = dict["data"];
         if(!getDatas){
-            cc.log(cc._LogInfos.configuration_loadConfigFile, url);
+            log(_LogInfos.configuration_loadConfigFile, url);
             return;
         }
 

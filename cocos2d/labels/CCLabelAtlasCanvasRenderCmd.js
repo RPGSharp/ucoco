@@ -1,3 +1,9 @@
+import { rect as rect$cc } from '../core/cocoa/CCGeometry.js'
+import { LabelAtlas } from './CCLabelAtlas.js'
+import { AtlasNode } from '../core/base-nodes/CCAtlasNode.js'
+import { Sprite } from '../core/sprites/CCSprite.js'
+import { size } from '../core/cocoa/CCGeometry.js'
+import { Node } from '../core/base-nodes/CCNode.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -23,13 +29,13 @@
  ****************************************************************************/
 
 (function(){
-    cc.LabelAtlas.CanvasRenderCmd = function(renderableObject){
-        cc.AtlasNode.CanvasRenderCmd.call(this, renderableObject);
+    LabelAtlas.CanvasRenderCmd = function(renderableObject){
+        AtlasNode.CanvasRenderCmd.call(this, renderableObject);
         this._needDraw = false;
     };
 
-    var proto = cc.LabelAtlas.CanvasRenderCmd.prototype = Object.create(cc.AtlasNode.CanvasRenderCmd.prototype);
-    proto.constructor = cc.LabelAtlas.CanvasRenderCmd;
+    var proto = LabelAtlas.CanvasRenderCmd.prototype = Object.create(AtlasNode.CanvasRenderCmd.prototype);
+    proto.constructor = LabelAtlas.CanvasRenderCmd;
 
     proto.setCascade = function(){
         var node = this._node;
@@ -50,7 +56,7 @@
             var col = parseInt(a / node._itemsPerRow, 10);
             if(row < 0 || col < 0)
                 continue;
-            var rect = cc.rect(row * locItemWidth, col * locItemHeight, locItemWidth, locItemHeight);
+            var rect = rect$cc(row * locItemWidth, col * locItemHeight, locItemWidth, locItemHeight);
             var textureContent = texture._contentSize;
             if(rect.x < 0 || rect.y < 0 || rect.x + rect.width > textureContent.width || rect.y + rect.height > textureContent.height)
                 continue;
@@ -59,18 +65,18 @@
             var c = locString.charCodeAt(i);
             var fontChar = node.getChildByTag(i);
             if (!fontChar) {
-                fontChar = new cc.Sprite();
+                fontChar = new Sprite();
                 if (c === 32) {
                     fontChar.init();
-                    fontChar.setTextureRect(cc.rect(0, 0, 10, 10), false, cc.size(0, 0));
+                    fontChar.setTextureRect(rect(0, 0, 10, 10), false, size(0, 0));
                 } else
                     fontChar.initWithTexture(texture, rect);
 
-                cc.Node.prototype.addChild.call(node, fontChar, 0, i);
+                Node.prototype.addChild.call(node, fontChar, 0, i);
             } else {
                 if (c === 32) {
                     fontChar.init();
-                    fontChar.setTextureRect(cc.rect(0, 0, 10, 10), false, cc.size(0, 0));
+                    fontChar.setTextureRect(rect(0, 0, 10, 10), false, size(0, 0));
                 } else {
                     // reusing fonts
                     fontChar.initWithTexture(texture, rect);

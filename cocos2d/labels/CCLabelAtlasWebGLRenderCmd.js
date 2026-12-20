@@ -1,3 +1,11 @@
+import { LabelAtlas } from './CCLabelAtlas.js'
+import { AtlasNode } from '../core/base-nodes/CCAtlasNode.js'
+import { LABELATLAS_DEBUG_DRAW } from '../core/platform/CCConfig.js'
+import { p } from '../core/cocoa/CCGeometry.js'
+import { _drawingUtil } from '../../CCBoot.js'
+import { contentScaleFactor } from '../core/platform/CCMacro.js'
+import { log } from '../../CCDebugger.js'
+import { FIX_ARTIFACTS_BY_STRECHING_TEXEL } from '../core/platform/CCConfig.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -23,13 +31,13 @@
  ****************************************************************************/
 
 (function () {
-    cc.LabelAtlas.WebGLRenderCmd = function (renderable) {
-        cc.AtlasNode.WebGLRenderCmd.call(this, renderable);
+    LabelAtlas.WebGLRenderCmd = function (renderable) {
+        AtlasNode.WebGLRenderCmd.call(this, renderable);
         this._needDraw = true;
     };
 
-    var proto = cc.LabelAtlas.WebGLRenderCmd.prototype = Object.create(cc.AtlasNode.WebGLRenderCmd.prototype);
-    proto.constructor = cc.LabelAtlas.WebGLRenderCmd;
+    var proto = LabelAtlas.WebGLRenderCmd.prototype = Object.create(AtlasNode.WebGLRenderCmd.prototype);
+    proto.constructor = LabelAtlas.WebGLRenderCmd;
 
     proto._updateColor = function () {
         if (this._colorF32Array) {
@@ -57,8 +65,8 @@
     };
 
     proto.rendering = function (ctx) {
-        cc.AtlasNode.WebGLRenderCmd.prototype.rendering.call(this, ctx);
-        if (cc.LABELATLAS_DEBUG_DRAW) {
+        AtlasNode.WebGLRenderCmd.prototype.rendering.call(this, ctx);
+        if (LABELATLAS_DEBUG_DRAW) {
             var node = this._node;
             var s = node.getContentSize();
             var locRect = node.getBoundingBoxToWorld();
@@ -66,9 +74,9 @@
                 posY = locRect.y;
             s.width = locRect.width;
             s.height = locRect.height;
-            var vertices = [cc.p(posX, posY), cc.p(posX + s.width, posY),
-                cc.p(s.width + posX, s.height + posY), cc.p(posX, posY + s.height)];
-            cc._drawingUtil.drawPoly(vertices, 4, true);
+            var vertices = [p(posX, posY), p(posX + s.width, posY),
+                p(s.width + posX, s.height + posY), p(posX, posY + s.height)];
+            _drawingUtil.drawPoly(vertices, 4, true);
         }
     };
 
@@ -84,11 +92,11 @@
         var itemWidthInPixels = node._itemWidth;
         var itemHeightInPixels = node._itemHeight;
         if (!node._ignoreContentScaleFactor) {
-            itemWidthInPixels = node._itemWidth * cc.contentScaleFactor();
-            itemHeightInPixels = node._itemHeight * cc.contentScaleFactor();
+            itemWidthInPixels = node._itemWidth * contentScaleFactor();
+            itemHeightInPixels = node._itemHeight * contentScaleFactor();
         }
         if (n > locTextureAtlas.getCapacity())
-            cc.log("cc.LabelAtlas._updateAtlasValues(): Invalid String length");
+            log("cc.LabelAtlas._updateAtlasValues(): Invalid String length");
         var quads = locTextureAtlas.quads;
         var locItemWidth = node._itemWidth;
         var locItemHeight = node._itemHeight;
@@ -103,7 +111,7 @@
 
             cr++;
             var left, right, top, bottom;
-            if (cc.FIX_ARTIFACTS_BY_STRECHING_TEXEL) {
+            if (FIX_ARTIFACTS_BY_STRECHING_TEXEL) {
                 // Issue #938. Don't use texStepX & texStepY
                 left = (2 * row * itemWidthInPixels + 1) / (2 * textureWide);
                 right = left + (itemWidthInPixels * 2 - 2) / (2 * textureWide);

@@ -1,3 +1,29 @@
+export let Scale9Sprite
+import { rectPointsToPixels } from '../../../cocos2d/core/platform/CCMacro.js'
+import { contentScaleFactor } from '../../../cocos2d/core/platform/CCMacro.js'
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { Sprite } from '../../../cocos2d/core/sprites/CCSprite.js'
+import { BlendFunc } from '../../../cocos2d/core/platform/CCTypes.js'
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { SpriteFrame } from '../../../cocos2d/core/sprites/CCSpriteFrame.js'
+import { spriteFrameCache } from '../../../cocos2d/core/sprites/CCSpriteFrameCache.js'
+import { _renderType } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
+import { _rectEqualToZero } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { Rect } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { textureCache } from '../../../cocos2d/core/textures/CCTextureCache.js'
+import { log } from '../../../CCDebugger.js'
+import { ONE } from '../../../cocos2d/core/platform/CCMacro.js'
+import { BLEND_DST } from '../../../cocos2d/core/platform/CCMacro.js'
+import { SRC_ALPHA } from '../../../cocos2d/core/platform/CCMacro.js'
+import { sizeEqualToSize } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { size } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { renderer } from '../../../CCBoot.js'
+import { BLEND_SRC } from '../../../cocos2d/core/platform/CCMacro.js'
+import { error } from '../../../CCDebugger.js'
+import { EventHelper } from '../../../cocos2d/core/event-manager/CCEventHelper.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
+import { ccui } from '../system/CocosGUI.js'
 /* global ccui */
 
 /****************************************************************************
@@ -62,7 +88,7 @@ var dataPool = {
     }
 };
 
-var FIX_ARTIFACTS_BY_STRECHING_TEXEL = cc.FIX_ARTIFACTS_BY_STRECHING_TEXEL, cornerId = [], webgl;
+var cornerId = [], webgl;
 
 
 var simpleQuadGenerator = {
@@ -138,7 +164,7 @@ var simpleQuadGenerator = {
         var atlasWidth = spriteFrame._texture._pixelsWide;
         var atlasHeight = spriteFrame._texture._pixelsHigh;
         var textureRect = spriteFrame._rect;
-        textureRect = cc.rectPointsToPixels(textureRect);
+        textureRect = rectPointsToPixels(textureRect);
 
         if (uvs.length < 8) {
             dataPool.put(uvs);
@@ -257,9 +283,9 @@ var scale9QuadGenerator = {
         var leftWidth, centerWidth, rightWidth;
         var topHeight, centerHeight, bottomHeight;
         var textureRect = spriteFrame._rect;
-        textureRect = cc.rectPointsToPixels(textureRect);
-        rect = cc.rectPointsToPixels(rect);
-        var scale = cc.contentScaleFactor();
+        textureRect = rectPointsToPixels(textureRect);
+        rect = rectPointsToPixels(rect);
+        var scale = contentScaleFactor();
 
         leftWidth = insetLeft * scale;
         rightWidth = insetRight * scale;
@@ -342,7 +368,7 @@ var scale9QuadGenerator = {
  * @property {Number}   insetBottom     - The bottom inset of the 9-slice sprite
  */
 
-ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprite# */{
+ccui.Scale9Sprite = Scale9Sprite = Node.extend(/** @lends ccui.Scale9Sprite# */{
     //resource data, could be async loaded.
     _spriteFrame: null,
     _scale9Image: null,
@@ -385,14 +411,14 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
      * @returns {Scale9Sprite}
      */
     ctor: function (file, rectOrCapInsets, capInsets) {
-        cc.Node.prototype.ctor.call(this);
+        Node.prototype.ctor.call(this);
 
         //for async texture load
-        this._loader = new cc.Sprite.LoadManager();
+        this._loader = new Sprite.LoadManager();
 
         this._renderCmd.setState(this._brightState);
-        this._blendFunc = cc.BlendFunc._alphaPremultiplied();
-        this.setAnchorPoint(cc.p(0.5, 0.5));
+        this._blendFunc = BlendFunc._alphaPremultiplied();
+        this.setAnchorPoint(p(0.5, 0.5));
         // Init vertex data for simple
         this._rawVerts = null;
         this._rawUvs = null;
@@ -400,10 +426,10 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
         this._uvs = dataPool.get(8) || new Float32Array(8);
 
         if (file !== undefined) {
-            if (file instanceof cc.SpriteFrame)
+            if (file instanceof SpriteFrame)
                 this.initWithSpriteFrame(file, rectOrCapInsets);
             else {
-                var frame = cc.spriteFrameCache.getSpriteFrame(file);
+                var frame = spriteFrameCache.getSpriteFrame(file);
                 if (frame)
                     this.initWithSpriteFrame(frame, rectOrCapInsets);
                 else
@@ -413,7 +439,7 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
 
 
         if (webgl === undefined) {
-            webgl = cc._renderType === cc.game.RENDER_TYPE_WEBGL;
+            webgl = _renderType === game.RENDER_TYPE_WEBGL;
         }
     },
 
@@ -422,7 +448,7 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
     },
 
     getCapInsets: function () {
-        return cc.rect(this._capInsetsInternal);
+        return rect(this._capInsetsInternal);
     },
 
     _asyncSetCapInsets: function () {
@@ -446,9 +472,9 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
     },
 
     _updateCapInsets: function (rect, capInsets) {
-        if(!capInsets || !rect || cc._rectEqualToZero(capInsets)) {
+        if(!capInsets || !rect || _rectEqualToZero(capInsets)) {
             rect = rect || {x:0, y:0, width: this._contentSize.width, height: this._contentSize.height};
-            this._capInsetsInternal = cc.rect(rect.width /3,
+            this._capInsetsInternal = rect(rect.width /3,
                                               rect.height /3,
                                               rect.width /3,
                                               rect.height /3);
@@ -456,7 +482,7 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
             this._capInsetsInternal = capInsets;
         }
 
-        if(!cc._rectEqualToZero(rect)) {
+        if(!_rectEqualToZero(rect)) {
             this._insetLeft = this._capInsetsInternal.x;
             this._insetTop = this._capInsetsInternal.y;
             this._insetRight = rect.width - this._insetLeft - this._capInsetsInternal.width;
@@ -466,21 +492,21 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
 
 
     initWithFile: function (file, rect, capInsets) {
-        if (file instanceof cc.Rect) {
+        if (file instanceof Rect) {
             file = arguments[1];
             capInsets = arguments[0];
-            rect = cc.rect(0, 0, 0, 0);
+            rect = rect(0, 0, 0, 0);
         } else {
-            rect = rect || cc.rect(0, 0, 0, 0);
-            capInsets = capInsets || cc.rect(0, 0, 0, 0);
+            rect = rect || rect(0, 0, 0, 0);
+            capInsets = capInsets || rect(0, 0, 0, 0);
         }
 
         if(!file)
             throw new Error("ccui.Scale9Sprite.initWithFile(): file should be non-null");
 
-        var texture = cc.textureCache.getTextureForKey(file);
+        var texture = textureCache.getTextureForKey(file);
         if (!texture) {
-            texture = cc.textureCache.addImage(file);
+            texture = textureCache.addImage(file);
         }
 
         var locLoaded = texture.isLoaded();
@@ -495,9 +521,9 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
         }
 
         //in this function, the texture already make sure is loaded.
-        if( cc._rectEqualToZero(rect)) {
+        if( _rectEqualToZero(rect)) {
             var textureSize = texture.getContentSize();
-            rect = cc.rect(0, 0, textureSize.width, textureSize.height);
+            rect = rect(0, 0, textureSize.width, textureSize.height);
         }
         this.setTexture(texture, rect);
         this._updateCapInsets(rect, capInsets);
@@ -534,7 +560,7 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
     initWithSpriteFrame: function (spriteFrame, capInsets) {
         this.setSpriteFrame(spriteFrame);
 
-        capInsets = capInsets || cc.rect(0, 0, 0, 0);
+        capInsets = capInsets || rect(0, 0, 0, 0);
 
         this._updateCapInsets(spriteFrame._rect, capInsets);
     },
@@ -542,16 +568,16 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
     initWithSpriteFrameName: function (spriteFrameName, capInsets) {
         if(!spriteFrameName)
             throw new Error("ccui.Scale9Sprite.initWithSpriteFrameName(): spriteFrameName should be non-null");
-        capInsets = capInsets || cc.rect(0, 0, 0, 0);
+        capInsets = capInsets || rect(0, 0, 0, 0);
 
-        var frame = cc.spriteFrameCache.getSpriteFrame(spriteFrameName);
+        var frame = spriteFrameCache.getSpriteFrame(spriteFrameName);
         if (frame == null) {
-            cc.log("ccui.Scale9Sprite.initWithSpriteFrameName(): can't find the sprite frame by spriteFrameName");
+            log("ccui.Scale9Sprite.initWithSpriteFrameName(): can't find the sprite frame by spriteFrameName");
             return false;
         }
         this.setSpriteFrame(frame);
 
-        capInsets = capInsets || cc.rect(0, 0, 0, 0);
+        capInsets = capInsets || rect(0, 0, 0, 0);
 
         this._updateCapInsets(frame._rect, capInsets);
     },
@@ -570,7 +596,7 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
      * @param textureOrTextureFile The name of the texture file.
      */
     setTexture: function (texture, rect) {
-        var spriteFrame = new cc.SpriteFrame(texture, rect);
+        var spriteFrame = new SpriteFrame(texture, rect);
         this.setSpriteFrame(spriteFrame);
     },
 
@@ -578,13 +604,13 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
         // it's possible to have an untextured sprite
         var blendFunc = this._blendFunc;
         if (!this._spriteFrame || !this._spriteFrame._texture.hasPremultipliedAlpha()) {
-            if (blendFunc.src === cc.ONE && blendFunc.dst === cc.BLEND_DST) {
-                blendFunc.src = cc.SRC_ALPHA;
+            if (blendFunc.src === ONE && blendFunc.dst === BLEND_DST) {
+                blendFunc.src = SRC_ALPHA;
             }
             this._opacityModifyRGB = false;
         } else {
-            if (blendFunc.src === cc.SRC_ALPHA && blendFunc.dst === cc.BLEND_DST) {
-                blendFunc.src = cc.ONE;
+            if (blendFunc.src === SRC_ALPHA && blendFunc.dst === BLEND_DST) {
+                blendFunc.src = ONE;
             }
             this._opacityModifyRGB = true;
         }
@@ -613,12 +639,12 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
             this._uvsDirty = true;
             var self = this;
             var onResourceDataLoaded = function () {
-                if (cc.sizeEqualToSize(self._contentSize, cc.size(0, 0))) {
+                if (sizeEqualToSize(self._contentSize, size(0, 0))) {
                     self.setContentSize(self._spriteFrame._rect);
                 }
                 self._textureLoaded = true;
-                self._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.contentDirty);
-                cc.renderer.childrenOrderDirty = true;
+                self._renderCmd.setDirtyFlag(Node._dirtyFlags.contentDirty);
+                renderer.childrenOrderDirty = true;
             };
             self._textureLoaded = spriteFrame.textureLoaded();
             if (self._textureLoaded) {
@@ -640,14 +666,14 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
      */
     setBlendFunc: function (blendFunc, dst) {
         if (dst === undefined) {
-            this._blendFunc.src = blendFunc.src || cc.BLEND_SRC;
-            this._blendFunc.dst = blendFunc.dst || cc.BLEND_DST;
+            this._blendFunc.src = blendFunc.src || BLEND_SRC;
+            this._blendFunc.dst = blendFunc.dst || BLEND_DST;
         }
         else {
-            this._blendFunc.src = blendFunc || cc.BLEND_SRC;
-            this._blendFunc.dst = dst || cc.BLEND_DST;
+            this._blendFunc.src = blendFunc || BLEND_SRC;
+            this._blendFunc.dst = dst || BLEND_DST;
         }
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.contentDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.contentDirty);
     },
 
     /**
@@ -656,11 +682,11 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
      * @return A BlendFunc structure with source and destination factor which specified pixel arithmetic.
      */
     getBlendFunc: function () {
-        return new cc.BlendFunc(this._blendFunc.src, this._blendFunc.dst);
+        return new BlendFunc(this._blendFunc.src, this._blendFunc.dst);
     },
 
     setPreferredSize: function (preferredSize) {
-        if (!preferredSize || cc.sizeEqualToSize(this._contentSize, preferredSize)) return;
+        if (!preferredSize || sizeEqualToSize(this._contentSize, preferredSize)) return;
         this.setContentSize(preferredSize);
     },
 
@@ -678,7 +704,7 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
             return;
         }
 
-        cc.Node.prototype.setContentSize.call(this, width, height);
+        Node.prototype.setContentSize.call(this, width, height);
         this._quadsDirty = true;
     },
 
@@ -687,19 +713,19 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
             if(this._spriteFrame) {
                 return this._spriteFrame._originalSize;
             }
-            return cc.size(this._contentSize);
+            return size(this._contentSize);
         } else {
-            return cc.size(this._contentSize);
+            return size(this._contentSize);
         }
     },
 
     _setWidth: function (value) {
-        cc.Node.prototype._setWidth.call(this, value);
+        Node.prototype._setWidth.call(this, value);
         this._quadsDirty = true;
     },
 
     _setHeight: function (value) {
-        cc.Node.prototype._setHeight.call(this, value);
+        Node.prototype._setHeight.call(this, value);
         this._quadsDirty = true;
     },
 
@@ -711,7 +737,7 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
     setState: function (state) {
         this._brightState = state;
         this._renderCmd.setState(state);
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.contentDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.contentDirty);
     },
 
     /**
@@ -732,7 +758,7 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
         this._renderingType = type;
         this._quadsDirty = true;
         this._uvsDirty = true;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.contentDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.contentDirty);
     },
     /**
      * get the rendering type, could be simple or slice
@@ -749,7 +775,7 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
         this._insetLeft = insetLeft;
         this._quadsDirty = true;
         this._uvsDirty = true;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.contentDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.contentDirty);
     },
     /**
      * get the left border of 9 slice sprite, the result is specified before trimmed.
@@ -766,7 +792,7 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
         this._insetTop = insetTop;
         this._quadsDirty = true;
         this._uvsDirty = true;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.contentDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.contentDirty);
     },
 
     /**
@@ -785,7 +811,7 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
         this._insetRight = insetRight;
         this._quadsDirty = true;
         this._uvsDirty = true;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.contentDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.contentDirty);
     },
 
     /**
@@ -804,7 +830,7 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
         this._insetBottom = insetBottom;
         this._quadsDirty = true;
         this._uvsDirty = true;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.contentDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.contentDirty);
     },
     /**
      * get the bottom border of 9 slice sprite, the result is specified before trimmed.
@@ -832,7 +858,7 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
           default:
               this._quadsDirty = false;
               this._uvsDirty = false;
-              cc.error('Can not generate quad');
+              error('Can not generate quad');
               return;
         }
 
@@ -842,7 +868,7 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_CANVAS)
+        if (_renderType === game.RENDER_TYPE_CANVAS)
             return new ccui.Scale9Sprite.CanvasRenderCmd(this);
         else
             return new ccui.Scale9Sprite.WebGLRenderCmd(this);
@@ -850,27 +876,27 @@ ccui.Scale9Sprite = cc.Scale9Sprite = cc.Node.extend(/** @lends ccui.Scale9Sprit
 });
 
 var _p = ccui.Scale9Sprite.prototype;
-cc.EventHelper.prototype.apply(_p);
+EventHelper.prototype.apply(_p);
 
 // Extended properties
 /** @expose */
 _p.preferredSize;
-cc.defineGetterSetter(_p, "preferredSize", _p.getPreferredSize, _p.setPreferredSize);
+defineGetterSetter(_p, "preferredSize", _p.getPreferredSize, _p.setPreferredSize);
 /** @expose */
 _p.capInsets;
-cc.defineGetterSetter(_p, "capInsets", _p.getCapInsets, _p.setCapInsets);
+defineGetterSetter(_p, "capInsets", _p.getCapInsets, _p.setCapInsets);
 /** @expose */
 _p.insetLeft;
-cc.defineGetterSetter(_p, "insetLeft", _p.getInsetLeft, _p.setInsetLeft);
+defineGetterSetter(_p, "insetLeft", _p.getInsetLeft, _p.setInsetLeft);
 /** @expose */
 _p.insetTop;
-cc.defineGetterSetter(_p, "insetTop", _p.getInsetTop, _p.setInsetTop);
+defineGetterSetter(_p, "insetTop", _p.getInsetTop, _p.setInsetTop);
 /** @expose */
 _p.insetRight;
-cc.defineGetterSetter(_p, "insetRight", _p.getInsetRight, _p.setInsetRight);
+defineGetterSetter(_p, "insetRight", _p.getInsetRight, _p.setInsetRight);
 /** @expose */
 _p.insetBottom;
-cc.defineGetterSetter(_p, "insetBottom", _p.getInsetBottom, _p.setInsetBottom);
+defineGetterSetter(_p, "insetBottom", _p.getInsetBottom, _p.setInsetBottom);
 
 _p = null;
 

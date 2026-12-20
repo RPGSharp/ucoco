@@ -1,3 +1,36 @@
+import { color as color$cc } from '../../../cocos2d/core/platform/CCTypes.js'
+import { p as p$cc } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { _easeSineInObj } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeSineOutObj } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeSineInOutObj } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeQuadraticActionIn } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeQuadraticActionOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeQuadraticActionInOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeCubicActionIn } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeCubicActionOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeCubicActionInOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeQuinticActionIn } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeQuinticActionOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeQuinticActionInOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeExponentialInObj } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeExponentialOutObj } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeExponentialInOutObj } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeCircleActionIn } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeCircleActionOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeCircleActionInOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeElasticIn } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeElasticOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeElasticInOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeBackInObj } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeBackOutObj } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeBackInOutObj } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeBounceInObj } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeBounceOutObj } from '../../../cocos2d/actions/CCActionEase.js'
+import { _easeBounceInOutObj } from '../../../cocos2d/actions/CCActionEase.js'
+import { spriteFrameCache } from '../../../cocos2d/core/sprites/CCSpriteFrameCache.js'
+import { log } from '../../../CCDebugger.js'
+import { ccs } from '../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -199,57 +232,57 @@ ccs.Frame.tweenToMap = {
         }
         return time;
     },
-    1: cc._easeSineInObj.easing,//Sine_EaseIn
-    2: cc._easeSineOutObj.easing,//Sine_EaseOut
-    3: cc._easeSineInOutObj.easing,//Sine_EaseInOut
+    1: _easeSineInObj.easing,//Sine_EaseIn
+    2: _easeSineOutObj.easing,//Sine_EaseOut
+    3: _easeSineInOutObj.easing,//Sine_EaseInOut
 
-    4: cc._easeQuadraticActionIn.easing,//Quad_EaseIn
-    5: cc._easeQuadraticActionOut.easing,//Quad_EaseOut
-    6: cc._easeQuadraticActionInOut.easing,//Quad_EaseInOut
+    4: _easeQuadraticActionIn.easing,//Quad_EaseIn
+    5: _easeQuadraticActionOut.easing,//Quad_EaseOut
+    6: _easeQuadraticActionInOut.easing,//Quad_EaseInOut
 
-    7: cc._easeCubicActionIn.easing, //Cubic_EaseIn
-    8: cc._easeCubicActionOut.easing,//Cubic_EaseOut
-    9: cc._easeCubicActionInOut.easing,//Cubic_EaseInOut
+    7: _easeCubicActionIn.easing, //Cubic_EaseIn
+    8: _easeCubicActionOut.easing,//Cubic_EaseOut
+    9: _easeCubicActionInOut.easing,//Cubic_EaseInOut
 
-    10: cc._easeCubicActionIn.easing,//Cubic_EaseIn
-    11: cc._easeCubicActionOut.easing,//Cubic_EaseOut
-    12: cc._easeCubicActionInOut.easing,//Cubic_EaseInOut
+    10: _easeCubicActionIn.easing,//Cubic_EaseIn
+    11: _easeCubicActionOut.easing,//Cubic_EaseOut
+    12: _easeCubicActionInOut.easing,//Cubic_EaseInOut
 
-    13: cc._easeQuinticActionIn.easing,//Quint_EaseIn
-    14: cc._easeQuinticActionOut.easing,//Quint_EaseOut
-    15: cc._easeQuinticActionInOut.easing,//Quint_EaseInOut
+    13: _easeQuinticActionIn.easing,//Quint_EaseIn
+    14: _easeQuinticActionOut.easing,//Quint_EaseOut
+    15: _easeQuinticActionInOut.easing,//Quint_EaseInOut
 
-    16: cc._easeExponentialInObj.easing,//Expo_EaseIn
-    17: cc._easeExponentialOutObj.easing,//Expo_EaseOut
-    18: cc._easeExponentialInOutObj.easing,//Expo_EaseInOut
+    16: _easeExponentialInObj.easing,//Expo_EaseIn
+    17: _easeExponentialOutObj.easing,//Expo_EaseOut
+    18: _easeExponentialInOutObj.easing,//Expo_EaseInOut
 
-    19: cc._easeCircleActionIn.easing,//Circ_EaseIn
-    20: cc._easeCircleActionOut.easing,//Circ_EaseOut
-    21: cc._easeCircleActionInOut.easing,//Circ_EaseInOut
+    19: _easeCircleActionIn.easing,//Circ_EaseIn
+    20: _easeCircleActionOut.easing,//Circ_EaseOut
+    21: _easeCircleActionInOut.easing,//Circ_EaseInOut
 
     22: function (time, easingParam) {
         var period = 0.3;
         easingParam != null && ( period = easingParam[0] );
-        return cc.easeElasticIn(period).easing(time);
+        return easeElasticIn(period).easing(time);
     },//Elastic_EaesIn
     23: function (time, easingParam) {
         var period = 0.3;
         easingParam != null && ( period = easingParam[0] );
-        return cc.easeElasticOut(period).easing(time);
+        return easeElasticOut(period).easing(time);
     },//Elastic_EaesOut
     24: function (time, easingParam) {
         var period = 0.3;
         easingParam != null && ( period = easingParam[0] );
-        return cc.easeElasticInOut(period).easing(time);
+        return easeElasticInOut(period).easing(time);
     },//Elastic_EaesInOut
 
-    25: cc._easeBackInObj.easing, //Back_EaseIn
-    26: cc._easeBackOutObj.easing, //Back_EaseOut
-    27: cc._easeBackInOutObj.easing, //Back_EaseInOut
+    25: _easeBackInObj.easing, //Back_EaseIn
+    26: _easeBackOutObj.easing, //Back_EaseOut
+    27: _easeBackInOutObj.easing, //Back_EaseInOut
 
-    28: cc._easeBounceInObj.easing, //Bounce_EaseIn
-    29: cc._easeBounceOutObj.easing, //Bounce_EaseOut
-    30: cc._easeBounceInOutObj.easing //Bounce_EaseInOut
+    28: _easeBounceInObj.easing, //Bounce_EaseIn
+    29: _easeBounceOutObj.easing, //Bounce_EaseOut
+    30: _easeBounceInOutObj.easing //Bounce_EaseInOut
 };
 
 /**
@@ -350,7 +383,7 @@ ccs.TextureFrame = ccs.Frame.extend({
     onEnter: function (nextFrame) {
         if (this._sprite) {
             var spriteBlendFunc = this._sprite.getBlendFunc();
-            var spriteFrame = cc.spriteFrameCache._spriteFrames[this._textureName];
+            var spriteFrame = spriteFrameCache._spriteFrames[this._textureName];
             if (spriteFrame != null)
                 this._sprite.setSpriteFrame(spriteFrame);
             else
@@ -672,7 +705,7 @@ ccs.PositionFrame = ccs.Frame.extend({
 
     ctor: function () {
         ccs.Frame.prototype.ctor.call(this);
-        this._position = cc.p(0, 0);
+        this._position = p(0, 0);
     },
 
     /**
@@ -697,7 +730,7 @@ ccs.PositionFrame = ccs.Frame.extend({
      */
     _onApply: function (percent) {
         if (this._node && (this._betweenX !== 0 || this._betweenY !== 0)) {
-            var p = cc.p(0, 0);
+            var p = p$cc(0, 0);
             p.x = this._position.x + this._betweenX * percent;
             p.y = this._position.y + this._betweenY * percent;
 
@@ -908,7 +941,7 @@ ccs.AnchorPointFrame = ccs.Frame.extend({
 
     ctor: function () {
         ccs.Frame.prototype.ctor.call(this);
-        this._anchorPoint = cc.p(0, 0);
+        this._anchorPoint = p(0, 0);
     },
 
     /**
@@ -1019,7 +1052,7 @@ ccs.InnerActionFrame = ccs.Frame.extend({
                 innerStart = info.startIndex;
                 innerEnd = info.endIndex;
             } else {
-                cc.log("Animation %s not exists!", this._animationName);
+                log("Animation %s not exists!", this._animationName);
             }
         }
 
@@ -1136,7 +1169,7 @@ ccs.ColorFrame = ccs.Frame.extend({
 
     ctor: function () {
         ccs.Frame.prototype.ctor.call(this);
-        this._color = cc.color(255, 255, 255);
+        this._color = color(255, 255, 255);
     },
 
     /**
@@ -1163,7 +1196,7 @@ ccs.ColorFrame = ccs.Frame.extend({
     _onApply: function (percent) {
         if (this._node && this._tween && (this._betweenAlpha !== 0 || this._betweenRed !== 0 || this._betweenGreen !== 0 || this._betweenBlue !== 0)) {
 
-            var color = cc.color(255, 255, 255);
+            var color = color$cc(255, 255, 255);
             color.r = this._color.r + this._betweenRed * percent;
             color.g = this._color.g + this._betweenGreen * percent;
             color.b = this._color.b + this._betweenBlue * percent;

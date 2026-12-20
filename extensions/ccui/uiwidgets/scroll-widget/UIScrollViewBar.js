@@ -1,3 +1,8 @@
+import { ProtectedNode } from '../../base-classes/CCProtectedNode.js'
+import { p } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { defineGetterSetter } from '../../../../cocos2d/core/platform/CCClass.js'
+import { color } from '../../../../cocos2d/core/platform/CCTypes.js'
+import { ccui } from '../../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2015 Neo Kim (neo.kim@neofect.com)
  Copyright (c) 2015 Nikita Besshaposhnikov (nikita.besshaposhnikov@gmail.com)
@@ -60,7 +65,7 @@ ccui.ScrollViewBar = ccui.ProtectedNode.extend(/** @lends ccui.ScrollViewBar# */
      * @param {ccui.ScrollView.DIR_NONE | ccui.ScrollView.DIR_HORIZONTAL | ccui.ScrollView.DIR_VERTICAL | ccui.ScrollView.DIR_BOTH} direction
      */
     ctor: function (parent, direction) {
-        cc.ProtectedNode.prototype.ctor.call(this);
+        ProtectedNode.prototype.ctor.call(this);
         this._direction = direction;
         this._parentScroll = parent;
 
@@ -82,22 +87,22 @@ ccui.ScrollViewBar = ccui.ProtectedNode.extend(/** @lends ccui.ScrollViewBar# */
      */
     init: function () {
         this._upperHalfCircle = ccui.helper._createSpriteFromBase64(ccui.ScrollViewBar.HALF_CIRCLE_IMAGE, ccui.ScrollViewBar.HALF_CIRCLE_IMAGE_KEY);
-        this._upperHalfCircle.setAnchorPoint(cc.p(0.5, 0));
+        this._upperHalfCircle.setAnchorPoint(p(0.5, 0));
 
         this._lowerHalfCircle = ccui.helper._createSpriteFromBase64(ccui.ScrollViewBar.HALF_CIRCLE_IMAGE, ccui.ScrollViewBar.HALF_CIRCLE_IMAGE_KEY);
-        this._lowerHalfCircle.setAnchorPoint(cc.p(0.5, 0));
+        this._lowerHalfCircle.setAnchorPoint(p(0.5, 0));
         this._lowerHalfCircle.setScaleY(-1);
 
         this.addProtectedChild(this._upperHalfCircle);
         this.addProtectedChild(this._lowerHalfCircle);
 
         this._body = ccui.helper._createSpriteFromBase64(ccui.ScrollViewBar.BODY_IMAGE_1_PIXEL_HEIGHT, ccui.ScrollViewBar.BODY_IMAGE_1_PIXEL_HEIGHT_KEY);
-        this._body.setAnchorPoint(cc.p(0.5, 0));
+        this._body.setAnchorPoint(p(0.5, 0));
         this.addProtectedChild(this._body);
 
         this.setColor(ccui.ScrollViewBar.DEFAULT_COLOR);
-        this.onScrolled(cc.p(0, 0));
-        cc.ProtectedNode.prototype.setOpacity.call(this, 0);
+        this.onScrolled(p(0, 0));
+        ProtectedNode.prototype.setOpacity.call(this, 0);
         this._autoHideRemainingTime = 0;
 
         if (this._direction === ccui.ScrollView.DIR_HORIZONTAL) {
@@ -121,7 +126,7 @@ ccui.ScrollViewBar = ccui.ProtectedNode.extend(/** @lends ccui.ScrollViewBar# */
     },
 
     onEnter: function () {
-        cc.ProtectedNode.prototype.onEnter.call(this);
+        ProtectedNode.prototype.onEnter.call(this);
         this.scheduleUpdate();
     },
 
@@ -131,10 +136,10 @@ ccui.ScrollViewBar = ccui.ProtectedNode.extend(/** @lends ccui.ScrollViewBar# */
      */
     getPositionFromCorner: function () {
         if (this._direction === ccui.ScrollView.DIR_VERTICAL) {
-            return cc.p(this._marginFromBoundary, this._marginForLength);
+            return p(this._marginFromBoundary, this._marginForLength);
         }
         else {
-            return cc.p(this._marginForLength, this._marginFromBoundary);
+            return p(this._marginForLength, this._marginFromBoundary);
         }
     },
     /**
@@ -164,9 +169,9 @@ ccui.ScrollViewBar = ccui.ProtectedNode.extend(/** @lends ccui.ScrollViewBar# */
         this._autoHideEnabled = autoHideEnabled;
 
         if (!this._autoHideEnabled && !this._touching && this._autoHideRemainingTime <= 0)
-            cc.ProtectedNode.prototype.setOpacity.call(this, this.opacity);
+            ProtectedNode.prototype.setOpacity.call(this, this.opacity);
         else
-            cc.ProtectedNode.prototype.setOpacity.call(this, 0);
+            ProtectedNode.prototype.setOpacity.call(this, 0);
     },
     /**
      * Query scroll bar auto hide state
@@ -210,7 +215,7 @@ ccui.ScrollViewBar = ccui.ProtectedNode.extend(/** @lends ccui.ScrollViewBar# */
         this._autoHideRemainingTime -= dt;
         if (this._autoHideRemainingTime <= this.autoHideTime) {
             this._autoHideRemainingTime = Math.max(0, this._autoHideRemainingTime);
-            cc.ProtectedNode.prototype.setOpacity.call(this, this._opacity * (this._autoHideRemainingTime / this.autoHideTime));
+            ProtectedNode.prototype.setOpacity.call(this, this._opacity * (this._autoHideRemainingTime / this.autoHideTime));
         }
     },
 
@@ -253,7 +258,7 @@ ccui.ScrollViewBar = ccui.ProtectedNode.extend(/** @lends ccui.ScrollViewBar# */
     onScrolled: function (outOfBoundary) {
         if (this._autoHideEnabled) {
             this._autoHideRemainingTime = this.autoHideTime;
-            cc.ProtectedNode.prototype.setOpacity.call(this, this.opacity);
+            ProtectedNode.prototype.setOpacity.call(this, this.opacity);
         }
 
         var innerContainer = this._parentScroll.getInnerContainer();
@@ -311,10 +316,10 @@ ccui.ScrollViewBar = ccui.ProtectedNode.extend(/** @lends ccui.ScrollViewBar# */
         var position = (scrollViewMeasure - length - 2 * this._marginForLength) * positionRatio + this._marginForLength;
 
         if (this._direction === ccui.ScrollView.DIR_VERTICAL) {
-            return cc.p(this._parentScroll.width - this._marginFromBoundary, position);
+            return p(this._parentScroll.width - this._marginFromBoundary, position);
         }
         else {
-            return cc.p(position, this._marginFromBoundary);
+            return p(position, this._marginFromBoundary);
         }
     }
 
@@ -325,15 +330,15 @@ var _p = ccui.ScrollViewBar.prototype;
 // Extended properties
 /** @expose */
 _p.opacity;
-cc.defineGetterSetter(_p, "opacity", _p.getOpacity, _p.setOpacity);
+defineGetterSetter(_p, "opacity", _p.getOpacity, _p.setOpacity);
 /** @expose */
 _p.autoHideEnabled;
-cc.defineGetterSetter(_p, "autoHideEnabled", _p.isAutoHideEnabled, _p.setAutoHideEnabled);
+defineGetterSetter(_p, "autoHideEnabled", _p.isAutoHideEnabled, _p.setAutoHideEnabled);
 
 /**
  * @ignore
  */
-ccui.ScrollViewBar.DEFAULT_COLOR = cc.color(52, 65, 87);
+ccui.ScrollViewBar.DEFAULT_COLOR = color(52, 65, 87);
 ccui.ScrollViewBar.DEFAULT_MARGIN = 20;
 ccui.ScrollViewBar.DEFAULT_AUTO_HIDE_TIME = 0.2;
 ccui.ScrollViewBar.DEFAULT_SCROLLBAR_OPACITY = 0.4;

@@ -1,3 +1,44 @@
+export let POINT_EPSILON
+export let pNeg
+export let pAdd
+export let pSub
+export let pMult
+export let pMidpoint
+export let pDot
+export let pCross
+export let pPerp
+export let pRPerp
+export let pProject
+export let pRotate
+export let pUnrotate
+export let pLengthSQ
+export let pDistanceSQ
+export let pLength
+export let pDistance
+export let pNormalize
+export let pForAngle
+export let pToAngle
+export let clampf
+export let pClamp
+export let pFromSize
+export let pCompOp
+export let pLerp
+export let pFuzzyEqual
+export let pCompMult
+export let pAngleSigned
+export let pAngle
+export let pRotateByAngle
+export let pLineIntersect
+export let pSegmentIntersect
+export let pIntersectPoint
+export let pSameAs
+export let pZeroIn
+export let pIn
+export let pMultIn
+export let pSubIn
+export let pAddIn
+export let pNormalizeIn
+import { p } from '../cocoa/CCGeometry.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -41,15 +82,15 @@
  * @constant
  * @type Number
  */
-cc.POINT_EPSILON = parseFloat('1.192092896e-07F');
+POINT_EPSILON = parseFloat('1.192092896e-07F');
 
 /**
  * Returns opposite of point.
  * @param {cc.Point} point
  * @return {cc.Point}
  */
-cc.pNeg = function (point) {
-    return cc.p(-point.x, -point.y);
+pNeg = function (point) {
+    return p(-point.x, -point.y);
 };
 
 /**
@@ -58,8 +99,8 @@ cc.pNeg = function (point) {
  * @param {cc.Point} v2
  * @return {cc.Point}
  */
-cc.pAdd = function (v1, v2) {
-    return cc.p(v1.x + v2.x, v1.y + v2.y);
+pAdd = function (v1, v2) {
+    return p(v1.x + v2.x, v1.y + v2.y);
 };
 
 /**
@@ -68,8 +109,8 @@ cc.pAdd = function (v1, v2) {
  * @param {cc.Point} v2
  * @return {cc.Point}
  */
-cc.pSub = function (v1, v2) {
-    return cc.p(v1.x - v2.x, v1.y - v2.y);
+pSub = function (v1, v2) {
+    return p(v1.x - v2.x, v1.y - v2.y);
 };
 
 /**
@@ -78,8 +119,8 @@ cc.pSub = function (v1, v2) {
  * @param {Number} floatVar
  * @return {cc.Point}
  */
-cc.pMult = function (point, floatVar) {
-    return cc.p(point.x * floatVar, point.y * floatVar);
+pMult = function (point, floatVar) {
+    return p(point.x * floatVar, point.y * floatVar);
 };
 
 /**
@@ -88,8 +129,8 @@ cc.pMult = function (point, floatVar) {
  * @param {cc.Point} v2
  * @return {cc.Point}
  */
-cc.pMidpoint = function (v1, v2) {
-    return cc.pMult(cc.pAdd(v1, v2), 0.5);
+pMidpoint = function (v1, v2) {
+    return pMult(pAdd(v1, v2), 0.5);
 };
 
 /**
@@ -98,7 +139,7 @@ cc.pMidpoint = function (v1, v2) {
  * @param {cc.Point} v2
  * @return {Number}
  */
-cc.pDot = function (v1, v2) {
+pDot = function (v1, v2) {
     return v1.x * v2.x + v1.y * v2.y;
 };
 
@@ -108,7 +149,7 @@ cc.pDot = function (v1, v2) {
  * @param {cc.Point} v2
  * @return {Number}
  */
-cc.pCross = function (v1, v2) {
+pCross = function (v1, v2) {
     return v1.x * v2.y - v1.y * v2.x;
 };
 
@@ -117,8 +158,8 @@ cc.pCross = function (v1, v2) {
  * @param {cc.Point} point
  * @return {cc.Point}
  */
-cc.pPerp = function (point) {
-    return cc.p(-point.y, point.x);
+pPerp = function (point) {
+    return p(-point.y, point.x);
 };
 
 /**
@@ -126,8 +167,8 @@ cc.pPerp = function (point) {
  * @param {cc.Point} point
  * @return {cc.Point}
  */
-cc.pRPerp = function (point) {
-    return cc.p(point.y, -point.x);
+pRPerp = function (point) {
+    return p(point.y, -point.x);
 };
 
 /**
@@ -136,8 +177,8 @@ cc.pRPerp = function (point) {
  * @param {cc.Point} v2
  * @return {cc.Point}
  */
-cc.pProject = function (v1, v2) {
-    return cc.pMult(v2, cc.pDot(v1, v2) / cc.pDot(v2, v2));
+pProject = function (v1, v2) {
+    return pMult(v2, pDot(v1, v2) / pDot(v2, v2));
 };
 
 /**
@@ -146,8 +187,8 @@ cc.pProject = function (v1, v2) {
  * @param  {cc.Point} v2
  * @return {cc.Point}
  */
-cc.pRotate = function (v1, v2) {
-    return cc.p(v1.x * v2.x - v1.y * v2.y, v1.x * v2.y + v1.y * v2.x);
+pRotate = function (v1, v2) {
+    return p(v1.x * v2.x - v1.y * v2.y, v1.x * v2.y + v1.y * v2.x);
 };
 
 /**
@@ -156,8 +197,8 @@ cc.pRotate = function (v1, v2) {
  * @param  {cc.Point} v2
  * @return {cc.Point}
  */
-cc.pUnrotate = function (v1, v2) {
-    return cc.p(v1.x * v2.x + v1.y * v2.y, v1.y * v2.x - v1.x * v2.y);
+pUnrotate = function (v1, v2) {
+    return p(v1.x * v2.x + v1.y * v2.y, v1.y * v2.x - v1.x * v2.y);
 };
 
 /**
@@ -165,8 +206,8 @@ cc.pUnrotate = function (v1, v2) {
  * @param  {cc.Point} v
  *@return {Number}
  */
-cc.pLengthSQ = function (v) {
-    return cc.pDot(v, v);
+pLengthSQ = function (v) {
+    return pDot(v, v);
 };
 
 /**
@@ -175,8 +216,8 @@ cc.pLengthSQ = function (v) {
  * @param {cc.Point} point2
  * @return {Number}
  */
-cc.pDistanceSQ = function(point1, point2){
-    return cc.pLengthSQ(cc.pSub(point1,point2));
+pDistanceSQ = function(point1, point2){
+    return pLengthSQ(pSub(point1,point2));
 };
 
 /**
@@ -184,8 +225,8 @@ cc.pDistanceSQ = function(point1, point2){
  * @param  {cc.Point} v
  * @return {Number}
  */
-cc.pLength = function (v) {
-    return Math.sqrt(cc.pLengthSQ(v));
+pLength = function (v) {
+    return Math.sqrt(pLengthSQ(v));
 };
 
 /**
@@ -194,8 +235,8 @@ cc.pLength = function (v) {
  * @param {cc.Point} v2
  * @return {Number}
  */
-cc.pDistance = function (v1, v2) {
-    return cc.pLength(cc.pSub(v1, v2));
+pDistance = function (v1, v2) {
+    return pLength(pSub(v1, v2));
 };
 
 /**
@@ -203,9 +244,9 @@ cc.pDistance = function (v1, v2) {
  * @param {cc.Point} v
  * @return {cc.Point}
  */
-cc.pNormalize = function (v) {
-    var n = cc.pLength(v);
-    return n === 0 ? cc.p(v) : cc.pMult(v, 1.0 / n);
+pNormalize = function (v) {
+    var n = pLength(v);
+    return n === 0 ? p(v) : pMult(v, 1.0 / n);
 };
 
 /**
@@ -213,8 +254,8 @@ cc.pNormalize = function (v) {
  * @param {Number} a
  * @return {cc.Point}
  */
-cc.pForAngle = function (a) {
-    return cc.p(Math.cos(a), Math.sin(a));
+pForAngle = function (a) {
+    return p(Math.cos(a), Math.sin(a));
 };
 
 /**
@@ -222,7 +263,7 @@ cc.pForAngle = function (a) {
  * @param {cc.Point} v
  * @return {Number}
  */
-cc.pToAngle = function (v) {
+pToAngle = function (v) {
     return Math.atan2(v.y, v.x);
 };
 
@@ -233,7 +274,7 @@ cc.pToAngle = function (v) {
  * @param {Number} max_inclusive
  * @return {Number}
  */
-cc.clampf = function (value, min_inclusive, max_inclusive) {
+clampf = function (value, min_inclusive, max_inclusive) {
     if (min_inclusive > max_inclusive) {
         var temp = min_inclusive;
         min_inclusive = max_inclusive;
@@ -249,8 +290,8 @@ cc.clampf = function (value, min_inclusive, max_inclusive) {
  * @param {Number} max_inclusive
  * @return {cc.Point}
  */
-cc.pClamp = function (p, min_inclusive, max_inclusive) {
-    return cc.p(cc.clampf(p.x, min_inclusive.x, max_inclusive.x), cc.clampf(p.y, min_inclusive.y, max_inclusive.y));
+pClamp = function (p, min_inclusive, max_inclusive) {
+    return p(clampf(p.x, min_inclusive.x, max_inclusive.x), clampf(p.y, min_inclusive.y, max_inclusive.y));
 };
 
 /**
@@ -258,8 +299,8 @@ cc.pClamp = function (p, min_inclusive, max_inclusive) {
  * @param {cc.Size} s
  * @return {cc.Point}
  */
-cc.pFromSize = function (s) {
-    return cc.p(s.width, s.height);
+pFromSize = function (s) {
+    return p(s.width, s.height);
 };
 
 /**
@@ -272,8 +313,8 @@ cc.pFromSize = function (s) {
  * //For example: let's try to take the floor of x,y
  * var p = cc.pCompOp(cc.p(10,10),Math.abs);
  */
-cc.pCompOp = function (p, opFunc) {
-    return cc.p(opFunc(p.x), opFunc(p.y));
+pCompOp = function (p, opFunc) {
+    return p(opFunc(p.x), opFunc(p.y));
 };
 
 /**
@@ -286,8 +327,8 @@ cc.pCompOp = function (p, opFunc) {
  * @param {Number} alpha
  * @return {cc.Point}
  */
-cc.pLerp = function (a, b, alpha) {
-    return cc.pAdd(cc.pMult(a, 1 - alpha), cc.pMult(b, alpha));
+pLerp = function (a, b, alpha) {
+    return pAdd(pMult(a, 1 - alpha), pMult(b, alpha));
 };
 
 /**
@@ -296,7 +337,7 @@ cc.pLerp = function (a, b, alpha) {
  * @param {Number} variance
  * @return {Boolean} if points have fuzzy equality which means equal with some degree of variance.
  */
-cc.pFuzzyEqual = function (a, b, variance) {
+pFuzzyEqual = function (a, b, variance) {
     if (a.x - variance <= b.x && b.x <= a.x + variance) {
         if (a.y - variance <= b.y && b.y <= a.y + variance)
             return true;
@@ -310,8 +351,8 @@ cc.pFuzzyEqual = function (a, b, variance) {
  * @param {cc.Point} b
  * @return {cc.Point}
  */
-cc.pCompMult = function (a, b) {
-    return cc.p(a.x * b.x, a.y * b.y);
+pCompMult = function (a, b) {
+    return p(a.x * b.x, a.y * b.y);
 };
 
 /**
@@ -319,11 +360,11 @@ cc.pCompMult = function (a, b) {
  * @param {cc.Point} b
  * @return {Number} the signed angle in radians between two vector directions
  */
-cc.pAngleSigned = function (a, b) {
-    var a2 = cc.pNormalize(a);
-    var b2 = cc.pNormalize(b);
-    var angle = Math.atan2(a2.x * b2.y - a2.y * b2.x, cc.pDot(a2, b2));
-    if (Math.abs(angle) < cc.POINT_EPSILON)
+pAngleSigned = function (a, b) {
+    var a2 = pNormalize(a);
+    var b2 = pNormalize(b);
+    var angle = Math.atan2(a2.x * b2.y - a2.y * b2.x, pDot(a2, b2));
+    if (Math.abs(angle) < POINT_EPSILON)
         return 0.0;
     return angle;
 };
@@ -333,9 +374,9 @@ cc.pAngleSigned = function (a, b) {
  * @param {cc.Point} b
  * @return {Number} the angle in radians between two vector directions
  */
-cc.pAngle = function (a, b) {
-    var angle = Math.acos(cc.pDot(cc.pNormalize(a), cc.pNormalize(b)));
-    if (Math.abs(angle) < cc.POINT_EPSILON) return 0.0;
+pAngle = function (a, b) {
+    var angle = Math.acos(pDot(pNormalize(a), pNormalize(b)));
+    if (Math.abs(angle) < POINT_EPSILON) return 0.0;
     return angle;
 };
 
@@ -346,8 +387,8 @@ cc.pAngle = function (a, b) {
  * @param {Number} angle angle is the angle of rotation cw in radians
  * @return {cc.Point} the rotated point
  */
-cc.pRotateByAngle = function (v, pivot, angle) {
-    var r = cc.pSub(v, pivot);
+pRotateByAngle = function (v, pivot, angle) {
+    var r = pSub(v, pivot);
     var cosa = Math.cos(angle), sina = Math.sin(angle);
     var t = r.x;
     r.x = t * cosa - r.y * sina + pivot.x;
@@ -370,7 +411,7 @@ cc.pRotateByAngle = function (v, pivot, angle) {
  * retP.y is the range for a hitpoint in P3 (pa = p2 + t*(p4 - p3)).
  * @return {Boolean}
  */
-cc.pLineIntersect = function (A, B, C, D, retP) {
+pLineIntersect = function (A, B, C, D, retP) {
     if ((A.x === B.x && A.y === B.y) || (C.x === D.x && C.y === D.y)) {
         return false;
     }
@@ -409,9 +450,9 @@ cc.pLineIntersect = function (A, B, C, D, retP) {
  * @param {cc.Point} D
  * @return {Boolean}
  */
-cc.pSegmentIntersect = function (A, B, C, D) {
-    var retP = cc.p(0, 0);
-    if (cc.pLineIntersect(A, B, C, D, retP))
+pSegmentIntersect = function (A, B, C, D) {
+    var retP = p(0, 0);
+    if (pLineIntersect(A, B, C, D, retP))
         if (retP.x >= 0.0 && retP.x <= 1.0 && retP.y >= 0.0 && retP.y <= 1.0)
             return true;
     return false;
@@ -425,18 +466,18 @@ cc.pSegmentIntersect = function (A, B, C, D) {
  * @param {cc.Point} D
  * @return {cc.Point}
  */
-cc.pIntersectPoint = function (A, B, C, D) {
-    var retP = cc.p(0, 0);
+pIntersectPoint = function (A, B, C, D) {
+    var retP = p(0, 0);
 
-    if (cc.pLineIntersect(A, B, C, D, retP)) {
+    if (pLineIntersect(A, B, C, D, retP)) {
         // Point of intersection
-        var P = cc.p(0, 0);
+        var P = p(0, 0);
         P.x = A.x + retP.x * (B.x - A.x);
         P.y = A.y + retP.x * (B.y - A.y);
         return P;
     }
 
-    return cc.p(0,0);
+    return p(0,0);
 };
 
 /**
@@ -445,7 +486,7 @@ cc.pIntersectPoint = function (A, B, C, D) {
  * @param {cc.Point} B B ccp b to be compared
  * @return {Boolean} the true if both ccp are same
  */
-cc.pSameAs = function (A, B) {
+pSameAs = function (A, B) {
     if ((A != null) && (B != null)) {
         return (A.x === B.x && A.y === B.y);
     }
@@ -460,7 +501,7 @@ cc.pSameAs = function (A, B) {
  * sets the position of the point to 0
  * @param {cc.Point} v
  */
-cc.pZeroIn = function(v) {
+pZeroIn = function(v) {
     v.x = 0;
     v.y = 0;
 };
@@ -470,7 +511,7 @@ cc.pZeroIn = function(v) {
  * @param {cc.Point} v1
  * @param {cc.Point} v2
  */
-cc.pIn = function(v1, v2) {
+pIn = function(v1, v2) {
     v1.x = v2.x;
     v1.y = v2.y;
 };
@@ -480,7 +521,7 @@ cc.pIn = function(v1, v2) {
  * @param {cc.Point} point
  * @param {Number} floatVar
  */
-cc.pMultIn = function(point, floatVar) {
+pMultIn = function(point, floatVar) {
     point.x *= floatVar;
     point.y *= floatVar;
 };
@@ -490,7 +531,7 @@ cc.pMultIn = function(point, floatVar) {
  * @param {cc.Point} v1
  * @param {cc.Point} v2
  */
-cc.pSubIn = function(v1, v2) {
+pSubIn = function(v1, v2) {
     v1.x -= v2.x;
     v1.y -= v2.y;
 };
@@ -500,7 +541,7 @@ cc.pSubIn = function(v1, v2) {
  * @param {cc.Point} v1
  * @param {cc.Point} v2
  */
-cc.pAddIn = function(v1, v2) {
+pAddIn = function(v1, v2) {
     v1.x += v2.x;
     v1.y += v2.y;
 };
@@ -509,8 +550,8 @@ cc.pAddIn = function(v1, v2) {
  * normalizes the point (inplace)
  * @param {cc.Point} v
  */
-cc.pNormalizeIn = function(v) {
+pNormalizeIn = function(v) {
     var n = Math.sqrt(v.x * v.x + v.y * v.y);
     if (n !== 0)
-        cc.pMultIn(v, 1.0 / n);
+        pMultIn(v, 1.0 / n);
 };

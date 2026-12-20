@@ -10880,3 +10880,5 @@ delete Box2D.postDefs;
 if (typeof require !== 'undefined' && typeof module !== 'undefined') {
     module.exports = Box2D;
 }
+
+export {}

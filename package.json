@@ -6,12 +6,10 @@
   "description": "Web-only cocos2d-html5 fork, built with tsdown",
   "license": "MIT",
   "scripts": {
-    "prepare:entry": "bun tools/generate-tsdown-entry.js",
-    "dev": "bun run prepare:entry && tsdown --watch",
-    "build": "bun run prepare:entry && tsdown",
+    "dev": "tsdown --watch",
+    "build": "tsdown",
     "test": "bun test",
-    "smoke": "bun tests/smoke.mjs",
-    "check:manifest": "cd tools && bun XmlCheck.cjs"
+    "smoke": "bun tests/smoke.mjs"
   },
   "devDependencies": {
     "tsdown": "^0.23.1"

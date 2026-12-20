@@ -1,3 +1,11 @@
+import { rect as rect$cc } from '../cocoa/CCGeometry.js'
+export let AnimationFrame
+export let Animation
+import { Class } from '../platform/CCClass.js'
+import { clone } from '../platform/CCClass.js'
+import { SpriteFrame } from './CCSpriteFrame.js'
+import { textureCache } from '../textures/CCTextureCache.js'
+import { arrayVerifyType } from '../platform/CCMacro.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -39,7 +47,7 @@
  * @param userInfo
  * @returns {AnimationFrame}
  */
-cc.AnimationFrame = cc.Class.extend(/** @lends cc.AnimationFrame# */{
+AnimationFrame = Class.extend(/** @lends cc.AnimationFrame# */{
     _spriteFrame:null,
     _delayPerUnit:0,
     _userInfo:null,
@@ -55,7 +63,7 @@ cc.AnimationFrame = cc.Class.extend(/** @lends cc.AnimationFrame# */{
      * @returns {AnimationFrame}
      */
     clone: function(){
-        var frame = new cc.AnimationFrame();
+        var frame = new AnimationFrame();
         frame.initWithSpriteFrame(this._spriteFrame.clone(), this._delayPerUnit, this._userInfo);
         return frame;
     },
@@ -65,7 +73,7 @@ cc.AnimationFrame = cc.Class.extend(/** @lends cc.AnimationFrame# */{
      * @returns {AnimationFrame}
      */
     copyWithZone:function (pZone) {
-        return cc.clone(this);
+        return clone(this);
     },
 
     /**
@@ -73,7 +81,7 @@ cc.AnimationFrame = cc.Class.extend(/** @lends cc.AnimationFrame# */{
      * @returns {AnimationFrame}
      */
     copy:function (pZone) {
-        var newFrame = new cc.AnimationFrame();
+        var newFrame = new AnimationFrame();
         newFrame.initWithSpriteFrame(this._spriteFrame.clone(), this._delayPerUnit, this._userInfo);
         return newFrame;
     },
@@ -149,8 +157,8 @@ cc.AnimationFrame = cc.Class.extend(/** @lends cc.AnimationFrame# */{
  * @param {object} userInfo
  * @see cc.AnimationFrame
  */
-cc.AnimationFrame.create = function(spriteFrame,delayUnits,userInfo){
-    return new cc.AnimationFrame(spriteFrame,delayUnits,userInfo);
+AnimationFrame.create = function(spriteFrame,delayUnits,userInfo){
+    return new AnimationFrame(spriteFrame,delayUnits,userInfo);
 };
 
 /**
@@ -192,7 +200,7 @@ cc.AnimationFrame.create = function(spriteFrame,delayUnits,userInfo){
  * //run animate
  * sprite.runAction(action);
  */
-cc.Animation = cc.Class.extend(/** @lends cc.Animation# */{
+Animation = Class.extend(/** @lends cc.Animation# */{
     _frames:null,
     _loops:0,
     _restoreOriginalFrame:false,
@@ -208,10 +216,10 @@ cc.Animation = cc.Class.extend(/** @lends cc.Animation# */{
 		} else {
 			var frame0 = frames[0];
 			if(frame0){
-				if (frame0 instanceof cc.SpriteFrame) {
+				if (frame0 instanceof SpriteFrame) {
 					//init with sprite frames , delay and loops.
 					this.initWithSpriteFrames(frames, delay, loops);
-				}else if(frame0 instanceof cc.AnimationFrame) {
+				}else if(frame0 instanceof AnimationFrame) {
 					//init with sprite frames , delay and loops.
 					this.initWithAnimationFrames(frames, delay, loops);
 				}
@@ -242,7 +250,7 @@ cc.Animation = cc.Class.extend(/** @lends cc.Animation# */{
      * @param {cc.SpriteFrame} frame
      */
     addSpriteFrame:function (frame) {
-        var animFrame = new cc.AnimationFrame();
+        var animFrame = new AnimationFrame();
 
         animFrame.initWithSpriteFrame(frame, 1, null);
         this._frames.push(animFrame);
@@ -255,11 +263,11 @@ cc.Animation = cc.Class.extend(/** @lends cc.Animation# */{
      * @param {String} fileName
      */
     addSpriteFrameWithFile:function (fileName) {
-        var texture = cc.textureCache.addImage(fileName);
-        var rect = cc.rect(0, 0, 0, 0);
+        var texture = textureCache.addImage(fileName);
+        var rect = rect$cc(0, 0, 0, 0);
         rect.width = texture.width;
         rect.height = texture.height;
-        var frame = new cc.SpriteFrame(texture, rect);
+        var frame = new SpriteFrame(texture, rect);
         this.addSpriteFrame(frame);
     },
 
@@ -269,7 +277,7 @@ cc.Animation = cc.Class.extend(/** @lends cc.Animation# */{
      * @param {cc.Rect} rect
      */
     addSpriteFrameWithTexture:function (texture, rect) {
-        var pFrame = new cc.SpriteFrame(texture, rect);
+        var pFrame = new SpriteFrame(texture, rect);
         this.addSpriteFrame(pFrame);
     },
 
@@ -280,7 +288,7 @@ cc.Animation = cc.Class.extend(/** @lends cc.Animation# */{
      * @param {Number} [loops=1]
      */
     initWithAnimationFrames:function (arrayOfAnimationFrames, delayPerUnit, loops) {
-        cc.arrayVerifyType(arrayOfAnimationFrames, cc.AnimationFrame);
+        arrayVerifyType(arrayOfAnimationFrames, AnimationFrame);
 
         this._delayPerUnit = delayPerUnit;
         this._loops = loops === undefined ? 1 : loops;
@@ -302,7 +310,7 @@ cc.Animation = cc.Class.extend(/** @lends cc.Animation# */{
      * @return {cc.Animation}
      */
     clone: function(){
-        var animation = new cc.Animation();
+        var animation = new Animation();
         animation.initWithAnimationFrames(this._copyFrames(), this._delayPerUnit, this._loops);
         animation.setRestoreOriginalFrame(this._restoreOriginalFrame);
         return animation;
@@ -313,7 +321,7 @@ cc.Animation = cc.Class.extend(/** @lends cc.Animation# */{
      * @return {cc.Animation}
      */
     copyWithZone:function (pZone) {
-        var pCopy = new cc.Animation();
+        var pCopy = new Animation();
         pCopy.initWithAnimationFrames(this._copyFrames(), this._delayPerUnit, this._loops);
         pCopy.setRestoreOriginalFrame(this._restoreOriginalFrame);
         return pCopy;
@@ -406,7 +414,7 @@ cc.Animation = cc.Class.extend(/** @lends cc.Animation# */{
      * @param {Number} [loops=1]
      */
     initWithSpriteFrames:function (frames, delay, loops) {
-        cc.arrayVerifyType(frames, cc.SpriteFrame);
+        arrayVerifyType(frames, SpriteFrame);
         this._loops = loops === undefined ? 1 : loops;
         this._delayPerUnit = delay || 0;
         this._totalDelayUnits = 0;
@@ -416,7 +424,7 @@ cc.Animation = cc.Class.extend(/** @lends cc.Animation# */{
         if (frames) {
             for (var i = 0; i < frames.length; i++) {
                 var frame = frames[i];
-                var animFrame = new cc.AnimationFrame();
+                var animFrame = new AnimationFrame();
                 animFrame.initWithSpriteFrame(frame, 1, null);
                 locFrames.push(animFrame);
             }
@@ -465,8 +473,8 @@ cc.Animation = cc.Class.extend(/** @lends cc.Animation# */{
  * @param {Number} [loops=1]
  * @return {cc.Animation}
  */
-cc.Animation.create = function (frames, delay, loops) {
-    return new cc.Animation(frames, delay, loops);
+Animation.create = function (frames, delay, loops) {
+    return new Animation(frames, delay, loops);
 };
 
 /**
@@ -474,4 +482,4 @@ cc.Animation.create = function (frames, delay, loops) {
  * @see cc.Animation
  * @type {Function}
  */
-cc.Animation.createWithAnimationFrames = cc.Animation.create;
+Animation.createWithAnimationFrames = Animation.create;

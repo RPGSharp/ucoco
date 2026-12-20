@@ -1,3 +1,11 @@
+export let ControlSaturationBrightnessPicker
+import { Control } from './CCControl.js'
+import { ControlUtils } from './CCControlUtils.js'
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { HSV } from './CCControlUtils.js'
+import { color } from '../../../cocos2d/core/platform/CCTypes.js'
+import { CONTROL_EVENT_VALUECHANGED } from './CCControl.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
 /**
  *
  * Copyright (c) 2008-2010 Ricardo Quesada
@@ -45,7 +53,7 @@
  * @property {cc.Sprite}    slider      - <@readonly> The slider sprite
  * @property {cc.Point}     startPos    - <@readonly> The start position of the picker
  */
-cc.ControlSaturationBrightnessPicker = cc.Control.extend(/** @lends cc.ControlSaturationBrightnessPicker# */{
+ControlSaturationBrightnessPicker = Control.extend(/** @lends cc.ControlSaturationBrightnessPicker# */{
     _saturation:0,
     _brightness:0,
 
@@ -65,7 +73,7 @@ cc.ControlSaturationBrightnessPicker = cc.Control.extend(/** @lends cc.ControlSa
      * @param {cc.Point} pos position
      */
     ctor:function (target, pos) {
-        cc.Control.prototype.ctor.call(this);
+        Control.prototype.ctor.call(this);
         pos && this.initWithTargetAndPos(target, pos);
     },
     getSaturation:function () {
@@ -93,12 +101,12 @@ cc.ControlSaturationBrightnessPicker = cc.Control.extend(/** @lends cc.ControlSa
     },
 
     initWithTargetAndPos:function (target, pos) {
-        if (cc.Control.prototype.init.call(this)) {
+        if (Control.prototype.init.call(this)) {
             // Add background and slider sprites
-            this._background = cc.ControlUtils.addSpriteToTargetWithPosAndAnchor("colourPickerBackground.png", target, pos, cc.p(0.0, 0.0));
-            this._overlay = cc.ControlUtils.addSpriteToTargetWithPosAndAnchor("colourPickerOverlay.png", target, pos, cc.p(0.0, 0.0));
-            this._shadow = cc.ControlUtils.addSpriteToTargetWithPosAndAnchor("colourPickerShadow.png", target, pos, cc.p(0.0, 0.0));
-            this._slider = cc.ControlUtils.addSpriteToTargetWithPosAndAnchor("colourPicker.png", target, pos, cc.p(0.5, 0.5));
+            this._background = ControlUtils.addSpriteToTargetWithPosAndAnchor("colourPickerBackground.png", target, pos, p(0.0, 0.0));
+            this._overlay = ControlUtils.addSpriteToTargetWithPosAndAnchor("colourPickerOverlay.png", target, pos, p(0.0, 0.0));
+            this._shadow = ControlUtils.addSpriteToTargetWithPosAndAnchor("colourPickerShadow.png", target, pos, p(0.0, 0.0));
+            this._slider = ControlUtils.addSpriteToTargetWithPosAndAnchor("colourPicker.png", target, pos, p(0.5, 0.5));
 
             this._startPos = pos; // starting position of the colour picker
             this._boxPos = 35;    // starting position of the virtual box area for picking a colour
@@ -109,24 +117,24 @@ cc.ControlSaturationBrightnessPicker = cc.Control.extend(/** @lends cc.ControlSa
     },
 
     setEnabled:function (enabled) {
-        cc.Control.prototype.setEnabled.call(this, enabled);
+        Control.prototype.setEnabled.call(this, enabled);
         if (this._slider) {
             this._slider.setOpacity(enabled ? 255 : 128);
         }
     },
 
     updateWithHSV:function (hsv) {
-        var hsvTemp = new cc.HSV();
+        var hsvTemp = new HSV();
         hsvTemp.s = 1;
         hsvTemp.h = hsv.h;
         hsvTemp.v = 1;
 
-        var rgb = cc.ControlUtils.RGBfromHSV(hsvTemp);
-        this._background.setColor(cc.color(0 | (rgb.r * 255), 0 | (rgb.g * 255), 0 | (rgb.b * 255)));
+        var rgb = ControlUtils.RGBfromHSV(hsvTemp);
+        this._background.setColor(color(0 | (rgb.r * 255), 0 | (rgb.g * 255), 0 | (rgb.b * 255)));
     },
     updateDraggerWithHSV:function (hsv) {
         // Set the position of the slider to the correct saturation and brightness
-        var pos = cc.p(this._startPos.x + this._boxPos + (this._boxSize * (1 - hsv.s)),
+        var pos = p(this._startPos.x + this._boxPos + (this._boxSize * (1 - hsv.s)),
             this._startPos.y + this._boxPos + (this._boxSize * hsv.v));
 
         // update
@@ -190,7 +198,7 @@ cc.ControlSaturationBrightnessPicker = cc.Control.extend(/** @lends cc.ControlSa
         // check that the touch location is within the bounding rectangle before sending updates
         if (dist <= this._background.getBoundingBox().width * 0.5) {
             this._updateSliderPosition(location);
-            this.sendActionsForControlEvents(cc.CONTROL_EVENT_VALUECHANGED);
+            this.sendActionsForControlEvents(CONTROL_EVENT_VALUECHANGED);
             return true;
         }
         return false;
@@ -219,30 +227,30 @@ cc.ControlSaturationBrightnessPicker = cc.Control.extend(/** @lends cc.ControlSa
     }
 });
 
-var _p = cc.ControlSaturationBrightnessPicker.prototype;
+var _p = ControlSaturationBrightnessPicker.prototype;
 
 // Extended properties
 /** @expose */
 _p.saturation;
-cc.defineGetterSetter(_p, "saturation", _p.getSaturation);
+defineGetterSetter(_p, "saturation", _p.getSaturation);
 /** @expose */
 _p.brightness;
-cc.defineGetterSetter(_p, "brightness", _p.getBrightness);
+defineGetterSetter(_p, "brightness", _p.getBrightness);
 /** @expose */
 _p.background;
-cc.defineGetterSetter(_p, "background", _p.getBackground);
+defineGetterSetter(_p, "background", _p.getBackground);
 /** @expose */
 _p.overlay;
-cc.defineGetterSetter(_p, "overlay", _p.getOverlay);
+defineGetterSetter(_p, "overlay", _p.getOverlay);
 /** @expose */
 _p.shadow;
-cc.defineGetterSetter(_p, "shadow", _p.getShadow);
+defineGetterSetter(_p, "shadow", _p.getShadow);
 /** @expose */
 _p.slider;
-cc.defineGetterSetter(_p, "slider", _p.getSlider);
+defineGetterSetter(_p, "slider", _p.getSlider);
 /** @expose */
 _p.startPos;
-cc.defineGetterSetter(_p, "startPos", _p.getStartPos);
+defineGetterSetter(_p, "startPos", _p.getStartPos);
 
 _p = null;
 
@@ -252,6 +260,6 @@ _p = null;
  * @param {cc.Point} pos position
  * @returns {ControlSaturationBrightnessPicker}
  */
-cc.ControlSaturationBrightnessPicker.create = function (target, pos) {
-    return new cc.ControlSaturationBrightnessPicker(target, pos);
+ControlSaturationBrightnessPicker.create = function (target, pos) {
+    return new ControlSaturationBrightnessPicker(target, pos);
 };

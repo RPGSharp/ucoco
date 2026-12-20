@@ -1,3 +1,19 @@
+export let SpriteFrame
+import { Class } from '../platform/CCClass.js'
+import { p } from '../cocoa/CCGeometry.js'
+import { size } from '../cocoa/CCGeometry.js'
+import { rectPixelsToPoints } from '../platform/CCMacro.js'
+import { rectPointsToPixels } from '../platform/CCMacro.js'
+import { _pointPixelsToPointsOut } from '../platform/CCMacro.js'
+import { textureCache } from '../textures/CCTextureCache.js'
+import { _renderType } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
+import { Sprite } from './CCSprite.js'
+import { Texture2D } from '../textures/CCTexture2D.js'
+import { error } from '../../../CCDebugger.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { _sizePixelsToPointsOut } from '../platform/CCMacro.js'
+import { EventHelper } from '../event-manager/CCEventHelper.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -51,7 +67,7 @@
  * var frame1 = new cc.SpriteFrame(texture, cc.rect(0,0,90,128));
  * var frame2 = new cc.SpriteFrame(texture, cc.rect(0,0,90,128),false,0,cc.size(90,128));
  */
-cc.SpriteFrame = cc.Class.extend(/** @lends cc.SpriteFrame# */{
+SpriteFrame = Class.extend(/** @lends cc.SpriteFrame# */{
     _offset: null,
     _originalSize: null,
     _rectInPixels: null,
@@ -64,11 +80,11 @@ cc.SpriteFrame = cc.Class.extend(/** @lends cc.SpriteFrame# */{
     _textureLoaded: false,
 
     ctor: function (filename, rect, rotated, offset, originalSize) {
-        this._offset = cc.p(0, 0);
-        this._offsetInPixels = cc.p(0, 0);
-        this._originalSize = cc.size(0, 0);
+        this._offset = p(0, 0);
+        this._offsetInPixels = p(0, 0);
+        this._originalSize = size(0, 0);
         this._rotated = false;
-        this._originalSizeInPixels = cc.size(0, 0);
+        this._originalSizeInPixels = size(0, 0);
         this._textureFilename = "";
         this._texture = null;
         this._textureLoaded = false;
@@ -105,7 +121,7 @@ cc.SpriteFrame = cc.Class.extend(/** @lends cc.SpriteFrame# */{
      */
     getRectInPixels: function () {
         var locRectInPixels = this._rectInPixels;
-        return cc.rect(locRectInPixels.x, locRectInPixels.y, locRectInPixels.width, locRectInPixels.height);
+        return rect(locRectInPixels.x, locRectInPixels.y, locRectInPixels.width, locRectInPixels.height);
     },
 
     /**
@@ -114,13 +130,13 @@ cc.SpriteFrame = cc.Class.extend(/** @lends cc.SpriteFrame# */{
      */
     setRectInPixels: function (rectInPixels) {
         if (!this._rectInPixels) {
-            this._rectInPixels = cc.rect(0, 0, 0, 0);
+            this._rectInPixels = rect(0, 0, 0, 0);
         }
         this._rectInPixels.x = rectInPixels.x;
         this._rectInPixels.y = rectInPixels.y;
         this._rectInPixels.width = rectInPixels.width;
         this._rectInPixels.height = rectInPixels.height;
-        this._rect = cc.rectPixelsToPoints(rectInPixels);
+        this._rect = rectPixelsToPoints(rectInPixels);
     },
 
     /**
@@ -145,7 +161,7 @@ cc.SpriteFrame = cc.Class.extend(/** @lends cc.SpriteFrame# */{
      */
     getRect: function () {
         var locRect = this._rect;
-        return cc.rect(locRect.x, locRect.y, locRect.width, locRect.height);
+        return rect(locRect.x, locRect.y, locRect.width, locRect.height);
     },
 
     /**
@@ -154,13 +170,13 @@ cc.SpriteFrame = cc.Class.extend(/** @lends cc.SpriteFrame# */{
      */
     setRect: function (rect) {
         if (!this._rect) {
-            this._rect = cc.rect(0, 0, 0, 0);
+            this._rect = rect(0, 0, 0, 0);
         }
         this._rect.x = rect.x;
         this._rect.y = rect.y;
         this._rect.width = rect.width;
         this._rect.height = rect.height;
-        this._rectInPixels = cc.rectPointsToPixels(this._rect);
+        this._rectInPixels = rectPointsToPixels(this._rect);
     },
 
     /**
@@ -168,7 +184,7 @@ cc.SpriteFrame = cc.Class.extend(/** @lends cc.SpriteFrame# */{
      * @return {cc.Point}
      */
     getOffsetInPixels: function () {
-        return cc.p(this._offsetInPixels);
+        return p(this._offsetInPixels);
     },
 
     /**
@@ -178,7 +194,7 @@ cc.SpriteFrame = cc.Class.extend(/** @lends cc.SpriteFrame# */{
     setOffsetInPixels: function (offsetInPixels) {
         this._offsetInPixels.x = offsetInPixels.x;
         this._offsetInPixels.y = offsetInPixels.y;
-        cc._pointPixelsToPointsOut(this._offsetInPixels, this._offset);
+        _pointPixelsToPointsOut(this._offsetInPixels, this._offset);
     },
 
     /**
@@ -186,7 +202,7 @@ cc.SpriteFrame = cc.Class.extend(/** @lends cc.SpriteFrame# */{
      * @return {cc.Size}
      */
     getOriginalSizeInPixels: function () {
-        return cc.size(this._originalSizeInPixels);
+        return size(this._originalSizeInPixels);
     },
 
     /**
@@ -203,7 +219,7 @@ cc.SpriteFrame = cc.Class.extend(/** @lends cc.SpriteFrame# */{
      * @return {cc.Size}
      */
     getOriginalSize: function () {
-        return cc.size(this._originalSize);
+        return size(this._originalSize);
     },
 
     /**
@@ -223,7 +239,7 @@ cc.SpriteFrame = cc.Class.extend(/** @lends cc.SpriteFrame# */{
         if (this._texture)
             return this._texture;
         if (this._textureFilename !== "") {
-            var locTexture = cc.textureCache.addImage(this._textureFilename);
+            var locTexture = textureCache.addImage(this._textureFilename);
             if (locTexture)
                 this._textureLoaded = locTexture.isLoaded();
             return locTexture;
@@ -243,23 +259,23 @@ cc.SpriteFrame = cc.Class.extend(/** @lends cc.SpriteFrame# */{
             if (!locLoaded) {
                 texture.addEventListener("load", function (sender) {
                     this._textureLoaded = true;
-                    if (this._rotated && cc._renderType === cc.game.RENDER_TYPE_CANVAS) {
+                    if (this._rotated && _renderType === game.RENDER_TYPE_CANVAS) {
                         var tempElement = sender.getHtmlElementObj();
-                        tempElement = cc.Sprite.CanvasRenderCmd._cutRotateImageToCanvas(tempElement, this.getRect());
-                        var tempTexture = new cc.Texture2D();
+                        tempElement = Sprite.CanvasRenderCmd._cutRotateImageToCanvas(tempElement, this.getRect());
+                        var tempTexture = new Texture2D();
                         tempTexture.initWithElement(tempElement);
                         tempTexture.handleLoadedTexture();
                         this.setTexture(tempTexture);
 
                         var rect = this.getRect();
-                        this.setRect(cc.rect(0, 0, rect.width, rect.height));
+                        this.setRect(rect(0, 0, rect.width, rect.height));
                     }
                     var locRect = this._rect;
                     if (locRect.width === 0 && locRect.height === 0) {
                         var w = sender.width, h = sender.height;
                         this._rect.width = w;
                         this._rect.height = h;
-                        this._rectInPixels = cc.rectPointsToPixels(this._rect);
+                        this._rectInPixels = rectPointsToPixels(this._rect);
                         this._originalSizeInPixels.width = this._rectInPixels.width;
                         this._originalSizeInPixels.height = this._rectInPixels.height;
                         this._originalSize.width = w;
@@ -277,7 +293,7 @@ cc.SpriteFrame = cc.Class.extend(/** @lends cc.SpriteFrame# */{
      * @return {cc.Point}
      */
     getOffset: function () {
-        return cc.p(this._offset);
+        return p(this._offset);
     },
 
     /**
@@ -294,7 +310,7 @@ cc.SpriteFrame = cc.Class.extend(/** @lends cc.SpriteFrame# */{
      * @returns {SpriteFrame}
      */
     clone: function () {
-        var frame = new cc.SpriteFrame();
+        var frame = new SpriteFrame();
         frame.initWithTexture(this._textureFilename, this._rectInPixels, this._rotated, this._offsetInPixels, this._originalSizeInPixels);
         frame.setTexture(this._texture);
         return frame;
@@ -305,7 +321,7 @@ cc.SpriteFrame = cc.Class.extend(/** @lends cc.SpriteFrame# */{
      * @return {cc.SpriteFrame}
      */
     copyWithZone: function () {
-        var copy = new cc.SpriteFrame();
+        var copy = new SpriteFrame();
         copy.initWithTexture(this._textureFilename, this._rectInPixels, this._rotated, this._offsetInPixels, this._originalSizeInPixels);
         copy.setTexture(this._texture);
         return copy;
@@ -331,23 +347,23 @@ cc.SpriteFrame = cc.Class.extend(/** @lends cc.SpriteFrame# */{
      */
     initWithTexture: function (texture, rect, rotated, offset, originalSize) {
         if (arguments.length === 2)
-            rect = cc.rectPointsToPixels(rect);
+            rect = rectPointsToPixels(rect);
 
-        offset = offset || cc.p(0, 0);
+        offset = offset || p(0, 0);
         originalSize = originalSize || rect;
         rotated = rotated || false;
 
         if (typeof texture === 'string') {
             this._texture = null;
             this._textureFilename = texture;
-        } else if (texture instanceof cc.Texture2D) {
+        } else if (texture instanceof Texture2D) {
             this.setTexture(texture);
         }
 
         texture = this.getTexture();
 
         this._rectInPixels = rect;
-        this._rect = cc.rectPixelsToPoints(rect);
+        this._rect = rectPixelsToPoints(rect);
 
         if (texture && texture.url && texture.isLoaded()) {
             var _x, _y;
@@ -359,25 +375,25 @@ cc.SpriteFrame = cc.Class.extend(/** @lends cc.SpriteFrame# */{
                 _y = rect.y + rect.height;
             }
             if (_x > texture.getPixelsWide()) {
-                cc.error(cc._LogInfos.RectWidth, texture.url);
+                error(_LogInfos.RectWidth, texture.url);
             }
             if (_y > texture.getPixelsHigh()) {
-                cc.error(cc._LogInfos.RectHeight, texture.url);
+                error(_LogInfos.RectHeight, texture.url);
             }
         }
 
         this._offsetInPixels.x = offset.x;
         this._offsetInPixels.y = offset.y;
-        cc._pointPixelsToPointsOut(offset, this._offset);
+        _pointPixelsToPointsOut(offset, this._offset);
         this._originalSizeInPixels.width = originalSize.width;
         this._originalSizeInPixels.height = originalSize.height;
-        cc._sizePixelsToPointsOut(originalSize, this._originalSize);
+        _sizePixelsToPointsOut(originalSize, this._originalSize);
         this._rotated = rotated;
         return true;
     }
 });
 
-cc.EventHelper.prototype.apply(cc.SpriteFrame.prototype);
+EventHelper.prototype.apply(SpriteFrame.prototype);
 
 /**
  * <p>
@@ -393,8 +409,8 @@ cc.EventHelper.prototype.apply(cc.SpriteFrame.prototype);
  * @param {cc.Size} originalSize
  * @return {cc.SpriteFrame}
  */
-cc.SpriteFrame.create = function (filename, rect, rotated, offset, originalSize) {
-    return new cc.SpriteFrame(filename, rect, rotated, offset, originalSize);
+SpriteFrame.create = function (filename, rect, rotated, offset, originalSize) {
+    return new SpriteFrame(filename, rect, rotated, offset, originalSize);
 };
 
 /**
@@ -402,19 +418,19 @@ cc.SpriteFrame.create = function (filename, rect, rotated, offset, originalSize)
  * @see cc.SpriteFrame
  * @function
  */
-cc.SpriteFrame.createWithTexture = cc.SpriteFrame.create;
+SpriteFrame.createWithTexture = SpriteFrame.create;
 
-cc.SpriteFrame._frameWithTextureForCanvas = function (texture, rect, rotated, offset, originalSize) {
-    var spriteFrame = new cc.SpriteFrame();
+SpriteFrame._frameWithTextureForCanvas = function (texture, rect, rotated, offset, originalSize) {
+    var spriteFrame = new SpriteFrame();
     spriteFrame._texture = texture;
     spriteFrame._rectInPixels = rect;
-    spriteFrame._rect = cc.rectPixelsToPoints(rect);
+    spriteFrame._rect = rectPixelsToPoints(rect);
     spriteFrame._offsetInPixels.x = offset.x;
     spriteFrame._offsetInPixels.y = offset.y;
-    cc._pointPixelsToPointsOut(spriteFrame._offsetInPixels, spriteFrame._offset);
+    _pointPixelsToPointsOut(spriteFrame._offsetInPixels, spriteFrame._offset);
     spriteFrame._originalSizeInPixels.width = originalSize.width;
     spriteFrame._originalSizeInPixels.height = originalSize.height;
-    cc._sizePixelsToPointsOut(spriteFrame._originalSizeInPixels, spriteFrame._originalSize);
+    _sizePixelsToPointsOut(spriteFrame._originalSizeInPixels, spriteFrame._originalSize);
     spriteFrame._rotated = rotated;
     return spriteFrame;
 };

@@ -1,3 +1,33 @@
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { renderer } from '../../../CCBoot.js'
+export let SCROLLVIEW_DIRECTION_NONE
+export let SCROLLVIEW_DIRECTION_HORIZONTAL
+export let SCROLLVIEW_DIRECTION_VERTICAL
+export let SCROLLVIEW_DIRECTION_BOTH
+export let convertDistanceFromPointToInch
+export let ScrollViewDelegate
+export let ScrollView
+import { view } from '../../../CCBoot.js'
+import { Class } from '../../../cocos2d/core/platform/CCClass.js'
+import { Layer } from '../../../cocos2d/core/layers/CCLayer.js'
+import { Rect } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { moveTo } from '../../../cocos2d/actions/CCActionInterval.js'
+import { callFunc } from '../../../cocos2d/actions/CCActionInstant.js'
+import { sequence } from '../../../cocos2d/actions/CCActionInterval.js'
+import { pSub } from '../../../cocos2d/core/support/CCPointExtension.js'
+import { pAdd } from '../../../cocos2d/core/support/CCPointExtension.js'
+import { actionTween } from '../../../cocos2d/actions/CCActionTween.js'
+import { rect } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { rectIntersectsRect } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { rectContainsPoint } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { pMidpoint } from '../../../cocos2d/core/support/CCPointExtension.js'
+import { pDistance } from '../../../cocos2d/core/support/CCPointExtension.js'
+import { eventManager } from '../../../cocos2d/core/event-manager/CCEventManager.js'
+import { EventListener } from '../../../cocos2d/core/event-manager/CCEventListener.js'
+import { _renderType } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -28,13 +58,13 @@
 /**
  * @ignore
  */
-cc.SCROLLVIEW_DIRECTION_NONE = -1;
+SCROLLVIEW_DIRECTION_NONE = -1;
 
-cc.SCROLLVIEW_DIRECTION_HORIZONTAL = 0;
+SCROLLVIEW_DIRECTION_HORIZONTAL = 0;
 
-cc.SCROLLVIEW_DIRECTION_VERTICAL = 1;
+SCROLLVIEW_DIRECTION_VERTICAL = 1;
 
-cc.SCROLLVIEW_DIRECTION_BOTH = 2;
+SCROLLVIEW_DIRECTION_BOTH = 2;
 
 var SCROLL_DEACCEL_RATE = 0.95;
 var SCROLL_DEACCEL_DIST = 1.0;
@@ -43,13 +73,13 @@ var INSET_RATIO = 0.2;
 var MOVE_INCH = 7.0 / 160.0;
 var BOUNCE_BACK_FACTOR = 0.35;
 
-cc.convertDistanceFromPointToInch = function (pointDis) {
-    var eglViewer = cc.view;
+convertDistanceFromPointToInch = function (pointDis) {
+    var eglViewer = view;
     var factor = (eglViewer.getScaleX() + eglViewer.getScaleY()) / 2;
     return (pointDis * factor) / 160;               // CCDevice::getDPI() default value
 };
 
-cc.ScrollViewDelegate = cc.Class.extend({
+ScrollViewDelegate = Class.extend({
     scrollViewDidScroll: function (view) {
     },
     scrollViewDidZoom: function (view) {
@@ -71,12 +101,12 @@ cc.ScrollViewDelegate = cc.Class.extend({
  * @property {cc.ScrollViewDelegate}    delegate    - The inside container of the scroll view
  * @property {Boolean}           clippingToBounds   - Indicate whether the scroll view clips its children
  */
-cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
+ScrollView = Layer.extend(/** @lends cc.ScrollView# */{
     _zoomScale: 0,
     _minZoomScale: 0,
     _maxZoomScale: 0,
     _delegate: null,
-    _direction: cc.SCROLLVIEW_DIRECTION_BOTH,
+    _direction: SCROLLVIEW_DIRECTION_BOTH,
     _dragging: false,
     _contentOffset: null,
     _container: null,
@@ -109,26 +139,26 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
      * @returns {ScrollView}
      */
     ctor: function (size, container) {
-        cc.Layer.prototype.ctor.call(this);
-        this._contentOffset = cc.p(0, 0);
-        this._maxInset = cc.p(0, 0);
-        this._minInset = cc.p(0, 0);
-        this._scrollDistance = cc.p(0, 0);
-        this._touchPoint = cc.p(0, 0);
+        Layer.prototype.ctor.call(this);
+        this._contentOffset = p(0, 0);
+        this._maxInset = p(0, 0);
+        this._minInset = p(0, 0);
+        this._scrollDistance = p(0, 0);
+        this._touchPoint = p(0, 0);
         this._touches = [];
-        this._viewSize = cc.size(0, 0);
-        this._parentScissorRect = new cc.Rect(0, 0, 0, 0);
-        this._tmpViewRect = new cc.Rect(0, 0, 0, 0);
+        this._viewSize = size(0, 0);
+        this._parentScissorRect = new Rect(0, 0, 0, 0);
+        this._tmpViewRect = new Rect(0, 0, 0, 0);
 
         if (container != undefined)
             this.initWithViewSize(size, container);
         else
-            this.initWithViewSize(cc.size(200, 200), null);
+            this.initWithViewSize(size(200, 200), null);
 
     },
 
     init: function () {
-        return this.initWithViewSize(cc.size(200, 200), null);
+        return this.initWithViewSize(size(200, 200), null);
     },
 
     /**
@@ -138,10 +168,10 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
      * @return {Boolean}
      */
     initWithViewSize: function (size, container) {
-        var pZero = cc.p(0, 0);
-        if (cc.Layer.prototype.init.call(this)) {
+        var pZero = p(0, 0);
+        if (Layer.prototype.init.call(this)) {
             if (!container && !this._container) {
-                container = new cc.Layer();
+                container = new Layer();
             }
             if (container) {
                 this.setContainer(container);
@@ -155,7 +185,7 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
             this._clippingToBounds = true;
 
             //this._container.setContentSize(CCSizeZero);
-            this._direction = cc.SCROLLVIEW_DIRECTION_BOTH;
+            this._direction = SCROLLVIEW_DIRECTION_BOTH;
             this._container.setPosition(pZero);
             this._touchLength = 0.0;
 
@@ -173,9 +203,7 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
             cmd._propagateFlagsDown(parentCmd);
             return;
         }
-
-        var renderer = cc.renderer;
-        cmd.visit(parentCmd);
+cmd.visit(parentCmd);
 
         if (this._clippingToBounds) {
             renderer.pushRenderCommand(cmd.startCmd);
@@ -226,7 +254,7 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
 
     getContentOffset: function () {
         var locPos = this._container.getPosition();
-        return cc.p(locPos.x, locPos.y);
+        return p(locPos.x, locPos.y);
     },
 
     /**
@@ -237,9 +265,9 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
      * @param {Number} dt animation duration
      */
     setContentOffsetInDuration: function (offset, dt) {
-        var scroll = cc.moveTo(dt, offset);
-        var expire = cc.callFunc(this._stoppedAnimatedScroll, this);
-        this._container.runAction(cc.sequence(scroll, expire));
+        var scroll = moveTo(dt, offset);
+        var expire = callFunc(this._stoppedAnimatedScroll, this);
+        this._container.runAction(sequence(scroll, expire));
         this.schedule(this._performedAnimatedScroll);
     },
 
@@ -262,7 +290,7 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
 
             if (this._touchLength === 0.0) {
                 var locViewSize = this._viewSize;
-                center = cc.p(locViewSize.width * 0.5, locViewSize.height * 0.5);
+                center = p(locViewSize.width * 0.5, locViewSize.height * 0.5);
                 center = this.convertToWorldSpace(center);
             } else
                 center = this._touchPoint;
@@ -271,10 +299,10 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
             locContainer.setScale(Math.max(this._minScale, Math.min(this._maxScale, scale)));
             newCenter = locContainer.convertToWorldSpace(oldCenter);
 
-            var offset = cc.pSub(center, newCenter);
+            var offset = pSub(center, newCenter);
             if (this._delegate && this._delegate.scrollViewDidZoom)
                 this._delegate.scrollViewDidZoom(this);
-            this.setContentOffset(cc.pAdd(locContainer.getPosition(), offset));
+            this.setContentOffset(pAdd(locContainer.getPosition(), offset));
         }
     },
 
@@ -292,7 +320,7 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
         if (dt > 0) {
             var locScale = this._container.getScale();
             if (locScale !== s) {
-                var scaleAction = cc.actionTween(dt, "zoomScale", locScale, s);
+                var scaleAction = actionTween(dt, "zoomScale", locScale, s);
                 this.runAction(scaleAction);
             }
         } else {
@@ -307,7 +335,7 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
     minContainerOffset: function () {
         var locContainer = this._container;
         var locContentSize = locContainer.getContentSize(), locViewSize = this._viewSize;
-        return cc.p(locViewSize.width - locContentSize.width * locContainer.getScaleX(),
+        return p(locViewSize.width - locContentSize.width * locContainer.getScaleX(),
             locViewSize.height - locContentSize.height * locContainer.getScaleY());
     },
 
@@ -316,7 +344,7 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
      * @return {cc.Point} Returns the current container's maximum offset.
      */
     maxContainerOffset: function () {
-        return cc.p(0.0, 0.0);
+        return p(0.0, 0.0);
     },
 
     /**
@@ -329,9 +357,9 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
         var size = this.getViewSize();
         var scale = this.getZoomScale();
 
-        var viewRect = cc.rect(-offset.x / scale, -offset.y / scale, size.width / scale, size.height / scale);
+        var viewRect = rect(-offset.x / scale, -offset.y / scale, size.width / scale, size.height / scale);
 
-        return cc.rectIntersectsRect(viewRect, node.getBoundingBox());
+        return rectIntersectsRect(viewRect, node.getBoundingBox());
     },
 
     /**
@@ -384,7 +412,7 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
 
     setViewSize: function (size) {
         this._viewSize = size;
-        cc.Node.prototype.setContentSize.call(this, size);
+        Node.prototype.setContentSize.call(this, size);
     },
 
     getContainer: function () {
@@ -439,7 +467,7 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
         var locContainer = this._container;
         var locPoint = locContainer.convertToWorldSpace(locContainer.convertTouchToNodeSpace(touch));
         var locTouches = this._touches;
-        if (locTouches.length > 2 || this._touchMoved || !cc.rectContainsPoint(frame, locPoint))
+        if (locTouches.length > 2 || this._touchMoved || !rectContainsPoint(frame, locPoint))
             return false;
 
         locTouches.push(touch);
@@ -453,9 +481,9 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
             this._scrollDistance.y = 0;
             this._touchLength = 0.0;
         } else if (locTouches.length === 2) {
-            this._touchPoint = cc.pMidpoint(this.convertTouchToNodeSpace(locTouches[0]),
+            this._touchPoint = pMidpoint(this.convertTouchToNodeSpace(locTouches[0]),
                 this.convertTouchToNodeSpace(locTouches[1]));
-            this._touchLength = cc.pDistance(locContainer.convertTouchToNodeSpace(locTouches[0]),
+            this._touchLength = pDistance(locContainer.convertTouchToNodeSpace(locTouches[0]),
                 locContainer.convertTouchToNodeSpace(locTouches[1]));
             this._dragging = false;
         }
@@ -476,15 +504,15 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
 
             //var newPoint = this.convertTouchToNodeSpace(this._touches[0]);
             var newPoint = this.convertTouchToNodeSpace(touch);
-            var moveDistance = cc.pSub(newPoint, this._touchPoint);
+            var moveDistance = pSub(newPoint, this._touchPoint);
 
             var dis = 0.0, locDirection = this._direction, pos;
-            if (locDirection === cc.SCROLLVIEW_DIRECTION_VERTICAL) {
+            if (locDirection === SCROLLVIEW_DIRECTION_VERTICAL) {
                 dis = moveDistance.y;
                 pos = this._container.getPositionY();
                 if (!(this.minContainerOffset().y <= pos && pos <= this.maxContainerOffset().y))
                     moveDistance.y *= BOUNCE_BACK_FACTOR;
-            } else if (locDirection === cc.SCROLLVIEW_DIRECTION_HORIZONTAL) {
+            } else if (locDirection === SCROLLVIEW_DIRECTION_HORIZONTAL) {
                 dis = moveDistance.x;
                 pos = this._container.getPositionX();
                 if (!(this.minContainerOffset().x <= pos && pos <= this.maxContainerOffset().x))
@@ -502,7 +530,7 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
                     moveDistance.x *= BOUNCE_BACK_FACTOR;
             }
 
-            if (!this._touchMoved && Math.abs(cc.convertDistanceFromPointToInch(dis)) < MOVE_INCH) {
+            if (!this._touchMoved && Math.abs(convertDistanceFromPointToInch(dis)) < MOVE_INCH) {
                 //CCLOG("Invalid movement, distance = [%f, %f], disInch = %f", moveDistance.x, moveDistance.y);
                 return;
             }
@@ -517,10 +545,10 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
 
             if (this._dragging) {
                 switch (locDirection) {
-                    case cc.SCROLLVIEW_DIRECTION_VERTICAL:
+                    case SCROLLVIEW_DIRECTION_VERTICAL:
                         moveDistance.x = 0.0;
                         break;
-                    case cc.SCROLLVIEW_DIRECTION_HORIZONTAL:
+                    case SCROLLVIEW_DIRECTION_HORIZONTAL:
                         moveDistance.y = 0.0;
                         break;
                     default:
@@ -532,10 +560,10 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
                 var newY = locPosition.y + moveDistance.y;
 
                 this._scrollDistance = moveDistance;
-                this.setContentOffset(cc.p(newX, newY));
+                this.setContentOffset(p(newX, newY));
             }
         } else if (this._touches.length === 2 && !this._dragging) {
-            var len = cc.pDistance(this._container.convertTouchToNodeSpace(this._touches[0]),
+            var len = pDistance(this._container.convertTouchToNodeSpace(this._touches[0]),
                 this._container.convertTouchToNodeSpace(this._touches[1]));
             this.setZoomScale(this.getZoomScale() * len / this._touchLength);
         }
@@ -625,7 +653,7 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
         if (this._container !== child) {
             this._container.addChild(child, zOrder, tag);
         } else {
-            cc.Layer.prototype.addChild.call(this, child, zOrder, tag);
+            Layer.prototype.addChild.call(this, child, zOrder, tag);
         }
     },
 
@@ -635,15 +663,15 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
 
     setTouchEnabled: function (e) {
         if (this._touchListener)
-            cc.eventManager.removeListener(this._touchListener);
+            eventManager.removeListener(this._touchListener);
         this._touchListener = null;
         if (!e) {
             this._dragging = false;
             this._touchMoved = false;
             this._touches.length = 0;
         } else {
-            var listener = cc.EventListener.create({
-                event: cc.EventListener.TOUCH_ONE_BY_ONE
+            var listener = EventListener.create({
+                event: EventListener.TOUCH_ONE_BY_ONE
             });
             if (this.onTouchBegan)
                 listener.onTouchBegan = this.onTouchBegan.bind(this);
@@ -654,7 +682,7 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
             if (this.onTouchCancelled)
                 listener.onTouchCancelled = this.onTouchCancelled.bind(this);
             this._touchListener = listener;
-            cc.eventManager.addListener(listener, this);
+            eventManager.addListener(listener, this);
         }
     },
 
@@ -681,18 +709,18 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
         var oldPoint = this._container.getPosition();
         var newX = oldPoint.x;
         var newY = oldPoint.y;
-        if (locDirection === cc.SCROLLVIEW_DIRECTION_BOTH || locDirection === cc.SCROLLVIEW_DIRECTION_HORIZONTAL) {
+        if (locDirection === SCROLLVIEW_DIRECTION_BOTH || locDirection === SCROLLVIEW_DIRECTION_HORIZONTAL) {
             newX = Math.max(newX, min.x);
             newX = Math.min(newX, max.x);
         }
 
-        if (locDirection === cc.SCROLLVIEW_DIRECTION_BOTH || locDirection === cc.SCROLLVIEW_DIRECTION_VERTICAL) {
+        if (locDirection === SCROLLVIEW_DIRECTION_BOTH || locDirection === SCROLLVIEW_DIRECTION_VERTICAL) {
             newY = Math.min(newY, max.y);
             newY = Math.max(newY, min.y);
         }
 
         if (newY !== oldPoint.y || newX !== oldPoint.x) {
-            this.setContentOffset(cc.p(newX, newY), animated);
+            this.setContentOffset(p(newX, newY), animated);
         }
     },
     /**
@@ -726,7 +754,7 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
         locScrollDistance.x = locScrollDistance.x * SCROLL_DEACCEL_RATE;
         locScrollDistance.y = locScrollDistance.y * SCROLL_DEACCEL_RATE;
 
-        this.setContentOffset(cc.p(newX, newY));
+        this.setContentOffset(p(newX, newY));
 
         if ((Math.abs(locScrollDistance.x) <= SCROLL_DEACCEL_DIST &&
             Math.abs(locScrollDistance.y) <= SCROLL_DEACCEL_DIST) ||
@@ -768,7 +796,7 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
     },
 
     _getViewRect: function () {
-        var screenPos = this.convertToWorldSpace(cc.p(0, 0));
+        var screenPos = this.convertToWorldSpace(p(0, 0));
         var locViewSize = this._viewSize;
 
         var scaleX = this.getScaleX();
@@ -800,41 +828,41 @@ cc.ScrollView = cc.Layer.extend(/** @lends cc.ScrollView# */{
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_CANVAS) {
-            return new cc.ScrollView.CanvasRenderCmd(this);
+        if (_renderType === game.RENDER_TYPE_CANVAS) {
+            return new ScrollView.CanvasRenderCmd(this);
         } else {
-            return new cc.ScrollView.WebGLRenderCmd(this);
+            return new ScrollView.WebGLRenderCmd(this);
         }
     }
 });
 
-var _p = cc.ScrollView.prototype;
+var _p = ScrollView.prototype;
 
 // Extended properties
 /** @expose */
 _p.minOffset;
-cc.defineGetterSetter(_p, "minOffset", _p.minContainerOffset);
+defineGetterSetter(_p, "minOffset", _p.minContainerOffset);
 /** @expose */
 _p.maxOffset;
-cc.defineGetterSetter(_p, "maxOffset", _p.maxContainerOffset);
+defineGetterSetter(_p, "maxOffset", _p.maxContainerOffset);
 /** @expose */
 _p.bounceable;
-cc.defineGetterSetter(_p, "bounceable", _p.isBounceable, _p.setBounceable);
+defineGetterSetter(_p, "bounceable", _p.isBounceable, _p.setBounceable);
 /** @expose */
 _p.viewSize;
-cc.defineGetterSetter(_p, "viewSize", _p.getViewSize, _p.setViewSize);
+defineGetterSetter(_p, "viewSize", _p.getViewSize, _p.setViewSize);
 /** @expose */
 _p.container;
-cc.defineGetterSetter(_p, "container", _p.getContainer, _p.setContainer);
+defineGetterSetter(_p, "container", _p.getContainer, _p.setContainer);
 /** @expose */
 _p.direction;
-cc.defineGetterSetter(_p, "direction", _p.getDirection, _p.setDirection);
+defineGetterSetter(_p, "direction", _p.getDirection, _p.setDirection);
 /** @expose */
 _p.delegate;
-cc.defineGetterSetter(_p, "delegate", _p.getDelegate, _p.setDelegate);
+defineGetterSetter(_p, "delegate", _p.getDelegate, _p.setDelegate);
 /** @expose */
 _p.clippingToBounds;
-cc.defineGetterSetter(_p, "clippingToBounds", _p.isClippingToBounds, _p.setClippingToBounds);
+defineGetterSetter(_p, "clippingToBounds", _p.isClippingToBounds, _p.setClippingToBounds);
 
 _p = null;
 
@@ -845,6 +873,6 @@ _p = null;
  * @param {cc.Node} container parent object
  * @return {cc.ScrollView} scroll view object
  */
-cc.ScrollView.create = function (size, container) {
-    return new cc.ScrollView(size, container);
+ScrollView.create = function (size, container) {
+    return new ScrollView(size, container);
 };

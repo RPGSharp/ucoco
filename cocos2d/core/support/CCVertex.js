@@ -1,3 +1,16 @@
+export let vertexLineToPolygon
+export let vertexLineIntersect
+export let vertexListIsClockwise
+import { p } from '../cocoa/CCGeometry.js'
+import { pPerp } from './CCPointExtension.js'
+import { pNormalize } from './CCPointExtension.js'
+import { pSub } from './CCPointExtension.js'
+import { pDot } from './CCPointExtension.js'
+import { degreesToRadians } from '../platform/CCMacro.js'
+import { pMidpoint } from './CCPointExtension.js'
+import { pMult } from './CCPointExtension.js'
+import { vertex2 } from '../platform/CCTypes.js'
+import { pCross } from './CCPointExtension.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -33,7 +46,7 @@
  * @param {Number} offset
  * @param {Number} nuPoints
  */
-cc.vertexLineToPolygon = function (points, stroke, vertices, offset, nuPoints) {
+vertexLineToPolygon = function (points, stroke, vertices, offset, nuPoints) {
     nuPoints += offset;
     if (nuPoints <= 1)
         return;
@@ -43,31 +56,31 @@ cc.vertexLineToPolygon = function (points, stroke, vertices, offset, nuPoints) {
     var nuPointsMinus = nuPoints - 1;
     for (var i = offset; i < nuPoints; i++) {
         idx = i * 2;
-        var p1 = cc.p(points[i * 2], points[i * 2 + 1]);
+        var p1 = p(points[i * 2], points[i * 2 + 1]);
         var perpVector;
 
         if (i === 0)
-            perpVector = cc.pPerp(cc.pNormalize(cc.pSub(p1, cc.p(points[(i + 1) * 2], points[(i + 1) * 2 + 1]))));
+            perpVector = pPerp(pNormalize(pSub(p1, p(points[(i + 1) * 2], points[(i + 1) * 2 + 1]))));
         else if (i === nuPointsMinus)
-            perpVector = cc.pPerp(cc.pNormalize(cc.pSub(cc.p(points[(i - 1) * 2], points[(i - 1) * 2 + 1]), p1)));
+            perpVector = pPerp(pNormalize(pSub(p(points[(i - 1) * 2], points[(i - 1) * 2 + 1]), p1)));
         else {
-            var p0 = cc.p(points[(i - 1) * 2], points[(i - 1) * 2 + 1]);
-            var p2 = cc.p(points[(i + 1) * 2], points[(i + 1) * 2 + 1]);
+            var p0 = p(points[(i - 1) * 2], points[(i - 1) * 2 + 1]);
+            var p2 = p(points[(i + 1) * 2], points[(i + 1) * 2 + 1]);
 
-            var p2p1 = cc.pNormalize(cc.pSub(p2, p1));
-            var p0p1 = cc.pNormalize(cc.pSub(p0, p1));
+            var p2p1 = pNormalize(pSub(p2, p1));
+            var p0p1 = pNormalize(pSub(p0, p1));
 
             // Calculate angle between vectors
-            var angle = Math.acos(cc.pDot(p2p1, p0p1));
+            var angle = Math.acos(pDot(p2p1, p0p1));
 
-            if (angle < cc.degreesToRadians(70))
-                perpVector = cc.pPerp(cc.pNormalize(cc.pMidpoint(p2p1, p0p1)));
-            else if (angle < cc.degreesToRadians(170))
-                perpVector = cc.pNormalize(cc.pMidpoint(p2p1, p0p1));
+            if (angle < degreesToRadians(70))
+                perpVector = pPerp(pNormalize(pMidpoint(p2p1, p0p1)));
+            else if (angle < degreesToRadians(170))
+                perpVector = pNormalize(pMidpoint(p2p1, p0p1));
             else
-                perpVector = cc.pPerp(cc.pNormalize(cc.pSub(p2, p0)));
+                perpVector = pPerp(pNormalize(pSub(p2, p0)));
         }
-        perpVector = cc.pMult(perpVector, stroke);
+        perpVector = pMult(perpVector, stroke);
 
         vertices[idx * 2] = p1.x + perpVector.x;
         vertices[idx * 2 + 1] = p1.y + perpVector.y;
@@ -81,13 +94,13 @@ cc.vertexLineToPolygon = function (points, stroke, vertices, offset, nuPoints) {
         idx = i * 2;
         var idx1 = idx + 2;
 
-        var v1 = cc.vertex2(vertices[idx * 2], vertices[idx * 2 + 1]);
-        var v2 = cc.vertex2(vertices[(idx + 1) * 2], vertices[(idx + 1) * 2 + 1]);
-        var v3 = cc.vertex2(vertices[idx1 * 2], vertices[idx1 * 2]);
-        var v4 = cc.vertex2(vertices[(idx1 + 1) * 2], vertices[(idx1 + 1) * 2 + 1]);
+        var v1 = vertex2(vertices[idx * 2], vertices[idx * 2 + 1]);
+        var v2 = vertex2(vertices[(idx + 1) * 2], vertices[(idx + 1) * 2 + 1]);
+        var v3 = vertex2(vertices[idx1 * 2], vertices[idx1 * 2]);
+        var v4 = vertex2(vertices[(idx1 + 1) * 2], vertices[(idx1 + 1) * 2 + 1]);
 
         //BOOL fixVertex = !ccpLineIntersect(ccp(p1.x, p1.y), ccp(p4.x, p4.y), ccp(p2.x, p2.y), ccp(p3.x, p3.y), &s, &t);
-        var fixVertexResult = !cc.vertexLineIntersect(v1.x, v1.y, v4.x, v4.y, v2.x, v2.y, v3.x, v3.y);
+        var fixVertexResult = !vertexLineIntersect(v1.x, v1.y, v4.x, v4.y, v2.x, v2.y, v3.x, v3.y);
         if (!fixVertexResult.isSuccess)
             if (fixVertexResult.value < 0.0 || fixVertexResult.value > 1.0)
                 fixVertexResult.isSuccess = true;
@@ -113,7 +126,7 @@ cc.vertexLineToPolygon = function (points, stroke, vertices, offset, nuPoints) {
  * @param {Number} Dy
  * @return {Object}
  */
-cc.vertexLineIntersect = function (Ax, Ay, Bx, By, Cx, Cy, Dx, Dy) {
+vertexLineIntersect = function (Ax, Ay, Bx, By, Cx, Cy, Dx, Dy) {
     var distAB, theCos, theSin, newX;
 
     // FAIL: Line undefined
@@ -156,13 +169,13 @@ cc.vertexLineIntersect = function (Ax, Ay, Bx, By, Cx, Cy, Dx, Dy) {
  * @param {Array} verts
  * @return {Boolean}
  */
-cc.vertexListIsClockwise = function(verts) {
+vertexListIsClockwise = function(verts) {
     for (var i = 0, len = verts.length; i < len; i++) {
         var a = verts[i];
         var b = verts[(i + 1) % len];
         var c = verts[(i + 2) % len];
 
-        if (cc.pCross(cc.pSub(b, a), cc.pSub(c, b)) > 0)
+        if (pCross(pSub(b, a), pSub(c, b)) > 0)
             return false;
     }
 

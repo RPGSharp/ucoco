@@ -1,6 +1,12 @@
-var gaf = gaf || {};
+import { Class } from '../../../cocos2d/core/platform/CCClass.js'
+import { loader } from '../../../CCBoot.js'
+import { assert } from '../../../src/runtime-state.js'
+import { log } from '../../../CCDebugger.js'
+import { EventHelper } from '../../../cocos2d/core/event-manager/CCEventHelper.js'
+import { gaf } from '../GAFMacros.js'
 
-gaf.Asset = cc.Class.extend
+
+gaf.Asset = Class.extend
 ({
     _className: "GAFAsset",
 
@@ -39,10 +45,10 @@ gaf.Asset = cc.Class.extend
         var self = this;
         this._textureLoadDelegate = textureLoadDelegate;
         this._gafName = filePath;
-        var gafData = cc.loader.getRes(filePath);
+        var gafData = loader.getRes(filePath);
         if(!gafData)
         {
-            cc.loader.load(filePath, function(err, data){
+            loader.load(filePath, function(err, data){
                 if(!err)
                 {
                     self._init(data[0]);
@@ -64,7 +70,7 @@ gaf.Asset = cc.Class.extend
      */
     initWithGAFBundle: function (zipFilePath, entryFile, delegate)
     {
-        cc.assert(false, "initWithGAFBundle is not yet implemented");
+        assert(false, "initWithGAFBundle is not yet implemented");
         return false;
     },
 
@@ -136,7 +142,7 @@ gaf.Asset = cc.Class.extend
      */
     createObjectAndRun: function (looped)
     {
-        cc.assert(arguments.length === 1, "GAFAsset::createObjectAndRun should have one param");
+        assert(arguments.length === 1, "GAFAsset::createObjectAndRun should have one param");
         var object = this._instantiateGaf(this._gafData);
         object.setLooped(looped, true);
         object.start();
@@ -319,7 +325,7 @@ gaf.Asset = cc.Class.extend
                     self._protos[item.objectId] = self._textFields[item.elementAtlasIdRef];
                     break;
                 default:
-                    cc.log("Unknown object type: " + item.type);
+                    log("Unknown object type: " + item.type);
                     break;
             }
         });
@@ -426,4 +432,4 @@ gaf.Asset.createWithBundle = function (zipFilePath, entryFile, delegate)
     return asset;
 };
 
-cc.EventHelper.prototype.apply(gaf.Asset.prototype);
+EventHelper.prototype.apply(gaf.Asset.prototype);

@@ -1,3 +1,17 @@
+import { renderer } from '../../CCBoot.js'
+export let IMAGE_FORMAT_JPEG
+export let IMAGE_FORMAT_PNG
+export let IMAGE_FORMAT_RAWDATA
+export let NextPOT
+export let RenderTexture
+import { Node } from '../core/base-nodes/CCNode.js'
+import { Texture2D } from '../core/textures/CCTexture2D.js'
+import { Color } from '../core/platform/CCTypes.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
+import { _renderContext } from '../../CCBoot.js'
+import { log } from '../../CCDebugger.js'
+import { defineGetterSetter } from '../core/platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -30,26 +44,26 @@
  * @constant
  * @type Number
  */
-cc.IMAGE_FORMAT_JPEG = 0;
+IMAGE_FORMAT_JPEG = 0;
 /**
  * enum for png
  * @constant
  * @type Number
  */
-cc.IMAGE_FORMAT_PNG = 1;
+IMAGE_FORMAT_PNG = 1;
 /**
  * enum for raw
  * @constant
  * @type Number
  */
-cc.IMAGE_FORMAT_RAWDATA = 9;
+IMAGE_FORMAT_RAWDATA = 9;
 
 /**
  * @param {Number} x
  * @return {Number}
  * Constructor
  */
-cc.NextPOT = function (x) {
+NextPOT = function (x) {
     x = x - 1;
     x = x | (x >> 1);
     x = x | (x >> 2);
@@ -76,7 +90,7 @@ cc.NextPOT = function (x) {
  * @property {Number}       clearStencilVal - Clear stencil value.
  * @property {cc.Color}     clearColorVal   - Clear color value, valid only when "autoDraw" is true.
  */
-cc.RenderTexture = cc.Node.extend(/** @lends cc.RenderTexture# */{
+RenderTexture = Node.extend(/** @lends cc.RenderTexture# */{
     sprite: null,
 
     //
@@ -111,14 +125,14 @@ cc.RenderTexture = cc.Node.extend(/** @lends cc.RenderTexture# */{
      * @function
      */
     ctor: function (width, height, format, depthStencilFormat) {
-        cc.Node.prototype.ctor.call(this);
+        Node.prototype.ctor.call(this);
         this._cascadeColorEnabled = true;
         this._cascadeOpacityEnabled = true;
-        this._pixelFormat = cc.Texture2D.PIXEL_FORMAT_RGBA8888;
-        this._clearColor = new cc.Color(0, 0, 0, 255);
+        this._pixelFormat = Texture2D.PIXEL_FORMAT_RGBA8888;
+        this._clearColor = new Color(0, 0, 0, 255);
 
         if (width !== undefined && height !== undefined) {
-            format = format || cc.Texture2D.PIXEL_FORMAT_RGBA8888;
+            format = format || Texture2D.PIXEL_FORMAT_RGBA8888;
             depthStencilFormat = depthStencilFormat || 0;
             this.initWithWidthAndHeight(width, height, format, depthStencilFormat);
         }
@@ -126,10 +140,10 @@ cc.RenderTexture = cc.Node.extend(/** @lends cc.RenderTexture# */{
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_CANVAS)
-            return new cc.RenderTexture.CanvasRenderCmd(this);
+        if (_renderType === game.RENDER_TYPE_CANVAS)
+            return new RenderTexture.CanvasRenderCmd(this);
         else
-            return new cc.RenderTexture.WebGLRenderCmd(this);
+            return new RenderTexture.WebGLRenderCmd(this);
     },
 
     visit: function (parent) {
@@ -140,10 +154,7 @@ cc.RenderTexture = cc.Node.extend(/** @lends cc.RenderTexture# */{
             cmd._propagateFlagsDown(parentCmd);
             return;
         }
-
-        var renderer = cc.renderer;
-
-        cmd.visit(parentCmd);
+cmd.visit(parentCmd);
         renderer.pushRenderCommand(cmd);
         this.sprite.visit(this);
         cmd._dirtyFlag = 0;
@@ -154,7 +165,7 @@ cc.RenderTexture = cc.Node.extend(/** @lends cc.RenderTexture# */{
      * @function
      */
     cleanup: function () {
-        cc.Node.prototype.onExit.call(this);
+        Node.prototype.onExit.call(this);
         this._renderCmd.cleanup();
     },
 
@@ -202,7 +213,7 @@ cc.RenderTexture = cc.Node.extend(/** @lends cc.RenderTexture# */{
      * @function
      */
     begin: function () {
-        cc.renderer._turnToCacheMode(this.__instanceId);
+        renderer._turnToCacheMode(this.__instanceId);
         this._renderCmd.begin();
     },
     /**
@@ -217,7 +228,7 @@ cc.RenderTexture = cc.Node.extend(/** @lends cc.RenderTexture# */{
      */
     beginWithClear: function (r, g, b, a, depthValue, stencilValue) {
         //todo: only for WebGL?
-        var gl = cc._renderContext;
+        var gl = _renderContext;
         depthValue = depthValue || gl.COLOR_BUFFER_BIT;
         stencilValue = stencilValue || (gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
@@ -377,7 +388,7 @@ cc.RenderTexture = cc.Node.extend(/** @lends cc.RenderTexture# */{
      * @param {Number} format
      */
     saveToFile: function (filePath, format) {
-        cc.log("saveToFile isn't supported on Cocos2d-Html5");
+        log("saveToFile isn't supported on Cocos2d-Html5");
     },
 
     /**
@@ -385,7 +396,7 @@ cc.RenderTexture = cc.Node.extend(/** @lends cc.RenderTexture# */{
      * @return {*}
      */
     newCCImage: function (flipImage) {
-        cc.log("saveToFile isn't supported on cocos2d-html5");
+        log("saveToFile isn't supported on cocos2d-html5");
         return null;
     },
 
@@ -404,11 +415,11 @@ cc.RenderTexture = cc.Node.extend(/** @lends cc.RenderTexture# */{
     }
 });
 
-var _p = cc.RenderTexture.prototype;
+var _p = RenderTexture.prototype;
 // Extended
 /** @expose */
 _p.clearColorVal;
-cc.defineGetterSetter(_p, "clearColorVal", _p.getClearColor, _p.setClearColor);
+defineGetterSetter(_p, "clearColorVal", _p.getClearColor, _p.setClearColor);
 
 
 /**
@@ -420,6 +431,6 @@ cc.defineGetterSetter(_p, "clearColorVal", _p.getClearColor, _p.setClearColor);
  * @param {Number} depthStencilFormat
  * @return {cc.RenderTexture}
  */
-cc.RenderTexture.create = function (width, height, format, depthStencilFormat) {
-    return new cc.RenderTexture(width, height, format, depthStencilFormat);
+RenderTexture.create = function (width, height, format, depthStencilFormat) {
+    return new RenderTexture(width, height, format, depthStencilFormat);
 };

@@ -1,3 +1,5 @@
+export let kmPlane
+import { math } from './utility.js'
 /**
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -29,8 +31,8 @@
 /**
  * @ignore
  */
-(function(cc){
-    cc.math.Plane = function (a, b, c, d) {
+(function() {
+    math.Plane = function (a, b, c, d) {
         if (a && b === undefined) {
             this.a = a.a;
             this.b = a.b;
@@ -43,26 +45,26 @@
             this.d = d || 0;
         }
     };
-    cc.kmPlane = cc.math.Plane;
-    var proto = cc.math.Plane.prototype;
+    kmPlane = math.Plane;
+    var proto = math.Plane.prototype;
 
-    cc.math.Plane.LEFT = 0;
+    math.Plane.LEFT = 0;
 
-    cc.math.Plane.RIGHT = 1;
+    math.Plane.RIGHT = 1;
 
-    cc.math.Plane.BOTTOM = 2;
+    math.Plane.BOTTOM = 2;
 
-    cc.math.Plane.TOP = 3;
+    math.Plane.TOP = 3;
 
-    cc.math.Plane.NEAR = 4;
+    math.Plane.NEAR = 4;
 
-    cc.math.Plane.FAR = 5;
+    math.Plane.FAR = 5;
 
-    cc.math.Plane.POINT_INFRONT_OF_PLANE = 0;
+    math.Plane.POINT_INFRONT_OF_PLANE = 0;
 
-    cc.math.Plane.POINT_BEHIND_PLANE = 1;
+    math.Plane.POINT_BEHIND_PLANE = 1;
 
-    cc.math.Plane.POINT_ON_PLANE = 2;
+    math.Plane.POINT_ON_PLANE = 2;
 
     proto.dot = function(vec4){       //cc.kmPlaneDot
         return (this.a * vec4.x + this.b * vec4.y + this.c * vec4.z + this.d * vec4.w);
@@ -76,17 +78,17 @@
         return (this.a * vec3.x + this.b * vec3.y + this.c * vec3.z);
     };
 
-    cc.math.Plane.fromPointNormal = function(vec3, normal) {   //cc.kmPlaneFromPointNormal
+    math.Plane.fromPointNormal = function(vec3, normal) {   //cc.kmPlaneFromPointNormal
         /*
          Planea = Nx
          Planeb = Ny
          Planec = Nz
          Planned = −N⋅P
          */
-        return new cc.math.Plane(normal.x, normal.y, normal.z, -normal.dot(vec3));
+        return new math.Plane(normal.x, normal.y, normal.z, -normal.dot(vec3));
     };
 
-    cc.math.Plane.fromPoints = function(vec1, vec2, vec3) {     //cc.kmPlaneFromPoints
+    math.Plane.fromPoints = function(vec1, vec2, vec3) {     //cc.kmPlaneFromPoints
         /*
          v = (B − A) × (C − A)
          n = 1⁄|v| v
@@ -95,7 +97,7 @@
          Outc = nz
          Outd = −n⋅A
          */
-        var  v1 = new cc.math.Vec3(vec2), v2 = new cc.math.Vec3(vec3), plane = new cc.math.Plane();
+        var  v1 = new math.Vec3(vec2), v2 = new math.Vec3(vec3), plane = new math.Plane();
         v1.subtract(vec1);  //Create the vectors for the 2 sides of the triangle
         v2.subtract(vec1);
         v1.cross(v2); //  Use the cross product to get the normal
@@ -109,7 +111,7 @@
     };
 
     proto.normalize = function(){     //cc.kmPlaneNormalize
-        var n = new cc.math.Vec3(this.a, this.b, this.c), l = 1.0 / n.length(); //Get 1/length
+        var n = new math.Vec3(this.a, this.b, this.c), l = 1.0 / n.length(); //Get 1/length
         n.normalize();  //Normalize the vector and assign to pOut
         this.a = n.x;
         this.b = n.y;
@@ -126,12 +128,12 @@
         // Simply put if the dot product is greater than 0 then it is infront of it.
         // If it is less than 0 then it is behind it.  And if it is 0 then it is on it.
         if(distance > 0.001)
-            return cc.math.Plane.POINT_INFRONT_OF_PLANE;
+            return math.Plane.POINT_INFRONT_OF_PLANE;
         if(distance < -0.001)
-            return cc.math.Plane.POINT_BEHIND_PLANE;
-        return cc.math.Plane.POINT_ON_PLANE;
+            return math.Plane.POINT_BEHIND_PLANE;
+        return math.Plane.POINT_ON_PLANE;
     };
-})(cc);
+})();
 
 
 

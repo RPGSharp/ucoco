@@ -1,3 +1,13 @@
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { _renderContext } from '../../../CCBoot.js'
+import { view } from '../../../CCBoot.js'
+import { rectEqualToRect } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { stencilBits } from '../../../cocos2d/clipping-nodes/CCClippingNodeWebGLRenderCmd.js'
+import { log } from '../../../CCDebugger.js'
+import { CustomRenderCmd } from '../../../cocos2d/core/base-nodes/CCNodeCanvasRenderCmd.js'
+import { renderer } from '../../../CCBoot.js'
+import { current_stack } from '../../../cocos2d/kazmath/gl/matrix.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -50,12 +60,12 @@
     proto._syncStatus = function (parentCmd) {
         this._originSyncStatus(parentCmd);
 
-        if (parentCmd && (parentCmd._dirtyFlag & cc.Node._dirtyFlags.transformDirty))
+        if (parentCmd && (parentCmd._dirtyFlag & Node._dirtyFlags.transformDirty))
             this._node._clippingRectDirty = true;
     };
     
     proto._onBeforeVisitStencil = function (ctx) {
-        var gl = ctx || cc._renderContext;
+        var gl = ctx || _renderContext;
 
         ccui.Layout.WebGLRenderCmd._layer++;
 
@@ -80,14 +90,14 @@
     };
 
     proto._onAfterDrawStencil = function (ctx) {
-        var gl = ctx || cc._renderContext;
+        var gl = ctx || _renderContext;
         gl.depthMask(true);
         gl.stencilFunc(gl.EQUAL, this._mask_layer_le, this._mask_layer_le);
         gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
     };
 
     proto._onAfterVisitStencil = function (ctx) {
-        var gl = ctx || cc._renderContext;
+        var gl = ctx || _renderContext;
 
         ccui.Layout.WebGLRenderCmd._layer--;
 
@@ -107,26 +117,26 @@
     proto._onBeforeVisitScissor = function (ctx) {
         this._node._clippingRectDirty = true;
         var clippingRect = this._node._getClippingRect();
-        var gl = ctx || cc._renderContext;
+        var gl = ctx || _renderContext;
 
         this._scissorOldState = gl.isEnabled(gl.SCISSOR_TEST);
 
         if (!this._scissorOldState) {
             gl.enable(gl.SCISSOR_TEST);
-            cc.view.setScissorInPoints(clippingRect.x, clippingRect.y, clippingRect.width, clippingRect.height);
+            view.setScissorInPoints(clippingRect.x, clippingRect.y, clippingRect.width, clippingRect.height);
         }
         else {
-            this._clippingOldRect = cc.view.getScissorRect();
-            if (!cc.rectEqualToRect(this._clippingOldRect, clippingRect))
-                cc.view.setScissorInPoints(clippingRect.x, clippingRect.y, clippingRect.width, clippingRect.height);
+            this._clippingOldRect = view.getScissorRect();
+            if (!rectEqualToRect(this._clippingOldRect, clippingRect))
+                view.setScissorInPoints(clippingRect.x, clippingRect.y, clippingRect.width, clippingRect.height);
         }
     };
 
     proto._onAfterVisitScissor = function (ctx) {
-        var gl = ctx || cc._renderContext;
+        var gl = ctx || _renderContext;
         if (this._scissorOldState) {
-            if (!cc.rectEqualToRect(this._clippingOldRect, this._node._clippingRect)) {
-                cc.view.setScissorInPoints(this._clippingOldRect.x,
+            if (!rectEqualToRect(this._clippingOldRect, this._node._clippingRect)) {
+                view.setScissorInPoints(this._clippingOldRect.x,
                     this._clippingOldRect.y,
                     this._clippingOldRect.width,
                     this._clippingOldRect.height);
@@ -153,11 +163,11 @@
             return;
 
         // all the _stencilBits are in use?
-        if (ccui.Layout.WebGLRenderCmd._layer + 1 === cc.stencilBits) {
+        if (ccui.Layout.WebGLRenderCmd._layer + 1 === stencilBits) {
             // warn once
             ccui.Layout.WebGLRenderCmd._visit_once = true;
             if (ccui.Layout.WebGLRenderCmd._visit_once) {
-                cc.log("Nesting more than " + cc.stencilBits + "stencils is not supported. Everything will be drawn without stencil for this node and its childs.");
+                log("Nesting more than " + stencilBits + "stencils is not supported. Everything will be drawn without stencil for this node and its childs.");
                 ccui.Layout.WebGLRenderCmd._visit_once = false;
             }
             // draw everything, as if there where no stencil
@@ -165,38 +175,38 @@
         }
 
         if (!this._beforeVisitCmdStencil) {
-            this._beforeVisitCmdStencil = new cc.CustomRenderCmd(this, this._onBeforeVisitStencil);
-            this._afterDrawStencilCmd = new cc.CustomRenderCmd(this, this._onAfterDrawStencil);
-            this._afterVisitCmdStencil = new cc.CustomRenderCmd(this, this._onAfterVisitStencil);
+            this._beforeVisitCmdStencil = new CustomRenderCmd(this, this._onBeforeVisitStencil);
+            this._afterDrawStencilCmd = new CustomRenderCmd(this, this._onAfterDrawStencil);
+            this._afterVisitCmdStencil = new CustomRenderCmd(this, this._onAfterVisitStencil);
         }
 
-        cc.renderer.pushRenderCommand(this._beforeVisitCmdStencil);
+        renderer.pushRenderCommand(this._beforeVisitCmdStencil);
 
         //optimize performance for javascript
-        var currentStack = cc.current_stack;
+        var currentStack = current_stack;
         currentStack.stack.push(currentStack.top);
         currentStack.top = this._stackMatrix;
 
         node._clippingStencil.visit(this);
 
-        cc.renderer.pushRenderCommand(this._afterDrawStencilCmd);
+        renderer.pushRenderCommand(this._afterDrawStencilCmd);
     };
 
     proto.postStencilVisit = function () {
         renderer.pushRenderCommand(cmd._afterVisitCmdStencil);
-        cc.current_stack.top = cc.current_stack.stack.pop();
+        current_stack.top = current_stack.stack.pop();
     };
 
     proto.scissorClippingVisit = function (parentCmd) {
         if (!this._beforeVisitCmdScissor) {
-            this._beforeVisitCmdScissor = new cc.CustomRenderCmd(this, this._onBeforeVisitScissor);
-            this._afterVisitCmdScissor = new cc.CustomRenderCmd(this, this._onAfterVisitScissor);
+            this._beforeVisitCmdScissor = new CustomRenderCmd(this, this._onBeforeVisitScissor);
+            this._afterVisitCmdScissor = new CustomRenderCmd(this, this._onAfterVisitScissor);
         }
-        cc.renderer.pushRenderCommand(this._beforeVisitCmdScissor);
+        renderer.pushRenderCommand(this._beforeVisitCmdScissor);
     };
 
     proto.postScissorVisit = function () {
-        cc.renderer.pushRenderCommand(this._afterVisitCmdScissor);
+        renderer.pushRenderCommand(this._afterVisitCmdScissor);
     };
 
     ccui.Layout.WebGLRenderCmd._layer = -1;

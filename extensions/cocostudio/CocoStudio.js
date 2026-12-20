@@ -1,3 +1,7 @@
+import { Class } from '../../cocos2d/core/platform/CCClass.js'
+import { Node } from '../../cocos2d/core/base-nodes/CCNode.js'
+import { Sprite } from '../../cocos2d/core/sprites/CCSprite.js'
+import { Component } from './components/CCComponent.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -27,38 +31,38 @@
  * @namespace
  * @name ccs
  */
-var ccs = ccs || {};
+export const ccs = {}
 
 /**
  * The same as cc.Class
  * @class
  */
-ccs.Class = ccs.Class || cc.Class;
-ccs.Class.extend = ccs.Class.extend || cc.Class.extend;
+ccs.Class = ccs.Class || Class;
+ccs.Class.extend = ccs.Class.extend || Class.extend;
 
 /**
  * The same as cc.Node
  * @class
  * @extends ccs.Class
  */
-ccs.Node = ccs.Node || cc.Node;
-ccs.Node.extend = ccs.Node.extend || cc.Node.extend;
+ccs.Node = ccs.Node || Node;
+ccs.Node.extend = ccs.Node.extend || Node.extend;
 
 /**
  * The same as cc.Sprite
  * @class
  * @extends ccs.Class
  */
-ccs.Sprite = ccs.Sprite || cc.Sprite;
-ccs.Sprite.extend = ccs.Sprite.extend || cc.Sprite.extend;
+ccs.Sprite = ccs.Sprite || Sprite;
+ccs.Sprite.extend = ccs.Sprite.extend || Sprite.extend;
 
 /**
  * The same as cc.Component
  * @class
  * @extends ccs.Class
  */
-ccs.Component = ccs.Component || cc.Component;
-ccs.Component.extend = ccs.Component.extend || cc.Component.extend;
+ccs.Component = ccs.Component || Component;
+ccs.Component.extend = ccs.Component.extend || Component.extend;
 
 /**
  * CocoStudio version

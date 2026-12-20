@@ -1,3 +1,5 @@
+import { textureCache } from '../../../cocos2d/core/textures/CCTextureCache.js'
+import { gaf } from '../GAFMacros.js'
 /**
  * Created by admiral on 19.02.2015.
  */
@@ -15,7 +17,7 @@ gaf._AtlasLoader.checkAtlas = function(atlas) // curried function
 
 gaf._AtlasLoader.load = function(path, success, fail)
 {
-    cc.textureCache.addImage(path, function(atlas){
+    textureCache.addImage(path, function(atlas){
         gaf._AtlasLoader.execute(
             gaf._AtlasLoader.checkAtlas(atlas),
             function(){success(atlas)},

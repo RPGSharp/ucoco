@@ -1,3 +1,9 @@
+import { p } from './cocoa/CCGeometry.js'
+export let PI2
+export let DrawingPrimitiveCanvas
+import { Class } from './platform/CCClass.js'
+import { _renderContext } from '../../CCBoot.js'
+import { getControlPointAt } from '../actions/CCActionCatmullRom.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -27,7 +33,7 @@
  * @const
  * @type {number}
  */
-cc.PI2 = Math.PI * 2;
+PI2 = Math.PI * 2;
 
 /**
  * Canvas of DrawingPrimitive implement version use for canvasMode
@@ -35,7 +41,7 @@ cc.PI2 = Math.PI * 2;
  * @extends cc.Class
  * @param {CanvasRenderingContext2D} renderContext
  */
-cc.DrawingPrimitiveCanvas = cc.Class.extend(/** @lends cc.DrawingPrimitiveCanvas# */{
+DrawingPrimitiveCanvas = Class.extend(/** @lends cc.DrawingPrimitiveCanvas# */{
     _cacheArray:[],
     _renderContext:null,
     /**
@@ -108,10 +114,10 @@ cc.DrawingPrimitiveCanvas = cc.Class.extend(/** @lends cc.DrawingPrimitiveCanvas
      */
     drawRect:function (origin, destination) {
         //todo need optimize for performance
-        this.drawLine(cc.p(origin.x, origin.y), cc.p(destination.x, origin.y));
-        this.drawLine(cc.p(destination.x, origin.y), cc.p(destination.x, destination.y));
-        this.drawLine(cc.p(destination.x, destination.y), cc.p(origin.x, destination.y));
-        this.drawLine(cc.p(origin.x, destination.y), cc.p(origin.x, origin.y));
+        this.drawLine(p(origin.x, origin.y), p(destination.x, origin.y));
+        this.drawLine(p(destination.x, origin.y), p(destination.x, destination.y));
+        this.drawLine(p(destination.x, destination.y), p(origin.x, destination.y));
+        this.drawLine(p(origin.x, destination.y), p(origin.x, origin.y));
     },
 
     /**
@@ -123,9 +129,9 @@ cc.DrawingPrimitiveCanvas = cc.Class.extend(/** @lends cc.DrawingPrimitiveCanvas
     drawSolidRect:function (origin, destination, color) {
         var vertices = [
             origin,
-            cc.p(destination.x, origin.y),
+            p(destination.x, origin.y),
             destination,
-            cc.p(origin.x, destination.y)
+            p(origin.x, destination.y)
         ];
 
         this.drawSolidPoly(vertices, 4, color);
@@ -212,10 +218,10 @@ cc.DrawingPrimitiveCanvas = cc.Class.extend(/** @lends cc.DrawingPrimitiveCanvas
         for (var i = 0; i < segments; i++) {
             var x = Math.pow(1 - t, 2) * origin.x + 2.0 * (1 - t) * t * control.x + t * t * destination.x;
             var y = Math.pow(1 - t, 2) * origin.y + 2.0 * (1 - t) * t * control.y + t * t * destination.y;
-            vertices.push(cc.p(x, y));
+            vertices.push(p(x, y));
             t += 1.0 / segments;
         }
-        vertices.push(cc.p(destination.x, destination.y));
+        vertices.push(p(destination.x, destination.y));
 
         this.drawPoly(vertices, segments + 1, false, false);
     },
@@ -238,10 +244,10 @@ cc.DrawingPrimitiveCanvas = cc.Class.extend(/** @lends cc.DrawingPrimitiveCanvas
         for (var i = 0; i < segments; i++) {
             var x = Math.pow(1 - t, 3) * origin.x + 3.0 * Math.pow(1 - t, 2) * t * control1.x + 3.0 * (1 - t) * t * t * control2.x + t * t * t * destination.x;
             var y = Math.pow(1 - t, 3) * origin.y + 3.0 * Math.pow(1 - t, 2) * t * control1.y + 3.0 * (1 - t) * t * t * control2.y + t * t * t * destination.y;
-            vertices.push(cc.p(x , y ));
+            vertices.push(p(x , y ));
             t += 1.0 / segments;
         }
-        vertices.push(cc.p(destination.x , destination.y));
+        vertices.push(p(destination.x , destination.y));
 
         this.drawPoly(vertices, segments + 1, false, false);
     },
@@ -265,7 +271,7 @@ cc.DrawingPrimitiveCanvas = cc.Class.extend(/** @lends cc.DrawingPrimitiveCanvas
      */
     drawCardinalSpline:function (config, tension, segments) {
         //lazy_init();
-        cc._renderContext.setStrokeStyle("rgba(255,255,255,1)");
+        _renderContext.setStrokeStyle("rgba(255,255,255,1)");
         var points = this._cacheArray;
         points.length = 0;
         var p, lt;
@@ -284,11 +290,11 @@ cc.DrawingPrimitiveCanvas = cc.Class.extend(/** @lends cc.DrawingPrimitiveCanvas
             }
 
             // Interpolate
-            var newPos = cc.CardinalSplineAt(
-                cc.getControlPointAt(config, p - 1),
-                cc.getControlPointAt(config, p - 0),
-                cc.getControlPointAt(config, p + 1),
-                cc.getControlPointAt(config, p + 2),
+            var newPos = CardinalSplineAt(
+                getControlPointAt(config, p - 1),
+                getControlPointAt(config, p - 0),
+                getControlPointAt(config, p + 1),
+                getControlPointAt(config, p + 2),
                 tension, lt);
             points.push(newPos);
         }
@@ -360,7 +366,7 @@ cc.DrawingPrimitiveCanvas = cc.Class.extend(/** @lends cc.DrawingPrimitiveCanvas
         //context.fillStyle = g1;
         context.beginPath();
         var startAngle_1 = 0;
-        var endAngle_1 = cc.PI2;
+        var endAngle_1 = PI2;
         context.arc(0, 0, radius - subRadius, startAngle_1, endAngle_1, false);
         context.closePath();
         context.fill();
@@ -387,7 +393,7 @@ cc.DrawingPrimitiveCanvas = cc.Class.extend(/** @lends cc.DrawingPrimitiveCanvas
         //context.fillStyle = g1;
         context.beginPath();
         var startAngle_1 = 0;
-        var endAngle_1 = cc.PI2;
+        var endAngle_1 = PI2;
         context.arc(0, 0, radius, startAngle_1, endAngle_1, false);
         context.closePath();
         context.fill();

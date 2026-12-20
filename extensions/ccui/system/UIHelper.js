@@ -1,3 +1,7 @@
+import { rect } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { textureCache } from '../../../cocos2d/core/textures/CCTextureCache.js'
+import { Sprite } from '../../../cocos2d/core/sprites/CCSprite.js'
+import { ccui } from './CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -159,20 +163,20 @@ ccui.helper = {
             y = 0.0;
             height = 0.0;
         }
-        return cc.rect(x, y, width, height);
+        return rect(x, y, width, height);
     },
 
     _createSpriteFromBase64: function (base64String, key) {
-        var texture2D = cc.textureCache.getTextureForKey(key);
+        var texture2D = textureCache.getTextureForKey(key);
 
         if (!texture2D) {
             var image = new Image();
             image.src = base64String;
-            cc.textureCache.cacheImage(key, image);
-            texture2D = cc.textureCache.getTextureForKey(key);
+            textureCache.cacheImage(key, image);
+            texture2D = textureCache.getTextureForKey(key);
         }
 
-        var sprite = new cc.Sprite(texture2D);
+        var sprite = new Sprite(texture2D);
 
         return sprite;
     }

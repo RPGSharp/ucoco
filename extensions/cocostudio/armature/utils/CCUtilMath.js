@@ -1,3 +1,8 @@
+import { p as p$cc } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { p } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { rectContainsPoint } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { rect } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -43,13 +48,13 @@ ccs.isSpriteContainPoint = function (sprite, point, outPoint) {
         outPoint.y = p.y;
     }
     var s = sprite.getContentSize();
-    return cc.rectContainsPoint(cc.rect(0, 0, s.width, s.height), p);
+    return rectContainsPoint(rect(0, 0, s.width, s.height), p);
 };
 ccs.SPRITE_CONTAIN_POINT = ccs.isSpriteContainPoint;
 ccs.SPRITE_CONTAIN_POINT_WITH_RETURN = ccs.isSpriteContainPoint;
 
 ccs.extBezierTo = function (t, point1, point2, point3, point4) {
-    var p = cc.p(0, 0);
+    var p = p$cc(0, 0);
     if (point3 && !point4) {
         p.x = Math.pow((1 - t), 2) * point1.x + 2 * t * (1 - t) * point2.x + Math.pow(t, 2) * point3.x;
         p.y = Math.pow((1 - t), 2) * point1.y + 2 * t * (1 - t) * point2.y + Math.pow(t, 2) * point3.y;
@@ -62,7 +67,7 @@ ccs.extBezierTo = function (t, point1, point2, point3, point4) {
 };
 
 ccs.extCircleTo = function (t, center, radius, fromRadian, radianDif) {
-    var p = cc.p(0, 0);
+    var p = p$cc(0, 0);
     p.x = center.x + radius * Math.cos(fromRadian + radianDif * t);
     p.y = center.y + radius * Math.sin(fromRadian + radianDif * t);
     return p;

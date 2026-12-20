@@ -1,3 +1,8 @@
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { shaderCache } from '../../../cocos2d/shaders/CCShaderCache.js'
+import { SHADER_SPRITE_POSITION_TEXTURECOLOR } from '../../../cocos2d/core/platform/CCMacro.js'
+import { SHADER_SPRITE_POSITION_TEXTURECOLOR_GRAY } from '../../../cocos2d/core/platform/CCMacro.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2013-2016 Chukong Technologies Inc.
 
@@ -23,22 +28,22 @@
  ****************************************************************************/
 
 (function() {
-    if(!cc.Node.WebGLRenderCmd) return;
+    if(!Node.WebGLRenderCmd) return;
 
     ccui.Scale9Sprite.WebGLRenderCmd = function (renderable) {
-        cc.Node.WebGLRenderCmd.call(this, renderable);
+        Node.WebGLRenderCmd.call(this, renderable);
 
         this._needDraw = true;
 
         this._color = new Uint32Array(1);
         this._dirty = false;
-        this._shaderProgram = cc.shaderCache.programForKey(cc.SHADER_SPRITE_POSITION_TEXTURECOLOR);
+        this._shaderProgram = shaderCache.programForKey(SHADER_SPRITE_POSITION_TEXTURECOLOR);
     };
 
 
 
     var Scale9Sprite = ccui.Scale9Sprite;
-    var proto = ccui.Scale9Sprite.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
+    var proto = ccui.Scale9Sprite.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
     proto.constructor = ccui.Scale9Sprite.WebGLRenderCmd;
 
     proto.needDraw = function () {
@@ -149,9 +154,9 @@
 
     proto.setState = function (state) {
         if (state === Scale9Sprite.state.NORMAL) {
-            this._shaderProgram = cc.shaderCache.programForKey(cc.SHADER_SPRITE_POSITION_TEXTURECOLOR);
+            this._shaderProgram = shaderCache.programForKey(SHADER_SPRITE_POSITION_TEXTURECOLOR);
         } else if (state === Scale9Sprite.state.GRAY) {
-            this._shaderProgram = cc.shaderCache.programForKey(cc.SHADER_SPRITE_POSITION_TEXTURECOLOR_GRAY);
+            this._shaderProgram = shaderCache.programForKey(SHADER_SPRITE_POSITION_TEXTURECOLOR_GRAY);
         }
     };
 

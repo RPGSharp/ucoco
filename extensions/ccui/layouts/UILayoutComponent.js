@@ -1,3 +1,6 @@
+import { Component } from '../../cocostudio/components/CCComponent.js'
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -42,7 +45,7 @@ ccui.LayoutComponent_SizeType = {
 };
 
 //refactor since v3.3
-ccui.LayoutComponent = cc.Component.extend({
+ccui.LayoutComponent = Component.extend({
     _horizontalEdge: 0,
     _verticalEdge: 0,
 
@@ -75,7 +78,7 @@ ccui.LayoutComponent = cc.Component.extend({
     init: function () {
         var ret = true;
 
-        if (!cc.Component.prototype.init.call(this)) {
+        if (!Component.prototype.init.call(this)) {
             return false;
         }
 
@@ -85,7 +88,7 @@ ccui.LayoutComponent = cc.Component.extend({
     },
 
     getPercentContentSize: function () {
-        return cc.p(this._percentWidth, this._percentHeight);
+        return p(this._percentWidth, this._percentHeight);
     },
     setPercentContentSize: function (percent) {
         this.setPercentWidth(percent.x);

@@ -1,3 +1,42 @@
+export let shaderCache
+import { SHADER_POSITION_TEXTURECOLOR } from '../core/platform/CCMacro.js'
+import { SHADER_POSITION_TEXTURECOLORALPHATEST } from '../core/platform/CCMacro.js'
+import { SHADER_POSITION_COLOR } from '../core/platform/CCMacro.js'
+import { SHADER_POSITION_TEXTURE } from '../core/platform/CCMacro.js'
+import { SHADER_POSITION_TEXTURE_UCOLOR } from '../core/platform/CCMacro.js'
+import { SHADER_POSITION_TEXTUREA8COLOR } from '../core/platform/CCMacro.js'
+import { SHADER_POSITION_UCOLOR } from '../core/platform/CCMacro.js'
+import { SHADER_POSITION_LENGTHTEXTURECOLOR } from '../core/platform/CCMacro.js'
+import { SHADER_SPRITE_POSITION_TEXTURECOLOR } from '../core/platform/CCMacro.js'
+import { SHADER_SPRITE_POSITION_TEXTURECOLORALPHATEST } from '../core/platform/CCMacro.js'
+import { SHADER_SPRITE_POSITION_COLOR } from '../core/platform/CCMacro.js'
+import { SHADER_SPRITE_POSITION_TEXTURECOLOR_GRAY } from '../core/platform/CCMacro.js'
+import { SHADER_POSITION_TEXTURE_COLOR_VERT } from './CCShaders.js'
+import { SHADER_POSITION_TEXTURE_COLOR_FRAG } from './CCShaders.js'
+import { ATTRIBUTE_NAME_POSITION } from '../core/platform/CCMacro.js'
+import { VERTEX_ATTRIB_POSITION } from '../core/platform/CCMacro.js'
+import { ATTRIBUTE_NAME_COLOR } from '../core/platform/CCMacro.js'
+import { VERTEX_ATTRIB_COLOR } from '../core/platform/CCMacro.js'
+import { ATTRIBUTE_NAME_TEX_COORD } from '../core/platform/CCMacro.js'
+import { VERTEX_ATTRIB_TEX_COORDS } from '../core/platform/CCMacro.js'
+import { SHADER_SPRITE_POSITION_TEXTURE_COLOR_VERT } from './CCShaders.js'
+import { SHADER_SPRITE_POSITION_TEXTURE_COLOR_GRAY_FRAG } from './CCShaders.js'
+import { SHADER_POSITION_TEXTURE_COLOR_ALPHATEST_FRAG } from './CCShaders.js'
+import { SHADER_POSITION_COLOR_VERT } from './CCShaders.js'
+import { SHADER_POSITION_COLOR_FRAG } from './CCShaders.js'
+import { SHADER_SPRITE_POSITION_COLOR_VERT } from './CCShaders.js'
+import { SHADER_POSITION_TEXTURE_VERT } from './CCShaders.js'
+import { SHADER_POSITION_TEXTURE_FRAG } from './CCShaders.js'
+import { SHADER_POSITION_TEXTURE_UCOLOR_VERT } from './CCShaders.js'
+import { SHADER_POSITION_TEXTURE_UCOLOR_FRAG } from './CCShaders.js'
+import { SHADER_POSITION_TEXTURE_A8COLOR_VERT } from './CCShaders.js'
+import { SHADER_POSITION_TEXTURE_A8COLOR_FRAG } from './CCShaders.js'
+import { SHADER_POSITION_UCOLOR_VERT } from './CCShaders.js'
+import { SHADER_POSITION_UCOLOR_FRAG } from './CCShaders.js'
+import { SHADER_POSITION_COLOR_LENGTH_TEXTURE_VERT } from './CCShaders.js'
+import { SHADER_POSITION_COLOR_LENGTH_TEXTURE_FRAG } from './CCShaders.js'
+import { log } from '../../CCDebugger.js'
+import { GLProgram } from './CCGLProgram.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -29,7 +68,7 @@
  * @class
  * @name cc.shaderCache
  */
-cc.shaderCache = /** @lends cc.shaderCache# */{
+shaderCache = /** @lends cc.shaderCache# */{
 
     /**
      * @public
@@ -111,18 +150,18 @@ cc.shaderCache = /** @lends cc.shaderCache# */{
     TYPE_MAX: 11,
 
     _keyMap: [
-        cc.SHADER_POSITION_TEXTURECOLOR,
-        cc.SHADER_POSITION_TEXTURECOLORALPHATEST,
-        cc.SHADER_POSITION_COLOR,
-        cc.SHADER_POSITION_TEXTURE,
-        cc.SHADER_POSITION_TEXTURE_UCOLOR,
-        cc.SHADER_POSITION_TEXTUREA8COLOR,
-        cc.SHADER_POSITION_UCOLOR,
-        cc.SHADER_POSITION_LENGTHTEXTURECOLOR,
-        cc.SHADER_SPRITE_POSITION_TEXTURECOLOR,
-        cc.SHADER_SPRITE_POSITION_TEXTURECOLORALPHATEST,
-        cc.SHADER_SPRITE_POSITION_COLOR,
-        cc.SHADER_SPRITE_POSITION_TEXTURECOLOR_GRAY
+        "ShaderPositionTextureColor",
+        "ShaderPositionTextureColorAlphaTest",
+        "ShaderPositionColor",
+        "ShaderPositionTexture",
+        "ShaderPositionTextureUColor",
+        "ShaderPositionTextureA8Color",
+        "ShaderPositionUColor",
+        "ShaderPositionLengthTextureColor",
+        "ShaderSpritePositionTextureColor",
+        "ShaderSpritePositionTextureColorAlphaTest",
+        "ShaderSpritePositionColor",
+        "ShaderSpritePositionTextureColorGray"
     ],
 
     _programs: {},
@@ -134,74 +173,74 @@ cc.shaderCache = /** @lends cc.shaderCache# */{
 
     _loadDefaultShader: function (program, type) {
         switch (type) {
-            case cc.SHADER_POSITION_TEXTURECOLOR:
-                program.initWithVertexShaderByteArray(cc.SHADER_POSITION_TEXTURE_COLOR_VERT, cc.SHADER_POSITION_TEXTURE_COLOR_FRAG);
-                program.addAttribute(cc.ATTRIBUTE_NAME_POSITION, cc.VERTEX_ATTRIB_POSITION);
-                program.addAttribute(cc.ATTRIBUTE_NAME_COLOR, cc.VERTEX_ATTRIB_COLOR);
-                program.addAttribute(cc.ATTRIBUTE_NAME_TEX_COORD, cc.VERTEX_ATTRIB_TEX_COORDS);
+            case "ShaderPositionTextureColor":
+                program.initWithVertexShaderByteArray(SHADER_POSITION_TEXTURE_COLOR_VERT, SHADER_POSITION_TEXTURE_COLOR_FRAG);
+                program.addAttribute(ATTRIBUTE_NAME_POSITION, VERTEX_ATTRIB_POSITION);
+                program.addAttribute(ATTRIBUTE_NAME_COLOR, VERTEX_ATTRIB_COLOR);
+                program.addAttribute(ATTRIBUTE_NAME_TEX_COORD, VERTEX_ATTRIB_TEX_COORDS);
                 break;
-            case cc.SHADER_SPRITE_POSITION_TEXTURECOLOR:
-                program.initWithVertexShaderByteArray(cc.SHADER_SPRITE_POSITION_TEXTURE_COLOR_VERT, cc.SHADER_POSITION_TEXTURE_COLOR_FRAG);
-                program.addAttribute(cc.ATTRIBUTE_NAME_POSITION, cc.VERTEX_ATTRIB_POSITION);
-                program.addAttribute(cc.ATTRIBUTE_NAME_COLOR, cc.VERTEX_ATTRIB_COLOR);
-                program.addAttribute(cc.ATTRIBUTE_NAME_TEX_COORD, cc.VERTEX_ATTRIB_TEX_COORDS);
+            case "ShaderSpritePositionTextureColor":
+                program.initWithVertexShaderByteArray(SHADER_SPRITE_POSITION_TEXTURE_COLOR_VERT, SHADER_POSITION_TEXTURE_COLOR_FRAG);
+                program.addAttribute(ATTRIBUTE_NAME_POSITION, VERTEX_ATTRIB_POSITION);
+                program.addAttribute(ATTRIBUTE_NAME_COLOR, VERTEX_ATTRIB_COLOR);
+                program.addAttribute(ATTRIBUTE_NAME_TEX_COORD, VERTEX_ATTRIB_TEX_COORDS);
               break;
-            case cc.SHADER_SPRITE_POSITION_TEXTURECOLOR_GRAY:
-              program.initWithVertexShaderByteArray(cc.SHADER_SPRITE_POSITION_TEXTURE_COLOR_VERT, cc.SHADER_SPRITE_POSITION_TEXTURE_COLOR_GRAY_FRAG);
-              program.addAttribute(cc.ATTRIBUTE_NAME_POSITION, cc.VERTEX_ATTRIB_POSITION);
-              program.addAttribute(cc.ATTRIBUTE_NAME_COLOR, cc.VERTEX_ATTRIB_COLOR);
-              program.addAttribute(cc.ATTRIBUTE_NAME_TEX_COORD, cc.VERTEX_ATTRIB_TEX_COORDS);
+            case "ShaderSpritePositionTextureColorGray":
+              program.initWithVertexShaderByteArray(SHADER_SPRITE_POSITION_TEXTURE_COLOR_VERT, SHADER_SPRITE_POSITION_TEXTURE_COLOR_GRAY_FRAG);
+              program.addAttribute(ATTRIBUTE_NAME_POSITION, VERTEX_ATTRIB_POSITION);
+              program.addAttribute(ATTRIBUTE_NAME_COLOR, VERTEX_ATTRIB_COLOR);
+              program.addAttribute(ATTRIBUTE_NAME_TEX_COORD, VERTEX_ATTRIB_TEX_COORDS);
               break;
-            case cc.SHADER_POSITION_TEXTURECOLORALPHATEST:
-                program.initWithVertexShaderByteArray(cc.SHADER_POSITION_TEXTURE_COLOR_VERT, cc.SHADER_POSITION_TEXTURE_COLOR_ALPHATEST_FRAG);
-                program.addAttribute(cc.ATTRIBUTE_NAME_POSITION, cc.VERTEX_ATTRIB_POSITION);
-                program.addAttribute(cc.ATTRIBUTE_NAME_COLOR, cc.VERTEX_ATTRIB_COLOR);
-                program.addAttribute(cc.ATTRIBUTE_NAME_TEX_COORD, cc.VERTEX_ATTRIB_TEX_COORDS);
+            case "ShaderPositionTextureColorAlphaTest":
+                program.initWithVertexShaderByteArray(SHADER_POSITION_TEXTURE_COLOR_VERT, SHADER_POSITION_TEXTURE_COLOR_ALPHATEST_FRAG);
+                program.addAttribute(ATTRIBUTE_NAME_POSITION, VERTEX_ATTRIB_POSITION);
+                program.addAttribute(ATTRIBUTE_NAME_COLOR, VERTEX_ATTRIB_COLOR);
+                program.addAttribute(ATTRIBUTE_NAME_TEX_COORD, VERTEX_ATTRIB_TEX_COORDS);
                 break;
-            case cc.SHADER_SPRITE_POSITION_TEXTURECOLORALPHATEST:
-                program.initWithVertexShaderByteArray(cc.SHADER_SPRITE_POSITION_TEXTURE_COLOR_VERT, cc.SHADER_POSITION_TEXTURE_COLOR_ALPHATEST_FRAG);
-                program.addAttribute(cc.ATTRIBUTE_NAME_POSITION, cc.VERTEX_ATTRIB_POSITION);
-                program.addAttribute(cc.ATTRIBUTE_NAME_COLOR, cc.VERTEX_ATTRIB_COLOR);
-                program.addAttribute(cc.ATTRIBUTE_NAME_TEX_COORD, cc.VERTEX_ATTRIB_TEX_COORDS);
+            case "ShaderSpritePositionTextureColorAlphaTest":
+                program.initWithVertexShaderByteArray(SHADER_SPRITE_POSITION_TEXTURE_COLOR_VERT, SHADER_POSITION_TEXTURE_COLOR_ALPHATEST_FRAG);
+                program.addAttribute(ATTRIBUTE_NAME_POSITION, VERTEX_ATTRIB_POSITION);
+                program.addAttribute(ATTRIBUTE_NAME_COLOR, VERTEX_ATTRIB_COLOR);
+                program.addAttribute(ATTRIBUTE_NAME_TEX_COORD, VERTEX_ATTRIB_TEX_COORDS);
                 break;
-            case cc.SHADER_POSITION_COLOR:
-                program.initWithVertexShaderByteArray(cc.SHADER_POSITION_COLOR_VERT, cc.SHADER_POSITION_COLOR_FRAG);
-                program.addAttribute(cc.ATTRIBUTE_NAME_POSITION, cc.VERTEX_ATTRIB_POSITION);
-                program.addAttribute(cc.ATTRIBUTE_NAME_COLOR, cc.VERTEX_ATTRIB_COLOR);
+            case "ShaderPositionColor":
+                program.initWithVertexShaderByteArray(SHADER_POSITION_COLOR_VERT, SHADER_POSITION_COLOR_FRAG);
+                program.addAttribute(ATTRIBUTE_NAME_POSITION, VERTEX_ATTRIB_POSITION);
+                program.addAttribute(ATTRIBUTE_NAME_COLOR, VERTEX_ATTRIB_COLOR);
                 break;
-            case cc.SHADER_SPRITE_POSITION_COLOR:
-                program.initWithVertexShaderByteArray(cc.SHADER_SPRITE_POSITION_COLOR_VERT, cc.SHADER_POSITION_COLOR_FRAG);
-                program.addAttribute(cc.ATTRIBUTE_NAME_POSITION, cc.VERTEX_ATTRIB_POSITION);
-                program.addAttribute(cc.ATTRIBUTE_NAME_COLOR, cc.VERTEX_ATTRIB_COLOR);
+            case "ShaderSpritePositionColor":
+                program.initWithVertexShaderByteArray(SHADER_SPRITE_POSITION_COLOR_VERT, SHADER_POSITION_COLOR_FRAG);
+                program.addAttribute(ATTRIBUTE_NAME_POSITION, VERTEX_ATTRIB_POSITION);
+                program.addAttribute(ATTRIBUTE_NAME_COLOR, VERTEX_ATTRIB_COLOR);
                 break;
-            case cc.SHADER_POSITION_TEXTURE:
-                program.initWithVertexShaderByteArray(cc.SHADER_POSITION_TEXTURE_VERT, cc.SHADER_POSITION_TEXTURE_FRAG);
-                program.addAttribute(cc.ATTRIBUTE_NAME_POSITION, cc.VERTEX_ATTRIB_POSITION);
-                program.addAttribute(cc.ATTRIBUTE_NAME_TEX_COORD, cc.VERTEX_ATTRIB_TEX_COORDS);
+            case "ShaderPositionTexture":
+                program.initWithVertexShaderByteArray(SHADER_POSITION_TEXTURE_VERT, SHADER_POSITION_TEXTURE_FRAG);
+                program.addAttribute(ATTRIBUTE_NAME_POSITION, VERTEX_ATTRIB_POSITION);
+                program.addAttribute(ATTRIBUTE_NAME_TEX_COORD, VERTEX_ATTRIB_TEX_COORDS);
                 break;
-            case cc.SHADER_POSITION_TEXTURE_UCOLOR:
-                program.initWithVertexShaderByteArray(cc.SHADER_POSITION_TEXTURE_UCOLOR_VERT, cc.SHADER_POSITION_TEXTURE_UCOLOR_FRAG);
-                program.addAttribute(cc.ATTRIBUTE_NAME_POSITION, cc.VERTEX_ATTRIB_POSITION);
-                program.addAttribute(cc.ATTRIBUTE_NAME_TEX_COORD, cc.VERTEX_ATTRIB_TEX_COORDS);
+            case "ShaderPositionTextureUColor":
+                program.initWithVertexShaderByteArray(SHADER_POSITION_TEXTURE_UCOLOR_VERT, SHADER_POSITION_TEXTURE_UCOLOR_FRAG);
+                program.addAttribute(ATTRIBUTE_NAME_POSITION, VERTEX_ATTRIB_POSITION);
+                program.addAttribute(ATTRIBUTE_NAME_TEX_COORD, VERTEX_ATTRIB_TEX_COORDS);
                 break;
-            case cc.SHADER_POSITION_TEXTUREA8COLOR:
-                program.initWithVertexShaderByteArray(cc.SHADER_POSITION_TEXTURE_A8COLOR_VERT, cc.SHADER_POSITION_TEXTURE_A8COLOR_FRAG);
-                program.addAttribute(cc.ATTRIBUTE_NAME_POSITION, cc.VERTEX_ATTRIB_POSITION);
-                program.addAttribute(cc.ATTRIBUTE_NAME_COLOR, cc.VERTEX_ATTRIB_COLOR);
-                program.addAttribute(cc.ATTRIBUTE_NAME_TEX_COORD, cc.VERTEX_ATTRIB_TEX_COORDS);
+            case "ShaderPositionTextureA8Color":
+                program.initWithVertexShaderByteArray(SHADER_POSITION_TEXTURE_A8COLOR_VERT, SHADER_POSITION_TEXTURE_A8COLOR_FRAG);
+                program.addAttribute(ATTRIBUTE_NAME_POSITION, VERTEX_ATTRIB_POSITION);
+                program.addAttribute(ATTRIBUTE_NAME_COLOR, VERTEX_ATTRIB_COLOR);
+                program.addAttribute(ATTRIBUTE_NAME_TEX_COORD, VERTEX_ATTRIB_TEX_COORDS);
                 break;
-            case cc.SHADER_POSITION_UCOLOR:
-                program.initWithVertexShaderByteArray(cc.SHADER_POSITION_UCOLOR_VERT, cc.SHADER_POSITION_UCOLOR_FRAG);
-                program.addAttribute("aVertex", cc.VERTEX_ATTRIB_POSITION);
+            case "ShaderPositionUColor":
+                program.initWithVertexShaderByteArray(SHADER_POSITION_UCOLOR_VERT, SHADER_POSITION_UCOLOR_FRAG);
+                program.addAttribute("aVertex", VERTEX_ATTRIB_POSITION);
                 break;
-            case cc.SHADER_POSITION_LENGTHTEXTURECOLOR:
-                program.initWithVertexShaderByteArray(cc.SHADER_POSITION_COLOR_LENGTH_TEXTURE_VERT, cc.SHADER_POSITION_COLOR_LENGTH_TEXTURE_FRAG);
-                program.addAttribute(cc.ATTRIBUTE_NAME_POSITION, cc.VERTEX_ATTRIB_POSITION);
-                program.addAttribute(cc.ATTRIBUTE_NAME_TEX_COORD, cc.VERTEX_ATTRIB_TEX_COORDS);
-                program.addAttribute(cc.ATTRIBUTE_NAME_COLOR, cc.VERTEX_ATTRIB_COLOR);
+            case "ShaderPositionLengthTextureColor":
+                program.initWithVertexShaderByteArray(SHADER_POSITION_COLOR_LENGTH_TEXTURE_VERT, SHADER_POSITION_COLOR_LENGTH_TEXTURE_FRAG);
+                program.addAttribute(ATTRIBUTE_NAME_POSITION, VERTEX_ATTRIB_POSITION);
+                program.addAttribute(ATTRIBUTE_NAME_TEX_COORD, VERTEX_ATTRIB_TEX_COORDS);
+                program.addAttribute(ATTRIBUTE_NAME_COLOR, VERTEX_ATTRIB_COLOR);
                 break;
             default:
-                cc.log("cocos2d: cc.shaderCache._loadDefaultShader, error shader type");
+                log("cocos2d: cc.shaderCache._loadDefaultShader, error shader type");
                 return;
         }
 
@@ -228,64 +267,64 @@ cc.shaderCache = /** @lends cc.shaderCache# */{
         // reset all programs and reload them
 
         // Position Texture Color shader
-        var program = this.programForKey(cc.SHADER_POSITION_TEXTURECOLOR);
+        var program = this.programForKey("ShaderPositionTextureColor");
         program.reset();
-        this._loadDefaultShader(program, cc.SHADER_POSITION_TEXTURECOLOR);
+        this._loadDefaultShader(program, "ShaderPositionTextureColor");
 
         // Sprite Position Texture Color shader
-        program = this.programForKey(cc.SHADER_SPRITE_POSITION_TEXTURECOLOR);
+        program = this.programForKey("ShaderSpritePositionTextureColor");
         program.reset();
-        this._loadDefaultShader(program, cc.SHADER_SPRITE_POSITION_TEXTURECOLOR);
+        this._loadDefaultShader(program, "ShaderSpritePositionTextureColor");
 
         // Position Texture Color alpha test
-        program = this.programForKey(cc.SHADER_POSITION_TEXTURECOLORALPHATEST);
+        program = this.programForKey("ShaderPositionTextureColorAlphaTest");
         program.reset();
-        this._loadDefaultShader(program, cc.SHADER_POSITION_TEXTURECOLORALPHATEST);
+        this._loadDefaultShader(program, "ShaderPositionTextureColorAlphaTest");
 
         // Sprite Position Texture Color alpha shader
-        program = this.programForKey(cc.SHADER_SPRITE_POSITION_TEXTURECOLORALPHATEST);
+        program = this.programForKey("ShaderSpritePositionTextureColorAlphaTest");
         program.reset();
-        this._loadDefaultShader(program, cc.SHADER_SPRITE_POSITION_TEXTURECOLORALPHATEST);
+        this._loadDefaultShader(program, "ShaderSpritePositionTextureColorAlphaTest");
 
         //
         // Position, Color shader
         //
-        program = this.programForKey(cc.SHADER_POSITION_COLOR);
+        program = this.programForKey("ShaderPositionColor");
         program.reset();
-        this._loadDefaultShader(program, cc.SHADER_POSITION_COLOR);
+        this._loadDefaultShader(program, "ShaderPositionColor");
 
         //
         // Position Texture shader
         //
-        program = this.programForKey(cc.SHADER_POSITION_TEXTURE);
+        program = this.programForKey("ShaderPositionTexture");
         program.reset();
-        this._loadDefaultShader(program, cc.SHADER_POSITION_TEXTURE);
+        this._loadDefaultShader(program, "ShaderPositionTexture");
 
         //Position Texture Gray shader
-        program = this.programForKey(cc.SHADER_SPRITE_POSITION_TEXTURE_COLOR_GRAY_FRAG);
+        program = this.programForKey(SHADER_SPRITE_POSITION_TEXTURE_COLOR_GRAY_FRAG);
         program.reset();
-        this._loadDefaultShader(program, cc.SHADER_SPRITE_POSITION_TEXTURE_COLOR_GRAY_FRAG);
+        this._loadDefaultShader(program, SHADER_SPRITE_POSITION_TEXTURE_COLOR_GRAY_FRAG);
 
         //
         // Position, Texture attribs, 1 Color as uniform shader
         //
-        program = this.programForKey(cc.SHADER_POSITION_TEXTURE_UCOLOR);
+        program = this.programForKey("ShaderPositionTextureUColor");
         program.reset();
-        this._loadDefaultShader(program, cc.SHADER_POSITION_TEXTURE_UCOLOR);
+        this._loadDefaultShader(program, "ShaderPositionTextureUColor");
 
         //
         // Position Texture A8 Color shader
         //
-        program = this.programForKey(cc.SHADER_POSITION_TEXTUREA8COLOR);
+        program = this.programForKey("ShaderPositionTextureA8Color");
         program.reset();
-        this._loadDefaultShader(program, cc.SHADER_POSITION_TEXTUREA8COLOR);
+        this._loadDefaultShader(program, "ShaderPositionTextureA8Color");
 
         //
         // Position and 1 color passed as a uniform (to similate glColor4ub )
         //
-        program = this.programForKey(cc.SHADER_POSITION_UCOLOR);
+        program = this.programForKey("ShaderPositionUColor");
         program.reset();
-        this._loadDefaultShader(program, cc.SHADER_POSITION_UCOLOR);
+        this._loadDefaultShader(program, "ShaderPositionUColor");
     },
 
     /**
@@ -294,7 +333,7 @@ cc.shaderCache = /** @lends cc.shaderCache# */{
      */
     programForKey: function (key) {
         if (!this._programs[key]) {
-            var program = new cc.GLProgram();
+            var program = new GLProgram();
             this._loadDefaultShader(program, key);
             this._programs[key] = program;
         }

@@ -1,3 +1,18 @@
+import { FontDefinition } from '../../../cocos2d/core/platform/CCTypes.js'
+import { rect } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { TEXT_ALIGNMENT_LEFT } from '../../../cocos2d/core/platform/CCTypes.js'
+import { VERTICAL_TEXT_ALIGNMENT_TOP } from '../../../cocos2d/core/platform/CCTypes.js'
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { isNumber } from '../../../CCBoot.js'
+import { arrayRemoveObject } from '../../../cocos2d/core/platform/CCMacro.js'
+import { LabelTTF } from '../../../cocos2d/core/labelttf/CCLabelTTF.js'
+import { Sprite } from '../../../cocos2d/core/sprites/CCSprite.js'
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { TEXT_ALIGNMENT_RIGHT } from '../../../cocos2d/core/platform/CCTypes.js'
+import { TEXT_ALIGNMENT_CENTER } from '../../../cocos2d/core/platform/CCTypes.js'
+import { VERTICAL_TEXT_ALIGNMENT_BOTTOM } from '../../../cocos2d/core/platform/CCTypes.js'
+import { VERTICAL_TEXT_ALIGNMENT_CENTER } from '../../../cocos2d/core/platform/CCTypes.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -39,7 +54,7 @@ ccui.RichElement = ccui.Class.extend(/** @lends ccui.RichElement# */{
     ctor: function (tag, color, opacity) {
         this._type = 0;
         this._tag = tag || 0;
-        this._color = cc.color(255, 255, 255, 255);
+        this._color = color(255, 255, 255, 255);
         if (color) {
             this._color.r = color.r;
             this._color.g = color.g;
@@ -88,7 +103,7 @@ ccui.RichElementText = ccui.RichElement.extend(/** @lends ccui.RichElementText# 
      */
     ctor: function (tag, colorOrFontDef, opacity, text, fontName, fontSize) {
         var color = colorOrFontDef;
-        if (colorOrFontDef && colorOrFontDef instanceof cc.FontDefinition) {
+        if (colorOrFontDef && colorOrFontDef instanceof FontDefinition) {
             color = colorOrFontDef.fillStyle;
             fontName = colorOrFontDef.fontName;
             fontSize = colorOrFontDef.fontSize;
@@ -138,7 +153,7 @@ ccui.RichElementImage = ccui.RichElement.extend(/** @lends ccui.RichElementImage
         ccui.RichElement.prototype.ctor.call(this, tag, color, opacity);
         this._type = ccui.RichElement.IMAGE;
         this._filePath = filePath || "";
-        this._textureRect = cc.rect(0, 0, 0, 0);
+        this._textureRect = rect(0, 0, 0, 0);
         this._textureType = 0;
     }
 });
@@ -220,12 +235,12 @@ ccui.RichText = ccui.Widget.extend(/** @lends ccui.RichText# */{
         this._elementRenders = [];
         this._leftSpaceWidth = 0;
         this._verticalSpace = 0;
-        this._textHorizontalAlignment = cc.TEXT_ALIGNMENT_LEFT;
-        this._textVerticalAlignment = cc.VERTICAL_TEXT_ALIGNMENT_TOP;
+        this._textHorizontalAlignment = TEXT_ALIGNMENT_LEFT;
+        this._textVerticalAlignment = VERTICAL_TEXT_ALIGNMENT_TOP;
     },
 
     _initRenderer: function () {
-        this._elementRenderersContainer = new cc.Node();
+        this._elementRenderersContainer = new Node();
         this._elementRenderersContainer.setAnchorPoint(0.5, 0.5);
         this.addProtectedChild(this._elementRenderersContainer, 0, -1);
     },
@@ -254,10 +269,10 @@ ccui.RichText = ccui.Widget.extend(/** @lends ccui.RichText# */{
      * @param {ccui.RichElement} element
      */
     removeElement: function (element) {
-        if (cc.isNumber(element))
+        if (isNumber(element))
             this._richElements.splice(element, 1);
         else
-            cc.arrayRemoveObject(this._richElements, element);
+            arrayRemoveObject(this._richElements, element);
         this._formatTextDirty = true;
     },
 
@@ -277,12 +292,12 @@ ccui.RichText = ccui.Widget.extend(/** @lends ccui.RichText# */{
                     switch (element._type) {
                         case ccui.RichElement.TEXT:
                             if (element._fontDefinition)
-                                elementRenderer = new cc.LabelTTF(element._text, element._fontDefinition);
+                                elementRenderer = new LabelTTF(element._text, element._fontDefinition);
                             else //todo: There may be ambiguous
-                                elementRenderer = new cc.LabelTTF(element._text, element._fontName, element._fontSize);
+                                elementRenderer = new LabelTTF(element._text, element._fontName, element._fontSize);
                             break;
                         case ccui.RichElement.IMAGE:
-                            elementRenderer = new cc.Sprite(element._filePath);
+                            elementRenderer = new Sprite(element._filePath);
                             break;
                         case ccui.RichElement.CUSTOM:
                             elementRenderer = element._customNode;
@@ -337,7 +352,7 @@ ccui.RichText = ccui.Widget.extend(/** @lends ccui.RichText# */{
             return;
         }
 
-        var textRenderer = fontNameOrFontDef instanceof cc.FontDefinition ? new cc.LabelTTF(text, fontNameOrFontDef) : new cc.LabelTTF(text, fontNameOrFontDef, fontSize);
+        var textRenderer = fontNameOrFontDef instanceof FontDefinition ? new LabelTTF(text, fontNameOrFontDef) : new LabelTTF(text, fontNameOrFontDef, fontSize);
         var textRendererWidth = textRenderer.getContentSize().width;
         this._leftSpaceWidth -= textRendererWidth;
         if (this._leftSpaceWidth < 0) {
@@ -358,11 +373,11 @@ ccui.RichText = ccui.Widget.extend(/** @lends ccui.RichText# */{
 
             if (validLeftLength) {
                 var leftRenderer = null;
-                if (fontNameOrFontDef instanceof cc.FontDefinition) {
-                    leftRenderer = new cc.LabelTTF(leftWords.substr(0, leftLength), fontNameOrFontDef);
+                if (fontNameOrFontDef instanceof FontDefinition) {
+                    leftRenderer = new LabelTTF(leftWords.substr(0, leftLength), fontNameOrFontDef);
                     leftRenderer.setOpacity(fontNameOrFontDef.fillStyle.a); //TODO: Verify that might not be needed...
                 } else {
-                    leftRenderer = new cc.LabelTTF(leftWords.substr(0, leftLength), fontNameOrFontDef, fontSize);
+                    leftRenderer = new LabelTTF(leftWords.substr(0, leftLength), fontNameOrFontDef, fontSize);
                     leftRenderer.setColor(color);
                     leftRenderer.setOpacity(color.a);
                 }
@@ -372,7 +387,7 @@ ccui.RichText = ccui.Widget.extend(/** @lends ccui.RichText# */{
             this._addNewLine();
             this._handleTextRenderer(cutWords, fontNameOrFontDef, fontSize, color);
         } else {
-            if (fontNameOrFontDef instanceof cc.FontDefinition) {
+            if (fontNameOrFontDef instanceof FontDefinition) {
                 textRenderer.setOpacity(fontNameOrFontDef.fillStyle.a); //TODO: Verify that might not be needed...
             } else {
                 textRenderer.setColor(color);
@@ -383,7 +398,7 @@ ccui.RichText = ccui.Widget.extend(/** @lends ccui.RichText# */{
     },
 
     _handleImageRenderer: function (filePath, color, opacity) {
-        var imageRenderer = new cc.Sprite(filePath);
+        var imageRenderer = new Sprite(filePath);
         this._handleCustomRenderer(imageRenderer);
     },
 
@@ -418,7 +433,7 @@ ccui.RichText = ccui.Widget.extend(/** @lends ccui.RichText# */{
 
             for (j = 0; j < row.length; j++) {
                 l = row[j];
-                l.setAnchorPoint(cc.p(0, 0));
+                l.setAnchorPoint(p(0, 0));
                 l.setPosition(nextPosX, 0);
                 locRenderersContainer.addChild(l, 1, j);
 
@@ -431,11 +446,11 @@ ccui.RichText = ccui.Widget.extend(/** @lends ccui.RichText# */{
             }
 
             //Text flow horizontal alignment:
-            if (this._textHorizontalAlignment !== cc.TEXT_ALIGNMENT_LEFT) {
+            if (this._textHorizontalAlignment !== TEXT_ALIGNMENT_LEFT) {
                 offsetX = 0;
-                if (this._textHorizontalAlignment === cc.TEXT_ALIGNMENT_RIGHT)
+                if (this._textHorizontalAlignment === TEXT_ALIGNMENT_RIGHT)
                     offsetX = this._contentSize.width - nextPosX;
-                else if (this._textHorizontalAlignment === cc.TEXT_ALIGNMENT_CENTER)
+                else if (this._textHorizontalAlignment === TEXT_ALIGNMENT_CENTER)
                     offsetX = (this._contentSize.width - nextPosX) / 2;
 
                 for (j = 0; j < row.length; j++)
@@ -466,23 +481,23 @@ ccui.RichText = ccui.Widget.extend(/** @lends ccui.RichText# */{
 
                 for (j = 0; j < row.length; j++) {
                     l = row[j];
-                    l.setAnchorPoint(cc.p(0, 0));
-                    l.setPosition(cc.p(nextPosX, nextPosY));
+                    l.setAnchorPoint(p(0, 0));
+                    l.setPosition(p(nextPosX, nextPosY));
                     locRenderersContainer.addChild(l, 1);
                     nextPosX += l.getContentSize().width;
                 }
                 //Text flow alignment(s)
-                if (this._textHorizontalAlignment !== cc.TEXT_ALIGNMENT_LEFT || this._textVerticalAlignment !== cc.VERTICAL_TEXT_ALIGNMENT_TOP) {
+                if (this._textHorizontalAlignment !== TEXT_ALIGNMENT_LEFT || this._textVerticalAlignment !== VERTICAL_TEXT_ALIGNMENT_TOP) {
                     offsetX = 0;
-                    if (this._textHorizontalAlignment === cc.TEXT_ALIGNMENT_RIGHT)
+                    if (this._textHorizontalAlignment === TEXT_ALIGNMENT_RIGHT)
                         offsetX = this._contentSize.width - nextPosX;
-                    else if (this._textHorizontalAlignment === cc.TEXT_ALIGNMENT_CENTER)
+                    else if (this._textHorizontalAlignment === TEXT_ALIGNMENT_CENTER)
                         offsetX = (this._contentSize.width - nextPosX) / 2;
 
                     var offsetY = 0;
-                    if (this._textVerticalAlignment === cc.VERTICAL_TEXT_ALIGNMENT_BOTTOM)
+                    if (this._textVerticalAlignment === VERTICAL_TEXT_ALIGNMENT_BOTTOM)
                         offsetY = this._customSize.height - newContentSizeHeight;
-                    else if (this._textVerticalAlignment === cc.VERTICAL_TEXT_ALIGNMENT_CENTER)
+                    else if (this._textVerticalAlignment === VERTICAL_TEXT_ALIGNMENT_CENTER)
                         offsetY = (this._customSize.height - newContentSizeHeight) / 2;
 
                     for (j = 0; j < row.length; j++) {
@@ -572,15 +587,15 @@ ccui.RichText = ccui.Widget.extend(/** @lends ccui.RichText# */{
      */
     getContentSize: function () {
         this.formatText();
-        return cc.Node.prototype.getContentSize.call(this);
+        return Node.prototype.getContentSize.call(this);
     },
     _getWidth: function () {
         this.formatText();
-        return cc.Node.prototype._getWidth.call(this);
+        return Node.prototype._getWidth.call(this);
     },
     _getHeight: function () {
         this.formatText();
-        return cc.Node.prototype._getHeight.call(this);
+        return Node.prototype._getHeight.call(this);
     },
 
     setContentSize: function (contentSize, height) {

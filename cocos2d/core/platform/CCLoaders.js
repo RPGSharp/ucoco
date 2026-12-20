@@ -1,3 +1,17 @@
+import { onLoaderReady } from '../../../src/runtime-state.js'
+export let _txtLoader
+export let _jsonLoader
+export let _jsLoader
+export let _imgLoader
+export let _serverImgLoader
+export let _plistLoader
+export let _fontLoader
+export let _binaryLoader
+export let _csbLoader
+import { textureCache } from '../textures/CCTextureCache.js'
+import { plistParser } from './CCSAXParser.js'
+import { path } from '../../../CCBoot.js'
+import { isString } from '../../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -23,35 +37,41 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc._txtLoader = {
+_txtLoader = {
     load: function (realUrl, url, res, cb) {
-        cc.loader.loadTxt(realUrl, cb);
+        loader.loadTxt(realUrl, cb);
     }
 };
-cc.loader.register(["txt", "xml", "vsh", "fsh", "atlas"], cc._txtLoader);
+onLoaderReady(function (loader) {
+loader.register(["txt", "xml", "vsh", "fsh", "atlas"], _txtLoader);
+})
 
-cc._jsonLoader = {
+_jsonLoader = {
     load: function (realUrl, url, res, cb) {
-        cc.loader.loadJson(realUrl, cb);
+        loader.loadJson(realUrl, cb);
     }
 };
-cc.loader.register(["json", "ExportJson"], cc._jsonLoader);
+onLoaderReady(function (loader) {
+loader.register(["json", "ExportJson"], _jsonLoader);
+})
 
-cc._jsLoader = {
+_jsLoader = {
     load: function (realUrl, url, res, cb) {
-        cc.loader.loadJs(realUrl, cb);
+        loader.loadJs(realUrl, cb);
     }
 };
-cc.loader.register(["js"], cc._jsLoader);
+onLoaderReady(function (loader) {
+loader.register(["js"], _jsLoader);
+})
 
-cc._imgLoader = {
+_imgLoader = {
     load: function (realUrl, url, res, cb) {
         var callback;
-        if (cc.loader.isLoading(realUrl)) {
+        if (loader.isLoading(realUrl)) {
             callback = function (err, img) {
                 if (err)
                     return cb(err);
-                var tex = cc.textureCache.getTextureForKey(url) || cc.textureCache.handleLoadedTexture(url, img);
+                var tex = textureCache.getTextureForKey(url) || textureCache.handleLoadedTexture(url, img);
                 cb(null, tex);
             };
         }
@@ -59,33 +79,39 @@ cc._imgLoader = {
             callback = function (err, img) {
                 if (err)
                     return cb(err);
-                var tex = cc.textureCache.handleLoadedTexture(url, img);
+                var tex = textureCache.handleLoadedTexture(url, img);
                 cb(null, tex);
             };
         }
-        cc.loader.loadImg(realUrl, callback);
+        loader.loadImg(realUrl, callback);
     }
 };
-cc.loader.register(["png", "jpg", "bmp", "jpeg", "gif", "ico", "tiff", "webp"], cc._imgLoader);
-cc._serverImgLoader = {
+onLoaderReady(function (loader) {
+loader.register(["png", "jpg", "bmp", "jpeg", "gif", "ico", "tiff", "webp"], _imgLoader);
+})
+_serverImgLoader = {
     load: function (realUrl, url, res, cb) {
-        cc._imgLoader.load(res.src, url, res, cb);
+        _imgLoader.load(res.src, url, res, cb);
     }
 };
-cc.loader.register(["serverImg"], cc._serverImgLoader);
+onLoaderReady(function (loader) {
+loader.register(["serverImg"], _serverImgLoader);
+})
 
-cc._plistLoader = {
+_plistLoader = {
     load: function (realUrl, url, res, cb) {
-        cc.loader.loadTxt(realUrl, function (err, txt) {
+        loader.loadTxt(realUrl, function (err, txt) {
             if (err)
                 return cb(err);
-            cb(null, cc.plistParser.parse(txt));
+            cb(null, plistParser.parse(txt));
         });
     }
 };
-cc.loader.register(["plist"], cc._plistLoader);
+onLoaderReady(function (loader) {
+loader.register(["plist"], _plistLoader);
+})
 
-cc._fontLoader = {
+_fontLoader = {
     TYPE: {
         ".eot": "embedded-opentype",
         ".ttf": "truetype",
@@ -94,7 +120,7 @@ cc._fontLoader = {
         ".svg": "svg"
     },
     _loadFont: function (name, srcs, type) {
-        var doc = document, path = cc.path, TYPE = this.TYPE, fontStyle = document.createElement("style");
+        var doc = document, TYPE = this.TYPE, fontStyle = document.createElement("style");
         fontStyle.type = "text/css";
         doc.body.appendChild(fontStyle);
 
@@ -129,9 +155,9 @@ cc._fontLoader = {
     load: function (realUrl, url, res, cb) {
         var self = this;
         var type = res.type, name = res.name, srcs = res.srcs;
-        if (cc.isString(res)) {
-            type = cc.path.extname(res);
-            name = cc.path.basename(res, type);
+        if (isString(res)) {
+            type = path.extname(res);
+            name = path.basename(res, type);
             self._loadFont(name, res, type);
         } else {
             self._loadFont(name, srcs);
@@ -147,17 +173,21 @@ cc._fontLoader = {
         }
     }
 };
-cc.loader.register(["font", "eot", "ttf", "woff", "svg", "ttc"], cc._fontLoader);
+onLoaderReady(function (loader) {
+loader.register(["font", "eot", "ttf", "woff", "svg", "ttc"], _fontLoader);
+})
 
-cc._binaryLoader = {
+_binaryLoader = {
     load: function (realUrl, url, res, cb) {
-        cc.loader.loadBinary(realUrl, cb);
+        loader.loadBinary(realUrl, cb);
     }
 };
 
-cc._csbLoader = {
+_csbLoader = {
     load: function(realUrl, url, res, cb){
-        cc.loader.loadCsb(realUrl, cb);
+        loader.loadCsb(realUrl, cb);
     }
 };
-cc.loader.register(["csb"], cc._csbLoader);
+onLoaderReady(function (loader) {
+loader.register(["csb"], _csbLoader);
+})

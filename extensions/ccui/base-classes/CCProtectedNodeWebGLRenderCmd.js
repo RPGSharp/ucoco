@@ -1,3 +1,6 @@
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { ProtectedNode } from './CCProtectedNode.js'
+import { inject } from '../../../cocos2d/core/platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -23,16 +26,16 @@
  ****************************************************************************/
 
 (function () {
-    if (!cc.Node.WebGLRenderCmd)
+    if (!Node.WebGLRenderCmd)
         return;
-    cc.ProtectedNode.WebGLRenderCmd = function (renderable) {
+    ProtectedNode.WebGLRenderCmd = function (renderable) {
         this._rootCtor(renderable);
     };
 
-    var proto = cc.ProtectedNode.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
-    cc.inject(cc.ProtectedNode.RenderCmd, proto);
-    proto.constructor = cc.ProtectedNode.WebGLRenderCmd;
-    proto._pNodeCmdCtor = cc.ProtectedNode.WebGLRenderCmd;
+    var proto = ProtectedNode.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
+    inject(ProtectedNode.RenderCmd, proto);
+    proto.constructor = ProtectedNode.WebGLRenderCmd;
+    proto._pNodeCmdCtor = ProtectedNode.WebGLRenderCmd;
 
     proto.transform = function (parentCmd, recursive) {
         this.originTransform(parentCmd, recursive);

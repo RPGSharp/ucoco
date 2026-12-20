@@ -1,3 +1,23 @@
+import { BlendFunc } from '../../../cocos2d/core/platform/CCTypes.js'
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { size } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { rect } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { log } from '../../../CCDebugger.js'
+import { assert } from '../../../src/runtime-state.js'
+import { color } from '../../../cocos2d/core/platform/CCTypes.js'
+import { renderer } from '../../../CCBoot.js'
+import { rectGetMinX } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { rectGetMinY } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { rectGetMaxX } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { rectGetMaxY } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { rectApplyAffineTransform } from '../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { arrayRemoveObject } from '../../../cocos2d/core/platform/CCMacro.js'
+import { _renderType } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
+import { DrawNode } from '../../../cocos2d/shape-nodes/CCDrawNode.js'
+import { ccui } from '../../ccui/system/CocosGUI.js'
+import { ccs } from '../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2015-2016 Chukong Technologies Inc.
 
@@ -30,18 +50,15 @@
  * @class
  */
 ccs.BoneNode = (function () {
-
-    var Node = cc.Node;
-    var SkinNode = ccs.SkinNode;
-    var BlendFunc = cc.BlendFunc;
-    var type = {
-        p: cc.p,
-        size: cc.size,
-        rect: cc.rect
+var SkinNode = ccs.SkinNode;
+var type = {
+        p: p,
+        size: size,
+        rect: rect
     };
     var debug = {
-        log: cc.log,
-        assert: cc.assert
+        log: log,
+        assert: assert
     };
 
     var BoneNode = Node.extend(/** @lends ccs.BoneNode# */{
@@ -71,7 +88,7 @@ ccs.BoneNode = (function () {
                     {x: 0, y: 0}, {x: 0, y: 0}, {x: 0, y: 0}, {x: 0, y: 0}
                 ];
 
-            this._rackColor = cc.color.WHITE;
+            this._rackColor = color.WHITE;
             this._blendFunc = BlendFunc.ALPHA_NON_PREMULTIPLIED;
 
             this._childBones = [];
@@ -235,7 +252,7 @@ ccs.BoneNode = (function () {
                 return;
 
             renderCmd._debug = isDebugDraw;
-            cc.renderer.childrenOrderDirty = true;
+            renderer.childrenOrderDirty = true;
 
             if (this._visible && null != this._rootSkeleton) {
                 this._rootSkeleton._subBonesDirty = true;
@@ -275,17 +292,17 @@ ccs.BoneNode = (function () {
                     continue;
 
                 if (first) {
-                    minx = cc.rectGetMinX(r);
-                    miny = cc.rectGetMinY(r);
-                    maxx = cc.rectGetMaxX(r);
-                    maxy = cc.rectGetMaxY(r);
+                    minx = rectGetMinX(r);
+                    miny = rectGetMinY(r);
+                    maxx = rectGetMaxX(r);
+                    maxy = rectGetMaxY(r);
 
                     first = false;
                 } else {
-                    minx = Math.min(cc.rectGetMinX(r), minx);
-                    miny = Math.min(cc.rectGetMinY(r), miny);
-                    maxx = Math.max(cc.rectGetMaxX(r), maxx);
-                    maxy = Math.max(cc.rectGetMaxY(r), maxy);
+                    minx = Math.min(rectGetMinX(r), minx);
+                    miny = Math.min(rectGetMinY(r), miny);
+                    maxx = Math.max(rectGetMaxX(r), maxx);
+                    maxy = Math.max(rectGetMaxY(r), maxy);
                 }
                 displayRect.setRect(minx, miny, maxx - minx, maxy - miny);
             }
@@ -294,7 +311,7 @@ ccs.BoneNode = (function () {
 
         getBoundingBox: function () {
             var boundingBox = this.getVisibleSkinsRect();
-            return cc.rectApplyAffineTransform(boundingBox, this.getNodeToParentAffineTransform());
+            return rectApplyAffineTransform(boundingBox, this.getNodeToParentAffineTransform());
         },
 
         batchBoneDrawToSkeleton: function (bone) {
@@ -379,7 +396,7 @@ ccs.BoneNode = (function () {
                 this._rootSkeleton._subBonesDirty = true;
                 this._rootSkeleton._subBonesOrderDirty = true;
             }
-            cc.arrayRemoveObject(this._childBones, bone);
+            arrayRemoveObject(this._childBones, bone);
         },
 
         _setRootSkeleton: function (rootSkeleton) {
@@ -407,7 +424,7 @@ ccs.BoneNode = (function () {
                             this._rootSkeleton._subBonesDirty = true;
                             this._rootSkeleton._subBonesOrderDirty = true;
                         } else {
-                            cc.log("already has a bone named %s in skeleton %s", bonename, this._rootSkeleton.getName());
+                            log("already has a bone named %s in skeleton %s", bonename, this._rootSkeleton.getName());
                             this._rootSkeleton._subBonesDirty = true;
                             this._rootSkeleton._subBonesOrderDirty = true;
                         }
@@ -457,7 +474,7 @@ ccs.BoneNode = (function () {
         },
 
         _removeFromSkinList: function (skin) {
-            cc.arrayRemoveObject(this._boneSkins, skin);
+            arrayRemoveObject(this._boneSkins, skin);
         },
 
         sortAllChildren: function () {
@@ -509,7 +526,7 @@ ccs.BoneNode = (function () {
         },
 
         _createRenderCmd: function () {
-            if (cc._renderType === cc.game.RENDER_TYPE_CANVAS)
+            if (_renderType === game.RENDER_TYPE_CANVAS)
                 return new BoneNodeCanvasCmd(this);
             else
                 return new BoneNodeWebGLCmd(this);
@@ -528,8 +545,8 @@ ccs.BoneNode = (function () {
         var BoneNodeCanvasCmd = function (node) {
             this._rootCtor(node);
             this._debug = false;
-            this._color = cc.color.WHITE;
-            this._drawNode = new cc.DrawNode();
+            this._color = color.WHITE;
+            this._drawNode = new DrawNode();
         };
 
         var proto = BoneNodeCanvasCmd.prototype = Object.create(Node.CanvasRenderCmd.prototype);
@@ -557,8 +574,8 @@ ccs.BoneNode = (function () {
         var BoneNodeWebGLCmd = function (node) {
             this._rootCtor(node);
             this._debug = false;
-            this._color = cc.color.WHITE;
-            this._drawNode = new cc.DrawNode();
+            this._color = color.WHITE;
+            this._drawNode = new DrawNode();
         };
 
         var proto = BoneNodeWebGLCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);

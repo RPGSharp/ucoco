@@ -1,3 +1,21 @@
+import { p } from '../core/cocoa/CCGeometry.js'
+export let cardinalSplineAt
+export let reverseControlPoints
+export let cloneControlPoints
+export let copyControlPoints
+export let getControlPointAt
+export let reverseControlPointsInline
+export let CardinalSplineTo
+export let cardinalSplineTo
+export let CardinalSplineBy
+export let cardinalSplineBy
+export let CatmullRomTo
+export let catmullRomTo
+export let CatmullRomBy
+export let catmullRomBy
+import { ActionInterval } from './CCActionInterval.js'
+import { ENABLE_STACKABLE_ACTIONS } from '../core/platform/CCConfig.js'
+import { pSub } from '../core/support/CCPointExtension.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -47,7 +65,7 @@
  * @param {cc.Point} [out]
  * @return {cc.Point}
  */
-cc.cardinalSplineAt = function (p0, p1, p2, p3, tension, t, out) {
+cardinalSplineAt = function (p0, p1, p2, p3, tension, t, out) {
     var t2 = t * t;
     var t3 = t2 * t;
 
@@ -68,7 +86,7 @@ cc.cardinalSplineAt = function (p0, p1, p2, p3, tension, t, out) {
         out.y = y;
     }
     else {
-        return cc.p(x, y);
+        return p(x, y);
     }
 };
 
@@ -77,10 +95,10 @@ cc.cardinalSplineAt = function (p0, p1, p2, p3, tension, t, out) {
  *
  * @return {Array}
  */
-cc.reverseControlPoints = function (controlPoints) {
+reverseControlPoints = function (controlPoints) {
     var newArray = [];
     for (var i = controlPoints.length - 1; i >= 0; i--) {
-        newArray.push(cc.p(controlPoints[i].x, controlPoints[i].y));
+        newArray.push(p(controlPoints[i].x, controlPoints[i].y));
     }
     return newArray;
 };
@@ -92,10 +110,10 @@ cc.reverseControlPoints = function (controlPoints) {
  * @param controlPoints
  * @returns {Array}
  */
-cc.cloneControlPoints = function (controlPoints) {
+cloneControlPoints = function (controlPoints) {
     var newArray = [];
     for (var i = 0; i < controlPoints.length; i++)
-        newArray.push(cc.p(controlPoints[i].x, controlPoints[i].y));
+        newArray.push(p(controlPoints[i].x, controlPoints[i].y));
     return newArray;
 };
 
@@ -105,7 +123,7 @@ cc.cloneControlPoints = function (controlPoints) {
  * @param controlPoints
  * @returns {Array}
  */
-cc.copyControlPoints = cc.cloneControlPoints;
+copyControlPoints = cloneControlPoints;
 
 /**
  * returns a point from the array
@@ -114,7 +132,7 @@ cc.copyControlPoints = cc.cloneControlPoints;
  * @param {Number} pos
  * @return {Array}
  */
-cc.getControlPointAt = function (controlPoints, pos) {
+getControlPointAt = function (controlPoints, pos) {
     var p = Math.min(controlPoints.length - 1, Math.max(pos, 0));
     return controlPoints[p];
 };
@@ -124,7 +142,7 @@ cc.getControlPointAt = function (controlPoints, pos) {
  *
  * @param controlPoints
  */
-cc.reverseControlPointsInline = function (controlPoints) {
+reverseControlPointsInline = function (controlPoints) {
     var len = controlPoints.length;
     var mid = 0 | (len / 2);
     for (var i = 0; i < mid; ++i) {
@@ -149,7 +167,7 @@ cc.reverseControlPointsInline = function (controlPoints) {
  * //create a cc.CardinalSplineTo
  * var action1 = cc.cardinalSplineTo(3, array, 0);
  */
-cc.CardinalSplineTo = cc.ActionInterval.extend(/** @lends cc.CardinalSplineTo# */{
+CardinalSplineTo = ActionInterval.extend(/** @lends cc.CardinalSplineTo# */{
     /** Array of control points */
     _points:null,
     _deltaT:0,
@@ -165,7 +183,7 @@ cc.CardinalSplineTo = cc.ActionInterval.extend(/** @lends cc.CardinalSplineTo# *
 	 * @param {Number} tension
 	 */
     ctor: function (duration, points, tension) {
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
 
         this._points = [];
 		tension !== undefined && this.initWithDuration(duration, points, tension);
@@ -184,7 +202,7 @@ cc.CardinalSplineTo = cc.ActionInterval.extend(/** @lends cc.CardinalSplineTo# *
         if(!points || points.length === 0)
             throw new Error("Invalid configuration. It must at least have one control point");
 
-        if (cc.ActionInterval.prototype.initWithDuration.call(this, duration)) {
+        if (ActionInterval.prototype.initWithDuration.call(this, duration)) {
             this.setPoints(points);
             this._tension = tension;
             return true;
@@ -198,8 +216,8 @@ cc.CardinalSplineTo = cc.ActionInterval.extend(/** @lends cc.CardinalSplineTo# *
      * @returns {cc.CardinalSplineTo}
      */
     clone:function () {
-        var action = new cc.CardinalSplineTo();
-        action.initWithDuration(this._duration, cc.copyControlPoints(this._points), this._tension);
+        var action = new CardinalSplineTo();
+        action.initWithDuration(this._duration, copyControlPoints(this._points), this._tension);
         return action;
     },
 
@@ -209,11 +227,11 @@ cc.CardinalSplineTo = cc.ActionInterval.extend(/** @lends cc.CardinalSplineTo# *
      * @param {cc.Node} target
      */
     startWithTarget:function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
         // Issue #1441 from cocos2d-iphone
         this._deltaT = 1 / (this._points.length - 1);
-        this._previousPosition = cc.p(this.target.getPositionX(), this.target.getPositionY());
-        this._accumulatedDiff = cc.p(0, 0);
+        this._previousPosition = p(this.target.getPositionX(), this.target.getPositionY());
+        this._accumulatedDiff = p(0, 0);
     },
 
     /**
@@ -238,14 +256,14 @@ cc.CardinalSplineTo = cc.ActionInterval.extend(/** @lends cc.CardinalSplineTo# *
             lt = (dt - locDT * p) / locDT;
         }
 
-        var newPos = cc.cardinalSplineAt(
-            cc.getControlPointAt(ps, p - 1),
-            cc.getControlPointAt(ps, p - 0),
-            cc.getControlPointAt(ps, p + 1),
-            cc.getControlPointAt(ps, p + 2),
+        var newPos = cardinalSplineAt(
+            getControlPointAt(ps, p - 1),
+            getControlPointAt(ps, p - 0),
+            getControlPointAt(ps, p + 1),
+            getControlPointAt(ps, p + 2),
             this._tension, lt);
 
-        if (cc.ENABLE_STACKABLE_ACTIONS) {
+        if (ENABLE_STACKABLE_ACTIONS) {
             var tempX, tempY;
             tempX = this.target.getPositionX() - this._previousPosition.x;
             tempY = this.target.getPositionY() - this._previousPosition.y;
@@ -269,8 +287,8 @@ cc.CardinalSplineTo = cc.ActionInterval.extend(/** @lends cc.CardinalSplineTo# *
      * @return {cc.CardinalSplineTo}
      */
     reverse:function () {
-        var reversePoints = cc.reverseControlPoints(this._points);
-        return cc.cardinalSplineTo(this._duration, reversePoints, this._tension);
+        var reversePoints = reverseControlPoints(this._points);
+        return cardinalSplineTo(this._duration, reversePoints, this._tension);
     },
 
     /**
@@ -315,8 +333,8 @@ cc.CardinalSplineTo = cc.ActionInterval.extend(/** @lends cc.CardinalSplineTo# *
  * //create a cc.CardinalSplineTo
  * var action1 = cc.cardinalSplineTo(3, array, 0);
  */
-cc.cardinalSplineTo = function (duration, points, tension) {
-    return new cc.CardinalSplineTo(duration, points, tension);
+cardinalSplineTo = function (duration, points, tension) {
+    return new CardinalSplineTo(duration, points, tension);
 };
 
 /**
@@ -331,7 +349,7 @@ cc.cardinalSplineTo = function (duration, points, tension) {
  * @static
  * @deprecated since v3.0 please use cc.cardinalSplineTo(duration, points, tension) instead.
  */
-cc.CardinalSplineTo.create = cc.cardinalSplineTo;
+CardinalSplineTo.create = cardinalSplineTo;
 
 /**
  * Cardinal Spline path. {@link http://en.wikipedia.org/wiki/Cubic_Hermite_spline#Cardinal_spline}
@@ -347,7 +365,7 @@ cc.CardinalSplineTo.create = cc.cardinalSplineTo;
  * //create a cc.CardinalSplineBy
  * var action1 = cc.cardinalSplineBy(3, array, 0);
  */
-cc.CardinalSplineBy = cc.CardinalSplineTo.extend(/** @lends cc.CardinalSplineBy# */{
+CardinalSplineBy = CardinalSplineTo.extend(/** @lends cc.CardinalSplineBy# */{
     _startPosition:null,
 
 	/**
@@ -358,8 +376,8 @@ cc.CardinalSplineBy = cc.CardinalSplineTo.extend(/** @lends cc.CardinalSplineBy#
 	 * @param {Number} tension
 	 */
     ctor:function (duration, points, tension) {
-        cc.CardinalSplineTo.prototype.ctor.call(this);
-        this._startPosition = cc.p(0, 0);
+        CardinalSplineTo.prototype.ctor.call(this);
+        this._startPosition = p(0, 0);
 
 		tension !== undefined && this.initWithDuration(duration, points, tension);
     },
@@ -370,7 +388,7 @@ cc.CardinalSplineBy = cc.CardinalSplineTo.extend(/** @lends cc.CardinalSplineBy#
      * @param {cc.Node} target
      */
     startWithTarget:function (target) {
-        cc.CardinalSplineTo.prototype.startWithTarget.call(this, target);
+        CardinalSplineTo.prototype.startWithTarget.call(this, target);
         this._startPosition.x = target.getPositionX();
         this._startPosition.y = target.getPositionY();
     },
@@ -389,12 +407,12 @@ cc.CardinalSplineBy = cc.CardinalSplineTo.extend(/** @lends cc.CardinalSplineBy#
         var p = copyConfig[0];
         for (var i = 1; i < copyConfig.length; ++i) {
             current = copyConfig[i];
-            copyConfig[i] = cc.pSub(current, p);
+            copyConfig[i] = pSub(current, p);
             p = current;
         }
 
         // convert to "diffs" to "reverse absolute"
-        var reverseArray = cc.reverseControlPoints(copyConfig);
+        var reverseArray = reverseControlPoints(copyConfig);
 
         // 1st element (which should be 0,0) should be here too
         p = reverseArray[ reverseArray.length - 1 ];
@@ -413,7 +431,7 @@ cc.CardinalSplineBy = cc.CardinalSplineTo.extend(/** @lends cc.CardinalSplineBy#
             reverseArray[i] = current;
             p = current;
         }
-        return cc.cardinalSplineBy(this._duration, reverseArray, this._tension);
+        return cardinalSplineBy(this._duration, reverseArray, this._tension);
     },
 
     /**
@@ -436,8 +454,8 @@ cc.CardinalSplineBy = cc.CardinalSplineTo.extend(/** @lends cc.CardinalSplineBy#
      * @returns {cc.CardinalSplineBy}
      */
     clone:function () {
-        var a = new cc.CardinalSplineBy();
-        a.initWithDuration(this._duration, cc.copyControlPoints(this._points), this._tension);
+        var a = new CardinalSplineBy();
+        a.initWithDuration(this._duration, copyControlPoints(this._points), this._tension);
         return a;
     }
 });
@@ -452,8 +470,8 @@ cc.CardinalSplineBy = cc.CardinalSplineTo.extend(/** @lends cc.CardinalSplineBy#
  *
  * @return {cc.CardinalSplineBy}
  */
-cc.cardinalSplineBy = function (duration, points, tension) {
-    return new cc.CardinalSplineBy(duration, points, tension);
+cardinalSplineBy = function (duration, points, tension) {
+    return new CardinalSplineBy(duration, points, tension);
 };
 
 /**
@@ -467,7 +485,7 @@ cc.cardinalSplineBy = function (duration, points, tension) {
  * @static
  * @deprecated since v3.0 please use cc.cardinalSplineBy(duration, points, tension);
  */
-cc.CardinalSplineBy.create = cc.cardinalSplineBy;
+CardinalSplineBy.create = cardinalSplineBy;
 
 /**
  * An action that moves the target with a CatmullRom curve to a destination point.<br/>
@@ -483,7 +501,7 @@ cc.CardinalSplineBy.create = cc.cardinalSplineBy;
  * @example
  * var action1 = cc.catmullRomTo(3, array);
  */
-cc.CatmullRomTo = cc.CardinalSplineTo.extend(/** @lends cc.CatmullRomTo# */{
+CatmullRomTo = CardinalSplineTo.extend(/** @lends cc.CatmullRomTo# */{
 
 	/**
      * Constructor function, override it to extend the construction behavior, remember to call "this._super()" in the extended "ctor" function. <br />
@@ -502,7 +520,7 @@ cc.CatmullRomTo = cc.CardinalSplineTo.extend(/** @lends cc.CatmullRomTo# */{
      * @param {Array} points
      */
     initWithDuration:function (dt, points) {
-        return cc.CardinalSplineTo.prototype.initWithDuration.call(this, dt, points, 0.5);
+        return CardinalSplineTo.prototype.initWithDuration.call(this, dt, points, 0.5);
     },
 
     /**
@@ -510,8 +528,8 @@ cc.CatmullRomTo = cc.CardinalSplineTo.extend(/** @lends cc.CatmullRomTo# */{
      * @returns {cc.CatmullRomTo}
      */
     clone:function () {
-        var action = new cc.CatmullRomTo();
-        action.initWithDuration(this._duration, cc.copyControlPoints(this._points));
+        var action = new CatmullRomTo();
+        action.initWithDuration(this._duration, copyControlPoints(this._points));
         return action;
     }
 });
@@ -527,8 +545,8 @@ cc.CatmullRomTo = cc.CardinalSplineTo.extend(/** @lends cc.CatmullRomTo# */{
  * @example
  * var action1 = cc.catmullRomTo(3, array);
  */
-cc.catmullRomTo = function (dt, points) {
-    return new cc.CatmullRomTo(dt, points);
+catmullRomTo = function (dt, points) {
+    return new CatmullRomTo(dt, points);
 };
 /**
  * Please use cc.catmullRomTo instead.
@@ -540,7 +558,7 @@ cc.catmullRomTo = function (dt, points) {
  * @static
  * @deprecated since v3.0 please use cc.catmullRomTo(dt, points) instead.
  */
-cc.CatmullRomTo.create = cc.catmullRomTo;
+CatmullRomTo.create = catmullRomTo;
 
 /**
  * An action that moves the target with a CatmullRom curve by a certain distance.  <br/>
@@ -556,7 +574,7 @@ cc.CatmullRomTo.create = cc.catmullRomTo;
  * @example
  * var action1 = cc.catmullRomBy(3, array);
  */
-cc.CatmullRomBy = cc.CardinalSplineBy.extend({
+CatmullRomBy = CardinalSplineBy.extend({
 
 	/**
      * Constructor function, override it to extend the construction behavior, remember to call "this._super()" in the extended "ctor" function. <br />
@@ -565,7 +583,7 @@ cc.CatmullRomBy = cc.CardinalSplineBy.extend({
 	 * @param {Array} points
 	 */
 	ctor: function(dt, points) {
-		cc.CardinalSplineBy.prototype.ctor.call(this);
+		CardinalSplineBy.prototype.ctor.call(this);
 		points && this.initWithDuration(dt, points);
 	},
 
@@ -577,7 +595,7 @@ cc.CatmullRomBy = cc.CardinalSplineBy.extend({
      * @param {Array} points
      */
     initWithDuration:function (dt, points) {
-        return cc.CardinalSplineTo.prototype.initWithDuration.call(this, dt, points, 0.5);
+        return CardinalSplineTo.prototype.initWithDuration.call(this, dt, points, 0.5);
     },
 
     /**
@@ -585,8 +603,8 @@ cc.CatmullRomBy = cc.CardinalSplineBy.extend({
      * @returns {cc.CatmullRomBy}
      */
     clone:function () {
-        var action = new cc.CatmullRomBy();
-        action.initWithDuration(this._duration, cc.copyControlPoints(this._points));
+        var action = new CatmullRomBy();
+        action.initWithDuration(this._duration, copyControlPoints(this._points));
         return action;
     }
 });
@@ -600,8 +618,8 @@ cc.CatmullRomBy = cc.CardinalSplineBy.extend({
  * @example
  * var action1 = cc.catmullRomBy(3, array);
  */
-cc.catmullRomBy = function (dt, points) {
-    return new cc.CatmullRomBy(dt, points);
+catmullRomBy = function (dt, points) {
+    return new CatmullRomBy(dt, points);
 };
 /**
  * Please use cc.catmullRomBy instead
@@ -609,4 +627,4 @@ cc.catmullRomBy = function (dt, points) {
  * @static
  * @deprecated since v3.0 please cc.catmullRomBy(dt, points) instead.
  */
-cc.CatmullRomBy.create = cc.catmullRomBy;
+CatmullRomBy.create = catmullRomBy;

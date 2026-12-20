@@ -1,3 +1,7 @@
+import { Component } from './CCComponent.js'
+import { audioEngine } from '../../../cocos2d/audio/CCAudio.js'
+import { loader } from '../../../CCBoot.js'
+import { ccs } from '../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -36,7 +40,7 @@ ccs.ComAudio = ccs.Component.extend(/** @lends ccs.ComAudio# */{
      * Construction of ccs.ComAudio
      */
     ctor: function () {
-        cc.Component.prototype.ctor.call(this);
+        Component.prototype.ctor.call(this);
         this._name = "Audio";
         ccs.ComAudio.prototype.init.call(this);
     },
@@ -62,7 +66,7 @@ ccs.ComAudio = ccs.Component.extend(/** @lends ccs.ComAudio# */{
      * Stops all audios.
      */
     end: function () {
-        cc.audioEngine.end();
+        audioEngine.end();
     },
 
     /**
@@ -70,7 +74,7 @@ ccs.ComAudio = ccs.Component.extend(/** @lends ccs.ComAudio# */{
      * @param {String} pszFilePath
      */
     preloadBackgroundMusic: function (pszFilePath) {
-        cc.loader.load(pszFilePath);
+        loader.load(pszFilePath);
     },
 
     /**
@@ -80,9 +84,9 @@ ccs.ComAudio = ccs.Component.extend(/** @lends ccs.ComAudio# */{
      */
     playBackgroundMusic: function (pszFilePath, loop) {
         if(pszFilePath){
-            cc.audioEngine.playMusic(pszFilePath, loop);
+            audioEngine.playMusic(pszFilePath, loop);
         }else{
-            cc.audioEngine.playMusic(this._filePath, this._loop);
+            audioEngine.playMusic(this._filePath, this._loop);
         }
     },
 
@@ -91,28 +95,28 @@ ccs.ComAudio = ccs.Component.extend(/** @lends ccs.ComAudio# */{
      * @param {String} releaseData
      */
     stopBackgroundMusic: function (releaseData) {
-        cc.audioEngine.stopMusic(releaseData);
+        audioEngine.stopMusic(releaseData);
     },
 
     /**
      * Pause background music
      */
     pauseBackgroundMusic: function () {
-        cc.audioEngine.pauseMusic();
+        audioEngine.pauseMusic();
     },
 
     /**
      * Resume background music
      */
     resumeBackgroundMusic: function () {
-        cc.audioEngine.resumeMusic();
+        audioEngine.resumeMusic();
     },
 
     /**
      * Rewind background music
      */
     rewindBackgroundMusic: function () {
-        cc.audioEngine.rewindMusic();
+        audioEngine.rewindMusic();
     },
 
     /**
@@ -120,7 +124,7 @@ ccs.ComAudio = ccs.Component.extend(/** @lends ccs.ComAudio# */{
      * @returns {boolean}
      */
     willPlayBackgroundMusic: function () {
-        return cc.audioEngine.willPlayMusic();
+        return audioEngine.willPlayMusic();
     },
 
     /**
@@ -128,7 +132,7 @@ ccs.ComAudio = ccs.Component.extend(/** @lends ccs.ComAudio# */{
      * @returns {Boolean}
      */
     isBackgroundMusicPlaying: function () {
-        return cc.audioEngine.isMusicPlaying();
+        return audioEngine.isMusicPlaying();
     },
 
     /**
@@ -136,7 +140,7 @@ ccs.ComAudio = ccs.Component.extend(/** @lends ccs.ComAudio# */{
      * @returns {Number}
      */
     getBackgroundMusicVolume: function () {
-        return cc.audioEngine.getMusicVolume();
+        return audioEngine.getMusicVolume();
     },
 
     /**
@@ -144,7 +148,7 @@ ccs.ComAudio = ccs.Component.extend(/** @lends ccs.ComAudio# */{
      * @param {Number} volume   must be in 0.0~1.0 .
      */
     setBackgroundMusicVolume: function (volume) {
-        cc.audioEngine.setMusicVolume(volume);
+        audioEngine.setMusicVolume(volume);
     },
 
     /**
@@ -152,7 +156,7 @@ ccs.ComAudio = ccs.Component.extend(/** @lends ccs.ComAudio# */{
      * @returns {Number}
      */
     getEffectsVolume: function () {
-        return cc.audioEngine.getEffectsVolume();
+        return audioEngine.getEffectsVolume();
     },
 
     /**
@@ -160,7 +164,7 @@ ccs.ComAudio = ccs.Component.extend(/** @lends ccs.ComAudio# */{
      * @param {Number} volume
      */
     setEffectsVolume: function (volume) {
-        cc.audioEngine.setEffectsVolume(volume);
+        audioEngine.setEffectsVolume(volume);
     },
 
     /**
@@ -171,9 +175,9 @@ ccs.ComAudio = ccs.Component.extend(/** @lends ccs.ComAudio# */{
      */
     playEffect: function (pszFilePath, loop) {
         if (pszFilePath)
-            return cc.audioEngine.playEffect(pszFilePath, loop);
+            return audioEngine.playEffect(pszFilePath, loop);
          else
-            return cc.audioEngine.playEffect(this._filePath, this._loop);
+            return audioEngine.playEffect(this._filePath, this._loop);
     },
 
     /**
@@ -181,14 +185,14 @@ ccs.ComAudio = ccs.Component.extend(/** @lends ccs.ComAudio# */{
      * @param {Number} soundId
      */
     pauseEffect: function (soundId) {
-        cc.audioEngine.pauseEffect(soundId);
+        audioEngine.pauseEffect(soundId);
     },
 
     /**
      * Pause all effects
      */
     pauseAllEffects: function () {
-        cc.audioEngine.pauseAllEffects();
+        audioEngine.pauseAllEffects();
     },
 
     /**
@@ -196,14 +200,14 @@ ccs.ComAudio = ccs.Component.extend(/** @lends ccs.ComAudio# */{
      * @param {Number} soundId
      */
     resumeEffect: function (soundId) {
-        cc.audioEngine.resumeEffect(soundId);
+        audioEngine.resumeEffect(soundId);
     },
 
     /**
      * Resume all effects
      */
     resumeAllEffects: function () {
-        cc.audioEngine.resumeAllEffects();
+        audioEngine.resumeAllEffects();
     },
 
     /**
@@ -211,14 +215,14 @@ ccs.ComAudio = ccs.Component.extend(/** @lends ccs.ComAudio# */{
      * @param {Number} soundId
      */
     stopEffect: function (soundId) {
-        cc.audioEngine.stopEffect(soundId);
+        audioEngine.stopEffect(soundId);
     },
 
     /**
      * stop all effects
      */
     stopAllEffects: function () {
-        cc.audioEngine.stopAllEffects();
+        audioEngine.stopAllEffects();
     },
 
     /**
@@ -226,7 +230,7 @@ ccs.ComAudio = ccs.Component.extend(/** @lends ccs.ComAudio# */{
      * @param {String} pszFilePath
      */
     preloadEffect: function (pszFilePath) {
-        cc.loader.getRes(pszFilePath);
+        loader.getRes(pszFilePath);
         this.setFile(pszFilePath);
         this.setLoop(false);
     },
@@ -236,7 +240,7 @@ ccs.ComAudio = ccs.Component.extend(/** @lends ccs.ComAudio# */{
      * @param {String} pszFilePath
      */
     unloadEffect: function (pszFilePath) {
-        cc.audioEngine.unloadEffect(pszFilePath);
+        audioEngine.unloadEffect(pszFilePath);
     },
 
     /**

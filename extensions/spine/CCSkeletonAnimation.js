@@ -1,3 +1,8 @@
+import { path } from '../../CCBoot.js'
+import { textureCache } from '../../cocos2d/core/textures/CCTextureCache.js'
+import { log } from '../../CCDebugger.js'
+import { Node } from '../../cocos2d/core/base-nodes/CCNode.js'
+import { sp } from './Spine.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -30,8 +35,8 @@ sp._atlasLoader = {
         this.spAtlasFile = spAtlasFile;
     },
     load:function(line){
-        var texturePath = cc.path.join(cc.path.dirname(this.spAtlasFile), line);
-        var texture = cc.textureCache.addImage(texturePath);
+        var texturePath = path.join(path.dirname(this.spAtlasFile), line);
+        var texture = textureCache.addImage(texturePath);
         var tex = new sp.SkeletonTexture({ width: texture.getPixelsWide(), height: texture.getPixelsHigh() });
         tex.setRealTexture(texture);
         return tex;
@@ -196,7 +201,7 @@ sp.SkeletonAnimation = sp.Skeleton.extend(/** @lends sp.SkeletonAnimation# */{
     setAnimation: function (trackIndex, name, loop) {
         var animation = this._skeleton.data.findAnimation(name);
         if (!animation) {
-            cc.log("Spine: Animation not found: " + name);
+            log("Spine: Animation not found: " + name);
             return null;
         }
         return this._state.setAnimationWith(trackIndex, animation, loop);
@@ -214,7 +219,7 @@ sp.SkeletonAnimation = sp.Skeleton.extend(/** @lends sp.SkeletonAnimation# */{
         delay = delay == null ? 0 : delay;
         var animation = this._skeleton.data.findAnimation(name);
         if (!animation) {
-            cc.log("Spine: Animation not found:" + name);
+            log("Spine: Animation not found:" + name);
             return null;
         }
         return this._state.addAnimationWith(trackIndex, animation, loop, delay);
@@ -262,7 +267,7 @@ sp.SkeletonAnimation = sp.Skeleton.extend(/** @lends sp.SkeletonAnimation# */{
     update: function (dt) {
         this._super(dt);
         dt *= this._timeScale;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.contentDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.contentDirty);
         this._state.update(dt);
         this._state.apply(this._skeleton);
         this._skeleton.updateWorldTransform();

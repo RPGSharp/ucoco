@@ -1,3 +1,4 @@
+import { gaf } from '../GAFMacros.js'
 gaf.SHADER_GAUSSIAN_BLUR_FRAG =
     "varying mediump vec2 v_texCoord;\n"
     + "uniform mediump vec2 u_step;\n"

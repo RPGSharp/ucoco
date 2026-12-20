@@ -1,3 +1,9 @@
+import { ParticleBatchNode } from './CCParticleBatchNode.js'
+import { math } from '../kazmath/utility.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { glBlendFuncForParticle } from '../shaders/CCGLStateCache.js'
+import { shaderCache } from '../shaders/CCShaderCache.js'
+import { SHADER_POSITION_TEXTURECOLOR } from '../core/platform/CCMacro.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -26,15 +32,15 @@
     /**
      * cc.ParticleBatchNode's rendering objects of WebGL
      */
-    cc.ParticleBatchNode.WebGLRenderCmd = function (renderable) {
+    ParticleBatchNode.WebGLRenderCmd = function (renderable) {
         this._rootCtor(renderable);
         this._needDraw = true;
-        this._matrix = new cc.math.Matrix4();
+        this._matrix = new math.Matrix4();
         this._matrix.identity();
     };
 
-    var proto = cc.ParticleBatchNode.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
-    proto.constructor = cc.ParticleBatchNode.WebGLRenderCmd;
+    var proto = ParticleBatchNode.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
+    proto.constructor = ParticleBatchNode.WebGLRenderCmd;
 
     proto.rendering = function (ctx) {
         var _t = this._node;
@@ -50,11 +56,11 @@
         this._matrix.mat[13] = wt.ty;
 
         this._glProgramState.apply(this._matrix);
-        cc.glBlendFuncForParticle(_t._blendFunc.src, _t._blendFunc.dst);
+        glBlendFuncForParticle(_t._blendFunc.src, _t._blendFunc.dst);
         _t.textureAtlas.drawQuads();
     };
 
     proto._initWithTexture = function () {
-        this._shaderProgram = cc.shaderCache.programForKey(cc.SHADER_POSITION_TEXTURECOLOR);
+        this._shaderProgram = shaderCache.programForKey(SHADER_POSITION_TEXTURECOLOR);
     };
 })();

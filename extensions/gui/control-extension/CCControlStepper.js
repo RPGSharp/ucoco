@@ -1,3 +1,22 @@
+export let CONTROL_STEPPER_PARTMINUS
+export let CONTROL_STEPPER_PARTPLUS
+export let CONTROL_STEPPER_PARTNONE
+export let CONTROL_STEPPER_LABELCOLOR_ENABLED
+export let CONTROL_STEPPER_LABELCOLOR_DISABLED
+export let CONTROL_STEPPER_LABELFONT
+export let AUTOREPEAT_DELTATIME
+export let AUTOREPEAT_INCREASETIME_INCREMENT
+export let ControlStepper
+import { color } from '../../../cocos2d/core/platform/CCTypes.js'
+import { Control } from './CCControl.js'
+import { LabelTTF } from '../../../cocos2d/core/labelttf/CCLabelTTF.js'
+import { size } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { TEXT_ALIGNMENT_CENTER } from '../../../cocos2d/core/platform/CCTypes.js'
+import { VERTICAL_TEXT_ALIGNMENT_CENTER } from '../../../cocos2d/core/platform/CCTypes.js'
+import { ControlUtils } from './CCControlUtils.js'
+import { CONTROL_EVENT_VALUECHANGED } from './CCControl.js'
+import { REPEAT_FOREVER } from '../../../cocos2d/core/platform/CCMacro.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
 /**
  * Copyright (c) 2008-2010 Ricardo Quesada
  * Copyright (c) 2011-2012 cocos2d-x.org
@@ -31,14 +50,14 @@
 /**
  * @ignore
  */
-cc.CONTROL_STEPPER_PARTMINUS = 0;
-cc.CONTROL_STEPPER_PARTPLUS = 1;
-cc.CONTROL_STEPPER_PARTNONE = 2;
-cc.CONTROL_STEPPER_LABELCOLOR_ENABLED = cc.color(55, 55, 55);
-cc.CONTROL_STEPPER_LABELCOLOR_DISABLED = cc.color(147, 147, 147);
-cc.CONTROL_STEPPER_LABELFONT = "CourierNewPSMT";
-cc.AUTOREPEAT_DELTATIME = 0.15;
-cc.AUTOREPEAT_INCREASETIME_INCREMENT = 12;
+CONTROL_STEPPER_PARTMINUS = 0;
+CONTROL_STEPPER_PARTPLUS = 1;
+CONTROL_STEPPER_PARTNONE = 2;
+CONTROL_STEPPER_LABELCOLOR_ENABLED = color(55, 55, 55);
+CONTROL_STEPPER_LABELCOLOR_DISABLED = color(147, 147, 147);
+CONTROL_STEPPER_LABELFONT = "CourierNewPSMT";
+AUTOREPEAT_DELTATIME = 0.15;
+AUTOREPEAT_INCREASETIME_INCREMENT = 12;
 
 /**
  * ControlStepper: Stepper ui component.
@@ -56,7 +75,7 @@ cc.AUTOREPEAT_INCREASETIME_INCREMENT = 12;
  * @property {cc.LabelTTF}  minusLabel  - The label for minus button of the stepper control
  * @property {cc.LabelTTF}  plusSLabel  - The label for plus button of the stepper control
  */
-cc.ControlStepper = cc.Control.extend(/** @lends cc.ControlStepper# */{
+ControlStepper = Control.extend(/** @lends cc.ControlStepper# */{
     _minusSprite:null,
     _plusSprite:null,
     _minusLabel:null,
@@ -69,11 +88,11 @@ cc.ControlStepper = cc.Control.extend(/** @lends cc.ControlStepper# */{
     _maximumValue:0,
     _stepValue:0,
     _touchInsideFlag:false,
-    _touchedPart:cc.CONTROL_STEPPER_PARTNONE,
+    _touchedPart:CONTROL_STEPPER_PARTNONE,
     _autorepeatCount:0,
     _className:"ControlStepper",
     ctor:function (minusSprite, plusSprite) {
-        cc.Control.prototype.ctor.call(this);
+        Control.prototype.ctor.call(this);
         this._minusSprite = null;
         this._plusSprite = null;
         this._minusLabel = null;
@@ -86,7 +105,7 @@ cc.ControlStepper = cc.Control.extend(/** @lends cc.ControlStepper# */{
         this._maximumValue = 0;
         this._stepValue = 0;
         this._touchInsideFlag = false;
-        this._touchedPart = cc.CONTROL_STEPPER_PARTNONE;
+        this._touchedPart = CONTROL_STEPPER_PARTNONE;
         this._autorepeatCount = 0;
 
         plusSprite && this.initWithMinusSpriteAndPlusSprite(minusSprite, plusSprite);
@@ -115,8 +134,8 @@ cc.ControlStepper = cc.Control.extend(/** @lends cc.ControlStepper# */{
             this._minusSprite.setPosition(minusSprite.getContentSize().width / 2, minusSprite.getContentSize().height / 2);
             this.addChild(this._minusSprite);
 
-            this.setMinusLabel(new cc.LabelTTF("-", cc.CONTROL_STEPPER_LABELFONT, 40, cc.size(40, 40), cc.TEXT_ALIGNMENT_CENTER, cc.VERTICAL_TEXT_ALIGNMENT_CENTER));
-            this._minusLabel.setColor(cc.CONTROL_STEPPER_LABELCOLOR_DISABLED);
+            this.setMinusLabel(new LabelTTF("-", CONTROL_STEPPER_LABELFONT, 40, size(40, 40), TEXT_ALIGNMENT_CENTER, VERTICAL_TEXT_ALIGNMENT_CENTER));
+            this._minusLabel.setColor(CONTROL_STEPPER_LABELCOLOR_DISABLED);
             this._minusLabel.setPosition(this._minusSprite.getContentSize().width / 2, this._minusSprite.getContentSize().height / 2);
             this._minusSprite.addChild(this._minusLabel);
 
@@ -126,13 +145,13 @@ cc.ControlStepper = cc.Control.extend(/** @lends cc.ControlStepper# */{
                 minusSprite.getContentSize().height / 2);
             this.addChild(this._plusSprite);
 
-            this.setPlusLabel(new cc.LabelTTF("+", cc.CONTROL_STEPPER_LABELFONT, 40, cc.size(40, 40), cc.TEXT_ALIGNMENT_CENTER, cc.VERTICAL_TEXT_ALIGNMENT_CENTER));
-            this._plusLabel.setColor(cc.CONTROL_STEPPER_LABELCOLOR_ENABLED);
+            this.setPlusLabel(new LabelTTF("+", CONTROL_STEPPER_LABELFONT, 40, size(40, 40), TEXT_ALIGNMENT_CENTER, VERTICAL_TEXT_ALIGNMENT_CENTER));
+            this._plusLabel.setColor(CONTROL_STEPPER_LABELCOLOR_ENABLED);
             this._plusLabel.setPosition(this._plusSprite.getContentSize().width / 2, this._plusSprite.getContentSize().height / 2);
             this._plusSprite.addChild(this._plusLabel);
 
             // Defines the content size
-            var maxRect = cc.ControlUtils.CCRectUnion(this._minusSprite.getBoundingBox(), this._plusSprite.getBoundingBox());
+            var maxRect = ControlUtils.CCRectUnion(this._minusSprite.getBoundingBox(), this._plusSprite.getBoundingBox());
             this.setContentSize(this._minusSprite.getContentSize().width + this._plusSprite.getContentSize().height, maxRect.height);
             return true;
         }
@@ -145,8 +164,8 @@ cc.ControlStepper = cc.Control.extend(/** @lends cc.ControlStepper# */{
         this._wraps = wraps;
 
         if (this._wraps) {
-            this._minusLabel.setColor(cc.CONTROL_STEPPER_LABELCOLOR_ENABLED);
-            this._plusLabel.setColor(cc.CONTROL_STEPPER_LABELCOLOR_ENABLED);
+            this._minusLabel.setColor(CONTROL_STEPPER_LABELCOLOR_ENABLED);
+            this._plusLabel.setColor(CONTROL_STEPPER_LABELCOLOR_ENABLED);
         }
 
         this.setValue(this._value);
@@ -210,18 +229,18 @@ cc.ControlStepper = cc.Control.extend(/** @lends cc.ControlStepper# */{
         this._value = value;
 
         if (!this._wraps) {
-            this._minusLabel.setColor((value === this._minimumValue) ? cc.CONTROL_STEPPER_LABELCOLOR_DISABLED : cc.CONTROL_STEPPER_LABELCOLOR_ENABLED);
-            this._plusLabel.setColor((value === this._maximumValue) ? cc.CONTROL_STEPPER_LABELCOLOR_DISABLED : cc.CONTROL_STEPPER_LABELCOLOR_ENABLED);
+            this._minusLabel.setColor((value === this._minimumValue) ? CONTROL_STEPPER_LABELCOLOR_DISABLED : CONTROL_STEPPER_LABELCOLOR_ENABLED);
+            this._plusLabel.setColor((value === this._maximumValue) ? CONTROL_STEPPER_LABELCOLOR_DISABLED : CONTROL_STEPPER_LABELCOLOR_ENABLED);
         }
 
         if (send) {
-            this.sendActionsForControlEvents(cc.CONTROL_EVENT_VALUECHANGED);
+            this.sendActionsForControlEvents(CONTROL_EVENT_VALUECHANGED);
         }
     },
 
     startAutorepeat:function () {
         this._autorepeatCount = -1;
-        this.schedule(this.update, cc.AUTOREPEAT_DELTATIME, cc.REPEAT_FOREVER, cc.AUTOREPEAT_DELTATIME * 3);
+        this.schedule(this.update, AUTOREPEAT_DELTATIME, REPEAT_FOREVER, AUTOREPEAT_DELTATIME * 3);
     },
 
     /** Stop the autorepeat. */
@@ -232,12 +251,12 @@ cc.ControlStepper = cc.Control.extend(/** @lends cc.ControlStepper# */{
     update:function (dt) {
         this._autorepeatCount++;
 
-        if ((this._autorepeatCount < cc.AUTOREPEAT_INCREASETIME_INCREMENT) && (this._autorepeatCount % 3) !== 0)
+        if ((this._autorepeatCount < AUTOREPEAT_INCREASETIME_INCREMENT) && (this._autorepeatCount % 3) !== 0)
             return;
 
-        if (this._touchedPart === cc.CONTROL_STEPPER_PARTMINUS) {
+        if (this._touchedPart === CONTROL_STEPPER_PARTMINUS) {
             this.setValueWithSendingEvent(this._value - this._stepValue, this._continuous);
-        } else if (this._touchedPart === cc.CONTROL_STEPPER_PARTPLUS) {
+        } else if (this._touchedPart === CONTROL_STEPPER_PARTPLUS) {
             this.setValueWithSendingEvent(this._value + this._stepValue, this._continuous);
         }
     },
@@ -247,20 +266,20 @@ cc.ControlStepper = cc.Control.extend(/** @lends cc.ControlStepper# */{
     updateLayoutUsingTouchLocation:function (location) {
         if (location.x < this._minusSprite.getContentSize().width
             && this._value > this._minimumValue) {
-            this._touchedPart = cc.CONTROL_STEPPER_PARTMINUS;
-            this._minusSprite.setColor(cc.color.GRAY);
-            this._plusSprite.setColor(cc.color.WHITE);
+            this._touchedPart = CONTROL_STEPPER_PARTMINUS;
+            this._minusSprite.setColor(color.GRAY);
+            this._plusSprite.setColor(color.WHITE);
 
         } else if (location.x >= this._minusSprite.getContentSize().width
             && this._value < this._maximumValue) {
-            this._touchedPart = cc.CONTROL_STEPPER_PARTPLUS;
-            this._minusSprite.setColor(cc.color.WHITE);
-            this._plusSprite.setColor(cc.color.GRAY);
+            this._touchedPart = CONTROL_STEPPER_PARTPLUS;
+            this._minusSprite.setColor(color.WHITE);
+            this._plusSprite.setColor(color.GRAY);
 
         } else {
-            this._touchedPart = cc.CONTROL_STEPPER_PARTNONE;
-            this._minusSprite.setColor(cc.color.WHITE);
-            this._plusSprite.setColor(cc.color.WHITE);
+            this._touchedPart = CONTROL_STEPPER_PARTNONE;
+            this._minusSprite.setColor(color.WHITE);
+            this._plusSprite.setColor(color.WHITE);
         }
     },
 
@@ -295,9 +314,9 @@ cc.ControlStepper = cc.Control.extend(/** @lends cc.ControlStepper# */{
             }
         } else {
             this._touchInsideFlag = false;
-            this._touchedPart = cc.CONTROL_STEPPER_PARTNONE;
-            this._minusSprite.setColor(cc.color.WHITE);
-            this._plusSprite.setColor(cc.color.WHITE);
+            this._touchedPart = CONTROL_STEPPER_PARTNONE;
+            this._minusSprite.setColor(color.WHITE);
+            this._plusSprite.setColor(color.WHITE);
             if (this._autorepeat) {
                 this.stopAutorepeat();
             }
@@ -305,8 +324,8 @@ cc.ControlStepper = cc.Control.extend(/** @lends cc.ControlStepper# */{
     },
 
     onTouchEnded:function (touch, event) {
-        this._minusSprite.setColor(cc.color.WHITE);
-        this._plusSprite.setColor(cc.color.WHITE);
+        this._minusSprite.setColor(color.WHITE);
+        this._plusSprite.setColor(color.WHITE);
 
         if (this._autorepeat) {
             this.stopAutorepeat();
@@ -343,39 +362,39 @@ cc.ControlStepper = cc.Control.extend(/** @lends cc.ControlStepper# */{
     }
 });
 
-var _p = cc.ControlStepper.prototype;
+var _p = ControlStepper.prototype;
 
 // Extedned properties
 /** @expose */
 _p.wraps;
-cc.defineGetterSetter(_p, "wraps", _p.getWraps, _p.setWraps);
+defineGetterSetter(_p, "wraps", _p.getWraps, _p.setWraps);
 /** @expose */
 _p.value;
-cc.defineGetterSetter(_p, "value", _p.getValue, _p.setValue);
+defineGetterSetter(_p, "value", _p.getValue, _p.setValue);
 /** @expose */
 _p.minValue;
-cc.defineGetterSetter(_p, "minValue", _p.getMinimumValue, _p.setMinimumValue);
+defineGetterSetter(_p, "minValue", _p.getMinimumValue, _p.setMinimumValue);
 /** @expose */
 _p.maxValue;
-cc.defineGetterSetter(_p, "maxValue", _p.getMaximumValue, _p.setMaximumValue);
+defineGetterSetter(_p, "maxValue", _p.getMaximumValue, _p.setMaximumValue);
 /** @expose */
 _p.stepValue;
-cc.defineGetterSetter(_p, "stepValue", _p.getStepValue, _p.setStepValue);
+defineGetterSetter(_p, "stepValue", _p.getStepValue, _p.setStepValue);
 /** @expose */
 _p.continuous;
-cc.defineGetterSetter(_p, "continuous", _p.isContinuous);
+defineGetterSetter(_p, "continuous", _p.isContinuous);
 /** @expose */
 _p.minusSprite;
-cc.defineGetterSetter(_p, "minusSprite", _p.getMinusSprite, _p.setMinusSprite);
+defineGetterSetter(_p, "minusSprite", _p.getMinusSprite, _p.setMinusSprite);
 /** @expose */
 _p.plusSprite;
-cc.defineGetterSetter(_p, "plusSprite", _p.getPlusSprite, _p.setPlusSprite);
+defineGetterSetter(_p, "plusSprite", _p.getPlusSprite, _p.setPlusSprite);
 /** @expose */
 _p.minusLabel;
-cc.defineGetterSetter(_p, "minusLabel", _p.getMinusLabel, _p.setMinusLabel);
+defineGetterSetter(_p, "minusLabel", _p.getMinusLabel, _p.setMinusLabel);
 /** @expose */
 _p.plusLabel;
-cc.defineGetterSetter(_p, "plusLabel", _p.getPlusLabel, _p.setPlusLabel);
+defineGetterSetter(_p, "plusLabel", _p.getPlusLabel, _p.setPlusLabel);
 
 _p = null;
 
@@ -385,6 +404,6 @@ _p = null;
  * @param {cc.Sprite} plusSprite
  * @returns {ControlStepper}
  */
-cc.ControlStepper.create = function (minusSprite, plusSprite) {
-    return new cc.ControlStepper(minusSprite, plusSprite);
+ControlStepper.create = function (minusSprite, plusSprite) {
+    return new ControlStepper(minusSprite, plusSprite);
 };

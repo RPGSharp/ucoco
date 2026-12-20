@@ -1,3 +1,10 @@
+import { Node } from '../../cocos2d/core/base-nodes/CCNode.js'
+import { _renderContext } from '../../CCBoot.js'
+import { _drawingUtil } from '../../CCBoot.js'
+import { p } from '../../cocos2d/core/cocoa/CCGeometry.js'
+import { Rect } from '../../cocos2d/core/cocoa/CCGeometry.js'
+import { Sprite } from '../../cocos2d/core/sprites/CCSprite.js'
+import { sp } from './Spine.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -31,12 +38,12 @@ sp.Skeleton.CanvasRenderCmd = function (renderableObject) {
     this._needDraw = true;
 };
 
-var proto = sp.Skeleton.CanvasRenderCmd.prototype = Object.create(cc.Node.CanvasRenderCmd.prototype);
+var proto = sp.Skeleton.CanvasRenderCmd.prototype = Object.create(Node.CanvasRenderCmd.prototype);
 proto.constructor = sp.Skeleton.CanvasRenderCmd;
 
 proto.rendering = function (wrapper, scaleX, scaleY) {
     var node = this._node, i, n, slot, slotNode;
-    wrapper = wrapper || cc._renderContext;
+    wrapper = wrapper || _renderContext;
 
     var locSkeleton = node._skeleton, drawOrder = locSkeleton.drawOrder;
     for (i = 0, n = drawOrder.length; i < n; i++) {
@@ -54,7 +61,7 @@ proto.rendering = function (wrapper, scaleX, scaleY) {
 
     wrapper.setTransform(this._worldTransform, scaleX, scaleY);
     wrapper.setGlobalAlpha(1);
-    var attachment, drawingUtil = cc._drawingUtil;
+    var attachment, drawingUtil = _drawingUtil;
     if (node._debugSlots) {
         // Slots.
         drawingUtil.setDrawColor(0, 0, 255, 255);
@@ -102,8 +109,8 @@ proto.rendering = function (wrapper, scaleX, scaleY) {
 proto.updateStatus = function() {
     this.originUpdateStatus();
     this._updateCurrentRegions();
-    this._regionFlag = cc.Node.CanvasRenderCmd.RegionStatus.DirtyDouble;
-    this._dirtyFlag &= ~cc.Node._dirtyFlags.contentDirty;
+    this._regionFlag = Node.CanvasRenderCmd.RegionStatus.DirtyDouble;
+    this._dirtyFlag &= ~Node._dirtyFlags.contentDirty;
 };
 
 proto.getLocalBB = function() {
@@ -118,10 +125,10 @@ proto._updateRegionAttachmentSlot = function (attachment, slot, points) {
     attachment.computeWorldVertices(slot.bone, vertices, 0, 2);
     var VERTEX = spine.RegionAttachment;
     points.length = 0;
-    points.push(cc.p(vertices[VERTEX.OX1], vertices[VERTEX.OY1]));
-    points.push(cc.p(vertices[VERTEX.OX4], vertices[VERTEX.OY4]));
-    points.push(cc.p(vertices[VERTEX.OX3], vertices[VERTEX.OY3]));
-    points.push(cc.p(vertices[VERTEX.OX2], vertices[VERTEX.OY2]));
+    points.push(p(vertices[VERTEX.OX1], vertices[VERTEX.OY1]));
+    points.push(p(vertices[VERTEX.OX4], vertices[VERTEX.OY4]));
+    points.push(p(vertices[VERTEX.OX3], vertices[VERTEX.OY3]));
+    points.push(p(vertices[VERTEX.OX2], vertices[VERTEX.OY2]));
 };
 
 proto._createChildFormSkeletonData = function () {
@@ -129,7 +136,7 @@ proto._createChildFormSkeletonData = function () {
     var locSkeleton = node._skeleton, spriteName, sprite;
     for (var i = 0, n = locSkeleton.slots.length; i < n; i++) {
         var slot = locSkeleton.slots[i], attachment = slot.attachment;
-        var slotNode = new cc.Node();
+        var slotNode = new Node();
         slot._slotNode = slotNode;
 
         if (attachment instanceof spine.RegionAttachment) {
@@ -146,7 +153,7 @@ proto._createChildFormSkeletonData = function () {
 
 var loaded = function (sprite, texture, attachment) {
     var rendererObject = attachment.region;
-    var rect = new cc.Rect(rendererObject.x, rendererObject.y, rendererObject.width, rendererObject.height);
+    var rect = new Rect(rendererObject.x, rendererObject.y, rendererObject.width, rendererObject.height);
     sprite.initWithTexture(texture, rect, rendererObject.rotate, false);
     sprite._rect.width = attachment.width;
     sprite._rect.height = attachment.height;
@@ -159,7 +166,7 @@ var loaded = function (sprite, texture, attachment) {
 proto._createSprite = function (slot, attachment) {
     var rendererObject = attachment.region;
     var texture = rendererObject.texture.getRealTexture();
-    var sprite = new cc.Sprite();
+    var sprite = new Sprite();
     if (texture.isLoaded()) {
         loaded(sprite, texture, attachment);
     } else {
@@ -232,7 +239,7 @@ proto._updateChild = function () {
             //hack for sprite
             selSprite._renderCmd._displayedOpacity = 0 | (opacity * slot.color.a);
             var r = 0 | (color.r * slot.color.r), g = 0 | (color.g * slot.color.g), b = 0 | (color.b * slot.color.b);
-            selSprite.setColor(cc.color(r, g, b));
+            selSprite.setColor(color(r, g, b));
             selSprite._renderCmd._updateColor();
         } else if (attachment instanceof spine.MeshAttachment) {
             // Can not render mesh

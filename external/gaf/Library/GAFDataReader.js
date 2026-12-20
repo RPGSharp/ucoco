@@ -1,3 +1,4 @@
+import { gaf } from '../GAFMacros.js'
 gaf.DataReader = function(data) {
     this.dataRaw = data;
     this.buf = new DataView(data);

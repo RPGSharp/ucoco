@@ -1,3 +1,4 @@
+import { gaf } from '../GAFMacros.js'
 
 gaf._MaskProto = function(asset, mask, idRef)
 {

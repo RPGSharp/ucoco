@@ -1,3 +1,9 @@
+export let SAXParser
+export let PlistParser
+export let saxParser
+export let plistParser
+import { Class } from './CCClass.js'
+import { warn } from '../../../CCDebugger.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -30,7 +36,7 @@
  * @name cc.saxParser
  * @extends cc.Class
  */
-cc.SAXParser = cc.Class.extend(/** @lends cc.saxParser# */{
+SAXParser = Class.extend(/** @lends cc.saxParser# */{
     _parser: null,
     _isSupportDOMParser: null,
 
@@ -78,7 +84,7 @@ cc.SAXParser = cc.Class.extend(/** @lends cc.saxParser# */{
  * @name cc.plistParser
  * @extends cc.SAXParser
  */
-cc.PlistParser = cc.SAXParser.extend(/** @lends cc.plistParser# */{
+PlistParser = SAXParser.extend(/** @lends cc.plistParser# */{
 
     /**
      * parse a xml string as plist object.
@@ -89,7 +95,7 @@ cc.PlistParser = cc.SAXParser.extend(/** @lends cc.plistParser# */{
         var xmlDoc = this._parseXML(xmlTxt);
         var plist = xmlDoc.documentElement;
         if (plist.tagName !== 'plist') {
-            cc.warn("Not a plist file!");
+            warn("Not a plist file!");
             return {};
         }
 
@@ -160,11 +166,11 @@ cc.PlistParser = cc.SAXParser.extend(/** @lends cc.plistParser# */{
     }
 });
 
-cc.saxParser = new cc.SAXParser();
+saxParser = new SAXParser();
 /**
  * A Plist Parser
  * @type {cc.PlistParser}
  * @name plistParser
  * @memberof cc
  */
-cc.plistParser = new cc.PlistParser();
+plistParser = new PlistParser();

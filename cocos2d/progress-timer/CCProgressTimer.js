@@ -1,3 +1,11 @@
+export let ProgressTimer
+import { Node } from '../core/base-nodes/CCNode.js'
+import { p } from '../core/cocoa/CCGeometry.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
+import { pClamp } from '../core/support/CCPointExtension.js'
+import { clampf } from '../core/support/CCPointExtension.js'
+import { defineGetterSetter } from '../core/platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -47,7 +55,7 @@
  * @property {Boolean}      reverseDir      - Indicate whether the direction is reversed.
  *
  */
-cc.ProgressTimer = cc.Node.extend(/** @lends cc.ProgressTimer# */{
+ProgressTimer = Node.extend(/** @lends cc.ProgressTimer# */{
     _type:null,
     _percentage:0.0,
     _sprite:null,
@@ -63,12 +71,12 @@ cc.ProgressTimer = cc.Node.extend(/** @lends cc.ProgressTimer# */{
      * @param {cc.Sprite} sprite
      */
     ctor: function(sprite){
-        cc.Node.prototype.ctor.call(this);
+        Node.prototype.ctor.call(this);
 
-        this._type = cc.ProgressTimer.TYPE_RADIAL;
+        this._type = ProgressTimer.TYPE_RADIAL;
         this._percentage = 0.0;
-        this._midPoint = cc.p(0, 0);
-        this._barChangeRate = cc.p(0, 0);
+        this._midPoint = p(0, 0);
+        this._barChangeRate = p(0, 0);
         this._reverseDirection = false;
         this._sprite = null;
 
@@ -77,14 +85,14 @@ cc.ProgressTimer = cc.Node.extend(/** @lends cc.ProgressTimer# */{
 
     onEnter: function () {
         this._super();
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
+        if (_renderType === game.RENDER_TYPE_WEBGL) {
             this._renderCmd.initCmd();
             this._renderCmd._updateProgress();
         }
     },
 
     cleanup: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
+        if (_renderType === game.RENDER_TYPE_WEBGL) {
             this._renderCmd.releaseData();
         }
         this._super();
@@ -102,7 +110,7 @@ cc.ProgressTimer = cc.Node.extend(/** @lends cc.ProgressTimer# */{
      *  @return {cc.Point}
      */
     getMidpoint:function () {
-        return cc.p(this._midPoint.x, this._midPoint.y);
+        return p(this._midPoint.x, this._midPoint.y);
     },
 
     /**
@@ -110,7 +118,7 @@ cc.ProgressTimer = cc.Node.extend(/** @lends cc.ProgressTimer# */{
      * @param {cc.Point} mpoint
      */
     setMidpoint:function (mpoint) {
-        this._midPoint = cc.pClamp(mpoint, cc.p(0, 0), cc.p(1, 1));
+        this._midPoint = pClamp(mpoint, p(0, 0), p(1, 1));
     },
 
     /**
@@ -121,14 +129,14 @@ cc.ProgressTimer = cc.Node.extend(/** @lends cc.ProgressTimer# */{
      *  @return {cc.Point}
      */
     getBarChangeRate:function () {
-        return cc.p(this._barChangeRate.x, this._barChangeRate.y);
+        return p(this._barChangeRate.x, this._barChangeRate.y);
     },
 
     /**
      * @param {cc.Point} barChangeRate
      */
     setBarChangeRate:function (barChangeRate) {
-        this._barChangeRate = cc.pClamp(barChangeRate, cc.p(0, 0), cc.p(1, 1));
+        this._barChangeRate = pClamp(barChangeRate, p(0, 0), p(1, 1));
     },
 
     /**
@@ -161,7 +169,7 @@ cc.ProgressTimer = cc.Node.extend(/** @lends cc.ProgressTimer# */{
      */
     setPercentage:function (percentage) {
         if (this._percentage !== percentage) {
-            this._percentage = cc.clampf(percentage, 0, 100);
+            this._percentage = clampf(percentage, 0, 100);
             this._renderCmd._updateProgress();
         }
     },
@@ -192,7 +200,7 @@ cc.ProgressTimer = cc.Node.extend(/** @lends cc.ProgressTimer# */{
      */
     setColor:function (color) {
         this._sprite.color = color;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.colorDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.colorDirty);
     },
 
     /**
@@ -202,7 +210,7 @@ cc.ProgressTimer = cc.Node.extend(/** @lends cc.ProgressTimer# */{
     setOpacity:function (opacity) {
         this._sprite.opacity = opacity;
         //this._renderCmd._updateColor();
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.opacityDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.opacityDirty);
     },
 
     /**
@@ -286,44 +294,44 @@ cc.ProgressTimer = cc.Node.extend(/** @lends cc.ProgressTimer# */{
         this.percentage = 0;
         this.setAnchorPoint(0.5,0.5);
 
-        this._type = cc.ProgressTimer.TYPE_RADIAL;
+        this._type = ProgressTimer.TYPE_RADIAL;
         this._reverseDirection = false;
-        this.midPoint = cc.p(0.5, 0.5);
-        this.barChangeRate = cc.p(1, 1);
+        this.midPoint = p(0.5, 0.5);
+        this.barChangeRate = p(1, 1);
         this.setSprite(sprite);
         this._renderCmd.resetVertexData();
         return true;
     },
 
     _createRenderCmd: function(){
-        if(cc._renderType === cc.game.RENDER_TYPE_CANVAS)
-            return new cc.ProgressTimer.CanvasRenderCmd(this);
+        if(_renderType === game.RENDER_TYPE_CANVAS)
+            return new ProgressTimer.CanvasRenderCmd(this);
         else
-            return new cc.ProgressTimer.WebGLRenderCmd(this);
+            return new ProgressTimer.WebGLRenderCmd(this);
     }
 });
 
 // Extended properties
-var _p = cc.ProgressTimer.prototype;
+var _p = ProgressTimer.prototype;
 
 /** @expose */
 _p.midPoint;
-cc.defineGetterSetter(_p, "midPoint", _p.getMidpoint, _p.setMidpoint);
+defineGetterSetter(_p, "midPoint", _p.getMidpoint, _p.setMidpoint);
 /** @expose */
 _p.barChangeRate;
-cc.defineGetterSetter(_p, "barChangeRate", _p.getBarChangeRate, _p.setBarChangeRate);
+defineGetterSetter(_p, "barChangeRate", _p.getBarChangeRate, _p.setBarChangeRate);
 /** @expose */
 _p.type;
-cc.defineGetterSetter(_p, "type", _p.getType, _p.setType);
+defineGetterSetter(_p, "type", _p.getType, _p.setType);
 /** @expose */
 _p.percentage;
-cc.defineGetterSetter(_p, "percentage", _p.getPercentage, _p.setPercentage);
+defineGetterSetter(_p, "percentage", _p.getPercentage, _p.setPercentage);
 /** @expose */
 _p.sprite;
-cc.defineGetterSetter(_p, "sprite", _p.getSprite, _p.setSprite);
+defineGetterSetter(_p, "sprite", _p.getSprite, _p.setSprite);
 /** @expose */
 _p.reverseDir;
-cc.defineGetterSetter(_p, "reverseDir", _p.isReverseDirection, _p.setReverseDirection);
+defineGetterSetter(_p, "reverseDir", _p.isReverseDirection, _p.setReverseDirection);
 
 
 /**
@@ -332,32 +340,32 @@ cc.defineGetterSetter(_p, "reverseDir", _p.isReverseDirection, _p.setReverseDire
  * @param {cc.Sprite} sprite
  * @return {cc.ProgressTimer}
  */
-cc.ProgressTimer.create = function (sprite) {
-    return new cc.ProgressTimer(sprite);
+ProgressTimer.create = function (sprite) {
+    return new ProgressTimer(sprite);
 };
 
 /**
  * @constant
  * @type Number
  */
-cc.ProgressTimer.TEXTURE_COORDS_COUNT = 4;
+ProgressTimer.TEXTURE_COORDS_COUNT = 4;
 
 /**
  * @constant
  * @type Number
  */
-cc.ProgressTimer.TEXTURE_COORDS = 0x4b;
+ProgressTimer.TEXTURE_COORDS = 0x4b;
 
 /**
  * Radial Counter-Clockwise
  * @type Number
  * @constant
  */
-cc.ProgressTimer.TYPE_RADIAL = 0;
+ProgressTimer.TYPE_RADIAL = 0;
 
 /**
  * Bar
  * @type Number
  * @constant
  */
-cc.ProgressTimer.TYPE_BAR = 1;
+ProgressTimer.TYPE_BAR = 1;

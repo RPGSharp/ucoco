@@ -1,3 +1,27 @@
+import { director } from '../../CCBoot.js'
+import { onGameReady } from '../../src/runtime-state.js'
+export let DirectorDelegate
+import { _renderType } from '../../CCBoot.js'
+import { Class } from './platform/CCClass.js'
+import { Director } from './CCDirector.js'
+import { Node } from './base-nodes/CCNode.js'
+import { eventManager } from './event-manager/CCEventManager.js'
+import { kmGLMatrixMode } from '../kazmath/gl/matrix.js'
+import { KM_GL_PROJECTION } from '../kazmath/gl/matrix.js'
+import { kmGLLoadIdentity } from '../kazmath/gl/matrix.js'
+import { math } from '../kazmath/utility.js'
+import { kmGLMultMatrix } from '../kazmath/gl/matrix.js'
+import { KM_GL_MODELVIEW } from '../kazmath/gl/matrix.js'
+import { log } from '../../CCDebugger.js'
+import { _LogInfos } from '../../CCDebugger.js'
+import { setProjectionMatrixDirty } from '../shaders/CCGLStateCache.js'
+import { renderer } from '../../CCBoot.js'
+import { _canvas } from '../../CCBoot.js'
+import { configuration } from './CCConfiguration.js'
+import { glBlendFunc } from '../shaders/CCGLStateCache.js'
+import { BLEND_SRC } from './platform/CCMacro.js'
+import { BLEND_DST } from './platform/CCMacro.js'
+import { _renderContext } from '../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -24,10 +48,11 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
+onGameReady(function (game) {
+game.addEventListener(game.EVENT_RENDERER_INITED, function () {
 
     // Do nothing under other render mode
-    if (cc._renderType !== cc.game.RENDER_TYPE_WEBGL) {
+    if (_renderType !== game.RENDER_TYPE_WEBGL) {
         return;
     }
 
@@ -36,7 +61,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
      * @class
      * @extends cc.Class
      */
-    cc.DirectorDelegate = cc.Class.extend(/** @lends cc.DirectorDelegate# */{
+    DirectorDelegate = Class.extend(/** @lends cc.DirectorDelegate# */{
         /**
          * Called by CCDirector when the projection is updated, and "custom" projection is used
          */
@@ -44,11 +69,11 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
         }
     });
 
-    var _p = cc.Director.prototype;
+    var _p = Director.prototype;
 
     var recursiveChild = function(node){
         if(node && node._renderCmd){
-            node._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+            node._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
             var i, children = node._children;
             for(i=0; i<children.length; i++){
                 recursiveChild(children[i]);
@@ -56,9 +81,8 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
         }
     };
 
-    cc.eventManager.addCustomListener(cc.Director.EVENT_PROJECTION_CHANGED, function(){
-        var director = cc.director;
-        var stack = cc.director._scenesStack;
+    eventManager.addCustomListener(Director.EVENT_PROJECTION_CHANGED, function(){
+var stack = director._scenesStack;
         for(var  i=0; i<stack.length; i++)
             recursiveChild(stack[i]);
     });
@@ -74,70 +98,70 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
             oy = view._viewPortRect.y / view._scaleY;
 
         switch (projection) {
-            case cc.Director.PROJECTION_2D:
-                cc.kmGLMatrixMode(cc.KM_GL_PROJECTION);
-                cc.kmGLLoadIdentity();
-                var orthoMatrix = cc.math.Matrix4.createOrthographicProjection(
+            case Director.PROJECTION_2D:
+                kmGLMatrixMode(KM_GL_PROJECTION);
+                kmGLLoadIdentity();
+                var orthoMatrix = math.Matrix4.createOrthographicProjection(
                     0,
                     size.width,
                     0,
                     size.height,
                     -1024, 1024);
-                cc.kmGLMultMatrix(orthoMatrix);
-                cc.kmGLMatrixMode(cc.KM_GL_MODELVIEW);
-                cc.kmGLLoadIdentity();
+                kmGLMultMatrix(orthoMatrix);
+                kmGLMatrixMode(KM_GL_MODELVIEW);
+                kmGLLoadIdentity();
                 break;
-            case cc.Director.PROJECTION_3D:
+            case Director.PROJECTION_3D:
                 var zeye = _t.getZEye();
-                var matrixPerspective = new cc.math.Matrix4(), matrixLookup = new cc.math.Matrix4();
-                cc.kmGLMatrixMode(cc.KM_GL_PROJECTION);
-                cc.kmGLLoadIdentity();
+                var matrixPerspective = new math.Matrix4(), matrixLookup = new math.Matrix4();
+                kmGLMatrixMode(KM_GL_PROJECTION);
+                kmGLLoadIdentity();
 
                 // issue #1334
-                matrixPerspective = cc.math.Matrix4.createPerspectiveProjection(60, size.width / size.height, 0.1, zeye * 2);
+                matrixPerspective = math.Matrix4.createPerspectiveProjection(60, size.width / size.height, 0.1, zeye * 2);
 
-                cc.kmGLMultMatrix(matrixPerspective);
+                kmGLMultMatrix(matrixPerspective);
 
-                var eye = new cc.math.Vec3(-ox + size.width / 2, -oy + size.height / 2, zeye);
-                var center = new cc.math.Vec3( -ox + size.width / 2, -oy + size.height / 2, 0.0);
-                var up = new cc.math.Vec3( 0.0, 1.0, 0.0);
+                var eye = new math.Vec3(-ox + size.width / 2, -oy + size.height / 2, zeye);
+                var center = new math.Vec3( -ox + size.width / 2, -oy + size.height / 2, 0.0);
+                var up = new math.Vec3( 0.0, 1.0, 0.0);
                 matrixLookup.lookAt(eye, center, up);
-                cc.kmGLMultMatrix(matrixLookup);
+                kmGLMultMatrix(matrixLookup);
                 
-                cc.kmGLMatrixMode(cc.KM_GL_MODELVIEW);
-                cc.kmGLLoadIdentity();
+                kmGLMatrixMode(KM_GL_MODELVIEW);
+                kmGLLoadIdentity();
                 break;
-            case cc.Director.PROJECTION_CUSTOM:
+            case Director.PROJECTION_CUSTOM:
                 if (_t._projectionDelegate)
                     _t._projectionDelegate.updateProjection();
                 break;
             default:
-                cc.log(cc._LogInfos.Director_setProjection);
+                log(_LogInfos.Director_setProjection);
                 break;
         }
         _t._projection = projection;
-        cc.eventManager.dispatchEvent(_t._eventProjectionChanged);
-        cc.setProjectionMatrixDirty();
-        cc.renderer.childrenOrderDirty = true;
+        eventManager.dispatchEvent(_t._eventProjectionChanged);
+        setProjectionMatrixDirty();
+        renderer.childrenOrderDirty = true;
     };
 
     _p.setDepthTest = function (on) {
-        cc.renderer.setDepthTest(on);
+        renderer.setDepthTest(on);
     };
 
     _p.setClearColor = function (clearColor) {
-        cc.renderer._clearColor = clearColor;
+        renderer._clearColor = clearColor;
     };
 
     _p.setOpenGLView = function (openGLView) {
         var _t = this;
         // set size
-        _t._winSizeInPoints.width = cc._canvas.width;      //_t._openGLView.getDesignResolutionSize();
-        _t._winSizeInPoints.height = cc._canvas.height;
-        _t._openGLView = openGLView || cc.view;
+        _t._winSizeInPoints.width = _canvas.width;      //_t._openGLView.getDesignResolutionSize();
+        _t._winSizeInPoints.height = _canvas.height;
+        _t._openGLView = openGLView || view;
 
         // Configuration. Gather GPU info
-        var conf = cc.configuration;
+        var conf = configuration;
         conf.gatherGPUInfo();
         conf.dumpInfo();
 
@@ -156,8 +180,8 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
          }*/
 
         //}
-        if (cc.eventManager)
-            cc.eventManager.setEnabled(true);
+        if (eventManager)
+            eventManager.setEnabled(true);
     };
 
     _p.getVisibleSize = function () {
@@ -198,9 +222,9 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
 
     _p.setAlphaBlending = function (on) {
         if (on)
-            cc.glBlendFunc(cc.BLEND_SRC, cc.BLEND_DST);
+            glBlendFunc(BLEND_SRC, BLEND_DST);
         else
-            cc.glBlendFunc(cc._renderContext.ONE, cc._renderContext.ZERO);
+            glBlendFunc(_renderContext.ONE, _renderContext.ZERO);
         //cc.checkGLErrorDebug();
     };
 
@@ -210,6 +234,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
         _t.setProjection(_t._projection);
 
         // set other opengl default values
-        cc._renderContext.clearColor(0.0, 0.0, 0.0, 0.0);
+        _renderContext.clearColor(0.0, 0.0, 0.0, 0.0);
     };
 });
+})

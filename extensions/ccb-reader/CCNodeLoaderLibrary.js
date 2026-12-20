@@ -1,3 +1,19 @@
+export let NodeLoaderLibrary
+import { Class } from '../../cocos2d/core/platform/CCClass.js'
+import { NodeLoader } from './CCNodeLoader.js'
+import { LayerLoader } from './CCSpriteLoader.js'
+import { LayerColorLoader } from './CCSpriteLoader.js'
+import { LayerGradientLoader } from './CCSpriteLoader.js'
+import { SpriteLoader } from './CCSpriteLoader.js'
+import { LabelBMFontLoader } from './CCSpriteLoader.js'
+import { LabelTTFLoader } from './CCSpriteLoader.js'
+import { Scale9SpriteLoader } from './CCControlLoader.js'
+import { ScrollViewLoader } from './CCControlLoader.js'
+import { BuilderFileLoader } from './CCControlLoader.js'
+import { MenuLoader } from './CCSpriteLoader.js'
+import { MenuItemImageLoader } from './CCSpriteLoader.js'
+import { ControlButtonLoader } from './CCControlLoader.js'
+import { ParticleSystemLoader } from './CCSpriteLoader.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -24,7 +40,7 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc.NodeLoaderLibrary = cc.Class.extend({
+NodeLoaderLibrary = Class.extend({
     _ccNodeLoaders:null,
 
     ctor:function(){
@@ -32,20 +48,20 @@ cc.NodeLoaderLibrary = cc.Class.extend({
     },
 
     registerDefaultCCNodeLoaders:function(){
-        this.registerCCNodeLoader("CCNode", cc.NodeLoader.loader());
-        this.registerCCNodeLoader("CCLayer", cc.LayerLoader.loader());
-        this.registerCCNodeLoader("CCLayerColor", cc.LayerColorLoader.loader());
-        this.registerCCNodeLoader("CCLayerGradient", cc.LayerGradientLoader.loader());
-        this.registerCCNodeLoader("CCSprite", cc.SpriteLoader.loader());
-        this.registerCCNodeLoader("CCLabelBMFont", cc.LabelBMFontLoader.loader());
-        this.registerCCNodeLoader("CCLabelTTF", cc.LabelTTFLoader.loader());
-        this.registerCCNodeLoader("CCScale9Sprite", cc.Scale9SpriteLoader.loader());
-        this.registerCCNodeLoader("CCScrollView", cc.ScrollViewLoader.loader());
-        this.registerCCNodeLoader("CCBFile", cc.BuilderFileLoader.loader());
-        this.registerCCNodeLoader("CCMenu", cc.MenuLoader.loader());
-        this.registerCCNodeLoader("CCMenuItemImage", cc.MenuItemImageLoader.loader());
-        this.registerCCNodeLoader("CCControlButton", cc.ControlButtonLoader.loader());
-        this.registerCCNodeLoader("CCParticleSystemQuad", cc.ParticleSystemLoader.loader());
+        this.registerCCNodeLoader("CCNode", NodeLoader.loader());
+        this.registerCCNodeLoader("CCLayer", LayerLoader.loader());
+        this.registerCCNodeLoader("CCLayerColor", LayerColorLoader.loader());
+        this.registerCCNodeLoader("CCLayerGradient", LayerGradientLoader.loader());
+        this.registerCCNodeLoader("CCSprite", SpriteLoader.loader());
+        this.registerCCNodeLoader("CCLabelBMFont", LabelBMFontLoader.loader());
+        this.registerCCNodeLoader("CCLabelTTF", LabelTTFLoader.loader());
+        this.registerCCNodeLoader("CCScale9Sprite", Scale9SpriteLoader.loader());
+        this.registerCCNodeLoader("CCScrollView", ScrollViewLoader.loader());
+        this.registerCCNodeLoader("CCBFile", BuilderFileLoader.loader());
+        this.registerCCNodeLoader("CCMenu", MenuLoader.loader());
+        this.registerCCNodeLoader("CCMenuItemImage", MenuItemImageLoader.loader());
+        this.registerCCNodeLoader("CCControlButton", ControlButtonLoader.loader());
+        this.registerCCNodeLoader("CCParticleSystemQuad", ParticleSystemLoader.loader());
     },
 
     registerCCNodeLoader:function(className,ccNodeLoader){
@@ -74,25 +90,25 @@ cc.NodeLoaderLibrary = cc.Class.extend({
     }
 });
 
-cc.NodeLoaderLibrary.sSharedCCNodeLoaderLibrary = null;
-cc.NodeLoaderLibrary.library = function(){
-    return new cc.NodeLoaderLibrary();
+NodeLoaderLibrary.sSharedCCNodeLoaderLibrary = null;
+NodeLoaderLibrary.library = function(){
+    return new NodeLoaderLibrary();
 };
 
-cc.NodeLoaderLibrary.sharedCCNodeLoaderLibrary = function(){
-    if(cc.NodeLoaderLibrary.sSharedCCNodeLoaderLibrary == null) {
-        cc.NodeLoaderLibrary.sSharedCCNodeLoaderLibrary = new cc.NodeLoaderLibrary();
-        cc.NodeLoaderLibrary.sSharedCCNodeLoaderLibrary.registerDefaultCCNodeLoaders();
+NodeLoaderLibrary.sharedCCNodeLoaderLibrary = function(){
+    if(NodeLoaderLibrary.sSharedCCNodeLoaderLibrary == null) {
+        NodeLoaderLibrary.sSharedCCNodeLoaderLibrary = new NodeLoaderLibrary();
+        NodeLoaderLibrary.sSharedCCNodeLoaderLibrary.registerDefaultCCNodeLoaders();
     }
-    return cc.NodeLoaderLibrary.sSharedCCNodeLoaderLibrary;
+    return NodeLoaderLibrary.sSharedCCNodeLoaderLibrary;
 };
 
-cc.NodeLoaderLibrary.purgeSharedCCNodeLoaderLibrary = function(){
-    cc.NodeLoaderLibrary.sSharedCCNodeLoaderLibrary = null;
+NodeLoaderLibrary.purgeSharedCCNodeLoaderLibrary = function(){
+    NodeLoaderLibrary.sSharedCCNodeLoaderLibrary = null;
 };
 
-cc.NodeLoaderLibrary.newDefaultCCNodeLoaderLibrary = function(){
-    var ccNodeLoaderLibrary = cc.NodeLoaderLibrary.library();
+NodeLoaderLibrary.newDefaultCCNodeLoaderLibrary = function(){
+    var ccNodeLoaderLibrary = NodeLoaderLibrary.library();
     ccNodeLoaderLibrary.registerDefaultCCNodeLoaders();
     return ccNodeLoaderLibrary;
 };

@@ -1,3 +1,5 @@
+import { PhysicsSprite } from './CCPhysicsSprite.js'
+import { Sprite } from '../core/sprites/CCSprite.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -26,13 +28,13 @@
  * cc.PhysicsSprite's rendering objects of Canvas
  */
 (function () {
-    cc.PhysicsSprite.CanvasRenderCmd = function (renderableObject) {
+    PhysicsSprite.CanvasRenderCmd = function (renderableObject) {
         this._spriteCmdCtor(renderableObject);
         this._needDraw = true;
     };
 
-    var proto = cc.PhysicsSprite.CanvasRenderCmd.prototype = Object.create(cc.Sprite.CanvasRenderCmd.prototype);
-    proto.constructor = cc.PhysicsSprite.CanvasRenderCmd;
+    var proto = PhysicsSprite.CanvasRenderCmd.prototype = Object.create(Sprite.CanvasRenderCmd.prototype);
+    proto.constructor = PhysicsSprite.CanvasRenderCmd;
 
     proto.rendering = function (ctx, scaleX, scaleY) {
         //  This is a special class
@@ -44,7 +46,7 @@
             node._syncRotation();
         this.transform(this.getParentRenderCmd());
 
-        cc.Sprite.CanvasRenderCmd.prototype.rendering.call(this, ctx, scaleX, scaleY);
+        Sprite.CanvasRenderCmd.prototype.rendering.call(this, ctx, scaleX, scaleY);
     };
 
 })();

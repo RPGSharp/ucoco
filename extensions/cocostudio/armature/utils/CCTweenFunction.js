@@ -1,3 +1,4 @@
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.

@@ -1,3 +1,12 @@
+import { Sprite } from '../../../../cocos2d/core/sprites/CCSprite.js'
+import { affineTransformIdentity } from '../../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { spriteFrameCache } from '../../../../cocos2d/core/sprites/CCSpriteFrameCache.js'
+import { log } from '../../../../CCDebugger.js'
+import { radiansToDegrees } from '../../../../cocos2d/core/platform/CCMacro.js'
+import { _renderType } from '../../../../CCBoot.js'
+import { game } from '../../../../CCBoot.js'
+import { defineGetterSetter } from '../../../../cocos2d/core/platform/CCClass.js'
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -45,11 +54,11 @@ ccs.Skin = ccs.Sprite.extend(/** @lends ccs.Skin# */{
     _className: "Skin",
 
     ctor: function (fileName, rect) {
-        cc.Sprite.prototype.ctor.call(this);
+        Sprite.prototype.ctor.call(this);
         this._skinData = null;
         this.bone = null;
         this._displayName = "";
-        this._skinTransform = cc.affineTransformIdentity();
+        this._skinTransform = affineTransformIdentity();
         this._armature = null;
 
         if (fileName == null || fileName === "") {
@@ -71,12 +80,12 @@ ccs.Skin = ccs.Sprite.extend(/** @lends ccs.Skin# */{
     initWithSpriteFrameName: function (spriteFrameName) {
         if(spriteFrameName === "")
             return false;
-        var pFrame = cc.spriteFrameCache.getSpriteFrame(spriteFrameName);
+        var pFrame = spriteFrameCache.getSpriteFrame(spriteFrameName);
         var ret = true;
         if(pFrame)
             this.initWithSpriteFrame(pFrame);
         else{
-            cc.log("Can't find CCSpriteFrame with %s. Please check your .plist file", spriteFrameName);
+            log("Can't find CCSpriteFrame with %s. Please check your .plist file", spriteFrameName);
             ret = false;
         }
         this._displayName = spriteFrameName;
@@ -90,8 +99,8 @@ ccs.Skin = ccs.Sprite.extend(/** @lends ccs.Skin# */{
      * @returns {Boolean}
      */
     initWithFile: function (fileName, rect) {
-        var ret = rect ? cc.Sprite.prototype.initWithFile.call(this, fileName, rect)
-                       : cc.Sprite.prototype.initWithFile.call(this, fileName);
+        var ret = rect ? Sprite.prototype.initWithFile.call(this, fileName, rect)
+                       : Sprite.prototype.initWithFile.call(this, fileName);
         this._displayName = fileName;
         return ret;
     },
@@ -104,8 +113,8 @@ ccs.Skin = ccs.Sprite.extend(/** @lends ccs.Skin# */{
         this._skinData = skinData;
         this.setScaleX(skinData.scaleX);
         this.setScaleY(skinData.scaleY);
-        this.setRotationX(cc.radiansToDegrees(skinData.skewX));
-        this.setRotationY(cc.radiansToDegrees(-skinData.skewY));
+        this.setRotationX(radiansToDegrees(skinData.skewX));
+        this.setRotationY(radiansToDegrees(-skinData.skewY));
         this.setPosition(skinData.x, skinData.y);
 
         this._renderCmd.transform();
@@ -166,7 +175,7 @@ ccs.Skin = ccs.Sprite.extend(/** @lends ccs.Skin# */{
     },
 
     _createRenderCmd: function(){
-        if(cc._renderType === cc.game.RENDER_TYPE_CANVAS)
+        if(_renderType === game.RENDER_TYPE_CANVAS)
             return new ccs.Skin.CanvasRenderCmd(this);
         else
             return new ccs.Skin.WebGLRenderCmd(this);
@@ -178,10 +187,10 @@ var _p = ccs.Skin.prototype;
 // Extended properties
 /** @expose */
 _p.skinData;
-cc.defineGetterSetter(_p, "skinData", _p.getSkinData, _p.setSkinData);
+defineGetterSetter(_p, "skinData", _p.getSkinData, _p.setSkinData);
 /** @expose */
 _p.displayName;
-cc.defineGetterSetter(_p, "displayName", _p.getDisplayName);
+defineGetterSetter(_p, "displayName", _p.getDisplayName);
 
 _p = null;
 

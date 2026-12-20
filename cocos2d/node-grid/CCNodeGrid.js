@@ -1,3 +1,9 @@
+export let NodeGrid
+import { Node } from '../core/base-nodes/CCNode.js'
+import { rect } from '../core/cocoa/CCGeometry.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
+import { defineGetterSetter } from '../core/platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -33,14 +39,14 @@
  * @property {cc.GridBase}  grid    - Grid object that is used when applying effects
  * @property {cc.Node}      target  - <@writeonly>Target
  */
-cc.NodeGrid = cc.Node.extend(/** @lends cc.NodeGrid# */{
+NodeGrid = Node.extend(/** @lends cc.NodeGrid# */{
     grid: null,
     _target: null,
     _gridRect:null,
 
     ctor: function (rect) {
-        cc.Node.prototype.ctor.call(this);
-        if(rect === undefined) rect = cc.rect();
+        Node.prototype.ctor.call(this);
+        if(rect === undefined) rect = rect();
         this._gridRect = rect;
     },
     /**
@@ -83,20 +89,20 @@ cc.NodeGrid = cc.Node.extend(/** @lends cc.NodeGrid# */{
     },
 
     _createRenderCmd: function(){
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL)
-            return new cc.NodeGrid.WebGLRenderCmd(this);
+        if (_renderType === game.RENDER_TYPE_WEBGL)
+            return new NodeGrid.WebGLRenderCmd(this);
         else
-            return new cc.Node.CanvasRenderCmd(this);            // cc.NodeGrid doesn't support Canvas mode.
+            return new Node.CanvasRenderCmd(this);            // cc.NodeGrid doesn't support Canvas mode.
     }
 });
 
-var _p = cc.NodeGrid.prototype;
+var _p = NodeGrid.prototype;
 // Extended property
 /** @expose */
 _p.grid;
 /** @expose */
 _p.target;
-cc.defineGetterSetter(_p, "target", null, _p.setTarget);
+defineGetterSetter(_p, "target", null, _p.setTarget);
 
 
 /**
@@ -105,6 +111,6 @@ cc.defineGetterSetter(_p, "target", null, _p.setTarget);
  * @deprecated since v3.0 please new cc.NodeGrid instead.
  * @return {cc.NodeGrid}
  */
-cc.NodeGrid.create = function () {
-    return new cc.NodeGrid();
+NodeGrid.create = function () {
+    return new NodeGrid();
 };

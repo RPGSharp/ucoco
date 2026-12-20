@@ -1,3 +1,15 @@
+import { container } from '../../../CCBoot.js'
+import { eventManager } from '../../../cocos2d/core/event-manager/CCEventManager.js'
+import { game } from '../../../CCBoot.js'
+import { log } from '../../../CCDebugger.js'
+import { screen } from '../../../cocos2d/core/platform/CCScreen.js'
+import { sys } from '../../../CCBoot.js'
+import { _renderType } from '../../../CCBoot.js'
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { view } from '../../../CCBoot.js'
+import { loader } from '../../../CCBoot.js'
+import { path } from '../../../CCBoot.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -51,13 +63,11 @@ ccui.VideoPlayer = ccui.Widget.extend(/** @lends ccui.VideoPlayer# */{
 
     visit: function () {
         var cmd = this._renderCmd,
-            div = cmd._div,
-            container = cc.container,
-            eventManager = cc.eventManager;
+            div = cmd._div;
         if (this._visible) {
             container.appendChild(cmd._video);
             if (this._listener === null)
-                this._listener = cc.eventManager.addCustomListener(cc.game.EVENT_RESIZE, function () {
+                this._listener = eventManager.addCustomListener(game.EVENT_RESIZE, function () {
                     cmd.resize();
                 });
         } else {
@@ -189,7 +199,7 @@ ccui.VideoPlayer = ccui.Widget.extend(/** @lends ccui.VideoPlayer# */{
      * Whether to keep the aspect ratio
      */
     setKeepAspectRatioEnabled: function (enable) {
-        cc.log("On the web is always keep the aspect ratio");
+        log("On the web is always keep the aspect ratio");
     },
     isKeepAspectRatioEnabled: function () {
         return false;
@@ -204,9 +214,9 @@ ccui.VideoPlayer = ccui.Widget.extend(/** @lends ccui.VideoPlayer# */{
         var video = this._renderCmd._video;
         if (video) {
             if (enable)
-                cc.screen.requestFullScreen(video);
+                screen.requestFullScreen(video);
             else
-                cc.screen.exitFullScreen(video);
+                screen.exitFullScreen(video);
         }
     },
 
@@ -214,7 +224,7 @@ ccui.VideoPlayer = ccui.Widget.extend(/** @lends ccui.VideoPlayer# */{
      * Determine whether already full screen
      */
     isFullScreenEnabled: function () {
-        cc.log("Can't know status");
+        log("Can't know status");
     },
 
     /**
@@ -286,7 +296,7 @@ ccui.VideoPlayer = ccui.Widget.extend(/** @lends ccui.VideoPlayer# */{
 ccui.VideoPlayer.elements = [];
 ccui.VideoPlayer.pauseElements = [];
 
-cc.eventManager.addCustomListener(cc.game.EVENT_HIDE, function () {
+eventManager.addCustomListener(game.EVENT_HIDE, function () {
     var list = ccui.VideoPlayer.elements;
     for (var node, i = 0; i < list.length; i++) {
         node = list[i];
@@ -296,7 +306,7 @@ cc.eventManager.addCustomListener(cc.game.EVENT_HIDE, function () {
         }
     }
 });
-cc.eventManager.addCustomListener(cc.game.EVENT_SHOW, function () {
+eventManager.addCustomListener(game.EVENT_SHOW, function () {
     var list = ccui.VideoPlayer.pauseElements;
     var node = list.pop();
     while (node) {
@@ -345,11 +355,11 @@ ccui.VideoPlayer.EventType = {
             video._polyfill.canPlayType.push(".webm");
     })();
 
-    if (cc.sys.OS_IOS === cc.sys.os) {
+    if (sys.OS_IOS === sys.os) {
         video._polyfill.devicePixelRatio = true;
         video._polyfill.event = "progress";
     }
-    if (cc.sys.browserType === cc.sys.BROWSER_TYPE_FIREFOX) {
+    if (sys.browserType === sys.BROWSER_TYPE_FIREFOX) {
         video._polyfill.autoplayAfterOperation = true;
     }
 
@@ -364,10 +374,10 @@ ccui.VideoPlayer.EventType = {
 (function (polyfill) {
 
     var RenderCmd = null;
-    if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
-        RenderCmd = cc.Node.WebGLRenderCmd;
+    if (_renderType === game.RENDER_TYPE_WEBGL) {
+        RenderCmd = Node.WebGLRenderCmd;
     } else {
-        RenderCmd = cc.Node.CanvasRenderCmd;
+        RenderCmd = Node.CanvasRenderCmd;
     }
 
     ccui.VideoPlayer.RenderCmd = function (node) {
@@ -382,17 +392,17 @@ ccui.VideoPlayer.EventType = {
 
     proto.transform = function (parentCmd, recursive) {
         this.originTransform(parentCmd, recursive);
-        this.updateMatrix(this._worldTransform, cc.view._scaleX, cc.view._scaleY);
+        this.updateMatrix(this._worldTransform, view._scaleX, view._scaleY);
     };
 
     proto.updateStatus = function () {
-        polyfill.devicePixelRatio = cc.view.isRetinaEnabled();
-        var flags = cc.Node._dirtyFlags, locFlag = this._dirtyFlag;
+        polyfill.devicePixelRatio = view.isRetinaEnabled();
+        var flags = Node._dirtyFlags, locFlag = this._dirtyFlag;
         if (locFlag & flags.transformDirty) {
             //update the transform
             this.transform(this.getParentRenderCmd(), true);
-            this.updateMatrix(this._worldTransform, cc.view._scaleX, cc.view._scaleY);
-            this._dirtyFlag = this._dirtyFlag & cc.Node._dirtyFlags.transformDirty ^ this._dirtyFlag;
+            this.updateMatrix(this._worldTransform, view._scaleX, view._scaleY);
+            this._dirtyFlag = this._dirtyFlag & Node._dirtyFlags.transformDirty ^ this._dirtyFlag;
         }
 
         if (locFlag & flags.orderDirty) {
@@ -401,9 +411,8 @@ ccui.VideoPlayer.EventType = {
     };
 
     proto.resize = function (view) {
-        view = view || cc.view;
-        var node = this._node,
-            eventManager = cc.eventManager;
+        view = view || view;
+        var node = this._node;
         if (node._parent && node._visible)
             this.updateMatrix(this._worldTransform, view._scaleX, view._scaleY);
         else {
@@ -415,12 +424,12 @@ ccui.VideoPlayer.EventType = {
     proto.updateMatrix = function (t, scaleX, scaleY) {
         var node = this._node;
         if (polyfill.devicePixelRatio) {
-            var dpr = cc.view.getDevicePixelRatio();
+            var dpr = view.getDevicePixelRatio();
             scaleX = scaleX / dpr;
             scaleY = scaleY / dpr;
         }
         if (this._loaded === false) return;
-        var containerStyle = cc.game.container.style,
+        var containerStyle = game.container.style,
             offsetX = parseInt(containerStyle.paddingLeft),
             offsetY = parseInt(containerStyle.paddingBottom),
             cw = node._contentSize.width,
@@ -445,11 +454,11 @@ ccui.VideoPlayer.EventType = {
 
         this._url = path;
 
-        if (cc.loader.resPath && !/^http/.test(path))
-            path = cc.path.join(cc.loader.resPath, path);
+        if (loader.resPath && !/^http/.test(path))
+            path = path.join(loader.resPath, path);
 
         hasChild = false;
-        container = cc.container;
+        container = container;
         if ('contains' in container) {
             hasChild = container.contains(this._video);
         } else {
@@ -468,7 +477,7 @@ ccui.VideoPlayer.EventType = {
                 return;
             self._loaded = true;
             self.changeSize();
-            self.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+            self.setDirtyFlag(Node._dirtyFlags.transformDirty);
             video.removeEventListener(polyfill.event, cb);
             video.currentTime = 0;
             video.style["visibility"] = "visible";
@@ -495,7 +504,7 @@ ccui.VideoPlayer.EventType = {
         source.src = path;
         video.appendChild(source);
 
-        extname = cc.path.extname(path);
+        extname = path.extname(path);
         for (var i = 0; i < polyfill.canPlayType.length; i++) {
             if (extname !== polyfill.canPlayType[i]) {
                 source = document.createElement("source");
@@ -511,7 +520,7 @@ ccui.VideoPlayer.EventType = {
             video = this._video;
         //binding event
         video.addEventListener("ended", function () {
-            node._renderCmd.updateMatrix(self._worldTransform, cc.view._scaleX, cc.view._scaleY);
+            node._renderCmd.updateMatrix(self._worldTransform, view._scaleX, view._scaleY);
             node._playing = false;
             node._dispatchEvent(ccui.VideoPlayer.EventType.COMPLETED);
         });
@@ -549,13 +558,13 @@ ccui.VideoPlayer.EventType = {
         var video = this._video;
         if (video) {
             var hasChild = false;
-            if ('contains' in cc.container) {
-                hasChild = cc.container.contains(video);
+            if ('contains' in container) {
+                hasChild = container.contains(video);
             } else {
-                hasChild = cc.container.compareDocumentPosition(video) % 16;
+                hasChild = container.compareDocumentPosition(video) % 16;
             }
             if (hasChild)
-                cc.container.removeChild(video);
+                container.removeChild(video);
         }
     };
 

@@ -1,3 +1,12 @@
+import { renderer } from '../../../CCBoot.js'
+export let ProtectedNode
+import { Node, incSGlobalOrderOfArrival } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { assert } from '../../../src/runtime-state.js'
+import { s_globalOrderOfArrival } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { NODE_TAG_INVALID } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { log } from '../../../CCDebugger.js'
+import { _renderType } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -27,7 +36,7 @@
  * @class
  * @extends cc.Node
  */
-cc.ProtectedNode = cc.Node.extend(/** @lends cc.ProtectedNode# */{
+ProtectedNode = Node.extend(/** @lends cc.ProtectedNode# */{
     _protectedChildren: null,
     _reorderProtectedChildDirty: false,
 
@@ -42,7 +51,7 @@ cc.ProtectedNode = cc.Node.extend(/** @lends cc.ProtectedNode# */{
      * @function
      */
     ctor: function () {
-        cc.Node.prototype.ctor.call(this);
+        Node.prototype.ctor.call(this);
         this._protectedChildren = [];
     },
 
@@ -54,9 +63,7 @@ cc.ProtectedNode = cc.Node.extend(/** @lends cc.ProtectedNode# */{
             cmd._propagateFlagsDown(parentCmd);
             return;
         }
-
-        var renderer = cc.renderer;
-        var i, children = this._children, len = children.length, child;
+var i, children = this._children, len = children.length, child;
         var j, pChildren = this._protectedChildren, pLen = pChildren.length, pChild;
 
         cmd.visit(parentCmd);
@@ -116,8 +123,8 @@ cc.ProtectedNode = cc.Node.extend(/** @lends cc.ProtectedNode# */{
      * @param {Number} [tag]  An integer to identify the node easily. Please refer to `setTag(int)`
      */
     addProtectedChild: function (child, localZOrder, tag) {
-        cc.assert(child != null, "child must be non-nil");
-        cc.assert(!child.parent, "child already added. It can't be added again");
+        assert(child != null, "child must be non-nil");
+        assert(!child.parent, "child already added. It can't be added again");
 
         localZOrder = localZOrder || child.getLocalZOrder();
         if (tag)
@@ -125,13 +132,13 @@ cc.ProtectedNode = cc.Node.extend(/** @lends cc.ProtectedNode# */{
 
         this._insertProtectedChild(child, localZOrder);
         child.setParent(this);
-        child.setOrderOfArrival(cc.s_globalOrderOfArrival);
+        child.setOrderOfArrival(s_globalOrderOfArrival);
 
         if (this._running) {
-            child._performRecursive(cc.Node._stateCallbackType.onEnter);
+            child._performRecursive(Node._stateCallbackType.onEnter);
             // prevent onEnterTransitionDidFinish to be called twice when a node is added in onEnter
             if (this._isTransitionFinished)
-                child._performRecursive(cc.Node._stateCallbackType.onEnterTransitionDidFinish);
+                child._performRecursive(Node._stateCallbackType.onEnterTransitionDidFinish);
         }
         if (this._cascadeColorEnabled)
             this._renderCmd.setCascadeColorEnabledDirty();
@@ -145,7 +152,7 @@ cc.ProtectedNode = cc.Node.extend(/** @lends cc.ProtectedNode# */{
      * @return {cc.Node} a Node object whose tag equals to the input parameter
      */
     getProtectedChildByTag: function (tag) {
-        cc.assert(tag !== cc.NODE_TAG_INVALID, "Invalid tag");
+        assert(tag !== NODE_TAG_INVALID, "Invalid tag");
         var locChildren = this._protectedChildren;
         for (var i = 0, len = locChildren.length; i < len; i++)
             if (locChildren.getTag() === tag)
@@ -167,14 +174,14 @@ cc.ProtectedNode = cc.Node.extend(/** @lends cc.ProtectedNode# */{
         var idx = locChildren.indexOf(child);
         if (idx > -1) {
             if (this._running) {
-                child._performRecursive(cc.Node._stateCallbackType.onExitTransitionDidStart);
-                child._performRecursive(cc.Node._stateCallbackType.onExit);
+                child._performRecursive(Node._stateCallbackType.onExitTransitionDidStart);
+                child._performRecursive(Node._stateCallbackType.onExit);
             }
 
             // If you don't do cleanup, the child's actions will not get removed and the
             // its scheduledSelectors_ dict will not get released!
             if (cleanup)
-                child._performRecursive(cc.Node._stateCallbackType.cleanup);
+                child._performRecursive(Node._stateCallbackType.cleanup);
 
             // set parent nil at the end
             child.setParent(null);
@@ -189,7 +196,7 @@ cc.ProtectedNode = cc.Node.extend(/** @lends cc.ProtectedNode# */{
      * @param {Boolean} [cleanup=true]
      */
     removeProtectedChildByTag: function (tag, cleanup) {
-        cc.assert(tag !== cc.NODE_TAG_INVALID, "Invalid tag");
+        assert(tag !== NODE_TAG_INVALID, "Invalid tag");
 
         if (cleanup == null)
             cleanup = true;
@@ -197,7 +204,7 @@ cc.ProtectedNode = cc.Node.extend(/** @lends cc.ProtectedNode# */{
         var child = this.getProtectedChildByTag(tag);
 
         if (child == null)
-            cc.log("cocos2d: removeChildByTag(tag = %d): child not found!", tag);
+            log("cocos2d: removeChildByTag(tag = %d): child not found!", tag);
         else
             this.removeProtectedChild(child, cleanup);
     },
@@ -225,12 +232,12 @@ cc.ProtectedNode = cc.Node.extend(/** @lends cc.ProtectedNode# */{
             //  -1st do onExit
             //  -2nd cleanup
             if (this._running) {
-                child._performRecursive(cc.Node._stateCallbackType.onExitTransitionDidStart);
-                child._performRecursive(cc.Node._stateCallbackType.onExit);
+                child._performRecursive(Node._stateCallbackType.onExitTransitionDidStart);
+                child._performRecursive(Node._stateCallbackType.onExit);
             }
 
             if (cleanup)
-                child._performRecursive(cc.Node._stateCallbackType.cleanup);
+                child._performRecursive(Node._stateCallbackType.cleanup);
             // set parent nil at the end
             child.setParent(null);
         }
@@ -243,9 +250,9 @@ cc.ProtectedNode = cc.Node.extend(/** @lends cc.ProtectedNode# */{
      * @param {Number} localZOrder Z order for drawing priority. Please refer to setLocalZOrder(int)
      */
     reorderProtectedChild: function (child, localZOrder) {
-        cc.assert(child != null, "Child must be non-nil");
+        assert(child != null, "Child must be non-nil");
         this._reorderProtectedChildDirty = true;
-        child.setOrderOfArrival(cc.s_globalOrderOfArrival++);
+        child.setOrderOfArrival(incSGlobalOrderOfArrival());
         child._setLocalZOrder(localZOrder);
     },
 
@@ -288,10 +295,10 @@ cc.ProtectedNode = cc.Node.extend(/** @lends cc.ProtectedNode# */{
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_CANVAS)
-            return new cc.ProtectedNode.CanvasRenderCmd(this);
+        if (_renderType === game.RENDER_TYPE_CANVAS)
+            return new ProtectedNode.CanvasRenderCmd(this);
         else
-            return new cc.ProtectedNode.WebGLRenderCmd(this);
+            return new ProtectedNode.WebGLRenderCmd(this);
     }
 });
 
@@ -300,6 +307,6 @@ cc.ProtectedNode = cc.Node.extend(/** @lends cc.ProtectedNode# */{
  * @deprecated since v3.0, please use new cc.ProtectedNode() instead.
  * @return cc.ProtectedNode
  */
-cc.ProtectedNode.create = function () {
-    return new cc.ProtectedNode();
+ProtectedNode.create = function () {
+    return new ProtectedNode();
 };

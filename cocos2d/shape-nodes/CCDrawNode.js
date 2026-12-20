@@ -1,3 +1,27 @@
+import { p } from '../core/cocoa/CCGeometry.js'
+import { onGameReady } from '../../src/runtime-state.js'
+export let DrawNode
+export let _DrawNodeElement
+import { Node } from '../core/base-nodes/CCNode.js'
+import { color } from '../core/platform/CCTypes.js'
+import { _renderType } from '../../CCBoot.js'
+import { extend } from '../../CCBoot.js'
+import { BlendFunc } from '../core/platform/CCTypes.js'
+import { SRC_ALPHA } from '../core/platform/CCMacro.js'
+import { ONE_MINUS_SRC_ALPHA } from '../core/platform/CCMacro.js'
+import { Rect } from '../core/cocoa/CCGeometry.js'
+import { cardinalSplineAt } from '../actions/CCActionCatmullRom.js'
+import { getControlPointAt } from '../actions/CCActionCatmullRom.js'
+import { _renderContext } from '../../CCBoot.js'
+import { DRAWNODE_TOTAL_VERTICES } from '../core/platform/CCConfig.js'
+import { shaderCache } from '../shaders/CCShaderCache.js'
+import { SHADER_POSITION_LENGTHTEXTURECOLOR } from '../core/platform/CCMacro.js'
+import { warn } from '../../CCDebugger.js'
+import { VERTEX_ATTRIB_POSITION } from '../core/platform/CCMacro.js'
+import { VERTEX_ATTRIB_COLOR } from '../core/platform/CCMacro.js'
+import { VERTEX_ATTRIB_TEX_COORDS } from '../core/platform/CCMacro.js'
+import { incrementGLDraws } from '../core/platform/CCMacro.js'
+import { pNormalizeIn } from '../core/support/CCPointExtension.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -33,7 +57,7 @@
  * @name cc.DrawNode
  * @extends cc.Node
  */
-cc.DrawNode = cc.Node.extend(/** @lends cc.DrawNode# */{
+DrawNode = Node.extend(/** @lends cc.DrawNode# */{
 //TODO need refactor
 
     _buffer: null,
@@ -97,7 +121,7 @@ cc.DrawNode = cc.Node.extend(/** @lends cc.DrawNode# */{
      * @returns {cc.Color}
      */
     getDrawColor: function () {
-        return cc.color(this._drawColor.r, this._drawColor.g, this._drawColor.b, this._drawColor.a);
+        return color(this._drawColor.r, this._drawColor.g, this._drawColor.b, this._drawColor.a);
     }
 });
 
@@ -106,24 +130,25 @@ cc.DrawNode = cc.Node.extend(/** @lends cc.DrawNode# */{
  * @deprecated since v3.0 please use `new cc.DrawNode()` instead.
  * @return {cc.DrawNode}
  */
-cc.DrawNode.create = function () {
-    return new cc.DrawNode();
+DrawNode.create = function () {
+    return new DrawNode();
 };
 
-cc.DrawNode.TYPE_DOT = 0;
-cc.DrawNode.TYPE_SEGMENT = 1;
-cc.DrawNode.TYPE_POLY = 2;
+DrawNode.TYPE_DOT = 0;
+DrawNode.TYPE_SEGMENT = 1;
+DrawNode.TYPE_POLY = 2;
 
-cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
+onGameReady(function (game) {
+game.addEventListener(game.EVENT_RENDERER_INITED, function () {
 
     function pMultOut(pin, floatVar, pout) {
         pout.x = pin.x * floatVar;
         pout.y = pin.y * floatVar;
     }
 
-    if (cc._renderType === cc.game.RENDER_TYPE_CANVAS) {
+    if (_renderType === game.RENDER_TYPE_CANVAS) {
 
-        cc._DrawNodeElement = function (type, verts, fillColor, lineWidth, lineColor, lineCap, isClosePolygon, isFill, isStroke) {
+        _DrawNodeElement = function (type, verts, fillColor, lineWidth, lineColor, lineCap, isClosePolygon, isFill, isStroke) {
             var _t = this;
             _t.type = type;
             _t.verts = verts || null;
@@ -136,7 +161,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
             _t.isStroke = isStroke || false;
         };
 
-        cc.extend(cc.DrawNode.prototype, /** @lends cc.DrawNode# */{
+        extend(DrawNode.prototype, /** @lends cc.DrawNode# */{
             _className: "DrawNodeCanvas",
 
             /**
@@ -145,14 +170,14 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
              * Override it to extend its behavior, remember to call "this._super()" in the extended "ctor" function.</p>
              */
             ctor: function () {
-                cc.Node.prototype.ctor.call(this);
+                Node.prototype.ctor.call(this);
                 var locCmd = this._renderCmd;
                 locCmd._buffer = this._buffer = [];
-                locCmd._drawColor = this._drawColor = cc.color(255, 255, 255, 255);
-                locCmd._blendFunc = this._blendFunc = new cc.BlendFunc(cc.SRC_ALPHA, cc.ONE_MINUS_SRC_ALPHA);
+                locCmd._drawColor = this._drawColor = color(255, 255, 255, 255);
+                locCmd._blendFunc = this._blendFunc = new BlendFunc(SRC_ALPHA, ONE_MINUS_SRC_ALPHA);
 
                 this.init();
-                this._localBB = new cc.Rect();
+                this._localBB = new Rect();
             },
 
             setLocalBB: function (rectorX, y, width, height) {
@@ -185,11 +210,11 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
 
                 var vertices = [
                     origin,
-                    cc.p(destination.x, origin.y),
+                    p(destination.x, origin.y),
                     destination,
-                    cc.p(origin.x, destination.y)
+                    p(origin.x, destination.y)
                 ];
-                var element = new cc._DrawNodeElement(cc.DrawNode.TYPE_POLY);
+                var element = new _DrawNodeElement(DrawNode.TYPE_POLY);
                 element.verts = vertices;
                 element.lineWidth = lineWidth;
                 element.lineColor = lineColor;
@@ -228,13 +253,13 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                     var rads = i * coef;
                     var j = radius * Math.cos(rads + angle) + center.x;
                     var k = radius * Math.sin(rads + angle) + center.y;
-                    vertices.push(cc.p(j, k));
+                    vertices.push(p(j, k));
                 }
                 if (drawLineToCenter) {
-                    vertices.push(cc.p(center.x, center.y));
+                    vertices.push(p(center.x, center.y));
                 }
 
-                var element = new cc._DrawNodeElement(cc.DrawNode.TYPE_POLY);
+                var element = new _DrawNodeElement(DrawNode.TYPE_POLY);
                 element.verts = vertices;
                 element.lineWidth = lineWidth;
                 element.lineColor = color;
@@ -263,12 +288,12 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                 for (var i = 0; i < segments; i++) {
                     var x = Math.pow(1 - t, 2) * origin.x + 2.0 * (1 - t) * t * control.x + t * t * destination.x;
                     var y = Math.pow(1 - t, 2) * origin.y + 2.0 * (1 - t) * t * control.y + t * t * destination.y;
-                    vertices.push(cc.p(x, y));
+                    vertices.push(p(x, y));
                     t += 1.0 / segments;
                 }
-                vertices.push(cc.p(destination.x, destination.y));
+                vertices.push(p(destination.x, destination.y));
 
-                var element = new cc._DrawNodeElement(cc.DrawNode.TYPE_POLY);
+                var element = new _DrawNodeElement(DrawNode.TYPE_POLY);
                 element.verts = vertices;
                 element.lineWidth = lineWidth;
                 element.lineColor = color;
@@ -298,12 +323,12 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                 for (var i = 0; i < segments; i++) {
                     var x = Math.pow(1 - t, 3) * origin.x + 3.0 * Math.pow(1 - t, 2) * t * control1.x + 3.0 * (1 - t) * t * t * control2.x + t * t * t * destination.x;
                     var y = Math.pow(1 - t, 3) * origin.y + 3.0 * Math.pow(1 - t, 2) * t * control1.y + 3.0 * (1 - t) * t * t * control2.y + t * t * t * destination.y;
-                    vertices.push(cc.p(x, y));
+                    vertices.push(p(x, y));
                     t += 1.0 / segments;
                 }
-                vertices.push(cc.p(destination.x, destination.y));
+                vertices.push(p(destination.x, destination.y));
 
-                var element = new cc._DrawNodeElement(cc.DrawNode.TYPE_POLY);
+                var element = new _DrawNodeElement(DrawNode.TYPE_POLY);
                 element.verts = vertices;
                 element.lineWidth = lineWidth;
                 element.lineColor = color;
@@ -352,16 +377,16 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                     }
 
                     // Interpolate
-                    var newPos = cc.cardinalSplineAt(
-                        cc.getControlPointAt(config, p - 1),
-                        cc.getControlPointAt(config, p - 0),
-                        cc.getControlPointAt(config, p + 1),
-                        cc.getControlPointAt(config, p + 2),
+                    var newPos = cardinalSplineAt(
+                        getControlPointAt(config, p - 1),
+                        getControlPointAt(config, p - 0),
+                        getControlPointAt(config, p + 1),
+                        getControlPointAt(config, p + 2),
                         tension, lt);
                     vertices.push(newPos);
                 }
 
-                var element = new cc._DrawNodeElement(cc.DrawNode.TYPE_POLY);
+                var element = new _DrawNodeElement(DrawNode.TYPE_POLY);
                 element.verts = vertices;
                 element.lineWidth = lineWidth;
                 element.lineColor = color;
@@ -380,7 +405,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                 color = color || this.getDrawColor();
                 if (color.a == null)
                     color.a = 255;
-                var element = new cc._DrawNodeElement(cc.DrawNode.TYPE_DOT);
+                var element = new _DrawNodeElement(DrawNode.TYPE_DOT);
                 element.verts = [pos];
                 element.lineWidth = radius;
                 element.fillColor = color;
@@ -416,7 +441,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                 color = color || this.getDrawColor();
                 if (color.a == null)
                     color.a = 255;
-                var element = new cc._DrawNodeElement(cc.DrawNode.TYPE_POLY);
+                var element = new _DrawNodeElement(DrawNode.TYPE_POLY);
                 element.verts = [from, to];
                 element.lineWidth = lineWidth * 2;
                 element.lineColor = color;
@@ -437,7 +462,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                 color = color || this.getDrawColor();
                 if (color.a == null)
                     color.a = 255;
-                var element = new cc._DrawNodeElement(cc.DrawNode.TYPE_POLY);
+                var element = new _DrawNodeElement(DrawNode.TYPE_POLY);
 
                 element.verts = verts;
                 element.fillColor = fillColor;
@@ -461,7 +486,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
             drawPoly: function (verts, fillColor, lineWidth, lineColor) {
                 var vertsCopy = [];
                 for (var i = 0; i < verts.length; i++) {
-                    vertsCopy.push(cc.p(verts[i].x, verts[i].y));
+                    vertsCopy.push(p(verts[i].x, verts[i].y));
                 }
                 return this.drawPoly_(vertsCopy, fillColor, lineWidth, lineColor);
             },
@@ -474,11 +499,11 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
             },
 
             _createRenderCmd: function () {
-                return new cc.DrawNode.CanvasRenderCmd(this);
+                return new DrawNode.CanvasRenderCmd(this);
             }
         });
     }
-    else if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
+    else if (_renderType === game.RENDER_TYPE_WEBGL) {
 
         // 9600 vertices by default configurable in ccConfig.js
         // 20 is 2 float for position, 4 int for color and 2 float for uv
@@ -490,15 +515,15 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
         var MAX_INCREMENT = 200;
 
         var _vertices = [],
-            _from = cc.p(),
-            _to = cc.p(),
+            _from = p(),
+            _to = p(),
             _color = new Uint32Array(1);
 
         // Used in drawSegment
-        var _n = cc.p(), _t = cc.p(), _nw = cc.p(), _tw = cc.p(),
+        var _n = p(), _t = p(), _nw = p(), _tw = p(),
             _extrude = [];
 
-        cc.extend(cc.DrawNode.prototype, {
+        extend(DrawNode.prototype, {
             _bufferCapacity: 0,
             _vertexCount: 0,
 
@@ -513,15 +538,15 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
             manualRelease: false,
 
             ctor: function (capacity, manualRelease) {
-                cc.Node.prototype.ctor.call(this);
+                Node.prototype.ctor.call(this);
 
                 if (!_sharedBuffer) {
-                    _sharedBuffer = new GlobalVertexBuffer(cc._renderContext, cc.DRAWNODE_TOTAL_VERTICES * VERTEX_BYTE);
+                    _sharedBuffer = new GlobalVertexBuffer(_renderContext, DRAWNODE_TOTAL_VERTICES * VERTEX_BYTE);
                 }
 
-                this._renderCmd._shaderProgram = cc.shaderCache.programForKey(cc.SHADER_POSITION_LENGTHTEXTURECOLOR);
-                this._blendFunc = new cc.BlendFunc(cc.SRC_ALPHA, cc.ONE_MINUS_SRC_ALPHA);
-                this._drawColor = cc.color(255, 255, 255, 255);
+                this._renderCmd._shaderProgram = shaderCache.programForKey(SHADER_POSITION_LENGTHTEXTURECOLOR);
+                this._blendFunc = new BlendFunc(SRC_ALPHA, ONE_MINUS_SRC_ALPHA);
+                this._drawColor = color(255, 255, 255, 255);
 
                 this._bufferCapacity = capacity || 64;
                 this.manualRelease = manualRelease;
@@ -530,7 +555,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
             },
 
             onEnter: function () {
-                cc.Node.prototype.onEnter.call(this);
+                Node.prototype.onEnter.call(this);
                 if (this._occupiedSize < this._bufferCapacity) {
                     this._ensureCapacity(this._bufferCapacity);
                 }
@@ -540,7 +565,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                 if (!this.manualRelease) {
                     this.release();
                 }
-                cc.Node.prototype.onExit.call(this);
+                Node.prototype.onExit.call(this);
             },
 
             release: function () {
@@ -581,7 +606,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                         return true;
                     }
                     else {
-                        cc.warn('Failed to allocate buffer for DrawNode: buffer for ' + request + ' vertices requested');
+                        warn('Failed to allocate buffer for DrawNode: buffer for ' + request + ' vertices requested');
                         return false;
                     }
                 }
@@ -682,11 +707,11 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                     }
 
                     // Interpolate
-                    cc.cardinalSplineAt(
-                        cc.getControlPointAt(config, p - 1),
-                        cc.getControlPointAt(config, p - 0),
-                        cc.getControlPointAt(config, p + 1),
-                        cc.getControlPointAt(config, p + 2),
+                    cardinalSplineAt(
+                        getControlPointAt(config, p - 1),
+                        getControlPointAt(config, p - 0),
+                        getControlPointAt(config, p + 1),
+                        getControlPointAt(config, p + 2),
                         tension, lt, _from);
                     _vertices.push(_from.x, _from.y);
                 }
@@ -712,7 +737,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
             },
 
             _render: function () {
-                var gl = cc._renderContext;
+                var gl = _renderContext;
                 if (this._offset < 0 || this._vertexCount <= 0) {
                     return;
                 }
@@ -726,19 +751,19 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                     gl.bindBuffer(gl.ARRAY_BUFFER, _sharedBuffer.vertexBuffer);
                 }
 
-                gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
-                gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_COLOR);
-                gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_TEX_COORDS);
+                gl.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
+                gl.enableVertexAttribArray(VERTEX_ATTRIB_COLOR);
+                gl.enableVertexAttribArray(VERTEX_ATTRIB_TEX_COORDS);
 
                 // vertex
-                gl.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 2, gl.FLOAT, false, VERTEX_BYTE, 0);
+                gl.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 2, gl.FLOAT, false, VERTEX_BYTE, 0);
                 // color
-                gl.vertexAttribPointer(cc.VERTEX_ATTRIB_COLOR, 4, gl.UNSIGNED_BYTE, true, VERTEX_BYTE, 8);
+                gl.vertexAttribPointer(VERTEX_ATTRIB_COLOR, 4, gl.UNSIGNED_BYTE, true, VERTEX_BYTE, 8);
                 // texcood
-                gl.vertexAttribPointer(cc.VERTEX_ATTRIB_TEX_COORDS, 2, gl.FLOAT, false, VERTEX_BYTE, 12);
+                gl.vertexAttribPointer(VERTEX_ATTRIB_TEX_COORDS, 2, gl.FLOAT, false, VERTEX_BYTE, 12);
 
                 gl.drawArrays(gl.TRIANGLES, this._offset / VERTEX_BYTE, this._vertexCount);
-                cc.incrementGLDraws(1);
+                incrementGLDraws(1);
                 //cc.checkGLErrorDebug();
             },
 
@@ -793,7 +818,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                 var a = from, b = to;
                 // var n = normalize(perp(sub(b, a)))
                 _n.x = a.y - b.y; _n.y = b.x - a.x;
-                cc.pNormalizeIn(_n);
+                pNormalizeIn(_n);
                 // var t = perp(n);
                 _t.x = -_n.y; _t.y = _n.x;
                 // var nw = mult(n, radius), tw = mult(t, radius);
@@ -878,8 +903,8 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                     // var n2 = normalize(perp(sub(v2, v1)));
                     _n.x = v0y - v1y; _n.y = v1x - v0x;
                     _nw.x = v1y - v2y; _nw.y = v2x - v1x;
-                    cc.pNormalizeIn(_n);
-                    cc.pNormalizeIn(_nw);
+                    pNormalizeIn(_n);
+                    pNormalizeIn(_nw);
                     // var offset = mult(add(n1, n2), 1.0 / (dot(n1, n2) + 1.0));
                     factor = _n.x * _nw.x + _n.y * _nw.y + 1;
                     offx = (_n.x + _nw.x) / factor;
@@ -974,8 +999,8 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                     // var n2 = normalize(perp(sub(v2, v1)));
                     _n.x = v0y - v1y; _n.y = v1x - v0x;
                     _nw.x = v1y - v2y; _nw.y = v2x - v1x;
-                    cc.pNormalizeIn(_n);
-                    cc.pNormalizeIn(_nw);
+                    pNormalizeIn(_n);
+                    pNormalizeIn(_nw);
                     // var offset = multi(add(n1, n2), 1.0 / (dot(n1, n2) + 1.0));
                     factor = _n.x * _nw.x + _n.y * _nw.y + 1;
                     offx = (_n.x + _nw.x) / factor;
@@ -1030,8 +1055,9 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
             },
 
             _createRenderCmd: function () {
-                return new cc.DrawNode.WebGLRenderCmd(this);
+                return new DrawNode.WebGLRenderCmd(this);
             }
         });
     }
 });
+})

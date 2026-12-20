@@ -1,3 +1,7 @@
+import { onGameReady } from '../../src/runtime-state.js'
+import { ParallaxNode } from './CCParallaxNode.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { _renderType } from '../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -25,13 +29,13 @@
 //TODO find a way to simple these code.
 
 (function () {
-    cc.ParallaxNode.CanvasRenderCmd = function (renderable) {
+    ParallaxNode.CanvasRenderCmd = function (renderable) {
         this._rootCtor(renderable);
         this._needDraw = false;
     };
 
-    var proto = cc.ParallaxNode.CanvasRenderCmd.prototype = Object.create(cc.Node.CanvasRenderCmd.prototype);
-    proto.constructor = cc.ParallaxNode.CanvasRenderCmd;
+    var proto = ParallaxNode.CanvasRenderCmd.prototype = Object.create(Node.CanvasRenderCmd.prototype);
+    proto.constructor = ParallaxNode.CanvasRenderCmd;
 
     proto.updateStatus = function () {
         this._node._updateParallaxPosition();
@@ -44,17 +48,18 @@
     };
 })();
 
-cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
-    if (cc._renderType !== cc.game.RENDER_TYPE_WEBGL)
+onGameReady(function (game) {
+game.addEventListener(game.EVENT_RENDERER_INITED, function () {
+    if (_renderType !== game.RENDER_TYPE_WEBGL)
         return;
 
-    cc.ParallaxNode.WebGLRenderCmd = function (renderable) {
+    ParallaxNode.WebGLRenderCmd = function (renderable) {
         this._rootCtor(renderable);
         this._needDraw = false;
     };
 
-    var proto = cc.ParallaxNode.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
-    proto.constructor = cc.ParallaxNode.WebGLRenderCmd;
+    var proto = ParallaxNode.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
+    proto.constructor = ParallaxNode.WebGLRenderCmd;
 
     proto.updateStatus = function () {
         this._node._updateParallaxPosition();
@@ -66,4 +71,5 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
         this._originSyncStatus(parentCmd);
     };
 });
+})
 

@@ -1,3 +1,15 @@
+export let stencilBits
+import { ClippingNode } from './CCClippingNode.js'
+import { CustomRenderCmd } from '../core/base-nodes/CCNodeCanvasRenderCmd.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { _renderContext } from '../../CCBoot.js'
+import { log } from '../../CCDebugger.js'
+import { renderer } from '../../CCBoot.js'
+import { shaderCache } from '../shaders/CCShaderCache.js'
+import { SHADER_POSITION_TEXTURECOLORALPHATEST } from '../core/platform/CCMacro.js'
+import { glUseProgram } from '../shaders/CCGLStateCache.js'
+import { UNIFORM_ALPHA_TEST_VALUE_S } from '../core/platform/CCMacro.js'
+import { UNIFORM_MVMATRIX_S } from '../core/platform/CCMacro.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -35,33 +47,33 @@ function setProgram (node, program) {
 
 // ------------------------------- ClippingNode's WebGL render cmd ------------------------------
 (function () {
-    cc.ClippingNode.WebGLRenderCmd = function (renderable) {
+    ClippingNode.WebGLRenderCmd = function (renderable) {
         this._rootCtor(renderable);
         this._needDraw = false;
 
-        this._beforeVisitCmd = new cc.CustomRenderCmd(this, this._onBeforeVisit);
-        this._afterDrawStencilCmd = new cc.CustomRenderCmd(this, this._onAfterDrawStencil);
-        this._afterVisitCmd = new cc.CustomRenderCmd(this, this._onAfterVisit);
+        this._beforeVisitCmd = new CustomRenderCmd(this, this._onBeforeVisit);
+        this._afterDrawStencilCmd = new CustomRenderCmd(this, this._onAfterDrawStencil);
+        this._afterVisitCmd = new CustomRenderCmd(this, this._onAfterVisit);
 
         this._currentStencilEnabled = null;
         this._mask_layer_le = null;
     };
 
-    var proto = cc.ClippingNode.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
-    proto.constructor = cc.ClippingNode.WebGLRenderCmd;
+    var proto = ClippingNode.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
+    proto.constructor = ClippingNode.WebGLRenderCmd;
 
-    cc.ClippingNode.WebGLRenderCmd._init_once = null;
-    cc.ClippingNode.WebGLRenderCmd._visit_once = null;
-    cc.ClippingNode.WebGLRenderCmd._layer = -1;
+    ClippingNode.WebGLRenderCmd._init_once = null;
+    ClippingNode.WebGLRenderCmd._visit_once = null;
+    ClippingNode.WebGLRenderCmd._layer = -1;
 
     proto.initStencilBits = function () {
         // get (only once) the number of bits of the stencil buffer
-        cc.ClippingNode.WebGLRenderCmd._init_once = true;
-        if (cc.ClippingNode.WebGLRenderCmd._init_once) {
-            cc.stencilBits = cc._renderContext.getParameter(cc._renderContext.STENCIL_BITS);
-            if (cc.stencilBits <= 0)
-                cc.log("Stencil buffer is not enabled.");
-            cc.ClippingNode.WebGLRenderCmd._init_once = false;
+        ClippingNode.WebGLRenderCmd._init_once = true;
+        if (ClippingNode.WebGLRenderCmd._init_once) {
+            stencilBits = _renderContext.getParameter(_renderContext.STENCIL_BITS);
+            if (stencilBits <= 0)
+                log("Stencil buffer is not enabled.");
+            ClippingNode.WebGLRenderCmd._init_once = false;
         }
     };
 
@@ -70,7 +82,7 @@ function setProgram (node, program) {
         this.originTransform(parentCmd, recursive);
         if (node._stencil) {
             node._stencil._renderCmd.transform(this, true);
-            node._stencil._dirtyFlag &= ~cc.Node._dirtyFlags.transformDirty;
+            node._stencil._dirtyFlag &= ~Node._dirtyFlags.transformDirty;
         }
     };
 
@@ -80,7 +92,7 @@ function setProgram (node, program) {
         this.visit(parentCmd);
 
         // if stencil buffer disabled
-        if (cc.stencilBits < 1) {
+        if (stencilBits < 1) {
             // draw everything, as if there were no stencil
             node._visitChildren();
             return;
@@ -92,23 +104,23 @@ function setProgram (node, program) {
             return;
         }
 
-        if (cc.ClippingNode.WebGLRenderCmd._layer + 1 === cc.stencilBits) {
-            cc.ClippingNode.WebGLRenderCmd._visit_once = true;
-            if (cc.ClippingNode.WebGLRenderCmd._visit_once) {
-                cc.log("Nesting more than " + cc.stencilBits + "stencils is not supported. Everything will be drawn without stencil for this node and its children.");
-                cc.ClippingNode.WebGLRenderCmd._visit_once = false;
+        if (ClippingNode.WebGLRenderCmd._layer + 1 === stencilBits) {
+            ClippingNode.WebGLRenderCmd._visit_once = true;
+            if (ClippingNode.WebGLRenderCmd._visit_once) {
+                log("Nesting more than " + stencilBits + "stencils is not supported. Everything will be drawn without stencil for this node and its children.");
+                ClippingNode.WebGLRenderCmd._visit_once = false;
             }
             // draw everything, as if there were no stencil
             node._visitChildren();
             return;
         }
 
-        cc.renderer.pushRenderCommand(this._beforeVisitCmd);
+        renderer.pushRenderCommand(this._beforeVisitCmd);
 
         // node._stencil._stackMatrix = node._stackMatrix;
         node._stencil.visit(node);
 
-        cc.renderer.pushRenderCommand(this._afterDrawStencilCmd);
+        renderer.pushRenderCommand(this._afterDrawStencilCmd);
 
         // draw (according to the stencil test func) this node and its children
         var locChildren = node._children;
@@ -121,7 +133,7 @@ function setProgram (node, program) {
             }
         }
 
-        cc.renderer.pushRenderCommand(this._afterVisitCmd);
+        renderer.pushRenderCommand(this._afterVisitCmd);
 
         this._dirtyFlag = 0;
     };
@@ -144,11 +156,11 @@ function setProgram (node, program) {
     };
 
     proto._onBeforeVisit = function (ctx) {
-        var gl = ctx || cc._renderContext, node = this._node;
-        cc.ClippingNode.WebGLRenderCmd._layer++;
+        var gl = ctx || _renderContext, node = this._node;
+        ClippingNode.WebGLRenderCmd._layer++;
 
         // mask of the current layer (ie: for layer 3: 00000100)
-        var mask_layer = 0x1 << cc.ClippingNode.WebGLRenderCmd._layer;
+        var mask_layer = 0x1 << ClippingNode.WebGLRenderCmd._layer;
         // mask of all layers less than the current (ie: for layer 3: 00000011)
         var mask_layer_l = mask_layer - 1;
         // mask of all layers less than or equal to the current (ie: for layer 3: 00000111)
@@ -170,29 +182,29 @@ function setProgram (node, program) {
         gl.clear(gl.STENCIL_BUFFER_BIT);
 
         if (node.alphaThreshold < 1) {            //TODO desktop
-            var program = cc.shaderCache.programForKey(cc.SHADER_POSITION_TEXTURECOLORALPHATEST);
+            var program = shaderCache.programForKey(SHADER_POSITION_TEXTURECOLORALPHATEST);
             // set our alphaThreshold
-            cc.glUseProgram(program.getProgram());
-            program.setUniformLocationWith1f(cc.UNIFORM_ALPHA_TEST_VALUE_S, node.alphaThreshold);
-            program.setUniformLocationWithMatrix4fv(cc.UNIFORM_MVMATRIX_S, cc.renderer.mat4Identity.mat);
-            cc.setProgram(node._stencil, program);
+            glUseProgram(program.getProgram());
+            program.setUniformLocationWith1f(UNIFORM_ALPHA_TEST_VALUE_S, node.alphaThreshold);
+            program.setUniformLocationWithMatrix4fv(UNIFORM_MVMATRIX_S, renderer.mat4Identity.mat);
+            setProgram(node._stencil, program);
         }
     };
 
     proto._onAfterDrawStencil = function (ctx) {
-        var gl = ctx || cc._renderContext;
+        var gl = ctx || _renderContext;
         gl.depthMask(true);
         gl.stencilFunc(!this._node.inverted ? gl.EQUAL : gl.NOTEQUAL, this._mask_layer_le, this._mask_layer_le);
         gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
     };
 
     proto._onAfterVisit = function (ctx) {
-        var gl = ctx || cc._renderContext;
+        var gl = ctx || _renderContext;
 
-        cc.ClippingNode.WebGLRenderCmd._layer--;
+        ClippingNode.WebGLRenderCmd._layer--;
 
         if (this._currentStencilEnabled) {
-            var mask_layer = 0x1 << cc.ClippingNode.WebGLRenderCmd._layer;
+            var mask_layer = 0x1 << ClippingNode.WebGLRenderCmd._layer;
             var mask_layer_l = mask_layer - 1;
             var mask_layer_le = mask_layer | mask_layer_l;
 

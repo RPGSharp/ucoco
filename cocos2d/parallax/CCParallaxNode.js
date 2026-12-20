@@ -1,3 +1,13 @@
+export let PointObject
+export let ParallaxNode
+import { Class } from '../core/platform/CCClass.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { p } from '../core/cocoa/CCGeometry.js'
+import { log } from '../../CCDebugger.js'
+import { pointEqualToPoint } from '../core/cocoa/CCGeometry.js'
+import { pAdd } from '../core/support/CCPointExtension.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -30,7 +40,7 @@
  * @class
  * @extends cc.Class
  */
-cc.PointObject = cc.Class.extend(/** @lends cc.PointObject# */{
+PointObject = Class.extend(/** @lends cc.PointObject# */{
     _ratio:null,
     _offset:null,
     _child:null,
@@ -108,8 +118,8 @@ cc.PointObject = cc.Class.extend(/** @lends cc.PointObject# */{
  * @return {cc.PointObject}
  * @deprecated since v3.0 please use new cc.PointObject() instead.
  */
-cc.PointObject.create = function (ratio, offset) {
-    return new cc.PointObject(ratio, offset);
+PointObject.create = function (ratio, offset) {
+    return new PointObject(ratio, offset);
 };
 
 /**
@@ -120,7 +130,7 @@ cc.PointObject.create = function (ratio, offset) {
  *
  * @property {Array}    parallaxArray   - Parallax nodes array
  */
-cc.ParallaxNode = cc.Node.extend(/** @lends cc.ParallaxNode# */{
+ParallaxNode = Node.extend(/** @lends cc.ParallaxNode# */{
 	parallaxArray:null,
 
     _lastPosition:null,
@@ -146,9 +156,9 @@ cc.ParallaxNode = cc.Node.extend(/** @lends cc.ParallaxNode# */{
      * Constructor function, override it to extend the construction behavior, remember to call "this._super()" in the extended "ctor" function.
      */
     ctor:function () {
-        cc.Node.prototype.ctor.call(this);
+        Node.prototype.ctor.call(this);
         this.parallaxArray = [];
-        this._lastPosition = cc.p(-100, -100);
+        this._lastPosition = p(-100, -100);
     },
 
     /**
@@ -164,18 +174,18 @@ cc.ParallaxNode = cc.Node.extend(/** @lends cc.ParallaxNode# */{
      */
     addChild:function (child, z, ratio, offset) {
         if (arguments.length === 3) {
-            cc.log("ParallaxNode: use addChild(child, z, ratio, offset) instead");
+            log("ParallaxNode: use addChild(child, z, ratio, offset) instead");
             return;
         }
         if(!child)
             throw new Error("cc.ParallaxNode.addChild(): child should be non-null");
-        var obj = new cc.PointObject(ratio, offset);
+        var obj = new PointObject(ratio, offset);
         obj.setChild(child);
         this.parallaxArray.push(obj);
 
 	    child.setPosition(this._position.x * ratio.x + offset.x, this._position.y * ratio.y + offset.y);
 
-        cc.Node.prototype.addChild.call(this, child, z, child.tag);
+        Node.prototype.addChild.call(this, child, z, child.tag);
     },
 
     /**
@@ -195,7 +205,7 @@ cc.ParallaxNode = cc.Node.extend(/** @lends cc.ParallaxNode# */{
                 break;
             }
         }
-        cc.Node.prototype.removeChild.call(this, child, cleanup);
+        Node.prototype.removeChild.call(this, child, cleanup);
     },
 
     /**
@@ -204,12 +214,12 @@ cc.ParallaxNode = cc.Node.extend(/** @lends cc.ParallaxNode# */{
      */
     removeAllChildren:function (cleanup) {
         this.parallaxArray.length = 0;
-        cc.Node.prototype.removeAllChildren.call(this, cleanup);
+        Node.prototype.removeAllChildren.call(this, cleanup);
     },
 
     _updateParallaxPosition: function(){
         var pos = this._absolutePosition();
-        if (!cc.pointEqualToPoint(pos, this._lastPosition)) {
+        if (!pointEqualToPoint(pos, this._lastPosition)) {
             var locParallaxArray = this.parallaxArray;
             for (var i = 0, len = locParallaxArray.length; i < len; i++) {
                 var point = locParallaxArray[i];
@@ -226,16 +236,16 @@ cc.ParallaxNode = cc.Node.extend(/** @lends cc.ParallaxNode# */{
         var cn = this;
         while (cn.parent !== null) {
             cn = cn.parent;
-            ret = cc.pAdd(ret, cn.getPosition());
+            ret = pAdd(ret, cn.getPosition());
         }
         return ret;
     },
 
     _createRenderCmd: function(){
-        if(cc._renderType === cc.game.RENDER_TYPE_CANVAS)
-            return new cc.ParallaxNode.CanvasRenderCmd(this);
+        if(_renderType === game.RENDER_TYPE_CANVAS)
+            return new ParallaxNode.CanvasRenderCmd(this);
         else
-            return new cc.ParallaxNode.WebGLRenderCmd(this);
+            return new ParallaxNode.WebGLRenderCmd(this);
     }
 });
 
@@ -247,6 +257,6 @@ cc.ParallaxNode = cc.Node.extend(/** @lends cc.ParallaxNode# */{
  * //example
  * var voidNode = new cc.ParallaxNode();
  */
-cc.ParallaxNode.create = function () {
-    return new cc.ParallaxNode();
+ParallaxNode.create = function () {
+    return new ParallaxNode();
 };

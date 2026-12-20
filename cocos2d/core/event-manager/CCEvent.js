@@ -1,3 +1,10 @@
+export let Event
+export let EventCustom
+export let EventMouse
+export let EventTouch
+export let EventFocus
+import { Class } from '../platform/CCClass.js'
+import { view } from '../../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -28,7 +35,7 @@
  * @class
  * @extends cc.Class
  */
-cc.Event = cc.Class.extend(/** @lends cc.Event# */{
+Event = Class.extend(/** @lends cc.Event# */{
     _type: 0,                                   //  Event type
     _isStopped: false,                         //< whether the event has been stopped.
     _currentTarget: null,                       //< Current target
@@ -87,49 +94,49 @@ cc.Event = cc.Class.extend(/** @lends cc.Event# */{
  * @constant
  * @type {number}
  */
-cc.Event.TOUCH = 0;
+Event.TOUCH = 0;
 /**
  * The type code of Keyboard event.
  * @constant
  * @type {number}
  */
-cc.Event.KEYBOARD = 1;
+Event.KEYBOARD = 1;
 /**
  * The type code of Acceleration event.
  * @constant
  * @type {number}
  */
-cc.Event.ACCELERATION = 2;
+Event.ACCELERATION = 2;
 /**
  * The type code of Mouse event.
  * @constant
  * @type {number}
  */
-cc.Event.MOUSE = 3;
+Event.MOUSE = 3;
 /**
  * The type code of UI focus event.
  * @constant
  * @type {number}
  */
-cc.Event.FOCUS = 4;
+Event.FOCUS = 4;
 /**
  * The type code of Custom event.
  * @constant
  * @type {number}
  */
-cc.Event.CUSTOM = 6;
+Event.CUSTOM = 6;
 
 /**
  * The Custom event
  * @class
  * @extends cc.Event
  */
-cc.EventCustom = cc.Event.extend(/** @lends cc.EventCustom# */{
+EventCustom = Event.extend(/** @lends cc.EventCustom# */{
     _eventName: null,
     _userData: null,                                 // User data
 
     ctor: function (eventName) {
-        cc.Event.prototype.ctor.call(this, cc.Event.CUSTOM);
+        Event.prototype.ctor.call(this, Event.CUSTOM);
         this._eventName = eventName;
     },
 
@@ -163,7 +170,7 @@ cc.EventCustom = cc.Event.extend(/** @lends cc.EventCustom# */{
  * @class
  * @extends cc.Event
  */
-cc.EventMouse = cc.Event.extend(/** @lends cc.EventMouse# */{
+EventMouse = Event.extend(/** @lends cc.EventMouse# */{
     _eventType: 0,
     _button: 0,
     _x: 0,
@@ -174,7 +181,7 @@ cc.EventMouse = cc.Event.extend(/** @lends cc.EventMouse# */{
     _scrollY: 0,
 
     ctor: function (eventType) {
-        cc.Event.prototype.ctor.call(this, cc.Event.MOUSE);
+        Event.prototype.ctor.call(this, Event.MOUSE);
         this._eventType = eventType;
     },
 
@@ -227,7 +234,7 @@ cc.EventMouse = cc.Event.extend(/** @lends cc.EventMouse# */{
 	 * @return {cc.Point}
 	 */
 	getLocationInView: function() {
-		return {x: this._x, y: cc.view._designResolutionSize.height - this._y};
+		return {x: this._x, y: view._designResolutionSize.height - this._y};
 	},
 
     _setPrevCursor: function (x, y) {
@@ -298,99 +305,99 @@ cc.EventMouse = cc.Event.extend(/** @lends cc.EventMouse# */{
  * @constant
  * @type {number}
  */
-cc.EventMouse.NONE = 0;
+EventMouse.NONE = 0;
 /**
  * The event type code of mouse down event.
  * @constant
  * @type {number}
  */
-cc.EventMouse.DOWN = 1;
+EventMouse.DOWN = 1;
 /**
  * The event type code of mouse up event.
  * @constant
  * @type {number}
  */
-cc.EventMouse.UP = 2;
+EventMouse.UP = 2;
 /**
  * The event type code of mouse move event.
  * @constant
  * @type {number}
  */
-cc.EventMouse.MOVE = 3;
+EventMouse.MOVE = 3;
 /**
  * The event type code of mouse scroll event.
  * @constant
  * @type {number}
  */
-cc.EventMouse.SCROLL = 4;
+EventMouse.SCROLL = 4;
 
 /**
  * The tag of Mouse left button
  * @constant
  * @type {Number}
  */
-cc.EventMouse.BUTTON_LEFT = 0;
+EventMouse.BUTTON_LEFT = 0;
 
 /**
  * The tag of Mouse right button  (The right button number is 2 on browser)
  * @constant
  * @type {Number}
  */
-cc.EventMouse.BUTTON_RIGHT = 2;
+EventMouse.BUTTON_RIGHT = 2;
 
 /**
  * The tag of Mouse middle button  (The right button number is 1 on browser)
  * @constant
  * @type {Number}
  */
-cc.EventMouse.BUTTON_MIDDLE = 1;
+EventMouse.BUTTON_MIDDLE = 1;
 
 /**
  * The tag of Mouse button 4
  * @constant
  * @type {Number}
  */
-cc.EventMouse.BUTTON_4 = 3;
+EventMouse.BUTTON_4 = 3;
 
 /**
  * The tag of Mouse button 5
  * @constant
  * @type {Number}
  */
-cc.EventMouse.BUTTON_5 = 4;
+EventMouse.BUTTON_5 = 4;
 
 /**
  * The tag of Mouse button 6
  * @constant
  * @type {Number}
  */
-cc.EventMouse.BUTTON_6 = 5;
+EventMouse.BUTTON_6 = 5;
 
 /**
  * The tag of Mouse button 7
  * @constant
  * @type {Number}
  */
-cc.EventMouse.BUTTON_7 = 6;
+EventMouse.BUTTON_7 = 6;
 
 /**
  * The tag of Mouse button 8
  * @constant
  * @type {Number}
  */
-cc.EventMouse.BUTTON_8 = 7;
+EventMouse.BUTTON_8 = 7;
 
 /**
  * The touch event
  * @class
  * @extends cc.Event
  */
-cc.EventTouch = cc.Event.extend(/** @lends cc.EventTouch# */{
+EventTouch = Event.extend(/** @lends cc.EventTouch# */{
     _eventCode: 0,
     _touches: null,
 
     ctor: function (arr) {
-        cc.Event.prototype.ctor.call(this, cc.Event.TOUCH);
+        Event.prototype.ctor.call(this, Event.TOUCH);
         this._touches = arr || [];
     },
 
@@ -424,16 +431,16 @@ cc.EventTouch = cc.Event.extend(/** @lends cc.EventTouch# */{
  * @constant
  * @type {Number}
  */
-cc.EventTouch.MAX_TOUCHES = 5;
+EventTouch.MAX_TOUCHES = 5;
 
-cc.EventTouch.EventCode = {BEGAN: 0, MOVED: 1, ENDED: 2, CANCELLED: 3};
+EventTouch.EventCode = {BEGAN: 0, MOVED: 1, ENDED: 2, CANCELLED: 3};
 
 /**
  * Focus change event for UI widget
  * @class
  * @extends cc.Event
  */
-cc.EventFocus = cc.Event.extend(/** @lends cc.EventTouch# */{
+EventFocus = Event.extend(/** @lends cc.EventTouch# */{
     _widgetGetFocus: null,
     _widgetLoseFocus: null,
     /**
@@ -442,7 +449,7 @@ cc.EventFocus = cc.Event.extend(/** @lends cc.EventTouch# */{
      * @param {ccui.Widget} widgetGetFocus
      */
     ctor: function(widgetLoseFocus, widgetGetFocus){
-        cc.Event.prototype.ctor.call(this, cc.Event.FOCUS);
+        Event.prototype.ctor.call(this, Event.FOCUS);
         this._widgetGetFocus = widgetGetFocus;
         this._widgetLoseFocus = widgetLoseFocus;
     }

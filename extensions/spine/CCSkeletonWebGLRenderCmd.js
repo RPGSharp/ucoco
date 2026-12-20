@@ -1,3 +1,21 @@
+import { math } from '../../cocos2d/kazmath/utility.js'
+import { renderer } from '../../CCBoot.js'
+import { shaderCache } from '../../cocos2d/shaders/CCShaderCache.js'
+import { SHADER_SPRITE_POSITION_TEXTURECOLOR } from '../../cocos2d/core/platform/CCMacro.js'
+import { Node } from '../../cocos2d/core/base-nodes/CCNode.js'
+import { BATCH_VERTEX_COUNT } from '../../cocos2d/core/platform/CCMacro.js'
+import { kmGLMatrixMode } from '../../cocos2d/kazmath/gl/matrix.js'
+import { KM_GL_MODELVIEW } from '../../cocos2d/kazmath/gl/matrix.js'
+import { current_stack } from '../../cocos2d/kazmath/gl/matrix.js'
+import { _drawingUtil } from '../../CCBoot.js'
+import { p } from '../../cocos2d/core/cocoa/CCGeometry.js'
+import { kmGLPopMatrix } from '../../cocos2d/kazmath/gl/matrix.js'
+import { ONE } from '../../cocos2d/core/platform/CCMacro.js'
+import { SRC_ALPHA } from '../../cocos2d/core/platform/CCMacro.js'
+import { ONE_MINUS_SRC_ALPHA } from '../../cocos2d/core/platform/CCMacro.js'
+import { DST_COLOR } from '../../cocos2d/core/platform/CCMacro.js'
+import { ONE_MINUS_SRC_COLOR } from '../../cocos2d/core/platform/CCMacro.js'
+import { sp } from './Spine.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -29,15 +47,15 @@ var spine = sp.spine;
 sp.Skeleton.WebGLRenderCmd = function (renderableObject) {
     this._rootCtor(renderableObject);
     this._needDraw = true;
-    this._matrix = new cc.math.Matrix4();
+    this._matrix = new math.Matrix4();
     this._matrix.identity();
     this._currTexture = null;
     this._currBlendFunc = {};
-    this.vertexType = cc.renderer.VertexType.CUSTOM;
-    this.setShaderProgram(cc.shaderCache.programForKey(cc.SHADER_SPRITE_POSITION_TEXTURECOLOR));
+    this.vertexType = renderer.VertexType.CUSTOM;
+    this.setShaderProgram(shaderCache.programForKey(SHADER_SPRITE_POSITION_TEXTURECOLOR));
 };
 
-var proto = sp.Skeleton.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
+var proto = sp.Skeleton.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
 proto.constructor = sp.Skeleton.WebGLRenderCmd;
 
 proto.uploadData = function (f32buffer, ui32buffer, vertexDataOffset){
@@ -89,14 +107,14 @@ proto.uploadData = function (f32buffer, ui32buffer, vertexDataOffset){
 
         // Broken for changing batch info
         this._currTexture = regionTextureAtlas.texture.getRealTexture();
-        var batchBroken = cc.renderer._updateBatchedInfo(this._currTexture, this._getBlendFunc(slot.data.blendMode, premultiAlpha), this._glProgramState);
+        var batchBroken = renderer._updateBatchedInfo(this._currTexture, this._getBlendFunc(slot.data.blendMode, premultiAlpha), this._glProgramState);
 
         // keep the same logic with RendererWebGL.js, avoid vertex data overflow
-        var uploadAll = vertexDataOffset / 6 + vertCount > (cc.BATCH_VERTEX_COUNT - 200) * 0.5;
+        var uploadAll = vertexDataOffset / 6 + vertCount > (BATCH_VERTEX_COUNT - 200) * 0.5;
         // Broken for vertex data overflow
         if (!batchBroken && uploadAll) {
             // render the cached data
-            cc.renderer._batchRendering();
+            renderer._batchRendering();
             batchBroken = true;
         }
         if (batchBroken) {
@@ -121,9 +139,9 @@ proto.uploadData = function (f32buffer, ui32buffer, vertexDataOffset){
 
         // update the index buffer
         if (attachment instanceof spine.RegionAttachment) {
-            cc.renderer._increaseBatchingSize(vertCount, cc.renderer.VertexType.TRIANGLE);
+            renderer._increaseBatchingSize(vertCount, renderer.VertexType.TRIANGLE);
         } else {
-            cc.renderer._increaseBatchingSize(vertCount, cc.renderer.VertexType.CUSTOM, attachment.triangles);
+            renderer._increaseBatchingSize(vertCount, renderer.VertexType.CUSTOM, attachment.triangles);
         }
 
         // update the index data
@@ -132,7 +150,7 @@ proto.uploadData = function (f32buffer, ui32buffer, vertexDataOffset){
 
     if (node._debugBones || node._debugSlots) {
         // flush previous vertices
-        cc.renderer._batchRendering();
+        renderer._batchRendering();
 
         var wt = this._worldTransform, mat = this._matrix.mat;
         mat[0] = wt.a;
@@ -141,10 +159,10 @@ proto.uploadData = function (f32buffer, ui32buffer, vertexDataOffset){
         mat[1] = wt.b;
         mat[5] = wt.d;
         mat[13] = wt.ty;
-        cc.kmGLMatrixMode(cc.KM_GL_MODELVIEW);
-        cc.current_stack.stack.push(cc.current_stack.top);
-        cc.current_stack.top = this._matrix;
-        var drawingUtil = cc._drawingUtil;
+        kmGLMatrixMode(KM_GL_MODELVIEW);
+        current_stack.stack.push(current_stack.top);
+        current_stack.top = this._matrix;
+        var drawingUtil = _drawingUtil;
 
         if (node._debugSlots && debugSlotsInfo && debugSlotsInfo.length > 0) {
             // Slots.
@@ -169,7 +187,7 @@ proto.uploadData = function (f32buffer, ui32buffer, vertexDataOffset){
                 bone = locSkeleton.bones[i];
                 var x = bone.data.length * bone.a + bone.worldX;
                 var y = bone.data.length * bone.c + bone.worldY;
-                drawingUtil.drawLine(cc.p(bone.worldX, bone.worldY), cc.p(x, y));
+                drawingUtil.drawLine(p(bone.worldX, bone.worldY), p(x, y));
             }
 
             // Bone origins.
@@ -178,13 +196,13 @@ proto.uploadData = function (f32buffer, ui32buffer, vertexDataOffset){
 
             for (i = 0, n = locSkeleton.bones.length; i < n; i++) {
                 bone = locSkeleton.bones[i];
-                drawingUtil.drawPoint(cc.p(bone.worldX, bone.worldY));
+                drawingUtil.drawPoint(p(bone.worldX, bone.worldY));
                 if (i == 0) {
                     drawingUtil.setDrawColor(0, 255, 0, 255);
                 }
             }
         }
-        cc.kmGLPopMatrix();
+        kmGLPopMatrix();
     }
 
     return 0;
@@ -194,20 +212,20 @@ proto._getBlendFunc = function (blendMode, premultiAlpha) {
     var ret = this._currBlendFunc;
     switch (blendMode) {
         case spine.BlendMode.Normal:
-            ret.src = premultiAlpha ? cc.ONE : cc.SRC_ALPHA;
-            ret.dst = cc.ONE_MINUS_SRC_ALPHA;
+            ret.src = premultiAlpha ? ONE : SRC_ALPHA;
+            ret.dst = ONE_MINUS_SRC_ALPHA;
             break;
         case spine.BlendMode.Additive:
-            ret.src = premultiAlpha ? cc.ONE : cc.SRC_ALPHA;
-            ret.dst = cc.ONE;
+            ret.src = premultiAlpha ? ONE : SRC_ALPHA;
+            ret.dst = ONE;
             break;
         case spine.BlendMode.Multiply:
-            ret.src = cc.DST_COLOR;
-            ret.dst = cc.ONE_MINUS_SRC_ALPHA;
+            ret.src = DST_COLOR;
+            ret.dst = ONE_MINUS_SRC_ALPHA;
             break;
         case spine.BlendMode.Screen:
-            ret.src = cc.ONE;
-            ret.dst = cc.ONE_MINUS_SRC_COLOR;
+            ret.src = ONE;
+            ret.dst = ONE_MINUS_SRC_COLOR;
             break;
         default:
             ret = this._node._blendFunc;
@@ -286,10 +304,10 @@ proto._uploadRegionAttachmentData = function(attachment, slot, premultipliedAlph
         // return the quad points info if debug slot enabled
         var VERTEX = spine.RegionAttachment;
         return [
-            cc.p(vertices[VERTEX.OX1], vertices[VERTEX.OY1]),
-            cc.p(vertices[VERTEX.OX2], vertices[VERTEX.OY2]),
-            cc.p(vertices[VERTEX.OX3], vertices[VERTEX.OY3]),
-            cc.p(vertices[VERTEX.OX4], vertices[VERTEX.OY4])
+            p(vertices[VERTEX.OX1], vertices[VERTEX.OY1]),
+            p(vertices[VERTEX.OX2], vertices[VERTEX.OY2]),
+            p(vertices[VERTEX.OX3], vertices[VERTEX.OY3]),
+            p(vertices[VERTEX.OX4], vertices[VERTEX.OY4])
         ];
     }
 };

@@ -1,3 +1,8 @@
+export let RGBA
+export let HSV
+export let ControlUtils
+import { Sprite } from '../../../cocos2d/core/sprites/CCSprite.js'
+import { rectUnion } from '../../../cocos2d/core/cocoa/CCGeometry.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -38,23 +43,23 @@
  * @param {Number} a
  * @constructor
  */
-cc.RGBA = function(r,g,b,a){
+RGBA = function(r,g,b,a){
     this.r = r ;    // percent
     this.g = g ;    // percent
     this.b = b ;    // percent
     this.a = a ;    // percent
 };
 
-cc.HSV = function(h,s,v){
+HSV = function(h,s,v){
     this.h = h ;     // angle in degrees
     this.s = s ;     // percent
     this.v = v ;     // percent
 };
 
-cc.ControlUtils = {};
+ControlUtils = {};
 
-cc.ControlUtils.addSpriteToTargetWithPosAndAnchor = function(spriteName,target,pos,anchor){
-    var sprite = new cc.Sprite("#" + spriteName);
+ControlUtils.addSpriteToTargetWithPosAndAnchor = function(spriteName,target,pos,anchor){
+    var sprite = new Sprite("#" + spriteName);
 
     if (!sprite)
         return null;
@@ -65,8 +70,8 @@ cc.ControlUtils.addSpriteToTargetWithPosAndAnchor = function(spriteName,target,p
     return sprite;
 };
 
-cc.ControlUtils.HSVfromRGB = function(rgbaValue){
-    var out = new cc.HSV();
+ControlUtils.HSVfromRGB = function(rgbaValue){
+    var out = new HSV();
     var min, max, delta;
 
     min = rgbaValue.r < rgbaValue.g ? rgbaValue.r : rgbaValue.g;
@@ -103,10 +108,10 @@ cc.ControlUtils.HSVfromRGB = function(rgbaValue){
     return out;
 };
 
-cc.ControlUtils.RGBfromHSV = function(hsvValue){
+ControlUtils.RGBfromHSV = function(hsvValue){
     var hh, p, q, t, ff;
     var i;
-    var out = new cc.RGBA();
+    var out = new RGBA();
     out.a = 1;
 
     if (hsvValue.s <= 0.0){ // < is bogus, just shuts up warnings
@@ -172,6 +177,6 @@ cc.ControlUtils.RGBfromHSV = function(hsvValue){
     return out;
 };
 
-cc.ControlUtils.CCRectUnion = function(rect1, rect2){
-    return cc.rectUnion(rect1,rect2);
+ControlUtils.CCRectUnion = function(rect1, rect2){
+    return rectUnion(rect1,rect2);
 };

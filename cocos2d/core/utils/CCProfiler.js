@@ -1,4 +1,14 @@
-cc.profiler = (function () {
+export let profiler
+import { DIRECTOR_STATS_POSITION } from '../platform/CCConfig.js'
+import { director } from '../../../CCBoot.js'
+import { DIRECTOR_FPS_INTERVAL } from '../platform/CCConfig.js'
+import { _renderType } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
+import { g_NumberOfDraws } from '../CCDirector.js'
+import { eventManager } from '../event-manager/CCEventManager.js'
+import { container } from '../../../CCBoot.js'
+import { Director } from '../CCDirector.js'
+profiler = (function () {
     var _showFPS = false;
     var _inited = false;
     var _frames = 0, _frameRate = 0, _lastSPF = 0, _accumDt = 0;
@@ -18,8 +28,8 @@ cc.profiler = (function () {
     _fps.style.padding = '3px';
     _fps.style.textAlign = 'left';
     _fps.style.backgroundColor = 'rgb(0, 0, 34)';
-    _fps.style.bottom = cc.DIRECTOR_STATS_POSITION.y + '0px';
-    _fps.style.left = cc.DIRECTOR_STATS_POSITION.x + 'px';
+    _fps.style.bottom = DIRECTOR_STATS_POSITION.y + '0px';
+    _fps.style.left = DIRECTOR_STATS_POSITION.x + 'px';
     _fps.style.width = '45px';
     _fps.style.height = '80px';
 
@@ -71,11 +81,11 @@ cc.profiler = (function () {
     };
 
     var afterVisit = function () {
-        _lastSPF = cc.director.getSecondsPerFrame();
+        _lastSPF = director.getSecondsPerFrame();
         _frames++;
-        _accumDt += cc.director.getDeltaTime();
+        _accumDt += director.getDeltaTime();
         
-        if (_accumDt > cc.DIRECTOR_FPS_INTERVAL) {
+        if (_accumDt > DIRECTOR_FPS_INTERVAL) {
             _frameRate = _frames / _accumDt;
             _frames = 0;
             _accumDt = 0;
@@ -85,10 +95,10 @@ cc.profiler = (function () {
             }
 
             if (_showFPS) {
-                var mode = cc._renderType === cc.game.RENDER_TYPE_CANVAS ? "\n canvas" : "\n webgl";
+                var mode = _renderType === game.RENDER_TYPE_CANVAS ? "\n canvas" : "\n webgl";
                 _SPFLabel.innerHTML = _lastSPF.toFixed(3);
                 _FPSLabel.innerHTML = _frameRate.toFixed(1).toString() + mode;
-                _drawsLabel.innerHTML = (0 | cc.g_NumberOfDraws).toString();
+                _drawsLabel.innerHTML = (0 | g_NumberOfDraws).toString();
             }
         }
     };
@@ -105,16 +115,16 @@ cc.profiler = (function () {
 
         setProfileDuration: function (duration) {
             if (!isNaN(duration) && duration > 0) {
-                _levelDetCycle = duration / cc.DIRECTOR_FPS_INTERVAL;
+                _levelDetCycle = duration / DIRECTOR_FPS_INTERVAL;
             }
         },
 
         resumeProfiling: function () {
-            cc.eventManager.addListener(_afterVisitListener, 1);
+            eventManager.addListener(_afterVisitListener, 1);
         },
 
         stopProfiling: function () {
-            cc.eventManager.removeListener(_afterVisitListener);
+            eventManager.removeListener(_afterVisitListener);
         },
 
         isShowingStats: function () {
@@ -127,21 +137,21 @@ cc.profiler = (function () {
             }
 
             if (_fps.parentElement === null) {
-                cc.container.appendChild(_fps);
+                container.appendChild(_fps);
             }
             _showFPS = true;
         },
 
         hideStats: function () {
             _showFPS = false;
-            if (_fps.parentElement === cc.container) {
-                cc.container.removeChild(_fps);
+            if (_fps.parentElement === container) {
+                container.removeChild(_fps);
             }
         },
 
         init: function () {
             if (!_inited) {
-                _afterVisitListener = cc.eventManager.addCustomListener(cc.Director.EVENT_AFTER_VISIT, afterVisit);
+                _afterVisitListener = eventManager.addCustomListener(Director.EVENT_AFTER_VISIT, afterVisit);
                 _inited = true;
             }
         }

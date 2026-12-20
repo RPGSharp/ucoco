@@ -1,3 +1,21 @@
+export let UIInterfaceOrientationLandscapeLeft
+export let UIInterfaceOrientationLandscapeRight
+export let UIInterfaceOrientationPortraitUpsideDown
+export let UIInterfaceOrientationPortrait
+export let inputManager
+import { p } from '../cocoa/CCGeometry.js'
+import { sys } from '../../../CCBoot.js'
+import { log } from '../../../CCDebugger.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { Touch } from '../event-manager/CCTouch.js'
+import { EventTouch } from '../event-manager/CCEvent.js'
+import { eventManager } from '../event-manager/CCEventManager.js'
+import { isFunction } from '../../../src/runtime-state.js'
+import { EventMouse } from '../event-manager/CCEvent.js'
+import { view } from '../../../CCBoot.js'
+import { rectContainsPoint } from '../cocoa/CCGeometry.js'
+import { Rect } from '../cocoa/CCGeometry.js'
+import { EventAcceleration } from '../event-manager/CCEventExtension.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -31,22 +49,22 @@
  * @constant
  * @type {number}
  */
-cc.UIInterfaceOrientationLandscapeLeft = -90;
+UIInterfaceOrientationLandscapeLeft = -90;
 /**
  * @constant
  * @type {number}
  */
-cc.UIInterfaceOrientationLandscapeRight = 90;
+UIInterfaceOrientationLandscapeRight = 90;
 /**
  * @constant
  * @type {number}
  */
-cc.UIInterfaceOrientationPortraitUpsideDown = 180;
+UIInterfaceOrientationPortraitUpsideDown = 180;
 /**
  * @constant
  * @type {number}
  */
-cc.UIInterfaceOrientationPortrait = 0;
+UIInterfaceOrientationPortrait = 0;
 
 /**
  * <p>
@@ -55,15 +73,15 @@ cc.UIInterfaceOrientationPortrait = 0;
  * @class
  * @name cc.inputManager
  */
-cc.inputManager = /** @lends cc.inputManager# */{
+inputManager = /** @lends cc.inputManager# */{
     TOUCH_TIMEOUT: 5000,
 
     _mousePressed: false,
 
     _isRegisterEvent: false,
 
-    _preTouchPoint: cc.p(0, 0),
-    _prevMousePoint: cc.p(0, 0),
+    _preTouchPoint: p(0, 0),
+    _prevMousePoint: p(0, 0),
 
     _preTouchPool: [],
     _preTouchPoolPointer: 0,
@@ -83,7 +101,7 @@ cc.inputManager = /** @lends cc.inputManager# */{
 
     _getUnUsedIndex: function () {
         var temp = this._indexBitsUsed;
-        var now = cc.sys.now();
+        var now = sys.now();
 
         for (var i = 0; i < this._maxTouches; i++) {
             if (!(temp & 0x00000001)) {
@@ -123,7 +141,7 @@ cc.inputManager = /** @lends cc.inputManager# */{
     handleTouchesBegin: function (touches) {
         var selTouch, index, curTouch, touchID,
             handleTouches = [], locTouchIntDict = this._touchesIntegerDict,
-            now = cc.sys.now();
+            now = sys.now();
         for (var i = 0, len = touches.length; i < len; i++) {
             selTouch = touches[i];
             touchID = selTouch.getID();
@@ -132,11 +150,11 @@ cc.inputManager = /** @lends cc.inputManager# */{
             if (index == null) {
                 var unusedIndex = this._getUnUsedIndex();
                 if (unusedIndex === -1) {
-                    cc.log(cc._LogInfos.inputManager_handleTouchesBegin, unusedIndex);
+                    log(_LogInfos.inputManager_handleTouchesBegin, unusedIndex);
                     continue;
                 }
                 //curTouch = this._touches[unusedIndex] = selTouch;
-                curTouch = this._touches[unusedIndex] = new cc.Touch(selTouch._point.x, selTouch._point.y, selTouch.getID());
+                curTouch = this._touches[unusedIndex] = new Touch(selTouch._point.x, selTouch._point.y, selTouch.getID());
                 curTouch._lastModified = now;
                 curTouch._setPrevPoint(selTouch._prevPoint);
                 locTouchIntDict[touchID] = unusedIndex;
@@ -145,9 +163,9 @@ cc.inputManager = /** @lends cc.inputManager# */{
         }
         if (handleTouches.length > 0) {
             this._glView._convertTouchesWithScale(handleTouches);
-            var touchEvent = new cc.EventTouch(handleTouches);
-            touchEvent._eventCode = cc.EventTouch.EventCode.BEGAN;
-            cc.eventManager.dispatchEvent(touchEvent);
+            var touchEvent = new EventTouch(handleTouches);
+            touchEvent._eventCode = EventTouch.EventCode.BEGAN;
+            eventManager.dispatchEvent(touchEvent);
         }
     },
 
@@ -158,7 +176,7 @@ cc.inputManager = /** @lends cc.inputManager# */{
     handleTouchesMove: function (touches) {
         var selTouch, index, touchID,
             handleTouches = [], locTouches = this._touches,
-            now = cc.sys.now();
+            now = sys.now();
         for (var i = 0, len = touches.length; i < len; i++) {
             selTouch = touches[i];
             touchID = selTouch.getID();
@@ -177,9 +195,9 @@ cc.inputManager = /** @lends cc.inputManager# */{
         }
         if (handleTouches.length > 0) {
             this._glView._convertTouchesWithScale(handleTouches);
-            var touchEvent = new cc.EventTouch(handleTouches);
-            touchEvent._eventCode = cc.EventTouch.EventCode.MOVED;
-            cc.eventManager.dispatchEvent(touchEvent);
+            var touchEvent = new EventTouch(handleTouches);
+            touchEvent._eventCode = EventTouch.EventCode.MOVED;
+            eventManager.dispatchEvent(touchEvent);
         }
     },
 
@@ -191,9 +209,9 @@ cc.inputManager = /** @lends cc.inputManager# */{
         var handleTouches = this.getSetOfTouchesEndOrCancel(touches);
         if (handleTouches.length > 0) {
             this._glView._convertTouchesWithScale(handleTouches);
-            var touchEvent = new cc.EventTouch(handleTouches);
-            touchEvent._eventCode = cc.EventTouch.EventCode.ENDED;
-            cc.eventManager.dispatchEvent(touchEvent);
+            var touchEvent = new EventTouch(handleTouches);
+            touchEvent._eventCode = EventTouch.EventCode.ENDED;
+            eventManager.dispatchEvent(touchEvent);
         }
     },
 
@@ -205,9 +223,9 @@ cc.inputManager = /** @lends cc.inputManager# */{
         var handleTouches = this.getSetOfTouchesEndOrCancel(touches);
         if (handleTouches.length > 0) {
             this._glView._convertTouchesWithScale(handleTouches);
-            var touchEvent = new cc.EventTouch(handleTouches);
-            touchEvent._eventCode = cc.EventTouch.EventCode.CANCELLED;
-            cc.eventManager.dispatchEvent(touchEvent);
+            var touchEvent = new EventTouch(handleTouches);
+            touchEvent._eventCode = EventTouch.EventCode.CANCELLED;
+            eventManager.dispatchEvent(touchEvent);
         }
     },
 
@@ -246,7 +264,7 @@ cc.inputManager = /** @lends cc.inputManager# */{
         var docElem = document.documentElement;
         var win = window;
         var box = null;
-        if (cc.isFunction(element.getBoundingClientRect)) {
+        if (isFunction(element.getBoundingClientRect)) {
             box = element.getBoundingClientRect();
         } else {
             box = {
@@ -319,7 +337,7 @@ cc.inputManager = /** @lends cc.inputManager# */{
     getTouchByXY: function (tx, ty, pos) {
         var locPreTouch = this._preTouchPoint;
         var location = this._glView.convertToLocationInView(tx, ty, pos);
-        var touch = new cc.Touch(location.x, location.y);
+        var touch = new Touch(location.x, location.y);
         touch._setPrevPoint(locPreTouch.x, locPreTouch.y);
         locPreTouch.x = location.x;
         locPreTouch.y = location.y;
@@ -336,7 +354,7 @@ cc.inputManager = /** @lends cc.inputManager# */{
     getMouseEvent: function (location, pos, eventType) {
         var locPreMouse = this._prevMousePoint;
         this._glView._convertMouseToLocationInView(location, pos);
-        var mouseEvent = new cc.EventMouse(eventType);
+        var mouseEvent = new EventMouse(eventType);
         mouseEvent.setLocation(location.x, location.y);
         mouseEvent._setPrevCursor(locPreMouse.x, locPreMouse.y);
         locPreMouse.x = location.x;
@@ -375,18 +393,18 @@ cc.inputManager = /** @lends cc.inputManager# */{
             touch_event = event.changedTouches[i];
             if (touch_event) {
                 var location;
-                if (cc.sys.BROWSER_TYPE_FIREFOX === cc.sys.browserType)
+                if (sys.BROWSER_TYPE_FIREFOX === sys.browserType)
                     location = locView.convertToLocationInView(touch_event.pageX, touch_event.pageY, pos);
                 else
                     location = locView.convertToLocationInView(touch_event.clientX, touch_event.clientY, pos);
                 if (touch_event.identifier != null) {
-                    touch = new cc.Touch(location.x, location.y, touch_event.identifier);
+                    touch = new Touch(location.x, location.y, touch_event.identifier);
                     //use Touch Pool
                     preLocation = this.getPreTouch(touch).getLocation();
                     touch._setPrevPoint(preLocation.x, preLocation.y);
                     this.setPreTouch(touch);
                 } else {
-                    touch = new cc.Touch(location.x, location.y);
+                    touch = new Touch(location.x, location.y);
                     touch._setPrevPoint(locPreTouch.x, locPreTouch.y);
                 }
                 locPreTouch.x = location.x;
@@ -404,9 +422,9 @@ cc.inputManager = /** @lends cc.inputManager# */{
     registerSystemEvent: function (element) {
         if (this._isRegisterEvent) return;
 
-        var locView = this._glView = cc.view;
+        var locView = this._glView = view;
         var selfPointer = this;
-        var supportMouse = ('mouse' in cc.sys.capabilities), supportTouches = ('touches' in cc.sys.capabilities);
+        var supportMouse = ('mouse' in sys.capabilities), supportTouches = ('touches' in sys.capabilities);
 
         //HACK
         //  - At the same time to trigger the ontouch event and onmouse event
@@ -416,7 +434,7 @@ cc.inputManager = /** @lends cc.inputManager# */{
         //  miui
         //  WECHAT
         var prohibition = false;
-        if (cc.sys.isMobile)
+        if (sys.isMobile)
             prohibition = true;
 
         //register touch event
@@ -435,12 +453,12 @@ cc.inputManager = /** @lends cc.inputManager# */{
 
                 var pos = selfPointer.getHTMLElementPosition(element);
                 var location = selfPointer.getPointByEvent(event, pos);
-                if (!cc.rectContainsPoint(new cc.Rect(pos.left, pos.top, pos.width, pos.height), location)) {
+                if (!rectContainsPoint(new Rect(pos.left, pos.top, pos.width, pos.height), location)) {
                     selfPointer.handleTouchesEnd([selfPointer.getTouchByXY(location.x, location.y, pos)]);
 
-                    var mouseEvent = selfPointer.getMouseEvent(location, pos, cc.EventMouse.UP);
+                    var mouseEvent = selfPointer.getMouseEvent(location, pos, EventMouse.UP);
                     mouseEvent.setButton(event.button);
-                    cc.eventManager.dispatchEvent(mouseEvent);
+                    eventManager.dispatchEvent(mouseEvent);
                 }
             }, false);
 
@@ -454,9 +472,9 @@ cc.inputManager = /** @lends cc.inputManager# */{
 
                 selfPointer.handleTouchesBegin([selfPointer.getTouchByXY(location.x, location.y, pos)]);
 
-                var mouseEvent = selfPointer.getMouseEvent(location, pos, cc.EventMouse.DOWN);
+                var mouseEvent = selfPointer.getMouseEvent(location, pos, EventMouse.DOWN);
                 mouseEvent.setButton(event.button);
-                cc.eventManager.dispatchEvent(mouseEvent);
+                eventManager.dispatchEvent(mouseEvent);
 
                 event.stopPropagation();
                 event.preventDefault();
@@ -472,9 +490,9 @@ cc.inputManager = /** @lends cc.inputManager# */{
 
                 selfPointer.handleTouchesEnd([selfPointer.getTouchByXY(location.x, location.y, pos)]);
 
-                var mouseEvent = selfPointer.getMouseEvent(location, pos, cc.EventMouse.UP);
+                var mouseEvent = selfPointer.getMouseEvent(location, pos, EventMouse.UP);
                 mouseEvent.setButton(event.button);
-                cc.eventManager.dispatchEvent(mouseEvent);
+                eventManager.dispatchEvent(mouseEvent);
 
                 event.stopPropagation();
                 event.preventDefault();
@@ -488,12 +506,12 @@ cc.inputManager = /** @lends cc.inputManager# */{
 
                 selfPointer.handleTouchesMove([selfPointer.getTouchByXY(location.x, location.y, pos)]);
 
-                var mouseEvent = selfPointer.getMouseEvent(location, pos, cc.EventMouse.MOVE);
+                var mouseEvent = selfPointer.getMouseEvent(location, pos, EventMouse.MOVE);
                 if (selfPointer._mousePressed)
                     mouseEvent.setButton(event.button);
                 else
                     mouseEvent.setButton(null);
-                cc.eventManager.dispatchEvent(mouseEvent);
+                eventManager.dispatchEvent(mouseEvent);
 
                 event.stopPropagation();
                 event.preventDefault();
@@ -503,10 +521,10 @@ cc.inputManager = /** @lends cc.inputManager# */{
                 var pos = selfPointer.getHTMLElementPosition(element);
                 var location = selfPointer.getPointByEvent(event, pos);
 
-                var mouseEvent = selfPointer.getMouseEvent(location, pos, cc.EventMouse.SCROLL);
+                var mouseEvent = selfPointer.getMouseEvent(location, pos, EventMouse.SCROLL);
                 mouseEvent.setButton(event.button);
                 mouseEvent.setScrollData(0, event.wheelDelta);
-                cc.eventManager.dispatchEvent(mouseEvent);
+                eventManager.dispatchEvent(mouseEvent);
 
                 event.stopPropagation();
                 event.preventDefault();
@@ -517,10 +535,10 @@ cc.inputManager = /** @lends cc.inputManager# */{
                 var pos = selfPointer.getHTMLElementPosition(element);
                 var location = selfPointer.getPointByEvent(event, pos);
 
-                var mouseEvent = selfPointer.getMouseEvent(location, pos, cc.EventMouse.SCROLL);
+                var mouseEvent = selfPointer.getMouseEvent(location, pos, EventMouse.SCROLL);
                 mouseEvent.setButton(event.button);
                 mouseEvent.setScrollData(0, event.detail * -120);
-                cc.eventManager.dispatchEvent(mouseEvent);
+                eventManager.dispatchEvent(mouseEvent);
 
                 event.stopPropagation();
                 event.preventDefault();
@@ -623,7 +641,7 @@ cc.inputManager = /** @lends cc.inputManager# */{
     update: function (dt) {
         if (this._accelCurTime > this._accelInterval) {
             this._accelCurTime -= this._accelInterval;
-            cc.eventManager.dispatchEvent(new cc.EventAcceleration(this._acceleration));
+            eventManager.dispatchEvent(new EventAcceleration(this._acceleration));
         }
         this._accelCurTime += dt;
     }

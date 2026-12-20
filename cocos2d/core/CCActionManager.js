@@ -1,3 +1,11 @@
+export let HashElement
+export let ActionManager
+import { Class } from './platform/CCClass.js'
+import { log } from '../../CCDebugger.js'
+import { _LogInfos } from '../../CCDebugger.js'
+import { ACTION_TAG_INVALID } from '../actions/CCAction.js'
+import { assert } from '../../src/runtime-state.js'
+import { director } from '../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -30,7 +38,7 @@
  * @example
  * var element = new cc.HashElement();
  */
-cc.HashElement = function () {
+HashElement = function () {
     this.actions = [];
     this.target = null;
     this.actionIndex = 0;
@@ -52,7 +60,7 @@ cc.HashElement = function () {
  * @example
  * var mng = new cc.ActionManager();
  */
-cc.ActionManager = cc.Class.extend(/** @lends cc.ActionManager# */{
+ActionManager = Class.extend(/** @lends cc.ActionManager# */{
     _elementPool: [],
 
     _searchElementByTarget:function (arr, target) {
@@ -72,7 +80,7 @@ cc.ActionManager = cc.Class.extend(/** @lends cc.ActionManager# */{
     _getElement: function (target, paused) {
         var element = this._elementPool.pop();
         if (!element) {
-            element = new cc.HashElement();
+            element = new HashElement();
         }
         element.target = target;
         element.paused = !!paused;
@@ -166,7 +174,7 @@ cc.ActionManager = cc.Class.extend(/** @lends cc.ActionManager# */{
                 }
             }
         } else {
-            cc.log(cc._LogInfos.ActionManager_removeAction);
+            log(_LogInfos.ActionManager_removeAction);
         }
     },
 
@@ -175,10 +183,10 @@ cc.ActionManager = cc.Class.extend(/** @lends cc.ActionManager# */{
      * @param {object} target
      */
     removeActionByTag:function (tag, target) {
-        if(tag === cc.ACTION_TAG_INVALID)
-            cc.log(cc._LogInfos.ActionManager_addAction);
+        if(tag === ACTION_TAG_INVALID)
+            log(_LogInfos.ActionManager_addAction);
 
-        cc.assert(target, cc._LogInfos.ActionManager_addAction);
+        assert(target, _LogInfos.ActionManager_addAction);
 
         var element = this._hashTargets[target.__instanceId];
 
@@ -200,8 +208,8 @@ cc.ActionManager = cc.Class.extend(/** @lends cc.ActionManager# */{
      * @return {cc.Action|Null}  return the Action with the given tag on success
      */
     getActionByTag:function (tag, target) {
-        if(tag === cc.ACTION_TAG_INVALID)
-            cc.log(cc._LogInfos.ActionManager_getActionByTag);
+        if(tag === ACTION_TAG_INVALID)
+            log(_LogInfos.ActionManager_getActionByTag);
 
         var element = this._hashTargets[target.__instanceId];
         if (element) {
@@ -212,7 +220,7 @@ cc.ActionManager = cc.Class.extend(/** @lends cc.ActionManager# */{
                         return action;
                 }
             }
-            cc.log(cc._LogInfos.ActionManager_getActionByTag_2, tag);
+            log(_LogInfos.ActionManager_getActionByTag_2, tag);
         }
         return null;
     },
@@ -285,7 +293,7 @@ cc.ActionManager = cc.Class.extend(/** @lends cc.ActionManager# */{
      * because it uses this, so it can not be static
      */
     purgeSharedManager:function () {
-        cc.director.getScheduler().unscheduleUpdate(this);
+        director.getScheduler().unscheduleUpdate(this);
     },
 
     //protected

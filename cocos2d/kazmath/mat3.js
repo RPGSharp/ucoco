@@ -1,3 +1,6 @@
+export let kmMat3
+import { math } from './utility.js'
+import { log } from '../../CCDebugger.js'
 /**
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -28,7 +31,7 @@
 
 window.Uint16Array = window.Uint16Array || window.Array;
 window.Float32Array = window.Float32Array || window.Array;
-(function(cc){
+(function() {
     /**
      * <p>
      * A 3x3 matrix                         </br>
@@ -36,15 +39,15 @@ window.Float32Array = window.Float32Array || window.Array;
      * @class
      * @param {cc.math.Matrix3} [mat3]
      */
-    cc.math.Matrix3 = function(mat3) {
+    math.Matrix3 = function(mat3) {
         if (mat3 && mat3.mat) {
             this.mat = new Float32Array(mat3.mat);
         } else {
             this.mat = new Float32Array(9);
         }
     };
-    cc.kmMat3 = cc.math.Matrix3;
-    var _p = cc.math.Matrix3.prototype;
+    kmMat3 = math.Matrix3;
+    var _p = math.Matrix3.prototype;
 
     /**
      * Copy matrix.
@@ -99,7 +102,7 @@ window.Float32Array = window.Float32Array || window.Array;
         return this;
     };
 
-    var tmpMatrix = new cc.math.Matrix3();          // internal matrix
+    var tmpMatrix = new math.Matrix3();          // internal matrix
 
     _p.inverse = function(determinate){         //cc.kmMat3Inverse
         if (determinate === 0.0)
@@ -185,9 +188,9 @@ window.Float32Array = window.Float32Array || window.Array;
         return this;
     };
 
-    cc.math.Matrix3.rotationAxisAngle = function(axis, radians) {    //cc.kmMat3RotationAxisAngle
+    math.Matrix3.rotationAxisAngle = function(axis, radians) {    //cc.kmMat3RotationAxisAngle
         var rcos = Math.cos(radians), rsin = Math.sin(radians);
-        var retMat = new cc.math.Matrix3();
+        var retMat = new math.Matrix3();
         var mat = retMat.mat;
 
         mat[0] = rcos + axis.x * axis.x * (1 - rcos);
@@ -207,7 +210,7 @@ window.Float32Array = window.Float32Array || window.Array;
 
     _p.assignFrom = function(matIn){      // cc.kmMat3Assign
         if(this === matIn) {
-            cc.log("cc.math.Matrix3.assign(): current matrix equals matIn");
+            log("cc.math.Matrix3.assign(): current matrix equals matIn");
             return this;
         }
         var mat = this.mat, m2 = matIn.mat;
@@ -226,7 +229,7 @@ window.Float32Array = window.Float32Array || window.Array;
     _p.equals = function(mat3) {
         if (this === mat3)
             return true;
-        var EPSILON = cc.math.EPSILON,m1 = this.mat, m2 = mat3.mat;
+        var EPSILON = math.EPSILON,m1 = this.mat, m2 = mat3.mat;
         for (var i = 0; i < 9; ++i) {
             if (!(m1[i] + EPSILON > m2[i] && m1[i] - EPSILON < m2[i]))
                 return false;
@@ -234,8 +237,8 @@ window.Float32Array = window.Float32Array || window.Array;
         return true;
     };
 
-    cc.math.Matrix3.createByRotationX = function(radians) {
-        var retMat = new cc.math.Matrix3(), mat = retMat.mat;
+    math.Matrix3.createByRotationX = function(radians) {
+        var retMat = new math.Matrix3(), mat = retMat.mat;
         mat[0] = 1.0;
         mat[1] = 0.0;
         mat[2] = 0.0;
@@ -250,13 +253,13 @@ window.Float32Array = window.Float32Array || window.Array;
         return retMat;
     };
 
-    cc.math.Matrix3.createByRotationY = function(radians) {
+    math.Matrix3.createByRotationY = function(radians) {
         /*
          |  cos(A)  0   sin(A) |
          M = |  0       1   0      |
          | -sin(A)  0   cos(A) |
          */
-        var retMat = new cc.math.Matrix3(), mat = retMat.mat;
+        var retMat = new math.Matrix3(), mat = retMat.mat;
         mat[0] = Math.cos(radians);
         mat[1] = 0.0;
         mat[2] = -Math.sin(radians);
@@ -271,13 +274,13 @@ window.Float32Array = window.Float32Array || window.Array;
         return retMat;
     };
 
-    cc.math.Matrix3.createByRotationZ = function(radians) {
+    math.Matrix3.createByRotationZ = function(radians) {
         /*
          |  cos(A)  -sin(A)   0  |
          M = |  sin(A)   cos(A)   0  |
          |  0        0        1  |
          */
-        var retMat = new cc.math.Matrix3(), mat = retMat.mat;
+        var retMat = new math.Matrix3(), mat = retMat.mat;
         mat[0] = Math.cos(radians);
         mat[1] = -Math.sin(radians);
         mat[2] = 0.0;
@@ -292,13 +295,13 @@ window.Float32Array = window.Float32Array || window.Array;
         return retMat;
     };
 
-    cc.math.Matrix3.createByRotation = function(radians) {
+    math.Matrix3.createByRotation = function(radians) {
         /*
          |  cos(A)  -sin(A)   0  |
          M = |  sin(A)   cos(A)   0  |
          |  0        0        1  |
          */
-        var retMat = new cc.math.Matrix3(), mat = retMat.mat;
+        var retMat = new math.Matrix3(), mat = retMat.mat;
         mat[0] = Math.cos(radians);
         mat[1] = Math.sin(radians);
         mat[2] = 0.0;
@@ -313,27 +316,27 @@ window.Float32Array = window.Float32Array || window.Array;
         return retMat;
     };
 
-    cc.math.Matrix3.createByScale = function(x, y) {
-        var ret = new cc.math.Matrix3();
+    math.Matrix3.createByScale = function(x, y) {
+        var ret = new math.Matrix3();
         ret.identity();
         ret.mat[0] = x;
         ret.mat[4] = y;
         return ret;
     };
 
-    cc.math.Matrix3.createByTranslation = function(x, y){
-        var ret = new cc.math.Matrix3();
+    math.Matrix3.createByTranslation = function(x, y){
+        var ret = new math.Matrix3();
         ret.identity();
         ret.mat[6] = x;
         ret.mat[7] = y;
         return ret;
     };
 
-    cc.math.Matrix3.createByQuaternion = function(quaternion) {     //cc.kmMat3RotationQuaternion
+    math.Matrix3.createByQuaternion = function(quaternion) {     //cc.kmMat3RotationQuaternion
         if(!quaternion)
             return null;
 
-        var ret = new cc.math.Matrix3(), mat = ret.mat;
+        var ret = new math.Matrix3(), mat = ret.mat;
         // First row
         mat[0] = 1.0 - 2.0 * (quaternion.y * quaternion.y + quaternion.z * quaternion.z);
         mat[1] = 2.0 * (quaternion.x * quaternion.y - quaternion.w * quaternion.z);
@@ -352,6 +355,6 @@ window.Float32Array = window.Float32Array || window.Array;
     };
 
     _p.rotationToAxisAngle = function() {           //cc.kmMat3RotationToAxisAngle
-        return cc.math.Quaternion.rotationMatrix(this).toAxisAndAngle();
+        return math.Quaternion.rotationMatrix(this).toAxisAndAngle();
     }
-})(cc);
+})();

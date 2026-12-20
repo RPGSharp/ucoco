@@ -1,8 +1,12 @@
+import { Sprite } from '../../../cocos2d/core/sprites/CCSprite.js'
+import { shaderCache } from '../../../cocos2d/shaders/CCShaderCache.js'
+import { SHADER_POSITION_TEXTURECOLOR } from '../../../cocos2d/core/platform/CCMacro.js'
+import { gaf } from '../GAFMacros.js'
 
 (function(){
     gaf.Sprite.WebGLRenderCmd = function (renderable) {
-        cc.Sprite.WebGLRenderCmd.call(this, renderable);
-        this._defualtShader = cc.shaderCache.programForKey(cc.SHADER_POSITION_TEXTURECOLOR);
+        Sprite.WebGLRenderCmd.call(this, renderable);
+        this._defualtShader = shaderCache.programForKey(SHADER_POSITION_TEXTURECOLOR);
         this._customShader = gaf._Shaders.Alpha;
 
         //this._shaderProgram = this._defualtShader;
@@ -13,7 +17,7 @@
         this._ctxMatrixAppendix = null;
     };
 
-    var proto = gaf.Sprite.WebGLRenderCmd.prototype = Object.create(cc.Sprite.WebGLRenderCmd.prototype);
+    var proto = gaf.Sprite.WebGLRenderCmd.prototype = Object.create(Sprite.WebGLRenderCmd.prototype);
     proto.constructor = gaf.Sprite.WebGLRenderCmd;
 
     proto._identityVec = [1.0, 1.0, 1.0, 1.0];
@@ -126,7 +130,7 @@
         this._setUniforms();
 
         // Super call
-        cc.Sprite.WebGLRenderCmd.prototype.rendering.call(this, ctx);
+        Sprite.WebGLRenderCmd.prototype.rendering.call(this, ctx);
     };
 
 })();

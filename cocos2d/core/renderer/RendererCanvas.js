@@ -1,3 +1,14 @@
+export let rendererCanvas
+export let CanvasContextWrapper
+import { color } from '../platform/CCTypes.js'
+import { Node } from '../base-nodes/CCNode.js'
+import { DirtyRegion } from './DirtyRegion.js'
+import { _canvas } from '../../../CCBoot.js'
+import { _renderContext } from '../../../CCBoot.js'
+import { view } from '../../../CCBoot.js'
+import { log } from '../../../CCDebugger.js'
+import { isUndefined } from '../../../CCBoot.js'
+import { arrayRemoveObject } from '../platform/CCMacro.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -22,7 +33,7 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc.rendererCanvas = {
+rendererCanvas = {
     childrenOrderDirty: true,
     assignedZ: 0,
     assignedZStep: 1 / 10000,
@@ -34,7 +45,7 @@ cc.rendererCanvas = {
     _cacheToCanvasCmds: {},                              // an array saves the renderer commands need for cache to other canvas
     _cacheInstanceIds: [],
     _currentID: 0,
-    _clearColor: cc.color(),                                  //background color,default BLACK
+    _clearColor: color(),                                  //background color,default BLACK
     _clearFillStyle: "rgb(0, 0, 0)",
 
     _dirtyRegion: null,
@@ -68,7 +79,7 @@ cc.rendererCanvas = {
         var dirtyRegion = this._dirtyRegion;
         var dirtryRegionCount = 0;
         var result = true;
-        var localStatus = cc.Node.CanvasRenderCmd.RegionStatus;
+        var localStatus = Node.CanvasRenderCmd.RegionStatus;
         for (i = 0, len = locCmds.length; i < len; i++) {
             var cmd = locCmds[i];
             var regionFlag = cmd._regionFlag;
@@ -138,13 +149,13 @@ cc.rendererCanvas = {
      * @param {cc.CanvasContextWrapper} [ctx=cc._renderContext]
      */
     rendering: function (ctxWrapper) {
-        var dirtyRegion = this._dirtyRegion = this._dirtyRegion || new cc.DirtyRegion();
-        var viewport = cc._canvas;
-        var wrapper = ctxWrapper || cc._renderContext;
+        var dirtyRegion = this._dirtyRegion = this._dirtyRegion || new DirtyRegion();
+        var viewport = _canvas;
+        var wrapper = ctxWrapper || _renderContext;
         var ctx = wrapper.getContext();
 
-        var scaleX = cc.view.getScaleX(),
-            scaleY = cc.view.getScaleY();
+        var scaleX = view.getScaleX(),
+            scaleY = view.getScaleY();
         wrapper.setViewScale(scaleX, scaleY);
         wrapper.computeRealOffsetY();
         var dirtyList = this._dirtyRegion.getDirtyRegions();
@@ -209,9 +220,9 @@ cc.rendererCanvas = {
      */
     _renderingToCacheCanvas: function (ctx, instanceID, scaleX, scaleY) {
         if (!ctx)
-            cc.log("The context of RenderTexture is invalid.");
-        scaleX = cc.isUndefined(scaleX) ? 1 : scaleX;
-        scaleY = cc.isUndefined(scaleY) ? 1 : scaleY;
+            log("The context of RenderTexture is invalid.");
+        scaleX = isUndefined(scaleX) ? 1 : scaleX;
+        scaleY = isUndefined(scaleY) ? 1 : scaleY;
         instanceID = instanceID || this._currentID;
         var i, locCmds = this._cacheToCanvasCmds[instanceID], len;
         ctx.computeRealOffsetY();
@@ -249,7 +260,7 @@ cc.rendererCanvas = {
         }
 
         var locIDs = this._cacheInstanceIds;
-        cc.arrayRemoveObject(locIDs, instanceID);
+        arrayRemoveObject(locIDs, instanceID);
     },
 
     resetFlag: function () {
@@ -312,7 +323,7 @@ cc.rendererCanvas = {
 };
 
 (function () {
-    cc.CanvasContextWrapper = function (context) {
+    CanvasContextWrapper = function (context) {
         this._context = context;
 
         this._saveCount = 0;
@@ -327,7 +338,7 @@ cc.rendererCanvas = {
         this._armatureMode = 0;
     };
 
-    var proto = cc.CanvasContextWrapper.prototype;
+    var proto = CanvasContextWrapper.prototype;
 
     proto.resetCache = function () {
         var context = this._context;

@@ -1,3 +1,11 @@
+import { assert } from '../../../src/runtime-state.js'
+import { SpriteFrame } from '../../../cocos2d/core/sprites/CCSpriteFrame.js'
+import { Sprite } from '../../../cocos2d/core/sprites/CCSprite.js'
+import { _renderType } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
+import { colorEqual } from '../../../cocos2d/core/platform/CCTypes.js'
+import { _rectApplyAffineTransformIn } from '../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { gaf } from '../GAFMacros.js'
 
 gaf.Sprite = gaf.Object.extend
 ({
@@ -9,7 +17,7 @@ gaf.Sprite = gaf.Object.extend
     ctor : function(gafSpriteProto, usedScale)
     {
         this._super(usedScale);
-        cc.assert(gafSpriteProto, "Error! Missing mandatory parameter.");
+        assert(gafSpriteProto, "Error! Missing mandatory parameter.");
         this._gafproto = gafSpriteProto;
     },
 
@@ -18,10 +26,10 @@ gaf.Sprite = gaf.Object.extend
     _init : function()
     {
         var frame = this._gafproto.getFrame();
-        cc.assert(frame instanceof cc.SpriteFrame, "Error. Wrong object type.");
+        assert(frame instanceof SpriteFrame, "Error. Wrong object type.");
 
         // Create sprite with custom render command from frame
-        this._sprite = new cc.Sprite();
+        this._sprite = new Sprite();
         this._sprite._renderCmd = this._gafCreateRenderCmd(this._sprite);
         this._sprite.initWithSpriteFrame(frame);
 
@@ -31,7 +39,7 @@ gaf.Sprite = gaf.Object.extend
         //this._sprite.setCascadeOpacityEnabled(true);
         this._sprite.setOpacityModifyRGB(true);
 
-        if(cc._renderType === cc.game.RENDER_TYPE_WEBGL)
+        if(_renderType === game.RENDER_TYPE_WEBGL)
             this._sprite.setBlendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     },
     
@@ -58,7 +66,7 @@ gaf.Sprite = gaf.Object.extend
                 this._hasCtx = false;
             }
             // Apply color
-            if(!cc.colorEqual(this._sprite._realColor, this._cascadeColorMult))
+            if(!colorEqual(this._sprite._realColor, this._cascadeColorMult))
             {
                 this._sprite.setColor(this._cascadeColorMult);
             }
@@ -88,11 +96,11 @@ gaf.Sprite = gaf.Object.extend
     getBoundingBoxForCurrentFrame: function ()
     {
         var result = this._sprite.getBoundingBox();
-        return cc._rectApplyAffineTransformIn(result, this.getNodeToParentTransform());
+        return _rectApplyAffineTransformIn(result, this.getNodeToParentTransform());
     },
 
     _gafCreateRenderCmd: function(item){
-        if(cc._renderType === cc.game.RENDER_TYPE_CANVAS)
+        if(_renderType === game.RENDER_TYPE_CANVAS)
             return new gaf.Sprite.CanvasRenderCmd(item);
         else
             return new gaf.Sprite.WebGLRenderCmd(item);

@@ -1,3 +1,4 @@
+import { V3F_C4B_T2F_Quad } from '../platform/CCTypes.js'
 /****************************************************************************
  Copyright (c) 2016 Chukong Technologies Inc.
 
@@ -32,7 +33,7 @@ var GlobalVertexBuffer = function (gl, byteLength) {
     this.vertexBuffer = gl.createBuffer();
 
     this.size = VERTICES_SIZE;
-    this.byteLength = byteLength || VERTICES_SIZE * 4 * cc.V3F_C4B_T2F_Quad.BYTES_PER_ELEMENT;
+    this.byteLength = byteLength || VERTICES_SIZE * 4 * V3F_C4B_T2F_Quad.BYTES_PER_ELEMENT;
     
     // buffer data and views
     this.data = new ArrayBuffer(this.byteLength);

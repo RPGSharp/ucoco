@@ -1,3 +1,13 @@
+import { inputManager } from './CCInputManager.js'
+import { director } from '../../../CCBoot.js'
+import { _canvas } from '../../../CCBoot.js'
+import { eventManager } from '../event-manager/CCEventManager.js'
+import { EventKeyboard } from '../event-manager/CCEventExtension.js'
+import { Acceleration } from './CCTypes.js'
+import { sys } from '../../../CCBoot.js'
+import { UIInterfaceOrientationLandscapeRight } from './CCInputManager.js'
+import { UIInterfaceOrientationLandscapeLeft } from './CCInputManager.js'
+import { UIInterfaceOrientationPortraitUpsideDown } from './CCInputManager.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -23,7 +33,7 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-var _p = cc.inputManager;
+var _p = inputManager;
 
 /**
  * whether enable accelerometer event
@@ -36,7 +46,7 @@ _p.setAccelerometerEnabled = function(isEnable){
         return;
 
     _t._accelEnabled = isEnable;
-    var scheduler = cc.director.getScheduler();
+    var scheduler = director.getScheduler();
     if(_t._accelEnabled){
         _t._accelCurTime = 0;
         _t._registerAccelerometerEvent();
@@ -60,13 +70,13 @@ _p.setAccelerometerInterval = function(interval){
 };
 
 _p._registerKeyboardEvent = function(){
-    cc._canvas.addEventListener("keydown", function (e) {
-        cc.eventManager.dispatchEvent(new cc.EventKeyboard(e.keyCode, true));
+    _canvas.addEventListener("keydown", function (e) {
+        eventManager.dispatchEvent(new EventKeyboard(e.keyCode, true));
         e.stopPropagation();
         e.preventDefault();
     }, false);
-    cc._canvas.addEventListener("keyup", function (e) {
-        cc.eventManager.dispatchEvent(new cc.EventKeyboard(e.keyCode, false));
+    _canvas.addEventListener("keyup", function (e) {
+        eventManager.dispatchEvent(new EventKeyboard(e.keyCode, false));
         e.stopPropagation();
         e.preventDefault();
     }, false);
@@ -74,16 +84,16 @@ _p._registerKeyboardEvent = function(){
 
 _p._registerAccelerometerEvent = function(){
     var w = window, _t = this;
-    _t._acceleration = new cc.Acceleration();
+    _t._acceleration = new Acceleration();
     _t._accelDeviceEvent = w.DeviceMotionEvent || w.DeviceOrientationEvent;
 
     //TODO fix DeviceMotionEvent bug on QQ Browser version 4.1 and below.
-    if (cc.sys.browserType === cc.sys.BROWSER_TYPE_MOBILE_QQ)
+    if (sys.browserType === sys.BROWSER_TYPE_MOBILE_QQ)
         _t._accelDeviceEvent = window.DeviceOrientationEvent;
 
     var _deviceEventType = (_t._accelDeviceEvent === w.DeviceMotionEvent) ? "devicemotion" : "deviceorientation";
     var ua = navigator.userAgent;
-    if (/Android/.test(ua) || (/Adr/.test(ua) && cc.sys.browserType === cc.BROWSER_TYPE_UC)) {
+    if (/Android/.test(ua) || (/Adr/.test(ua) && sys.browserType === BROWSER_TYPE_UC)) {
         _t._minus = -1;
     }
 
@@ -124,16 +134,16 @@ _p.didAccelerate = function (eventData) {
     mAcceleration.timestamp = eventData.timeStamp || Date.now();
 
     var tmpX = mAcceleration.x;
-    if(w.orientation === cc.UIInterfaceOrientationLandscapeRight){
+    if(w.orientation === UIInterfaceOrientationLandscapeRight){
         mAcceleration.x = -mAcceleration.y;
         mAcceleration.y = tmpX;
-    }else if(w.orientation === cc.UIInterfaceOrientationLandscapeLeft){
+    }else if(w.orientation === UIInterfaceOrientationLandscapeLeft){
         mAcceleration.x = mAcceleration.y;
         mAcceleration.y = -tmpX;
-    }else if(w.orientation === cc.UIInterfaceOrientationPortraitUpsideDown){
+    }else if(w.orientation === UIInterfaceOrientationPortraitUpsideDown){
         mAcceleration.x = -mAcceleration.x;
         mAcceleration.y = -mAcceleration.y;
     }
 };
 
-delete _p;
+void _p;

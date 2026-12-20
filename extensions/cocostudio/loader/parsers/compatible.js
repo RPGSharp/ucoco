@@ -1,3 +1,8 @@
+import { loader } from '../../../../CCBoot.js'
+import { size } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { warn } from '../../../../CCDebugger.js'
+import { audioEngine } from '../../../../cocos2d/audio/CCAudio.js'
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -41,14 +46,14 @@
          * @returns {*}
          */
         widgetFromJsonFile: function (file) {
-            var json = cc.loader.getRes(file);
+            var json = loader.getRes(file);
             if (json)
-                this._fileDesignSizes[file] = cc.size(json["designWidth"] || 0, json["designHeight"] || 0);
+                this._fileDesignSizes[file] = size(json["designWidth"] || 0, json["designHeight"] || 0);
 
             var version = json["Version"] || json["version"];
             var versionNum = ccs.uiReader.getVersionInteger(version);
             if (!version || versionNum >= 1700) {
-                cc.warn("Not supported file types, Please try use the ccs.load");
+                warn("Not supported file types, Please try use the ccs.load");
                 return null;
             }
             return ccs._load(file, "ccui");
@@ -247,7 +252,7 @@
          */
         clear: function () {
             ccs.triggerManager.removeAll();
-            cc.audioEngine.end();
+            audioEngine.end();
         }
     };
 })();

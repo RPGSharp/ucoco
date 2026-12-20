@@ -1,3 +1,20 @@
+import { rect as rect$cc } from '../cocoa/CCGeometry.js'
+import { Sprite } from './CCSprite.js'
+import { shaderCache } from '../../shaders/CCShaderCache.js'
+import { SHADER_SPRITE_POSITION_TEXTURECOLOR } from '../platform/CCMacro.js'
+import { Node } from '../base-nodes/CCNode.js'
+import { log } from '../../../CCDebugger.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { rectEqualToRect } from '../cocoa/CCGeometry.js'
+import { pointEqualToPoint } from '../cocoa/CCGeometry.js'
+import { _rectEqualToZero } from '../cocoa/CCGeometry.js'
+import { renderer } from '../../../CCBoot.js'
+import { rectPointsToPixels } from '../platform/CCMacro.js'
+import { FIX_ARTIFACTS_BY_STRECHING_TEXEL } from '../platform/CCConfig.js'
+import { ONE } from '../platform/CCMacro.js'
+import { BLEND_DST } from '../platform/CCMacro.js'
+import { SRC_ALPHA } from '../platform/CCMacro.js'
+import { error } from '../../../CCDebugger.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -25,7 +42,7 @@
 //Sprite's WebGL render command
 (function () {
 
-    cc.Sprite.WebGLRenderCmd = function (renderable) {
+    Sprite.WebGLRenderCmd = function (renderable) {
         this._rootCtor(renderable);
         this._needDraw = true;
 
@@ -39,18 +56,18 @@
         this._dirty = false;
         this._recursiveDirty = false;
 
-        this._shaderProgram = cc.shaderCache.programForKey(cc.SHADER_SPRITE_POSITION_TEXTURECOLOR);
+        this._shaderProgram = shaderCache.programForKey(SHADER_SPRITE_POSITION_TEXTURECOLOR);
     };
 
-    var proto = cc.Sprite.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
-    proto.constructor = cc.Sprite.WebGLRenderCmd;
-    proto._spriteCmdCtor = cc.Sprite.WebGLRenderCmd;
+    var proto = Sprite.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
+    proto.constructor = Sprite.WebGLRenderCmd;
+    proto._spriteCmdCtor = Sprite.WebGLRenderCmd;
 
     proto.updateBlendFunc = function (blendFunc) {
     };
 
     proto.setDirtyFlag = function (dirtyFlag) {
-        cc.Node.WebGLRenderCmd.prototype.setDirtyFlag.call(this, dirtyFlag);
+        Node.WebGLRenderCmd.prototype.setDirtyFlag.call(this, dirtyFlag);
         this._dirty = true;
     };
 
@@ -61,19 +78,19 @@
         var locChildren = this._node._children, child, l = locChildren ? locChildren.length : 0;
         for (var i = 0; i < l; i++) {
             child = locChildren[i];
-            (child instanceof cc.Sprite) && child._renderCmd.setDirtyRecursively(value);
+            (child instanceof Sprite) && child._renderCmd.setDirtyRecursively(value);
         }
     };
 
     proto._setBatchNodeForAddChild = function (child) {
         var node = this._node;
         if (node._batchNode) {
-            if (!(child instanceof cc.Sprite)) {
-                cc.log(cc._LogInfos.Sprite_addChild);
+            if (!(child instanceof Sprite)) {
+                log(_LogInfos.Sprite_addChild);
                 return false;
             }
             if (child.texture._webTextureObj !== node.textureAtlas.texture._webTextureObj)
-                cc.log(cc._LogInfos.Sprite_addChild_2);
+                log(_LogInfos.Sprite_addChild_2);
 
             //put it in descendants array of batch node
             node._batchNode.appendChild(child);
@@ -89,8 +106,8 @@
 
     proto.isFrameDisplayed = function (frame) {
         var node = this._node;
-        return (cc.rectEqualToRect(frame.getRect(), node._rect) && frame.getTexture().getName() === node._texture.getName()
-        && cc.pointEqualToPoint(frame.getOffset(), node._unflippedOffsetPositionFromCenter));
+        return (rectEqualToRect(frame.getRect(), node._rect) && frame.getTexture().getName() === node._texture.getName()
+        && pointEqualToPoint(frame.getOffset(), node._unflippedOffsetPositionFromCenter));
     };
 
     proto._textureLoadedCallback = function (sender) {
@@ -100,8 +117,8 @@
         this._textureLoaded = true;
         var locRect = this._rect;
         if (!locRect) {
-            locRect = cc.rect(0, 0, sender.width, sender.height);
-        } else if (cc._rectEqualToZero(locRect)) {
+            locRect = rect(0, 0, sender.width, sender.height);
+        } else if (_rectEqualToZero(locRect)) {
             locRect.width = sender.width;
             locRect.height = sender.height;
         }
@@ -115,14 +132,14 @@
         this.dispatchEvent("load");
 
         // Force refresh the render command list
-        cc.renderer.childrenOrderDirty = true;
+        renderer.childrenOrderDirty = true;
     };
 
     proto._setTextureCoords = function (rect, needConvert) {
         if (needConvert === undefined)
             needConvert = true;
         if (needConvert)
-            rect = cc.rectPointsToPixels(rect);
+            rect = rectPointsToPixels(rect);
         var node = this._node;
 
         var tex = node._batchNode ? node.textureAtlas.texture : node._texture;
@@ -135,7 +152,7 @@
 
         var left, right, top, bottom, tempSwap;
         if (node._rectRotated) {
-            if (cc.FIX_ARTIFACTS_BY_STRECHING_TEXEL) {
+            if (FIX_ARTIFACTS_BY_STRECHING_TEXEL) {
                 left = (2 * rect.x + 1) / (2 * atlasWidth);
                 right = left + (rect.height * 2 - 2) / (2 * atlasWidth);
                 top = (2 * rect.y + 1) / (2 * atlasHeight);
@@ -168,7 +185,7 @@
             uvs[3].u = left;   // br
             uvs[3].v = bottom; // br
         } else {
-            if (cc.FIX_ARTIFACTS_BY_STRECHING_TEXEL) {
+            if (FIX_ARTIFACTS_BY_STRECHING_TEXEL) {
                 left = (2 * rect.x + 1) / (2 * atlasWidth);
                 right = left + (rect.width * 2 - 2) / (2 * atlasWidth);
                 top = (2 * rect.y + 1) / (2 * atlasHeight);
@@ -208,7 +225,7 @@
 
     proto._updateBlendFunc = function () {
         if (this._batchNode) {
-            cc.log(cc._LogInfos.Sprite__updateBlendFunc);
+            log(_LogInfos.Sprite__updateBlendFunc);
             return;
         }
 
@@ -216,13 +233,13 @@
         var node = this._node,
             blendFunc = node._blendFunc;
         if (!node._texture || !node._texture.hasPremultipliedAlpha()) {
-            if (blendFunc.src === cc.ONE && blendFunc.dst === cc.BLEND_DST) {
-                blendFunc.src = cc.SRC_ALPHA;
+            if (blendFunc.src === ONE && blendFunc.dst === BLEND_DST) {
+                blendFunc.src = SRC_ALPHA;
             }
             node.opacityModifyRGB = false;
         } else {
-            if (blendFunc.src === cc.SRC_ALPHA && blendFunc.dst === cc.BLEND_DST) {
-                blendFunc.src = cc.ONE;
+            if (blendFunc.src === SRC_ALPHA && blendFunc.dst === BLEND_DST) {
+                blendFunc.src = ONE;
             }
             node.opacityModifyRGB = true;
         }
@@ -237,14 +254,14 @@
             // Update texture rect and blend func
             if (texture) {
                 var texSize = texture._contentSize;
-                var rect = cc.rect(0, 0, texSize.width, texSize.height);
+                var rect = rect$cc(0, 0, texSize.width, texSize.height);
                 node.setTextureRect(rect);
                 this._updateBlendFunc();
             }
 
             if (node._textureLoaded) {
                 // Force refresh the render command list
-                cc.renderer.childrenOrderDirty = true;
+                renderer.childrenOrderDirty = true;
             }
         }
     };
@@ -260,10 +277,10 @@
                 _y = rect.y + rect.height;
             }
             if (_x > texture.width) {
-                cc.error(cc._LogInfos.RectWidth, texture.url);
+                error(_LogInfos.RectWidth, texture.url);
             }
             if (_y > texture.height) {
-                cc.error(cc._LogInfos.RectHeight, texture.url);
+                error(_LogInfos.RectHeight, texture.url);
             }
         }
     };

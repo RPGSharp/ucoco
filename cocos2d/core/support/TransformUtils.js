@@ -1,3 +1,5 @@
+export let CGAffineToGL
+export let GLToCGAffine
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -31,7 +33,7 @@
  * @param {cc.kmMat4} mat
  * @function
  */
-cc.CGAffineToGL = function (trans, mat) {
+CGAffineToGL = function (trans, mat) {
     // | m[0] m[4] m[8]  m[12] |     | m11 m21 m31 m41 |     | a c 0 tx |
     // | m[1] m[5] m[9]  m[13] |     | m12 m22 m32 m42 |     | b d 0 ty |
     // | m[2] m[6] m[10] m[14] | <=> | m13 m23 m33 m43 | <=> | 0 0 1  0 |
@@ -52,7 +54,7 @@ cc.CGAffineToGL = function (trans, mat) {
  * @param {cc.AffineTransform} trans
  * @function
  */
-cc.GLToCGAffine = function (mat, trans) {
+GLToCGAffine = function (mat, trans) {
     trans.a = mat[0];
     trans.c = mat[4];
     trans.tx = mat[12];

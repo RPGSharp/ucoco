@@ -1,3 +1,13 @@
+import { path } from '../../../CCBoot.js'
+import { spriteFrameCache } from './CCSpriteFrameCache.js'
+export let animationCache
+import { log } from '../../../CCDebugger.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { assert } from '../../../src/runtime-state.js'
+import { loader } from '../../../CCBoot.js'
+import { AnimationFrame } from './CCAnimation.js'
+import { Animation } from './CCAnimation.js'
+import { REPEAT_FOREVER } from '../platform/CCMacro.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -35,7 +45,7 @@
  * @class
  * @name cc.animationCache
  */
-cc.animationCache = /** @lends cc.animationCache# */{
+animationCache = /** @lends cc.animationCache# */{
 	_animations: {},
 
     /**
@@ -78,7 +88,7 @@ cc.animationCache = /** @lends cc.animationCache# */{
     _addAnimationsWithDictionary:function (dictionary,plist) {
         var animations = dictionary["animations"];
         if (!animations) {
-            cc.log(cc._LogInfos.animationCache__addAnimationsWithDictionary);
+            log(_LogInfos.animationCache__addAnimationsWithDictionary);
             return;
         }
 
@@ -87,9 +97,7 @@ cc.animationCache = /** @lends cc.animationCache# */{
         if (properties) {
             version = (properties["format"] != null) ? parseInt(properties["format"]) : version;
             var spritesheets = properties["spritesheets"];
-            var spriteFrameCache = cc.spriteFrameCache;
-            var path = cc.path;
-            for (var i = 0; i < spritesheets.length; i++) {
+for (var i = 0; i < spritesheets.length; i++) {
                 spriteFrameCache.addSpriteFrames(path.changeBasename(plist, spritesheets[i]));
             }
         }
@@ -102,7 +110,7 @@ cc.animationCache = /** @lends cc.animationCache# */{
                 this._parseVersion2(animations);
                 break;
             default :
-                cc.log(cc._LogInfos.animationCache__addAnimationsWithDictionary_2);
+                log(_LogInfos.animationCache__addAnimationsWithDictionary_2);
                 break;
         }
     },
@@ -116,12 +124,12 @@ cc.animationCache = /** @lends cc.animationCache# */{
      */
     addAnimations:function (plist) {
 
-        cc.assert(plist, cc._LogInfos.animationCache_addAnimations_2);
+        assert(plist, _LogInfos.animationCache_addAnimations_2);
 
-        var dict = cc.loader.getRes(plist);
+        var dict = loader.getRes(plist);
 
         if(!dict){
-            cc.log(cc._LogInfos.animationCache_addAnimations);
+            log(_LogInfos.animationCache_addAnimations);
             return;
         }
 
@@ -129,7 +137,7 @@ cc.animationCache = /** @lends cc.animationCache# */{
     },
 
     _parseVersion1:function (animations) {
-        var frameCache = cc.spriteFrameCache;
+        var frameCache = spriteFrameCache;
 
         for (var key in animations) {
             var animationDict = animations[key];
@@ -137,7 +145,7 @@ cc.animationCache = /** @lends cc.animationCache# */{
             var delay = parseFloat(animationDict["delay"]) || 0;
             var animation = null;
             if (!frameNames) {
-                cc.log(cc._LogInfos.animationCache__parseVersion1, key);
+                log(_LogInfos.animationCache__parseVersion1, key);
                 continue;
             }
 
@@ -145,39 +153,39 @@ cc.animationCache = /** @lends cc.animationCache# */{
             for (var i = 0; i < frameNames.length; i++) {
                 var spriteFrame = frameCache.getSpriteFrame(frameNames[i]);
                 if (!spriteFrame) {
-                    cc.log(cc._LogInfos.animationCache__parseVersion1_2, key, frameNames[i]);
+                    log(_LogInfos.animationCache__parseVersion1_2, key, frameNames[i]);
                     continue;
                 }
-                var animFrame = new cc.AnimationFrame();
+                var animFrame = new AnimationFrame();
                 animFrame.initWithSpriteFrame(spriteFrame, 1, null);
                 frames.push(animFrame);
             }
 
             if (frames.length === 0) {
-                cc.log(cc._LogInfos.animationCache__parseVersion1_3, key);
+                log(_LogInfos.animationCache__parseVersion1_3, key);
                 continue;
             } else if (frames.length !== frameNames.length) {
-                cc.log(cc._LogInfos.animationCache__parseVersion1_4, key);
+                log(_LogInfos.animationCache__parseVersion1_4, key);
             }
-            animation = new cc.Animation(frames, delay, 1);
-            cc.animationCache.addAnimation(animation, key);
+            animation = new Animation(frames, delay, 1);
+            animationCache.addAnimation(animation, key);
         }
     },
 
     _parseVersion2:function (animations) {
-        var frameCache = cc.spriteFrameCache;
+        var frameCache = spriteFrameCache;
 
         for (var key in animations) {
             var animationDict = animations[key];
 
             var isLoop = animationDict["loop"];
             var loopsTemp = parseInt(animationDict["loops"]);
-            var loops = isLoop ? cc.REPEAT_FOREVER : ((isNaN(loopsTemp)) ? 1 : loopsTemp);
+            var loops = isLoop ? REPEAT_FOREVER : ((isNaN(loopsTemp)) ? 1 : loopsTemp);
             var restoreOriginalFrame = (animationDict["restoreOriginalFrame"] && animationDict["restoreOriginalFrame"] == true) ? true : false;
             var frameArray = animationDict["frames"];
 
             if (!frameArray) {
-                cc.log(cc._LogInfos.animationCache__parseVersion2, key);
+                log(_LogInfos.animationCache__parseVersion2, key);
                 continue;
             }
 
@@ -188,22 +196,22 @@ cc.animationCache = /** @lends cc.animationCache# */{
                 var spriteFrameName = entry["spriteframe"];
                 var spriteFrame = frameCache.getSpriteFrame(spriteFrameName);
                 if (!spriteFrame) {
-                    cc.log(cc._LogInfos.animationCache__parseVersion2_2, key, spriteFrameName);
+                    log(_LogInfos.animationCache__parseVersion2_2, key, spriteFrameName);
                     continue;
                 }
 
                 var delayUnits = parseFloat(entry["delayUnits"]) || 0;
                 var userInfo = entry["notification"];
-                var animFrame = new cc.AnimationFrame();
+                var animFrame = new AnimationFrame();
                 animFrame.initWithSpriteFrame(spriteFrame, delayUnits, userInfo);
                 arr.push(animFrame);
             }
 
             var delayPerUnit = parseFloat(animationDict["delayPerUnit"]) || 0;
-            var animation = new cc.Animation();
+            var animation = new Animation();
             animation.initWithAnimationFrames(arr, delayPerUnit, loops);
             animation.setRestoreOriginalFrame(restoreOriginalFrame);
-            cc.animationCache.addAnimation(animation, key);
+            animationCache.addAnimation(animation, key);
         }
     },
 

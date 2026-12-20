@@ -1,3 +1,4 @@
+export let math
 /**
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -33,22 +34,22 @@
  * @namespace
  * @name cc.math
  */
-cc.math = cc.math || {};
+math = math || {};
 
 //cc.kmPIOver180 = 0.017453;       please use cc.RAD
 
 //cc.kmPIUnder180 = 57.295779;     please use cc.DEG
 
-cc.math.EPSILON = 1.0 / 64.0;         //cc.kmEpsilon
+math.EPSILON = 1.0 / 64.0;         //cc.kmEpsilon
 
 /**
  * Returns the square of s (e.g. s*s)
  * @param {Number} s
  */
-cc.math.square = function(s){
+math.square = function(s){
     return s*s;
 };
 
-cc.math.almostEqual = function(lhs,rhs){
-    return (lhs + cc.math.EPSILON > rhs && lhs - cc.math.EPSILON < rhs);
+math.almostEqual = function(lhs,rhs){
+    return (lhs + math.EPSILON > rhs && lhs - math.EPSILON < rhs);
 };

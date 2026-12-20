@@ -1,3 +1,12 @@
+export let EventAcceleration
+export let EventKeyboard
+export let _EventListenerAcceleration
+export let _EventListenerKeyboard
+import { Event } from './CCEvent.js'
+import { EventListener } from './CCEventListener.js'
+import { assert } from '../../../src/runtime-state.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { log } from '../../../CCDebugger.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -28,10 +37,10 @@
  * @class
  * @extends cc.Event
  */
-cc.EventAcceleration = cc.Event.extend(/** @lends cc.EventAcceleration# */{
+EventAcceleration = Event.extend(/** @lends cc.EventAcceleration# */{
     _acc: null,
     ctor: function (acc) {
-        cc.Event.prototype.ctor.call(this, cc.Event.ACCELERATION);
+        Event.prototype.ctor.call(this, Event.ACCELERATION);
         this._acc = acc;
     }
 });
@@ -41,11 +50,11 @@ cc.EventAcceleration = cc.Event.extend(/** @lends cc.EventAcceleration# */{
  * @class
  * @extends cc.Event
  */
-cc.EventKeyboard = cc.Event.extend(/** @lends cc.EventKeyboard# */{
+EventKeyboard = Event.extend(/** @lends cc.EventKeyboard# */{
     _keyCode: 0,
     _isPressed: false,
     ctor: function (keyCode, isPressed) {
-        cc.Event.prototype.ctor.call(this, cc.Event.KEYBOARD);
+        Event.prototype.ctor.call(this, Event.KEYBOARD);
         this._keyCode = keyCode;
         this._isPressed = isPressed;
     }
@@ -53,7 +62,7 @@ cc.EventKeyboard = cc.Event.extend(/** @lends cc.EventKeyboard# */{
 
 
 //Acceleration
-cc._EventListenerAcceleration = cc.EventListener.extend({
+_EventListenerAcceleration = EventListener.extend({
     _onAccelerationEvent: null,
 
     ctor: function (callback) {
@@ -62,30 +71,30 @@ cc._EventListenerAcceleration = cc.EventListener.extend({
         var listener = function (event) {
             selfPointer._onAccelerationEvent(event._acc, event);
         };
-        cc.EventListener.prototype.ctor.call(this, cc.EventListener.ACCELERATION, cc._EventListenerAcceleration.LISTENER_ID, listener);
+        EventListener.prototype.ctor.call(this, EventListener.ACCELERATION, _EventListenerAcceleration.LISTENER_ID, listener);
     },
 
     checkAvailable: function () {
 
-        cc.assert(this._onAccelerationEvent, cc._LogInfos._EventListenerAcceleration_checkAvailable);
+        assert(this._onAccelerationEvent, _LogInfos._EventListenerAcceleration_checkAvailable);
 
         return true;
     },
 
     clone: function () {
-        return new cc._EventListenerAcceleration(this._onAccelerationEvent);
+        return new _EventListenerAcceleration(this._onAccelerationEvent);
     }
 });
 
-cc._EventListenerAcceleration.LISTENER_ID = "__cc_acceleration";
+_EventListenerAcceleration.LISTENER_ID = "__cc_acceleration";
 
-cc._EventListenerAcceleration.create = function (callback) {
-    return new cc._EventListenerAcceleration(callback);
+_EventListenerAcceleration.create = function (callback) {
+    return new _EventListenerAcceleration(callback);
 };
 
 
 //Keyboard
-cc._EventListenerKeyboard = cc.EventListener.extend({
+_EventListenerKeyboard = EventListener.extend({
     onKeyPressed: null,
     onKeyReleased: null,
 
@@ -100,11 +109,11 @@ cc._EventListenerKeyboard = cc.EventListener.extend({
                     selfPointer.onKeyReleased(event._keyCode, event);
             }
         };
-        cc.EventListener.prototype.ctor.call(this, cc.EventListener.KEYBOARD, cc._EventListenerKeyboard.LISTENER_ID, listener);
+        EventListener.prototype.ctor.call(this, EventListener.KEYBOARD, _EventListenerKeyboard.LISTENER_ID, listener);
     },
 
     clone: function () {
-        var eventListener = new cc._EventListenerKeyboard();
+        var eventListener = new _EventListenerKeyboard();
         eventListener.onKeyPressed = this.onKeyPressed;
         eventListener.onKeyReleased = this.onKeyReleased;
         return eventListener;
@@ -112,15 +121,15 @@ cc._EventListenerKeyboard = cc.EventListener.extend({
 
     checkAvailable: function () {
         if (this.onKeyPressed === null && this.onKeyReleased === null) {
-            cc.log(cc._LogInfos._EventListenerKeyboard_checkAvailable);
+            log(_LogInfos._EventListenerKeyboard_checkAvailable);
             return false;
         }
         return true;
     }
 });
 
-cc._EventListenerKeyboard.LISTENER_ID = "__cc_keyboard";
+_EventListenerKeyboard.LISTENER_ID = "__cc_keyboard";
 
-cc._EventListenerKeyboard.create = function () {
-    return new cc._EventListenerKeyboard();
+_EventListenerKeyboard.create = function () {
+    return new _EventListenerKeyboard();
 };

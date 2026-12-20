@@ -1,3 +1,5 @@
+import { LabelBMFont } from './CCLabelBMFont.js'
+import { Node } from '../core/base-nodes/CCNode.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -31,12 +33,12 @@
  ****************************************************************************/
 
 (function () {
-    cc.LabelBMFont.WebGLRenderCmd = function (renderableObject) {
+    LabelBMFont.WebGLRenderCmd = function (renderableObject) {
         this._rootCtor(renderableObject);
     };
 
-    var proto = cc.LabelBMFont.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
-    proto.constructor = cc.LabelBMFont.WebGLRenderCmd;
+    var proto = LabelBMFont.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
+    proto.constructor = LabelBMFont.WebGLRenderCmd;
 
     proto.setTexture = function (texture) {
         this._node.setOpacityModifyRGB(this._node._texture.hasPremultipliedAlpha());

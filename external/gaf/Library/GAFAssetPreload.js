@@ -1,3 +1,9 @@
+import { SpriteFrame } from '../../../cocos2d/core/sprites/CCSpriteFrame.js'
+import { Director } from '../../../cocos2d/core/CCDirector.js'
+import { assert } from '../../../src/runtime-state.js'
+import { textureCache } from '../../../cocos2d/core/textures/CCTextureCache.js'
+import { log } from '../../../CCDebugger.js'
+import { gaf } from '../GAFMacros.js'
 
 gaf.CGAffineTransformCocosFormatFromFlashFormat = function(transform)
 {
@@ -57,8 +63,8 @@ gaf._AssetPreload.prototype.AtlasCreateFrames = function(elements, asset, sprite
 {
     elements.forEach(function (item) {
         var texture = asset._atlases[item.atlasId];
-        var rect = cc.rect(item.origin.x, item.origin.y, item.size.x, item.size.y);
-        var frame = new cc.SpriteFrame(texture, rect);
+        var rect = rect(item.origin.x, item.origin.y, item.size.x, item.size.y);
+        var frame = new SpriteFrame(texture, rect);
         frame._gafAnchor =
         {
             x: (0 - (0 - (item.pivot.x / item.size.x))),
@@ -74,7 +80,7 @@ gaf._AssetPreload.prototype.AtlasCreateFrames = function(elements, asset, sprite
 gaf._AssetPreload.prototype.Atlases = function(asset, content, timeLine)
 {
     var spriteFrames = asset._atlasScales[content.scale] = asset._atlasScales[content.scale] || [];
-    var csf = cc.Director._getInstance().getContentScaleFactor();
+    var csf = Director._getInstance().getContentScaleFactor();
 
     content.atlases.forEach(function(item)
     {
@@ -92,7 +98,7 @@ gaf._AssetPreload.prototype.Atlases = function(asset, content, timeLine)
                 atlasPath = atlasSource.source;
             }
         });
-        cc.assert(atlasPath, "GAF Error. Texture for current CSF not found. Reconvert animation with correct parameters.");
+        assert(atlasPath, "GAF Error. Texture for current CSF not found. Reconvert animation with correct parameters.");
 
         if(asset._textureLoadDelegate)
         {
@@ -103,7 +109,7 @@ gaf._AssetPreload.prototype.Atlases = function(asset, content, timeLine)
         var paths = asset._getSearchPaths(atlasPath);
         for(var i = 0, len = paths.length; i < len; ++i){
             var path = paths[i];
-            var atlas = cc.textureCache.getTextureForKey(path);
+            var atlas = textureCache.getTextureForKey(path);
             if(atlas && atlas.isLoaded())
             {
                 atlas.handleLoadedTexture(true);
@@ -122,7 +128,7 @@ gaf._AssetPreload.prototype.Atlases = function(asset, content, timeLine)
             };
 
             var fail = function () {
-                cc.log("GAF Error. Couldn't find `" + atlasPath + "` required by `" + asset.getGAFFileName() + "`");
+                log("GAF Error. Couldn't find `" + atlasPath + "` required by `" + asset.getGAFFileName() + "`");
             };
 
             if(!asset._atlasesToLoad.hasOwnProperty(atlasId))
@@ -186,7 +192,7 @@ gaf._AssetPreload.prototype.convertState = function(state)
 gaf._AssetPreload.prototype.AnimationFrames = function(asset, content, timeLine)
 {
     var self = this;
-    cc.assert(timeLine, "Error. Time Line should not be null.");
+    assert(timeLine, "Error. Time Line should not be null.");
     var statesForId = {};
     var frames = [];
     var lastFrame = {};

@@ -1,3 +1,18 @@
+export let spriteFrameCache
+import { p } from '../cocoa/CCGeometry.js'
+import { size } from '../cocoa/CCGeometry.js'
+import { loader } from '../../../CCBoot.js'
+import { assert } from '../../../src/runtime-state.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { log } from '../../../CCDebugger.js'
+import { path } from '../../../CCBoot.js'
+import { textureCache } from '../textures/CCTextureCache.js'
+import { Texture2D } from '../textures/CCTexture2D.js'
+import { isString } from '../../../CCBoot.js'
+import { SpriteFrame } from './CCSpriteFrame.js'
+import { _renderType } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
+import { Sprite } from './CCSprite.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -35,7 +50,7 @@
  * @class
  * @name cc.spriteFrameCache
  */
-cc.spriteFrameCache = /** @lends cc.spriteFrameCache# */{
+spriteFrameCache = /** @lends cc.spriteFrameCache# */{
     _CCNS_REG1: /^\s*\{\s*([\-]?\d+[.]?\d*)\s*,\s*([\-]?\d+[.]?\d*)\s*\}\s*$/,
     _CCNS_REG2: /^\s*\{\s*\{\s*([\-]?\d+[.]?\d*)\s*,\s*([\-]?\d+[.]?\d*)\s*\}\s*,\s*\{\s*([\-]?\d+[.]?\d*)\s*,\s*([\-]?\d+[.]?\d*)\s*\}\s*\}\s*$/,
 
@@ -45,28 +60,28 @@ cc.spriteFrameCache = /** @lends cc.spriteFrameCache# */{
 
     _rectFromString: function (content) {
         var result = this._CCNS_REG2.exec(content);
-        if (!result) return cc.rect(0, 0, 0, 0);
-        return cc.rect(parseFloat(result[1]), parseFloat(result[2]), parseFloat(result[3]), parseFloat(result[4]));
+        if (!result) return rect(0, 0, 0, 0);
+        return rect(parseFloat(result[1]), parseFloat(result[2]), parseFloat(result[3]), parseFloat(result[4]));
     },
 
     _pointFromString: function (content) {
         var result = this._CCNS_REG1.exec(content);
-        if (!result) return cc.p(0, 0);
-        return cc.p(parseFloat(result[1]), parseFloat(result[2]));
+        if (!result) return p(0, 0);
+        return p(parseFloat(result[1]), parseFloat(result[2]));
     },
 
     _sizeFromString: function (content) {
         var result = this._CCNS_REG1.exec(content);
-        if (!result) return cc.size(0, 0);
-        return cc.size(parseFloat(result[1]), parseFloat(result[2]));
+        if (!result) return size(0, 0);
+        return size(parseFloat(result[1]), parseFloat(result[2]));
     },
 
     _getFrameConfig: function (url) {
-        var dict = cc.loader.getRes(url);
+        var dict = loader.getRes(url);
 
-        cc.assert(dict, cc._LogInfos.spriteFrameCache__getFrameConfig_2, url);
+        assert(dict, _LogInfos.spriteFrameCache__getFrameConfig_2, url);
 
-        cc.loader.release(url);//release it in loader
+        loader.release(url);//release it in loader
         if (dict._inited) {
             this._frameConfigCache[url] = dict;
             return dict;
@@ -76,7 +91,7 @@ cc.spriteFrameCache = /** @lends cc.spriteFrameCache# */{
     },
 
     _getFrameConfigByJsonObject: function (url, jsonObject) {
-        cc.assert(jsonObject, cc._LogInfos.spriteFrameCache__getFrameConfig_2, url);
+        assert(jsonObject, _LogInfos.spriteFrameCache__getFrameConfig_2, url);
         this._frameConfigCache[url] = this._parseFrameConfig(jsonObject);
         return this._frameConfigCache[url];
     },
@@ -96,19 +111,19 @@ cc.spriteFrameCache = /** @lends cc.spriteFrameCache# */{
             var tempFrame = {};
 
             if (format == 0) {
-                tempFrame.rect = cc.rect(frameDict["x"], frameDict["y"], frameDict["width"], frameDict["height"]);
+                tempFrame.rect = rect(frameDict["x"], frameDict["y"], frameDict["width"], frameDict["height"]);
                 tempFrame.rotated = false;
-                tempFrame.offset = cc.p(frameDict["offsetX"], frameDict["offsetY"]);
+                tempFrame.offset = p(frameDict["offsetX"], frameDict["offsetY"]);
                 var ow = frameDict["originalWidth"];
                 var oh = frameDict["originalHeight"];
                 // check ow/oh
                 if (!ow || !oh) {
-                    cc.log(cc._LogInfos.spriteFrameCache__getFrameConfig);
+                    log(_LogInfos.spriteFrameCache__getFrameConfig);
                 }
                 // Math.abs ow/oh
                 ow = Math.abs(ow);
                 oh = Math.abs(oh);
-                tempFrame.size = cc.size(ow, oh);
+                tempFrame.size = size(ow, oh);
             } else if (format == 1 || format == 2) {
                 tempFrame.rect = this._rectFromString(frameDict["frame"]);
                 tempFrame.rotated = frameDict["rotated"] || false;
@@ -119,7 +134,7 @@ cc.spriteFrameCache = /** @lends cc.spriteFrameCache# */{
                 var spriteSize = this._sizeFromString(frameDict["spriteSize"]);
                 var textureRect = this._rectFromString(frameDict["textureRect"]);
                 if (spriteSize) {
-                    textureRect = cc.rect(textureRect.x, textureRect.y, spriteSize.width, spriteSize.height);
+                    textureRect = rect(textureRect.x, textureRect.y, spriteSize.width, spriteSize.height);
                 }
                 tempFrame.rect = textureRect;
                 tempFrame.rotated = frameDict["textureRotated"] || false; // == "true";
@@ -129,10 +144,10 @@ cc.spriteFrameCache = /** @lends cc.spriteFrameCache# */{
             } else {
                 var tmpFrame = frameDict["frame"], tmpSourceSize = frameDict["sourceSize"];
                 key = frameDict["filename"] || key;
-                tempFrame.rect = cc.rect(tmpFrame["x"], tmpFrame["y"], tmpFrame["w"], tmpFrame["h"]);
+                tempFrame.rect = rect(tmpFrame["x"], tmpFrame["y"], tmpFrame["w"], tmpFrame["h"]);
                 tempFrame.rotated = frameDict["rotated"] || false;
-                tempFrame.offset = cc.p(0, 0);
-                tempFrame.size = cc.size(tmpSourceSize["w"], tmpSourceSize["h"]);
+                tempFrame.offset = p(0, 0);
+                tempFrame.size = size(tmpSourceSize["w"], tmpSourceSize["h"]);
             }
             frames[key] = tempFrame;
         }
@@ -141,7 +156,7 @@ cc.spriteFrameCache = /** @lends cc.spriteFrameCache# */{
 
     // Adds multiple Sprite Frames from a json object. it uses for local web view app.
     _addSpriteFramesByObject: function (url, jsonObject, texture) {
-        cc.assert(url, cc._LogInfos.spriteFrameCache_addSpriteFrames_2);
+        assert(url, _LogInfos.spriteFrameCache_addSpriteFrames_2);
         if (!jsonObject || !jsonObject["frames"])
             return;
 
@@ -153,14 +168,14 @@ cc.spriteFrameCache = /** @lends cc.spriteFrameCache# */{
     _createSpriteFrames: function (url, frameConfig, texture) {
         var frames = frameConfig.frames, meta = frameConfig.meta;
         if (!texture) {
-            var texturePath = cc.path.changeBasename(url, meta.image || ".png");
-            texture = cc.textureCache.addImage(texturePath);
-        } else if (texture instanceof cc.Texture2D) {
+            var texturePath = path.changeBasename(url, meta.image || ".png");
+            texture = textureCache.addImage(texturePath);
+        } else if (texture instanceof Texture2D) {
             //do nothing
-        } else if (cc.isString(texture)) {//string
-            texture = cc.textureCache.addImage(texture);
+        } else if (isString(texture)) {//string
+            texture = textureCache.addImage(texture);
         } else {
-            cc.assert(0, cc._LogInfos.spriteFrameCache_addSpriteFrames_3);
+            assert(0, _LogInfos.spriteFrameCache_addSpriteFrames_3);
         }
 
         //create sprite frames
@@ -169,31 +184,31 @@ cc.spriteFrameCache = /** @lends cc.spriteFrameCache# */{
             var frame = frames[key];
             var spriteFrame = spriteFrames[key];
             if (!spriteFrame) {
-                spriteFrame = new cc.SpriteFrame(texture, cc.rect(frame.rect), frame.rotated, frame.offset, frame.size);
+                spriteFrame = new SpriteFrame(texture, rect(frame.rect), frame.rotated, frame.offset, frame.size);
                 var aliases = frame.aliases;
                 if (aliases) {//set aliases
                     for (var i = 0, li = aliases.length; i < li; i++) {
                         var alias = aliases[i];
                         if (spAliases[alias])
-                            cc.log(cc._LogInfos.spriteFrameCache_addSpriteFrames, alias);
+                            log(_LogInfos.spriteFrameCache_addSpriteFrames, alias);
                         spAliases[alias] = key;
                     }
                 }
 
-                if (cc._renderType === cc.game.RENDER_TYPE_CANVAS && spriteFrame.isRotated()) {
+                if (_renderType === game.RENDER_TYPE_CANVAS && spriteFrame.isRotated()) {
                     //clip to canvas
                     var locTexture = spriteFrame.getTexture();
                     if (locTexture.isLoaded()) {
                         var tempElement = spriteFrame.getTexture().getHtmlElementObj();
-                        tempElement = cc.Sprite.CanvasRenderCmd._cutRotateImageToCanvas(tempElement, spriteFrame.getRectInPixels());
-                        var tempTexture = new cc.Texture2D();
+                        tempElement = Sprite.CanvasRenderCmd._cutRotateImageToCanvas(tempElement, spriteFrame.getRectInPixels());
+                        var tempTexture = new Texture2D();
                         tempTexture.initWithElement(tempElement);
                         tempTexture.handleLoadedTexture();
                         spriteFrame.setTexture(tempTexture);
                         spriteFrame.setRotated(false);
 
                         var rect = spriteFrame._rect;
-                        spriteFrame.setRect(cc.rect(0, 0, rect.width, rect.height));
+                        spriteFrame.setRect(rect(0, 0, rect.width, rect.height));
                     }
                 }
                 spriteFrames[key] = spriteFrame;
@@ -215,10 +230,10 @@ cc.spriteFrameCache = /** @lends cc.spriteFrameCache# */{
      * cc.spriteFrameCache.addSpriteFrames(s_grossiniJson);
      */
     addSpriteFrames: function (url, texture) {
-        cc.assert(url, cc._LogInfos.spriteFrameCache_addSpriteFrames_2);
+        assert(url, _LogInfos.spriteFrameCache_addSpriteFrames_2);
 
         //Is it a SpriteFrame plist?
-        var dict = this._frameConfigCache[url] || cc.loader.getRes(url);
+        var dict = this._frameConfigCache[url] || loader.getRes(url);
         if (!dict || !dict["frames"])
             return;
 
@@ -233,7 +248,7 @@ cc.spriteFrameCache = /** @lends cc.spriteFrameCache# */{
 
         for (var key in framesDict) {
             if (this._spriteFrames[key]) {
-                cc.log(cc._LogInfos.spriteFrameCache__checkConflict, key);
+                log(_LogInfos.spriteFrameCache__checkConflict, key);
             }
         }
     },

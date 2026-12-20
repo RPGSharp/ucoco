@@ -1,3 +1,6 @@
+export let BuilderSequence
+export let BuilderSequenceProperty
+import { Class } from '../../cocos2d/core/platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -24,7 +27,7 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc.BuilderSequence = cc.Class.extend({
+BuilderSequence = Class.extend({
     _duration:0,
     _name:"",
     _sequenceId:0,
@@ -79,7 +82,7 @@ cc.BuilderSequence = cc.Class.extend({
     }
 });
 
-cc.BuilderSequenceProperty = cc.Class.extend({
+BuilderSequenceProperty = Class.extend({
     _name : null,
     _type:0,
     _keyFrames:null,

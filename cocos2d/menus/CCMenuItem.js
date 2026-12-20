@@ -1,3 +1,32 @@
+export let _globalFontSize
+export let _globalFontName
+export let _globalFontNameRelease
+export let MenuItem
+export let MenuItemLabel
+export let MenuItemAtlasFont
+export let MenuItemFont
+export let MenuItemSprite
+export let MenuItemImage
+export let MenuItemToggle
+import { ITEM_SIZE } from '../core/platform/CCMacro.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { rect } from '../core/cocoa/CCGeometry.js'
+import { isString } from '../../CCBoot.js'
+import { isFunction } from '../../src/runtime-state.js'
+import { defineGetterSetter } from '../core/platform/CCClass.js'
+import { color } from '../core/platform/CCTypes.js'
+import { Menu } from './CCMenu.js'
+import { ZOOM_ACTION_TAG } from '../core/platform/CCMacro.js'
+import { scaleTo } from '../actions/CCActionInterval.js'
+import { LabelAtlas } from '../labels/CCLabelAtlas.js'
+import { LabelTTF } from '../core/labelttf/CCLabelTTF.js'
+import { Sprite } from '../core/sprites/CCSprite.js'
+import { NORMAL_TAG } from '../core/platform/CCMacro.js'
+import { SELECTED_TAG } from '../core/platform/CCMacro.js'
+import { DISABLE_TAG } from '../core/platform/CCMacro.js'
+import { CURRENT_ITEM } from '../core/platform/CCMacro.js'
+import { UINT_MAX } from '../core/platform/CCMacro.js'
+import { log } from '../../CCDebugger.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -24,9 +53,9 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc._globalFontSize = cc.ITEM_SIZE;
-cc._globalFontName = "Arial";
-cc._globalFontNameRelease = false;
+_globalFontSize = ITEM_SIZE;
+_globalFontName = "Arial";
+_globalFontNameRelease = false;
 
 /**
  * Subclass cc.MenuItem (or any subclass) to create your custom cc.MenuItem objects.
@@ -35,7 +64,7 @@ cc._globalFontNameRelease = false;
  * @param {function|String} callback
  * @param  {cc.Node} target
  */
-cc.MenuItem = cc.Node.extend(/** @lends cc.MenuItem# */{
+MenuItem = Node.extend(/** @lends cc.MenuItem# */{
     _enabled: false,
     _target: null,
     _callback: null,
@@ -48,7 +77,7 @@ cc.MenuItem = cc.Node.extend(/** @lends cc.MenuItem# */{
      * @param {cc.Node} target
      */
     ctor: function (callback, target) {
-        var nodeP = cc.Node.prototype;
+        var nodeP = Node.prototype;
         nodeP.ctor.call(this);
         this._target = null;
         this._callback = null;
@@ -133,7 +162,7 @@ cc.MenuItem = cc.Node.extend(/** @lends cc.MenuItem# */{
      */
     rect: function () {
         var locPosition = this._position, locContentSize = this._contentSize, locAnchorPoint = this._anchorPoint;
-        return cc.rect(locPosition.x - locContentSize.width * locAnchorPoint.x,
+        return rect(locPosition.x - locContentSize.width * locAnchorPoint.x,
             locPosition.y - locContentSize.height * locAnchorPoint.y,
             locContentSize.width, locContentSize.height);
     },
@@ -170,9 +199,9 @@ cc.MenuItem = cc.Node.extend(/** @lends cc.MenuItem# */{
             var locTarget = this._target, locCallback = this._callback;
             if (!locCallback)
                 return;
-            if (locTarget && cc.isString(locCallback)) {
+            if (locTarget && isString(locCallback)) {
                 locTarget[locCallback](this);
-            } else if (locTarget && cc.isFunction(locCallback)) {
+            } else if (locTarget && isFunction(locCallback)) {
                 locCallback.call(locTarget, this);
             } else
                 locCallback(this);
@@ -180,12 +209,12 @@ cc.MenuItem = cc.Node.extend(/** @lends cc.MenuItem# */{
     }
 });
 
-var _p = cc.MenuItem.prototype;
+var _p = MenuItem.prototype;
 
 // Extended properties
 /** @expose */
 _p.enabled;
-cc.defineGetterSetter(_p, "enabled", _p.isEnabled, _p.setEnabled);
+defineGetterSetter(_p, "enabled", _p.isEnabled, _p.setEnabled);
 
 /**
  * creates an empty menu item with target and callback<br/>
@@ -195,8 +224,8 @@ cc.defineGetterSetter(_p, "enabled", _p.isEnabled, _p.setEnabled);
  * @param {cc.Node} target
  * @return {cc.MenuItem}
  */
-cc.MenuItem.create = function (callback, target) {
-    return new cc.MenuItem(callback, target);
+MenuItem.create = function (callback, target) {
+    return new MenuItem(callback, target);
 };
 
 /**
@@ -217,7 +246,7 @@ cc.MenuItem.create = function (callback, target) {
  * @property {cc.Node}  label           - Label of label item
  * @property {cc.Color} disabledColor   - Color of label when it's disabled
  */
-cc.MenuItemLabel = cc.MenuItem.extend(/** @lends cc.MenuItemLabel# */{
+MenuItemLabel = MenuItem.extend(/** @lends cc.MenuItemLabel# */{
     _disabledColor: null,
     _label: null,
     _originalScale: 0,
@@ -230,22 +259,22 @@ cc.MenuItemLabel = cc.MenuItem.extend(/** @lends cc.MenuItemLabel# */{
      * @param {cc.Node} target
      */
     ctor: function (label, selector, target) {
-        cc.MenuItem.prototype.ctor.call(this, selector, target);
+        MenuItem.prototype.ctor.call(this, selector, target);
         this._disabledColor = null;
         this._label = null;
         this._colorBackup = null;
 
         if (label) {
             this._originalScale = 1.0;
-            this._colorBackup = cc.color.WHITE;
-            this._disabledColor = cc.color(126, 126, 126);
+            this._colorBackup = color.WHITE;
+            this._disabledColor = color(126, 126, 126);
             this.setLabel(label);
 
             if (label.textureLoaded && !label.textureLoaded()) {
                 label.addEventListener("load", function (sender) {
                     this.width = sender.width;
                     this.height = sender.height;
-                    if (this.parent instanceof cc.Menu) {
+                    if (this.parent instanceof Menu) {
                         this.parent.updateAlign();
                     }
                 }, this);
@@ -314,7 +343,7 @@ cc.MenuItemLabel = cc.MenuItem.extend(/** @lends cc.MenuItemLabel# */{
                 this.setColor(this._colorBackup);
             }
         }
-        cc.MenuItem.prototype.setEnabled.call(this, enabled);
+        MenuItem.prototype.setEnabled.call(this, enabled);
     },
 
     /**
@@ -327,8 +356,8 @@ cc.MenuItemLabel = cc.MenuItem.extend(/** @lends cc.MenuItemLabel# */{
     initWithLabel: function (label, selector, target) {
         this.initWithCallback(selector, target);
         this._originalScale = 1.0;
-        this._colorBackup = cc.color.WHITE;
-        this._disabledColor = cc.color(126, 126, 126);
+        this._colorBackup = color.WHITE;
+        this._disabledColor = color(126, 126, 126);
         this.setLabel(label);
 
         this.setCascadeColorEnabled(true);
@@ -361,7 +390,7 @@ cc.MenuItemLabel = cc.MenuItem.extend(/** @lends cc.MenuItemLabel# */{
         if (this._enabled) {
             this.stopAllActions();
             this.scale = this._originalScale;
-            cc.MenuItem.prototype.activate.call(this);
+            MenuItem.prototype.activate.call(this);
         }
     },
 
@@ -370,16 +399,16 @@ cc.MenuItemLabel = cc.MenuItem.extend(/** @lends cc.MenuItemLabel# */{
      */
     selected: function () {
         if (this._enabled) {
-            cc.MenuItem.prototype.selected.call(this);
+            MenuItem.prototype.selected.call(this);
 
-            var action = this.getActionByTag(cc.ZOOM_ACTION_TAG);
+            var action = this.getActionByTag(ZOOM_ACTION_TAG);
             if (action)
                 this.stopAction(action);
             else
                 this._originalScale = this.scale;
 
-            var zoomAction = cc.scaleTo(0.1, this._originalScale * 1.2);
-            zoomAction.setTag(cc.ZOOM_ACTION_TAG);
+            var zoomAction = scaleTo(0.1, this._originalScale * 1.2);
+            zoomAction.setTag(ZOOM_ACTION_TAG);
             this.runAction(zoomAction);
         }
     },
@@ -389,27 +418,27 @@ cc.MenuItemLabel = cc.MenuItem.extend(/** @lends cc.MenuItemLabel# */{
      */
     unselected: function () {
         if (this._enabled) {
-            cc.MenuItem.prototype.unselected.call(this);
-            this.stopActionByTag(cc.ZOOM_ACTION_TAG);
-            var zoomAction = cc.scaleTo(0.1, this._originalScale);
-            zoomAction.setTag(cc.ZOOM_ACTION_TAG);
+            MenuItem.prototype.unselected.call(this);
+            this.stopActionByTag(ZOOM_ACTION_TAG);
+            var zoomAction = scaleTo(0.1, this._originalScale);
+            zoomAction.setTag(ZOOM_ACTION_TAG);
             this.runAction(zoomAction);
         }
     }
 });
 
-var _p = cc.MenuItemLabel.prototype;
+var _p = MenuItemLabel.prototype;
 
 // Extended properties
 /** @expose */
 _p.string;
-cc.defineGetterSetter(_p, "string", _p.getString, _p.setString);
+defineGetterSetter(_p, "string", _p.getString, _p.setString);
 /** @expose */
 _p.disabledColor;
-cc.defineGetterSetter(_p, "disabledColor", _p.getDisabledColor, _p.setDisabledColor);
+defineGetterSetter(_p, "disabledColor", _p.getDisabledColor, _p.setDisabledColor);
 /** @expose */
 _p.label;
-cc.defineGetterSetter(_p, "label", _p.getLabel, _p.setLabel);
+defineGetterSetter(_p, "label", _p.getLabel, _p.setLabel);
 
 
 /**
@@ -419,8 +448,8 @@ cc.defineGetterSetter(_p, "label", _p.getLabel, _p.setLabel);
  * @param {cc.Node|Null} [target=]
  * @return {cc.MenuItemLabel}
  */
-cc.MenuItemLabel.create = function (label, selector, target) {
-    return new cc.MenuItemLabel(label, selector, target);
+MenuItemLabel.create = function (label, selector, target) {
+    return new MenuItemLabel(label, selector, target);
 };
 
 /**
@@ -437,7 +466,7 @@ cc.MenuItemLabel.create = function (label, selector, target) {
  * @example
  * var menuItem = new cc.MenuItemAtlasFont(param1,param2...);
  */
-cc.MenuItemAtlasFont = cc.MenuItemLabel.extend(/** @lends cc.MenuItemAtlasFont# */{
+MenuItemAtlasFont = MenuItemLabel.extend(/** @lends cc.MenuItemAtlasFont# */{
 
     /**
      * the contructor of cc.MenuItemAtlasFont
@@ -452,10 +481,10 @@ cc.MenuItemAtlasFont = cc.MenuItemLabel.extend(/** @lends cc.MenuItemAtlasFont# 
     ctor: function (value, charMapFile, itemWidth, itemHeight, startCharMap, callback, target) {
         var label;
         if (value && value.length > 0) {
-            label = new cc.LabelAtlas(value, charMapFile, itemWidth, itemHeight, startCharMap);
+            label = new LabelAtlas(value, charMapFile, itemWidth, itemHeight, startCharMap);
         }
 
-        cc.MenuItemLabel.prototype.ctor.call(this, label, callback, target);
+        MenuItemLabel.prototype.ctor.call(this, label, callback, target);
     },
 
     /**
@@ -473,7 +502,7 @@ cc.MenuItemAtlasFont = cc.MenuItemLabel.extend(/** @lends cc.MenuItemAtlasFont# 
         if (!value || value.length === 0)
             throw new Error("cc.MenuItemAtlasFont.initWithString(): value should be non-null and its length should be greater than 0");
 
-        var label = new cc.LabelAtlas();
+        var label = new LabelAtlas();
         label.initWithString(value, charMapFile, itemWidth, itemHeight, startCharMap);
         if (this.initWithLabel(label, callback, target)) {
             // do something ?
@@ -494,8 +523,8 @@ cc.MenuItemAtlasFont = cc.MenuItemLabel.extend(/** @lends cc.MenuItemAtlasFont# 
  * @param {cc.Node|Null} [target=]
  * @return {cc.MenuItemAtlasFont}
  */
-cc.MenuItemAtlasFont.create = function (value, charMapFile, itemWidth, itemHeight, startCharMap, callback, target) {
-    return new cc.MenuItemAtlasFont(value, charMapFile, itemWidth, itemHeight, startCharMap, callback, target);
+MenuItemAtlasFont.create = function (value, charMapFile, itemWidth, itemHeight, startCharMap, callback, target) {
+    return new MenuItemAtlasFont(value, charMapFile, itemWidth, itemHeight, startCharMap, callback, target);
 };
 
 /**
@@ -511,7 +540,7 @@ cc.MenuItemAtlasFont.create = function (value, charMapFile, itemWidth, itemHeigh
  * @property {Number}   fontSize    - Font size of font item
  * @property {String}   fontName    - Font name of font item
  */
-cc.MenuItemFont = cc.MenuItemLabel.extend(/** @lends cc.MenuItemFont# */{
+MenuItemFont = MenuItemLabel.extend(/** @lends cc.MenuItemFont# */{
     _fontSize: null,
     _fontName: null,
 
@@ -524,16 +553,16 @@ cc.MenuItemFont = cc.MenuItemLabel.extend(/** @lends cc.MenuItemFont# */{
     ctor: function (value, callback, target) {
         var label;
         if (value && value.length > 0) {
-            this._fontName = cc._globalFontName;
-            this._fontSize = cc._globalFontSize;
-            label = new cc.LabelTTF(value, this._fontName, this._fontSize);
+            this._fontName = _globalFontName;
+            this._fontSize = _globalFontSize;
+            label = new LabelTTF(value, this._fontName, this._fontSize);
         }
         else {
             this._fontSize = 0;
             this._fontName = "";
         }
 
-        cc.MenuItemLabel.prototype.ctor.call(this, label, callback, target);
+        MenuItemLabel.prototype.ctor.call(this, label, callback, target);
     },
 
     /**
@@ -547,10 +576,10 @@ cc.MenuItemFont = cc.MenuItemLabel.extend(/** @lends cc.MenuItemFont# */{
         if (!value || value.length === 0)
             throw new Error("Value should be non-null and its length should be greater than 0");
 
-        this._fontName = cc._globalFontName;
-        this._fontSize = cc._globalFontSize;
+        this._fontName = _globalFontName;
+        this._fontSize = _globalFontSize;
 
-        var label = new cc.LabelTTF(value, this._fontName, this._fontSize);
+        var label = new LabelTTF(value, this._fontName, this._fontSize);
         if (this.initWithLabel(label, callback, target)) {
             // do something ?
         }
@@ -592,7 +621,7 @@ cc.MenuItemFont = cc.MenuItemLabel.extend(/** @lends cc.MenuItemFont# */{
     },
 
     _recreateLabel: function () {
-        var label = new cc.LabelTTF(this._label.string, this._fontName, this._fontSize);
+        var label = new LabelTTF(this._label.string, this._fontName, this._fontSize);
         this.setLabel(label);
     }
 });
@@ -601,47 +630,47 @@ cc.MenuItemFont = cc.MenuItemLabel.extend(/** @lends cc.MenuItemFont# */{
  * a shared function to set the fontSize for menuitem font
  * @param {Number} fontSize
  */
-cc.MenuItemFont.setFontSize = function (fontSize) {
-    cc._globalFontSize = fontSize;
+MenuItemFont.setFontSize = function (fontSize) {
+    _globalFontSize = fontSize;
 };
 
 /**
  * a shared function to get the font size for menuitem font
  * @return {Number}
  */
-cc.MenuItemFont.fontSize = function () {
-    return cc._globalFontSize;
+MenuItemFont.fontSize = function () {
+    return _globalFontSize;
 };
 
 /**
  * a shared function to set the fontsize for menuitem font
  * @param name
  */
-cc.MenuItemFont.setFontName = function (name) {
-    if (cc._globalFontNameRelease) {
-        cc._globalFontName = '';
+MenuItemFont.setFontName = function (name) {
+    if (_globalFontNameRelease) {
+        _globalFontName = '';
     }
-    cc._globalFontName = name;
-    cc._globalFontNameRelease = true;
+    _globalFontName = name;
+    _globalFontNameRelease = true;
 };
 
-var _p = cc.MenuItemFont.prototype;
+var _p = MenuItemFont.prototype;
 
 // Extended properties
 /** @expose */
 _p.fontSize;
-cc.defineGetterSetter(_p, "fontSize", _p.getFontSize, _p.setFontSize);
+defineGetterSetter(_p, "fontSize", _p.getFontSize, _p.setFontSize);
 /** @expose */
 _p.fontName;
-cc.defineGetterSetter(_p, "fontName", _p.getFontName, _p.setFontName);
+defineGetterSetter(_p, "fontName", _p.getFontName, _p.setFontName);
 
 
 /**
  * a shared function to get the font name for menuitem font
  * @return {String}
  */
-cc.MenuItemFont.fontName = function () {
-    return cc._globalFontName;
+MenuItemFont.fontName = function () {
+    return _globalFontName;
 };
 
 /**
@@ -652,8 +681,8 @@ cc.MenuItemFont.fontName = function () {
  * @param {cc.Node|Null} target the target to run callback
  * @return {cc.MenuItemFont}
  */
-cc.MenuItemFont.create = function (value, callback, target) {
-    return new cc.MenuItemFont(value, callback, target);
+MenuItemFont.create = function (value, callback, target) {
+    return new MenuItemFont(value, callback, target);
 };
 
 
@@ -683,7 +712,7 @@ cc.MenuItemFont.create = function (value, callback, target) {
  * @property {cc.Sprite}    selectedImage     - Sprite in selected state
  * @property {cc.Sprite}    disabledImage     - Sprite in disabled state
  */
-cc.MenuItemSprite = cc.MenuItem.extend(/** @lends cc.MenuItemSprite# */{
+MenuItemSprite = MenuItem.extend(/** @lends cc.MenuItemSprite# */{
     _normalImage: null,
     _selectedImage: null,
     _disabledImage: null,
@@ -697,11 +726,11 @@ cc.MenuItemSprite = cc.MenuItem.extend(/** @lends cc.MenuItemSprite# */{
      * @param {String|function|Null} five callback function name in string or actual function
      */
     ctor: function (normalSprite, selectedSprite, three, four, five) {
-        cc.MenuItem.prototype.ctor.call(this);
+        MenuItem.prototype.ctor.call(this);
         this._normalImage = null;
         this._selectedImage = null;
         this._disabledImage = null;
-        this._loader = new cc.Sprite.LoadManager();
+        this._loader = new Sprite.LoadManager();
 
         if (normalSprite !== undefined) {
             //normalSprite = normalSprite;
@@ -712,10 +741,10 @@ cc.MenuItemSprite = cc.MenuItem.extend(/** @lends cc.MenuItemSprite# */{
                 disabledImage = three;
                 callback = four;
                 target = five;
-            } else if (four !== undefined && cc.isFunction(four)) {
+            } else if (four !== undefined && isFunction(four)) {
                 disabledImage = three;
                 callback = four;
-            } else if (four !== undefined && cc.isFunction(three)) {
+            } else if (four !== undefined && isFunction(three)) {
                 target = four;
                 callback = three;
                 disabledImage = null;
@@ -753,7 +782,7 @@ cc.MenuItemSprite = cc.MenuItem.extend(/** @lends cc.MenuItemSprite# */{
             return;
         }
         if (normalImage) {
-            this.addChild(normalImage, 0, cc.NORMAL_TAG);
+            this.addChild(normalImage, 0, NORMAL_TAG);
             normalImage.anchorX = 0;
             normalImage.anchorY = 0;
         }
@@ -773,7 +802,7 @@ cc.MenuItemSprite = cc.MenuItem.extend(/** @lends cc.MenuItemSprite# */{
             normalImage.addEventListener("load", function (sender) {
                 this.width = sender.width;
                 this.height = sender.height;
-                if (this.parent instanceof cc.Menu) {
+                if (this.parent instanceof Menu) {
                     this.parent.updateAlign();
                 }
             }, this);
@@ -797,7 +826,7 @@ cc.MenuItemSprite = cc.MenuItem.extend(/** @lends cc.MenuItemSprite# */{
             return;
 
         if (selectedImage) {
-            this.addChild(selectedImage, 0, cc.SELECTED_TAG);
+            this.addChild(selectedImage, 0, SELECTED_TAG);
             selectedImage.anchorX = 0;
             selectedImage.anchorY = 0;
         }
@@ -827,7 +856,7 @@ cc.MenuItemSprite = cc.MenuItem.extend(/** @lends cc.MenuItemSprite# */{
             return;
 
         if (disabledImage) {
-            this.addChild(disabledImage, 0, cc.DISABLE_TAG);
+            this.addChild(disabledImage, 0, DISABLE_TAG);
             disabledImage.anchorX = 0;
             disabledImage.anchorY = 0;
         }
@@ -874,7 +903,7 @@ cc.MenuItemSprite = cc.MenuItem.extend(/** @lends cc.MenuItemSprite# */{
      * menu item is selected (runs callback)
      */
     selected: function () {
-        cc.MenuItem.prototype.selected.call(this);
+        MenuItem.prototype.selected.call(this);
         if (this._normalImage) {
             if (this._disabledImage)
                 this._disabledImage.visible = false;
@@ -891,7 +920,7 @@ cc.MenuItemSprite = cc.MenuItem.extend(/** @lends cc.MenuItemSprite# */{
      * menu item goes back to unselected state
      */
     unselected: function () {
-        cc.MenuItem.prototype.unselected.call(this);
+        MenuItem.prototype.unselected.call(this);
         if (this._normalImage) {
             this._normalImage.visible = true;
 
@@ -909,7 +938,7 @@ cc.MenuItemSprite = cc.MenuItem.extend(/** @lends cc.MenuItemSprite# */{
      */
     setEnabled: function (bEnabled) {
         if (this._enabled !== bEnabled) {
-            cc.MenuItem.prototype.setEnabled.call(this, bEnabled);
+            MenuItem.prototype.setEnabled.call(this, bEnabled);
             this._updateImagesVisibility();
         }
     },
@@ -941,18 +970,18 @@ cc.MenuItemSprite = cc.MenuItem.extend(/** @lends cc.MenuItemSprite# */{
     }
 });
 
-var _p = cc.MenuItemSprite.prototype;
+var _p = MenuItemSprite.prototype;
 
 // Extended properties
 /** @expose */
 _p.normalImage;
-cc.defineGetterSetter(_p, "normalImage", _p.getNormalImage, _p.setNormalImage);
+defineGetterSetter(_p, "normalImage", _p.getNormalImage, _p.setNormalImage);
 /** @expose */
 _p.selectedImage;
-cc.defineGetterSetter(_p, "selectedImage", _p.getSelectedImage, _p.setSelectedImage);
+defineGetterSetter(_p, "selectedImage", _p.getSelectedImage, _p.setSelectedImage);
 /** @expose */
 _p.disabledImage;
-cc.defineGetterSetter(_p, "disabledImage", _p.getDisabledImage, _p.setDisabledImage);
+defineGetterSetter(_p, "disabledImage", _p.getDisabledImage, _p.setDisabledImage);
 
 /**
  * create a menu item from sprite
@@ -964,8 +993,8 @@ cc.defineGetterSetter(_p, "disabledImage", _p.getDisabledImage, _p.setDisabledIm
  * @param {String|function|Null} five callback function name in string or actual function
  * @return {cc.MenuItemSprite}
  */
-cc.MenuItemSprite.create = function (normalSprite, selectedSprite, three, four, five) {
-    return new cc.MenuItemSprite(normalSprite, selectedSprite, three, four, five || undefined);
+MenuItemSprite.create = function (normalSprite, selectedSprite, three, four, five) {
+    return new MenuItemSprite(normalSprite, selectedSprite, three, four, five || undefined);
 };
 
 /**
@@ -986,7 +1015,7 @@ cc.MenuItemSprite.create = function (normalSprite, selectedSprite, three, four, 
  * @example
  * var menuItem = new cc.MenuItemImage(normalImage, selectedImage, three, four, five);
  */
-cc.MenuItemImage = cc.MenuItemSprite.extend(/** @lends cc.MenuItemImage# */{
+MenuItemImage = MenuItemSprite.extend(/** @lends cc.MenuItemImage# */{
 
     /**
      * Constructor of cc.MenuItemImage
@@ -1004,12 +1033,12 @@ cc.MenuItemImage = cc.MenuItemSprite.extend(/** @lends cc.MenuItemImage# */{
             target = null;
 
         if (normalImage === undefined || normalImage === null) {
-            cc.MenuItemSprite.prototype.ctor.call(this);
+            MenuItemSprite.prototype.ctor.call(this);
         }
         else {
-            normalSprite = new cc.Sprite(normalImage);
+            normalSprite = new Sprite(normalImage);
             selectedImage &&
-            (selectedSprite = new cc.Sprite(selectedImage));
+            (selectedSprite = new Sprite(selectedImage));
 
             if (four === undefined) {
                 callback = three;
@@ -1019,11 +1048,11 @@ cc.MenuItemImage = cc.MenuItemSprite.extend(/** @lends cc.MenuItemImage# */{
                 target = four;
             }
             else if (five) {
-                disabledSprite = new cc.Sprite(three);
+                disabledSprite = new Sprite(three);
                 callback = four;
                 target = five;
             }
-            cc.MenuItemSprite.prototype.ctor.call(this, normalSprite, selectedSprite, disabledSprite, callback, target);
+            MenuItemSprite.prototype.ctor.call(this, normalSprite, selectedSprite, disabledSprite, callback, target);
         }
     },
 
@@ -1032,7 +1061,7 @@ cc.MenuItemImage = cc.MenuItemSprite.extend(/** @lends cc.MenuItemImage# */{
      * @param {cc.SpriteFrame} frame
      */
     setNormalSpriteFrame: function (frame) {
-        this.setNormalImage(new cc.Sprite(frame));
+        this.setNormalImage(new Sprite(frame));
     },
 
     /**
@@ -1040,7 +1069,7 @@ cc.MenuItemImage = cc.MenuItemSprite.extend(/** @lends cc.MenuItemImage# */{
      * @param {cc.SpriteFrame} frame
      */
     setSelectedSpriteFrame: function (frame) {
-        this.setSelectedImage(new cc.Sprite(frame));
+        this.setSelectedImage(new Sprite(frame));
     },
 
     /**
@@ -1048,7 +1077,7 @@ cc.MenuItemImage = cc.MenuItemSprite.extend(/** @lends cc.MenuItemImage# */{
      * @param {cc.SpriteFrame} frame
      */
     setDisabledSpriteFrame: function (frame) {
-        this.setDisabledImage(new cc.Sprite(frame));
+        this.setDisabledImage(new Sprite(frame));
     },
 
     /**
@@ -1066,13 +1095,13 @@ cc.MenuItemImage = cc.MenuItemSprite.extend(/** @lends cc.MenuItemImage# */{
         var disabledSprite = null;
 
         if (normalImage) {
-            normalSprite = new cc.Sprite(normalImage);
+            normalSprite = new Sprite(normalImage);
         }
         if (selectedImage) {
-            selectedSprite = new cc.Sprite(selectedImage);
+            selectedSprite = new Sprite(selectedImage);
         }
         if (disabledImage) {
-            disabledSprite = new cc.Sprite(disabledImage);
+            disabledSprite = new Sprite(disabledImage);
         }
         return this.initWithNormalSprite(normalSprite, selectedSprite, disabledSprite, callback, target);
     }
@@ -1088,8 +1117,8 @@ cc.MenuItemImage = cc.MenuItemSprite.extend(/** @lends cc.MenuItemImage# */{
  * @param {cc.Node|String|function|Null} [five] cc.Node target to run callback when clicked
  * @return {cc.MenuItemImage}
  */
-cc.MenuItemImage.create = function (normalImage, selectedImage, three, four, five) {
-    return new cc.MenuItemImage(normalImage, selectedImage, three, four, five);
+MenuItemImage.create = function (normalImage, selectedImage, three, four, five) {
+    return new MenuItemImage(normalImage, selectedImage, three, four, five);
 };
 
 
@@ -1113,7 +1142,7 @@ cc.MenuItemImage.create = function (normalImage, selectedImage, three, four, fiv
  * notYetToggler.addSubItem(new cc.MenuItemFont("Off"));
  * //this is useful for constructing a toggler without a callback function (you wish to control the behavior from somewhere else)
  */
-cc.MenuItemToggle = cc.MenuItem.extend(/** @lends cc.MenuItemToggle# */{
+MenuItemToggle = MenuItem.extend(/** @lends cc.MenuItemToggle# */{
     subItems: null,
 
     _selectedIndex: 0,
@@ -1125,11 +1154,11 @@ cc.MenuItemToggle = cc.MenuItem.extend(/** @lends cc.MenuItemToggle# */{
     */
     ctor: function (/*Multiple arguments follow*/) {
 
-        cc.MenuItem.prototype.ctor.call(this);
+        MenuItem.prototype.ctor.call(this);
         this._selectedIndex = 0;
         this.subItems = [];
         this._opacity = 0;
-        this._color = cc.color.WHITE;
+        this._color = color.WHITE;
 
         if(arguments.length > 0)
             this.initWithItems(Array.prototype.slice.apply(arguments));
@@ -1164,7 +1193,7 @@ cc.MenuItemToggle = cc.MenuItem.extend(/** @lends cc.MenuItemToggle# */{
      */
     getColor: function () {
         var locColor = this._color;
-        return cc.color(locColor.r, locColor.g, locColor.b, locColor.a);
+        return color(locColor.r, locColor.g, locColor.b, locColor.a);
     },
 
     /**
@@ -1203,12 +1232,12 @@ cc.MenuItemToggle = cc.MenuItem.extend(/** @lends cc.MenuItemToggle# */{
     setSelectedIndex: function (SelectedIndex) {
         if (SelectedIndex !== this._selectedIndex) {
             this._selectedIndex = SelectedIndex;
-            var currItem = this.getChildByTag(cc.CURRENT_ITEM);
+            var currItem = this.getChildByTag(CURRENT_ITEM);
             if (currItem)
                 currItem.removeFromParent(false);
 
             var item = this.subItems[this._selectedIndex];
-            this.addChild(item, 0, cc.CURRENT_ITEM);
+            this.addChild(item, 0, CURRENT_ITEM);
             var w = item.width, h = item.height;
             this.width = w;
             this.height = h;
@@ -1242,10 +1271,10 @@ cc.MenuItemToggle = cc.MenuItem.extend(/** @lends cc.MenuItemToggle# */{
     initWithItems: function (args) {
         var l = args.length;
         // passing callback.
-        if (cc.isFunction(args[args.length - 2])) {
+        if (isFunction(args[args.length - 2])) {
             this.initWithCallback(args[args.length - 2], args[args.length - 1]);
             l = l - 2;
-        } else if (cc.isFunction(args[args.length - 1])) {
+        } else if (isFunction(args[args.length - 1])) {
             this.initWithCallback(args[args.length - 1], null);
             l = l - 1;
         } else {
@@ -1258,7 +1287,7 @@ cc.MenuItemToggle = cc.MenuItem.extend(/** @lends cc.MenuItemToggle# */{
             if (args[i])
                 locSubItems.push(args[i]);
         }
-        this._selectedIndex = cc.UINT_MAX;
+        this._selectedIndex = UINT_MAX;
         this.setSelectedIndex(0);
 
         this.setCascadeColorEnabled(true);
@@ -1284,14 +1313,14 @@ cc.MenuItemToggle = cc.MenuItem.extend(/** @lends cc.MenuItemToggle# */{
             var newIndex = (this._selectedIndex + 1) % this.subItems.length;
             this.setSelectedIndex(newIndex);
         }
-        cc.MenuItem.prototype.activate.call(this);
+        MenuItem.prototype.activate.call(this);
     },
 
     /**
      * menu item is selected (runs callback)
      */
     selected: function () {
-        cc.MenuItem.prototype.selected.call(this);
+        MenuItem.prototype.selected.call(this);
         this.subItems[this._selectedIndex].selected();
     },
 
@@ -1299,7 +1328,7 @@ cc.MenuItemToggle = cc.MenuItem.extend(/** @lends cc.MenuItemToggle# */{
      * menu item goes back to unselected state
      */
     unselected: function () {
-        cc.MenuItem.prototype.unselected.call(this);
+        MenuItem.prototype.unselected.call(this);
         this.subItems[this._selectedIndex].unselected();
     },
 
@@ -1309,7 +1338,7 @@ cc.MenuItemToggle = cc.MenuItem.extend(/** @lends cc.MenuItemToggle# */{
      */
     setEnabled: function (enabled) {
         if (this._enabled !== enabled) {
-            cc.MenuItem.prototype.setEnabled.call(this, enabled);
+            MenuItem.prototype.setEnabled.call(this, enabled);
             var locItems = this.subItems;
             if (locItems && locItems.length > 0) {
                 for (var it = 0; it < locItems.length; it++)
@@ -1343,17 +1372,17 @@ cc.MenuItemToggle = cc.MenuItem.extend(/** @lends cc.MenuItemToggle# */{
      * </p>
      */
     onEnter: function () {
-        cc.Node.prototype.onEnter.call(this);
+        Node.prototype.onEnter.call(this);
         this.setSelectedIndex(this._selectedIndex);
     }
 });
 
-var _p = cc.MenuItemToggle.prototype;
+var _p = MenuItemToggle.prototype;
 
 // Extended properties
 /** @expose */
 _p.selectedIndex;
-cc.defineGetterSetter(_p, "selectedIndex", _p.getSelectedIndex, _p.setSelectedIndex);
+defineGetterSetter(_p, "selectedIndex", _p.getSelectedIndex, _p.setSelectedIndex);
 
 
 /**
@@ -1362,10 +1391,10 @@ cc.defineGetterSetter(_p, "selectedIndex", _p.getSelectedIndex, _p.setSelectedIn
  * @deprecated since v3.0 please use new cc.MenuItemToggle(params) instead
  * @return {cc.MenuItemToggle}
  */
-cc.MenuItemToggle.create = function (/*Multiple arguments follow*/) {
+MenuItemToggle.create = function (/*Multiple arguments follow*/) {
     if ((arguments.length > 0) && (arguments[arguments.length - 1] == null))
-        cc.log("parameters should not be ending with null in Javascript");
-    var ret = new cc.MenuItemToggle();
+        log("parameters should not be ending with null in Javascript");
+    var ret = new MenuItemToggle();
     ret.initWithItems(Array.prototype.slice.apply(arguments));
     return ret;
 };

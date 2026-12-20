@@ -1,3 +1,24 @@
+export let ENGINE_VERSION
+export let FIX_ARTIFACTS_BY_STRECHING_TEXEL
+export let DIRECTOR_STATS_POSITION
+export let DIRECTOR_FPS_INTERVAL
+export let COCOSNODE_RENDER_SUBPIXEL
+export let SPRITEBATCHNODE_RENDER_SUBPIXEL
+export let OPTIMIZE_BLEND_FUNC_FOR_PREMULTIPLIED_ALPHA
+export let TEXTURE_ATLAS_USE_TRIANGLE_STRIP
+export let TEXTURE_ATLAS_USE_VAO
+export let TEXTURE_NPOT_SUPPORT
+export let RETINA_DISPLAY_FILENAME_SUFFIX
+export let USE_LA88_LABELS
+export let SPRITE_DEBUG_DRAW
+export let SPRITEBATCHNODE_DEBUG_DRAW
+export let LABELBMFONT_DEBUG_DRAW
+export let LABELATLAS_DEBUG_DRAW
+export let DRAWNODE_TOTAL_VERTICES
+export let DEFAULT_ENGINE
+export let ENABLE_STACKABLE_ACTIONS
+export let ENABLE_GL_STATE_CACHE
+import { p } from '../cocoa/CCGeometry.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -31,7 +52,7 @@
  * @type {String}
  * @name cc.ENGINE_VERSION
  */
-window["CocosEngine"] = cc.ENGINE_VERSION = "Cocos2d-JS v3.17";
+window["CocosEngine"] = ENGINE_VERSION = "Cocos2d-JS v3.17";
 
 /**
  * <p>
@@ -56,7 +77,7 @@ window["CocosEngine"] = cc.ENGINE_VERSION = "Cocos2d-JS v3.17";
  * @constant
  * @type {Number}
  */
-cc.FIX_ARTIFACTS_BY_STRECHING_TEXEL = 0;
+FIX_ARTIFACTS_BY_STRECHING_TEXEL = 0;
 
 /**
  * Position of the FPS (Default: 0,0 (bottom-left corner))<br/>
@@ -64,7 +85,7 @@ cc.FIX_ARTIFACTS_BY_STRECHING_TEXEL = 0;
  * @constant
  * @type {cc.Point}
  */
-cc.DIRECTOR_STATS_POSITION = cc.p(0, 0);
+DIRECTOR_STATS_POSITION = p(0, 0);
 
 /**
  * <p>
@@ -78,7 +99,7 @@ cc.DIRECTOR_STATS_POSITION = cc.p(0, 0);
  * @constant
  * @type {Number}
  */
-cc.DIRECTOR_FPS_INTERVAL = 0.5;
+DIRECTOR_FPS_INTERVAL = 0.5;
 
 /**
  * <p>
@@ -91,7 +112,7 @@ cc.DIRECTOR_FPS_INTERVAL = 0.5;
  * @constant
  * @type {Number}
  */
-cc.COCOSNODE_RENDER_SUBPIXEL = 1;
+COCOSNODE_RENDER_SUBPIXEL = 1;
 
 /**
  * <p>
@@ -104,7 +125,7 @@ cc.COCOSNODE_RENDER_SUBPIXEL = 1;
  * @constant
  * @type {Number}
  */
-cc.SPRITEBATCHNODE_RENDER_SUBPIXEL = 1;
+SPRITEBATCHNODE_RENDER_SUBPIXEL = 1;
 
 /**
  * <p>
@@ -117,7 +138,7 @@ cc.SPRITEBATCHNODE_RENDER_SUBPIXEL = 1;
  * @constant
  * @type {Number}
  */
-cc.OPTIMIZE_BLEND_FUNC_FOR_PREMULTIPLIED_ALPHA = 1;
+OPTIMIZE_BLEND_FUNC_FOR_PREMULTIPLIED_ALPHA = 1;
 
 /**
  * <p>
@@ -130,7 +151,7 @@ cc.OPTIMIZE_BLEND_FUNC_FOR_PREMULTIPLIED_ALPHA = 1;
  * @constant
  * @type {Number}
  */
-cc.TEXTURE_ATLAS_USE_TRIANGLE_STRIP = 0;
+TEXTURE_ATLAS_USE_TRIANGLE_STRIP = 0;
 
 /**
  * <p>
@@ -144,7 +165,7 @@ cc.TEXTURE_ATLAS_USE_TRIANGLE_STRIP = 0;
  * @constant
  * @type {Number}
  */
-cc.TEXTURE_ATLAS_USE_VAO = 0;
+TEXTURE_ATLAS_USE_VAO = 0;
 
 /**
  * <p>
@@ -163,7 +184,7 @@ cc.TEXTURE_ATLAS_USE_VAO = 0;
  * @type {Number}
  * @deprecated This value will be removed in 1.1 and NPOT textures will be loaded by default if the device supports it.
  */
-cc.TEXTURE_NPOT_SUPPORT = 0;
+TEXTURE_NPOT_SUPPORT = 0;
 
 /**
  * <p>
@@ -177,7 +198,7 @@ cc.TEXTURE_NPOT_SUPPORT = 0;
  * @constant
  * @type {String}
  */
-cc.RETINA_DISPLAY_FILENAME_SUFFIX = "-hd";
+RETINA_DISPLAY_FILENAME_SUFFIX = "-hd";
 
 /**
  * <p>
@@ -190,7 +211,7 @@ cc.RETINA_DISPLAY_FILENAME_SUFFIX = "-hd";
  * @constant
  * @type {Number}
  */
-cc.USE_LA88_LABELS = 1;
+USE_LA88_LABELS = 1;
 
 /**
  * <p>
@@ -205,7 +226,7 @@ cc.USE_LA88_LABELS = 1;
  * @constant
  * @type {Number}
  */
-cc.SPRITE_DEBUG_DRAW = 0;
+SPRITE_DEBUG_DRAW = 0;
 
 /**
  * <p>
@@ -217,7 +238,7 @@ cc.SPRITE_DEBUG_DRAW = 0;
  * @constant
  * @type {Number}
  */
-cc.SPRITEBATCHNODE_DEBUG_DRAW = 0;
+SPRITEBATCHNODE_DEBUG_DRAW = 0;
 
 /**
  * <p>
@@ -229,7 +250,7 @@ cc.SPRITEBATCHNODE_DEBUG_DRAW = 0;
  * @constant
  * @type {Number}
  */
-cc.LABELBMFONT_DEBUG_DRAW = 0;
+LABELBMFONT_DEBUG_DRAW = 0;
 
 /**
  * <p>
@@ -241,16 +262,16 @@ cc.LABELBMFONT_DEBUG_DRAW = 0;
  * @constant
  * @type {Number}
  */
-cc.LABELATLAS_DEBUG_DRAW = 0;
+LABELATLAS_DEBUG_DRAW = 0;
 
-cc.DRAWNODE_TOTAL_VERTICES = 20000;
+DRAWNODE_TOTAL_VERTICES = 20000;
 
 /**
  * Default engine
  * @constant
  * @type {String}
  */
-cc.DEFAULT_ENGINE = cc.ENGINE_VERSION + "-canvas";
+DEFAULT_ENGINE = ENGINE_VERSION + "-canvas";
 
 /**
  * <p>
@@ -261,7 +282,7 @@ cc.DEFAULT_ENGINE = cc.ENGINE_VERSION + "-canvas";
  * @constant
  * @type {number}
  */
-cc.ENABLE_STACKABLE_ACTIONS = 1;
+ENABLE_STACKABLE_ACTIONS = 1;
 
 /**
  * <p>
@@ -278,4 +299,4 @@ cc.ENABLE_STACKABLE_ACTIONS = 1;
  * @constant
  * @type {Number}
  */
-cc.ENABLE_GL_STATE_CACHE = 1;
+ENABLE_GL_STATE_CACHE = 1;

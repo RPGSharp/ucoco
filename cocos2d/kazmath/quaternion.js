@@ -1,3 +1,6 @@
+export let kmQuaternion
+import { math } from './utility.js'
+import { degreesToRadians } from '../core/platform/CCMacro.js'
 /**
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -26,7 +29,7 @@
  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-(function(cc) {
+(function() {
     /**
      * The Quaternion class
      * @param {Number|cc.math.Quaternion} [x=0]
@@ -35,7 +38,7 @@
      * @param {Number} [w=0]
      * @constructor
      */
-    cc.math.Quaternion = function (x, y, z, w) {
+    math.Quaternion = function (x, y, z, w) {
         if (x && y === undefined) {
             this.x = x.x;
             this.y = x.y;
@@ -48,8 +51,8 @@
             this.w = w || 0;
         }
     };
-    cc.kmQuaternion = cc.math.Quaternion;
-    var proto = cc.math.Quaternion.prototype;
+    kmQuaternion = math.Quaternion;
+    var proto = math.Quaternion.prototype;
 
     /**
      * Sets the conjugate of quaternion to self
@@ -97,7 +100,7 @@
      */
     proto.inverse = function(){           //=cc.kmQuaternionInverse
         var len = this.length();
-        if (Math.abs(len) > cc.math.EPSILON) {
+        if (Math.abs(len) > math.EPSILON) {
             this.x = 0.0;
             this.y = 0.0;
             this.z = 0.0;
@@ -154,7 +157,7 @@
      */
     proto.normalize = function(){     //=cc.kmQuaternionNormalize
         var length = this.length();
-        if (Math.abs(length) <= cc.math.EPSILON)
+        if (Math.abs(length) <= math.EPSILON)
             throw new Error("current quaternion is an invalid value");
         this.scale(1.0 / length);
         return this;
@@ -179,7 +182,7 @@
      * @param mat3
      * @returns {*}
      */
-    cc.math.Quaternion.rotationMatrix = function (mat3) {        //cc.kmQuaternionRotationMatrix
+    math.Quaternion.rotationMatrix = function (mat3) {        //cc.kmQuaternionRotationMatrix
         if (!mat3)
             return null;
 
@@ -207,7 +210,7 @@
         var pMatrix = m4x4[0];
 
         var diagonal = pMatrix[0] + pMatrix[5] + pMatrix[10] + 1;
-        if (diagonal > cc.math.EPSILON) {
+        if (diagonal > math.EPSILON) {
             // Calculate the scale of the diagonal
             scale = Math.sqrt(diagonal) * 2;
 
@@ -251,7 +254,7 @@
                 w = (pMatrix[4] - pMatrix[1] ) / scale;
             }
         }
-        return new cc.math.Quaternion(x, y, z, w);
+        return new math.Quaternion(x, y, z, w);
     };
 
     /**
@@ -261,13 +264,13 @@
      * @param roll
      * @returns {cc.math.Quaternion}
      */
-    cc.math.Quaternion.rotationYawPitchRoll = function (yaw, pitch, roll) {     //cc.kmQuaternionRotationYawPitchRoll
+    math.Quaternion.rotationYawPitchRoll = function (yaw, pitch, roll) {     //cc.kmQuaternionRotationYawPitchRoll
         var ex, ey, ez;        // temp half euler angles
         var cr, cp, cy, sr, sp, sy, cpcy, spsy;        // temp vars in roll,pitch yaw
 
-        ex = cc.degreesToRadians(pitch) / 2.0;    // convert to rads and half them
-        ey = cc.degreesToRadians(yaw) / 2.0;
-        ez = cc.degreesToRadians(roll) / 2.0;
+        ex = degreesToRadians(pitch) / 2.0;    // convert to rads and half them
+        ey = degreesToRadians(yaw) / 2.0;
+        ez = degreesToRadians(roll) / 2.0;
 
         cr = Math.cos(ex);
         cp = Math.cos(ey);
@@ -280,7 +283,7 @@
         cpcy = cp * cy;
         spsy = sp * sy;
 
-        var ret = new cc.math.Quaternion();
+        var ret = new math.Quaternion();
         ret.w = cr * cpcy + sr * spsy;
         ret.x = sr * cpcy - cr * spsy;
         ret.y = cr * sp * cy + sr * cp * sy;
@@ -299,9 +302,9 @@
         if (this.x === quaternion.x && this.y === quaternion.y && this.z === quaternion.z && this.w === quaternion.w) {
             return this;
         }
-        var ct = this.dot(quaternion), theta = Math.acos(ct), st = Math.sqrt(1.0 - cc.math.square(ct));
+        var ct = this.dot(quaternion), theta = Math.acos(ct), st = Math.sqrt(1.0 - math.square(ct));
         var stt = Math.sin(t * theta) / st, somt = Math.sin((1.0 - t) * theta) / st;
-        var temp2 = new cc.math.Quaternion(quaternion);
+        var temp2 = new math.Quaternion(quaternion);
         this.scale(somt);
         temp2.scale(stt);
         this.add(temp2);
@@ -315,13 +318,13 @@
     proto.toAxisAndAngle = function(){    //=cc.kmQuaternionToAxisAngle
         var tempAngle;        // temp angle
         var scale;            // temp vars
-        var retAngle, retAxis = new cc.math.Vec3();
+        var retAngle, retAxis = new math.Vec3();
 
         tempAngle = Math.acos(this.w);
-        scale = Math.sqrt(cc.math.square(this.x) + cc.math.square(this.y) + cc.math.square(this.z));
+        scale = Math.sqrt(math.square(this.x) + math.square(this.y) + math.square(this.z));
 
-        if (((scale > -cc.math.EPSILON) && scale < cc.math.EPSILON)
-            || (scale < 2 * Math.PI + cc.math.EPSILON && scale > 2 * Math.PI - cc.math.EPSILON)) {       // angle is 0 or 360 so just simply set axis to 0,0,1 with angle 0
+        if (((scale > -math.EPSILON) && scale < math.EPSILON)
+            || (scale < 2 * Math.PI + math.EPSILON && scale > 2 * Math.PI - math.EPSILON)) {       // angle is 0 or 360 so just simply set axis to 0,0,1 with angle 0
             retAngle = 0.0;
             retAxis.x = 0.0;
             retAxis.y = 0.0;
@@ -388,11 +391,11 @@
      * @param {cc.math.Vec3} fallback
      * @returns {cc.math.Quaternion}
      */
-    cc.math.Quaternion.rotationBetweenVec3 = function(vec1, vec2, fallback) {            //cc.kmQuaternionRotationBetweenVec3
-        var v1 = new cc.math.Vec3(vec1), v2 = new cc.math.Vec3(vec2);
+    math.Quaternion.rotationBetweenVec3 = function(vec1, vec2, fallback) {            //cc.kmQuaternionRotationBetweenVec3
+        var v1 = new math.Vec3(vec1), v2 = new math.Vec3(vec2);
         v1.normalize();
         v2.normalize();
-        var a = v1.dot(v2), quaternion = new cc.math.Quaternion();
+        var a = v1.dot(v2), quaternion = new math.Quaternion();
 
         if (a >= 1.0) {
             quaternion.identity();
@@ -400,14 +403,14 @@
         }
 
         if (a < (1e-6 - 1.0)) {
-            if (Math.abs(fallback.lengthSq()) < cc.math.EPSILON) {
+            if (Math.abs(fallback.lengthSq()) < math.EPSILON) {
                 quaternion.rotationAxis(fallback, Math.PI);
             } else {
-                var axis = new cc.math.Vec3(1.0, 0.0, 0.0);
+                var axis = new math.Vec3(1.0, 0.0, 0.0);
                 axis.cross(vec1);
 
                 //If axis is zero
-                if (Math.abs(axis.lengthSq()) < cc.math.EPSILON) {
+                if (Math.abs(axis.lengthSq()) < math.EPSILON) {
                     axis.fill(0.0, 1.0, 0.0);
                     axis.cross(vec1);
                 }
@@ -432,8 +435,8 @@
      * @returns {cc.math.Vec3}
      */
     proto.multiplyVec3 = function(vec){        //=cc.kmQuaternionMultiplyVec3
-        var x = this.x, y = this.y, z = this.z, retVec = new cc.math.Vec3(vec);
-        var uv = new cc.math.Vec3(x, y, z), uuv = new cc.math.Vec3(x, y, z);
+        var x = this.x, y = this.y, z = this.z, retVec = new math.Vec3(vec);
+        var uv = new math.Vec3(x, y, z), uuv = new math.Vec3(x, y, z);
         uv.cross(vec);
         uuv.cross(uv);
         uv.scale((2.0 * q.w));
@@ -443,7 +446,7 @@
         retVec.add(uuv);
         return retVec;
     };
-})(cc);
+})();
 
 
 

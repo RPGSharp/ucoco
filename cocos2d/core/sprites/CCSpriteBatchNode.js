@@ -1,3 +1,16 @@
+export let SpriteBatchNode
+import { Node } from '../base-nodes/CCNode.js'
+import { BlendFunc } from '../platform/CCTypes.js'
+import { BLEND_SRC } from '../platform/CCMacro.js'
+import { BLEND_DST } from '../platform/CCMacro.js'
+import { isString } from '../../../CCBoot.js'
+import { textureCache } from '../textures/CCTextureCache.js'
+import { Texture2D } from '../textures/CCTexture2D.js'
+import { assert } from '../../../src/runtime-state.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { Sprite } from './CCSprite.js'
+import { log } from '../../../CCDebugger.js'
+import { defineGetterSetter } from '../platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -54,22 +67,22 @@
  * @property {cc.TextureAtlas}  textureAtlas    - The texture atlas
  * @property {Array}            descendants     - <@readonly> Descendants of sprite batch node
  */
-cc.SpriteBatchNode = cc.Node.extend(/** @lends cc.SpriteBatchNode# */{
+SpriteBatchNode = Node.extend(/** @lends cc.SpriteBatchNode# */{
     _blendFunc: null,
     // all descendants: chlidren, gran children, etc...
     _texture: null,
     _className: "SpriteBatchNode",
 
     ctor: function (fileImage) {
-        cc.Node.prototype.ctor.call(this);
-        this._blendFunc = new cc.BlendFunc(cc.BLEND_SRC, cc.BLEND_DST);
+        Node.prototype.ctor.call(this);
+        this._blendFunc = new BlendFunc(BLEND_SRC, BLEND_DST);
 
         var texture2D;
-        if (cc.isString(fileImage)) {
-            texture2D = cc.textureCache.getTextureForKey(fileImage);
+        if (isString(fileImage)) {
+            texture2D = textureCache.getTextureForKey(fileImage);
             if (!texture2D)
-                texture2D = cc.textureCache.addImage(fileImage);
-        } else if (fileImage instanceof cc.Texture2D)
+                texture2D = textureCache.addImage(fileImage);
+        } else if (fileImage instanceof Texture2D)
             texture2D = fileImage;
 
         texture2D && this.initWithTexture(texture2D);
@@ -129,9 +142,9 @@ cc.SpriteBatchNode = cc.Node.extend(/** @lends cc.SpriteBatchNode# */{
      * @return {Boolean}
      */
     initWithFile: function (fileImage, capacity) {
-        var texture2D = cc.textureCache.getTextureForKey(fileImage);
+        var texture2D = textureCache.getTextureForKey(fileImage);
         if (!texture2D)
-            texture2D = cc.textureCache.addImage(fileImage);
+            texture2D = textureCache.addImage(fileImage);
         return this.initWithTexture(texture2D, capacity);
     },
 
@@ -147,9 +160,9 @@ cc.SpriteBatchNode = cc.Node.extend(/** @lends cc.SpriteBatchNode# */{
      * @return {Boolean}
      */
     init: function (fileImage, capacity) {
-        var texture2D = cc.textureCache.getTextureForKey(fileImage);
+        var texture2D = textureCache.getTextureForKey(fileImage);
         if (!texture2D)
-            texture2D = cc.textureCache.addImage(fileImage);
+            texture2D = textureCache.addImage(fileImage);
         return this.initWithTexture(texture2D, capacity);
     },
 
@@ -245,7 +258,7 @@ cc.SpriteBatchNode = cc.Node.extend(/** @lends cc.SpriteBatchNode# */{
      * @return {cc.BlendFunc}
      */
     getBlendFunc: function () {
-        return new cc.BlendFunc(this._blendFunc.src, this._blendFunc.dst);
+        return new BlendFunc(this._blendFunc.src, this._blendFunc.dst);
     },
 
     /**
@@ -259,9 +272,9 @@ cc.SpriteBatchNode = cc.Node.extend(/** @lends cc.SpriteBatchNode# */{
      * @param {Number} index
      */
     updateQuadFromSprite: function (sprite, index) {
-        cc.assert(sprite, cc._LogInfos.CCSpriteBatchNode_updateQuadFromSprite_2);
-        if (!(sprite instanceof cc.Sprite)) {
-            cc.log(cc._LogInfos.CCSpriteBatchNode_updateQuadFromSprite);
+        assert(sprite, _LogInfos.CCSpriteBatchNode_updateQuadFromSprite_2);
+        if (!(sprite instanceof Sprite)) {
+            log(_LogInfos.CCSpriteBatchNode_updateQuadFromSprite);
             return;
         }
 
@@ -380,14 +393,14 @@ cc.SpriteBatchNode = cc.Node.extend(/** @lends cc.SpriteBatchNode# */{
      * @param {Number} [tag]
      */
     addChild: function (child, zOrder, tag) {
-        cc.assert(child !== undefined, cc._LogInfos.CCSpriteBatchNode_addChild_3);
+        assert(child !== undefined, _LogInfos.CCSpriteBatchNode_addChild_3);
 
         if (!this._isValidChild(child))
             return;
 
         zOrder = (zOrder === undefined) ? child.zIndex : zOrder;
         tag = (tag === undefined) ? child.tag : tag;
-        cc.Node.prototype.addChild.call(this, child, zOrder, tag);
+        Node.prototype.addChild.call(this, child, zOrder, tag);
         
         // Apply shader
         if (this._renderCmd._shaderProgram) {
@@ -396,23 +409,23 @@ cc.SpriteBatchNode = cc.Node.extend(/** @lends cc.SpriteBatchNode# */{
     },
 
     _isValidChild: function (child) {
-        if (!(child instanceof cc.Sprite)) {
-            cc.log(cc._LogInfos.Sprite_addChild_4);
+        if (!(child instanceof Sprite)) {
+            log(_LogInfos.Sprite_addChild_4);
             return false;
         }
         if (child.texture !== this._texture) {
-            cc.log(cc._LogInfos.Sprite_addChild_5);
+            log(_LogInfos.Sprite_addChild_5);
             return false;
         }
         return true;
     }
 });
 
-var _p = cc.SpriteBatchNode.prototype;
+var _p = SpriteBatchNode.prototype;
 
 // Override properties
-cc.defineGetterSetter(_p, "texture", _p.getTexture, _p.setTexture);
-cc.defineGetterSetter(_p, "shaderProgram", _p.getShaderProgram, _p.setShaderProgram);
+defineGetterSetter(_p, "texture", _p.getTexture, _p.setTexture);
+defineGetterSetter(_p, "shaderProgram", _p.getShaderProgram, _p.setShaderProgram);
 
 
 /**
@@ -426,8 +439,8 @@ cc.defineGetterSetter(_p, "shaderProgram", _p.getShaderProgram, _p.setShaderProg
  * @param {String|cc.Texture2D} fileImage
  * @return {cc.SpriteBatchNode}
  */
-cc.SpriteBatchNode.create = function (fileImage) {
-    return new cc.SpriteBatchNode(fileImage);
+SpriteBatchNode.create = function (fileImage) {
+    return new SpriteBatchNode(fileImage);
 };
 
 /**
@@ -435,4 +448,4 @@ cc.SpriteBatchNode.create = function (fileImage) {
  * @see cc.SpriteBatchNode
  * @function
  */
-cc.SpriteBatchNode.createWithTexture = cc.SpriteBatchNode.create;
+SpriteBatchNode.createWithTexture = SpriteBatchNode.create;

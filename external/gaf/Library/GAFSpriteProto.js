@@ -1,3 +1,5 @@
+import { assert } from '../../../src/runtime-state.js'
+import { gaf } from '../GAFMacros.js'
 
 gaf._SpriteProto = function(asset, atlasFrames, elementAtlasIdRef)
 {
@@ -24,9 +26,9 @@ gaf._SpriteProto = function(asset, atlasFrames, elementAtlasIdRef)
 gaf._SpriteProto.prototype.getFrame = function()
 {
     var usedScale = this.getAsset()._usedAtlasScale;
-    cc.assert(usedScale, "Error. Atlas scale zero.");
+    assert(usedScale, "Error. Atlas scale zero.");
     var frames = this.getFrames()[usedScale];
-    cc.assert(frames, "Error. No frames found for used scale `"+usedScale+"`");
+    assert(frames, "Error. No frames found for used scale `"+usedScale+"`");
     return frames[this.getIdRef()];
 };
 

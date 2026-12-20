@@ -1,3 +1,7 @@
+import { DrawNode } from './CCDrawNode.js'
+import { math } from '../kazmath/utility.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { glBlendFunc } from '../shaders/CCGLStateCache.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -23,17 +27,17 @@
  ****************************************************************************/
 
 (function () {
-    cc.DrawNode.WebGLRenderCmd = function (renderableObject) {
+    DrawNode.WebGLRenderCmd = function (renderableObject) {
         this._rootCtor(renderableObject);
         this._needDraw = true;
-        this._matrix = new cc.math.Matrix4();
+        this._matrix = new math.Matrix4();
         this._matrix.identity();
     };
 
-    cc.DrawNode.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
-    cc.DrawNode.WebGLRenderCmd.prototype.constructor = cc.DrawNode.WebGLRenderCmd;
+    DrawNode.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
+    DrawNode.WebGLRenderCmd.prototype.constructor = DrawNode.WebGLRenderCmd;
 
-    cc.DrawNode.WebGLRenderCmd.prototype.rendering = function (ctx) {
+    DrawNode.WebGLRenderCmd.prototype.rendering = function (ctx) {
         var node = this._node;
         if (node._vertexCount > 0) {
             var wt = this._worldTransform;
@@ -44,7 +48,7 @@
             this._matrix.mat[5] = wt.d;
             this._matrix.mat[13] = wt.ty;
 
-            cc.glBlendFunc(node._blendFunc.src, node._blendFunc.dst);
+            glBlendFunc(node._blendFunc.src, node._blendFunc.dst);
             this._glProgramState.apply(this._matrix);
             node._render();
         }

@@ -1,3 +1,19 @@
+import { renderer } from '../../../CCBoot.js'
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { assert } from '../../../src/runtime-state.js'
+import { DrawNode } from '../../../cocos2d/shape-nodes/CCDrawNode.js'
+import { Sprite } from '../../../cocos2d/core/sprites/CCSprite.js'
+import { LayerColor } from '../../../cocos2d/core/layers/CCLayer.js'
+import { LayerGradient } from '../../../cocos2d/core/layers/CCLayer.js'
+import { FLT_MAX } from '../../../cocos2d/core/platform/CCMacro.js'
+import { pLength } from '../../../cocos2d/core/support/CCPointExtension.js'
+import { pSub } from '../../../cocos2d/core/support/CCPointExtension.js'
+import { log } from '../../../CCDebugger.js'
+import { _renderType } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -87,20 +103,20 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
         ccui.Widget.prototype.ctor.call(this);
 
         this.ignoreContentAdaptWithSize(false);
-        this.setContentSize(cc.size(0, 0));
+        this.setContentSize(size(0, 0));
         this.setAnchorPoint(0, 0);
         this.onPassFocusToChild = this._findNearestChildWidgetIndex.bind(this);
 
-        this._backGroundImageCapInsets = cc.rect(0, 0, 0, 0);
+        this._backGroundImageCapInsets = rect(0, 0, 0, 0);
 
-        this._color = cc.color(255, 255, 255, 255);
-        this._startColor = cc.color(255, 255, 255, 255);
-        this._endColor = cc.color(255, 255, 255, 255);
-        this._alongVector = cc.p(0, -1);
-        this._backGroundImageTextureSize = cc.size(0, 0);
+        this._color = color(255, 255, 255, 255);
+        this._startColor = color(255, 255, 255, 255);
+        this._endColor = color(255, 255, 255, 255);
+        this._alongVector = p(0, -1);
+        this._backGroundImageTextureSize = size(0, 0);
 
-        this._clippingRect = cc.rect(0, 0, 0, 0);
-        this._backGroundImageColor = cc.color(255, 255, 255, 255);
+        this._clippingRect = rect(0, 0, 0, 0);
+        this._backGroundImageColor = color(255, 255, 255, 255);
     },
 
     /**
@@ -110,7 +126,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
     onEnter: function () {
         ccui.Widget.prototype.onEnter.call(this);
         if (this._clippingStencil)
-            this._clippingStencil._performRecursive(cc.Node._stateCallbackType.onEnter);
+            this._clippingStencil._performRecursive(Node._stateCallbackType.onEnter);
         this._doLayoutDirty = true;
         this._clippingRectDirty = true;
     },
@@ -122,7 +138,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
     onExit: function () {
         ccui.Widget.prototype.onExit.call(this);
         if (this._clippingStencil)
-            this._clippingStencil._performRecursive(cc.Node._stateCallbackType.onExit);
+            this._clippingStencil._performRecursive(Node._stateCallbackType.onExit);
     },
 
     /**
@@ -144,9 +160,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
 
         this._adaptRenderers();
         this._doLayout();
-
-        var renderer = cc.renderer;
-        cmd.visit(parentCmd);
+cmd.visit(parentCmd);
 
         var stencilClipping = this._clippingEnabled && this._clippingType === ccui.Layout.CLIPPING_STENCIL;
         var scissorClipping = this._clippingEnabled && this._clippingType === ccui.Layout.CLIPPING_SCISSOR;
@@ -275,7 +289,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
                         }
                         break;
                     default:
-                        cc.assert(0, "Invalid Focus Direction");
+                        assert(0, "Invalid Focus Direction");
                         return current;
                 }
             } else if (this._layoutType === ccui.Layout.LINEAR_VERTICAL) {
@@ -297,11 +311,11 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
                         return this._getPreviousFocusedWidget(direction, current);
                         break;
                     default:
-                        cc.assert(0, "Invalid Focus Direction");
+                        assert(0, "Invalid Focus Direction");
                         return current;
                 }
             } else {
-                cc.assert(0, "Un Supported Layout type, please use VBox and HBox instead!!!");
+                assert(0, "Un Supported Layout type, please use VBox and HBox instead!!!");
                 return current;
             }
         } else
@@ -382,14 +396,14 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
             case ccui.Layout.CLIPPING_SCISSOR:
             case ccui.Layout.CLIPPING_STENCIL:
                 if (able) {
-                    this._clippingStencil = new cc.DrawNode();
+                    this._clippingStencil = new DrawNode();
                     this._renderCmd.rebindStencilRendering(this._clippingStencil);
                     if (this._running)
-                        this._clippingStencil._performRecursive(cc.Node._stateCallbackType.onEnter);
+                        this._clippingStencil._performRecursive(Node._stateCallbackType.onEnter);
                     this._setStencilClippingSize(this._contentSize);
                 } else {
                     if (this._running && this._clippingStencil)
-                        this._clippingStencil._performRecursive(cc.Node._stateCallbackType.onExit);
+                        this._clippingStencil._performRecursive(Node._stateCallbackType.onExit);
                     this._clippingStencil = null;
                 }
                 break;
@@ -422,11 +436,11 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
     _setStencilClippingSize: function (size) {
         if (this._clippingEnabled) {
             var rect = [];
-            rect[0] = cc.p(0, 0);
-            rect[1] = cc.p(size.width, 0);
-            rect[2] = cc.p(size.width, size.height);
-            rect[3] = cc.p(0, size.height);
-            var green = cc.color.GREEN;
+            rect[0] = p(0, 0);
+            rect[1] = p(size.width, 0);
+            rect[2] = p(size.width, size.height);
+            rect[3] = p(0, size.height);
+            var green = color.GREEN;
             this._clippingStencil.clear();
             this._clippingStencil.setLocalBB && this._clippingStencil.setLocalBB(0, 0, size.width, size.height);
             this._clippingStencil.drawPoly(rect, 4, green, 0, green);
@@ -435,7 +449,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
 
     _getClippingRect: function () {
         if (this._clippingRectDirty) {
-            var worldPos = this.convertToWorldSpace(cc.p(0, 0));
+            var worldPos = this.convertToWorldSpace(p(0, 0));
             var t = this.getNodeToWorldTransform();
             var scissorWidth = this._contentSize.width * t.a;
             var scissorHeight = this._contentSize.height * t.d;
@@ -567,7 +581,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
      * @returns {cc.Rect}
      */
     getBackGroundImageCapInsets: function () {
-        return cc.rect(this._backGroundImageCapInsets);
+        return rect(this._backGroundImageCapInsets);
     },
 
     _supplyTheLayoutParameterLackToChild: function (locChild) {
@@ -599,7 +613,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
             this._backGroundImage = new ccui.Scale9Sprite();
             this._backGroundImage.setPreferredSize(contentSize);
         } else
-            this._backGroundImage = new cc.Sprite();
+            this._backGroundImage = new Sprite();
         this.addProtectedChild(this._backGroundImage, ccui.Layout.BACKGROUND_IMAGE_ZORDER, -1);
         this._backGroundImage.setPosition(contentSize.width * 0.5, contentSize.height * 0.5);
     },
@@ -655,14 +669,14 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
             case ccui.Layout.BG_COLOR_NONE:
                 break;
             case ccui.Layout.BG_COLOR_SOLID:
-                this._colorRender = new cc.LayerColor();
+                this._colorRender = new LayerColor();
                 this._colorRender.setContentSize(this._contentSize);
                 this._colorRender.setOpacity(this._opacity);
                 this._colorRender.setColor(this._color);
                 this.addProtectedChild(this._colorRender, ccui.Layout.BACKGROUND_RENDERER_ZORDER, -1);
                 break;
             case ccui.Layout.BG_COLOR_GRADIENT:
-                this._gradientRender = new cc.LayerGradient(cc.color(255, 0, 0, 255), cc.color(0, 255, 0, 255));
+                this._gradientRender = new LayerGradient(color(255, 0, 0, 255), color(0, 255, 0, 255));
                 this._gradientRender.setContentSize(this._contentSize);
                 this._gradientRender.setOpacity(this._opacity);
                 this._gradientRender.setStartColor(this._startColor);
@@ -716,7 +730,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
      */
     getBackGroundColor: function () {
         var tmpColor = this._color;
-        return cc.color(tmpColor.r, tmpColor.g, tmpColor.b, tmpColor.a);
+        return color(tmpColor.r, tmpColor.g, tmpColor.b, tmpColor.a);
     },
 
     /**
@@ -725,7 +739,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
      */
     getBackGroundStartColor: function () {
         var tmpColor = this._startColor;
-        return cc.color(tmpColor.r, tmpColor.g, tmpColor.b, tmpColor.a);
+        return color(tmpColor.r, tmpColor.g, tmpColor.b, tmpColor.a);
     },
 
     /**
@@ -734,7 +748,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
      */
     getBackGroundEndColor: function () {
         var tmpColor = this._endColor;
-        return cc.color(tmpColor.r, tmpColor.g, tmpColor.b, tmpColor.a);
+        return color(tmpColor.r, tmpColor.g, tmpColor.b, tmpColor.a);
     },
 
     /**
@@ -812,7 +826,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
      */
     getBackGroundImageColor: function () {
         var color = this._backGroundImageColor;
-        return cc.color(color.r, color.g, color.b, color.a);
+        return color(color.r, color.g, color.b, color.a);
     },
 
     /**
@@ -906,7 +920,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
      */
     _getLayoutAccumulatedSize: function () {
         var children = this.getChildren();
-        var layoutSize = cc.size(0, 0);
+        var layoutSize = size(0, 0);
         var widgetCount = 0, locSize;
         for (var i = 0, len = children.length; i < len; i++) {
             var layout = children[i];
@@ -950,14 +964,14 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
         var index = 0, locChildren = this.getChildren();
         var count = locChildren.length, widgetPosition;
 
-        var distance = cc.FLT_MAX, found = 0;
+        var distance = FLT_MAX, found = 0;
         if (direction === ccui.Widget.LEFT || direction === ccui.Widget.RIGHT || direction === ccui.Widget.DOWN || direction === ccui.Widget.UP) {
             widgetPosition = this._getWorldCenterPoint(baseWidget);
             while (index < count) {
                 var w = locChildren[index];
                 if (w && w instanceof ccui.Widget && w.isFocusEnabled()) {
                     var length = (w instanceof ccui.Layout) ? w._calculateNearestDistance(baseWidget)
-                        : cc.pLength(cc.pSub(this._getWorldCenterPoint(w), widgetPosition));
+                        : pLength(pSub(this._getWorldCenterPoint(w), widgetPosition));
                     if (length < distance) {
                         found = index;
                         distance = length;
@@ -967,7 +981,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
             }
             return found;
         }
-        cc.log("invalid focus direction!");
+        log("invalid focus direction!");
         return 0;
     },
 
@@ -986,14 +1000,14 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
         var index = 0, locChildren = this.getChildren();
         var count = locChildren.length;
 
-        var distance = -cc.FLT_MAX, found = 0;
+        var distance = -FLT_MAX, found = 0;
         if (direction === ccui.Widget.LEFT || direction === ccui.Widget.RIGHT || direction === ccui.Widget.DOWN || direction === ccui.Widget.UP) {
             var widgetPosition = this._getWorldCenterPoint(baseWidget);
             while (index < count) {
                 var w = locChildren[index];
                 if (w && w instanceof ccui.Widget && w.isFocusEnabled()) {
                     var length = (w instanceof ccui.Layout) ? w._calculateFarthestDistance(baseWidget)
-                        : cc.pLength(cc.pSub(this._getWorldCenterPoint(w), widgetPosition));
+                        : pLength(pSub(this._getWorldCenterPoint(w), widgetPosition));
                     if (length > distance) {
                         found = index;
                         distance = length;
@@ -1003,7 +1017,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
             }
             return found;
         }
-        cc.log("invalid focus direction!!!");
+        log("invalid focus direction!!!");
         return 0;
     },
 
@@ -1014,7 +1028,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
      * @private
      */
     _calculateNearestDistance: function (baseWidget) {
-        var distance = cc.FLT_MAX;
+        var distance = FLT_MAX;
         var widgetPosition = this._getWorldCenterPoint(baseWidget);
         var locChildren = this._children;
 
@@ -1024,7 +1038,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
                 length = widget._calculateNearestDistance(baseWidget);
             else {
                 if (widget instanceof ccui.Widget && widget.isFocusEnabled())
-                    length = cc.pLength(cc.pSub(this._getWorldCenterPoint(widget), widgetPosition));
+                    length = pLength(pSub(this._getWorldCenterPoint(widget), widgetPosition));
                 else
                     continue;
             }
@@ -1041,7 +1055,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
      * @private
      */
     _calculateFarthestDistance: function (baseWidget) {
-        var distance = -cc.FLT_MAX;
+        var distance = -FLT_MAX;
         var widgetPosition = this._getWorldCenterPoint(baseWidget);
         var locChildren = this._children;
 
@@ -1053,7 +1067,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
             else {
                 if (layout instanceof ccui.Widget && layout.isFocusEnabled()) {
                     var wPosition = this._getWorldCenterPoint(layout);
-                    length = cc.pLength(cc.pSub(wPosition, widgetPosition));
+                    length = pLength(pSub(wPosition, widgetPosition));
                 } else
                     continue;
             }
@@ -1089,7 +1103,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
             this.onPassFocusToChild = (previousWidgetPosition.y < widgetPosition.y) ? this._findNearestChildWidgetIndex
                 : this._findFarthestChildWidgetIndex;
         } else
-            cc.log("invalid direction!");
+            log("invalid direction!");
     },
 
     /**
@@ -1156,7 +1170,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
     _getWorldCenterPoint: function (widget) {
         //FIXEDME: we don't need to calculate the content size of layout anymore
         var widgetSize = widget instanceof ccui.Layout ? widget._getLayoutAccumulatedSize() : widget.getContentSize();
-        return widget.convertToWorldSpace(cc.p(widgetSize.width / 2, widgetSize.height / 2));
+        return widget.convertToWorldSpace(p(widgetSize.width / 2, widgetSize.height / 2));
     },
 
     /**
@@ -1343,7 +1357,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
             if (direction === ccui.Widget.RIGHT)
                 return this._isLastWidgetInContainer(parent, direction);
         } else {
-            cc.log("invalid layout Type");
+            log("invalid layout Type");
             return false;
         }
     },
@@ -1373,7 +1387,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
                 else
                     return this._isWidgetAncestorSupportLoopFocus(parent, direction);
             } else {
-                cc.assert(0, "invalid layout type");
+                assert(0, "invalid layout type");
                 return false;
             }
         } else
@@ -1464,7 +1478,7 @@ ccui.Layout = ccui.Widget.extend(/** @lends ccui.Layout# */{
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL)
+        if (_renderType === game.RENDER_TYPE_WEBGL)
             return new ccui.Layout.WebGLRenderCmd(this);
         else
             return new ccui.Layout.CanvasRenderCmd(this);
@@ -1476,13 +1490,13 @@ var _p = ccui.Layout.prototype;
 // Extended properties
 /** @expose */
 _p.clippingEnabled;
-cc.defineGetterSetter(_p, "clippingEnabled", _p.isClippingEnabled, _p.setClippingEnabled);
+defineGetterSetter(_p, "clippingEnabled", _p.isClippingEnabled, _p.setClippingEnabled);
 /** @expose */
 _p.clippingType;
-cc.defineGetterSetter(_p, "clippingType", null, _p.setClippingType);
+defineGetterSetter(_p, "clippingType", null, _p.setClippingType);
 /** @expose */
 _p.layoutType;
-cc.defineGetterSetter(_p, "layoutType", _p.getLayoutType, _p.setLayoutType);
+defineGetterSetter(_p, "layoutType", _p.getLayoutType, _p.setLayoutType);
 
 _p = null;
 

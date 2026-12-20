@@ -1,3 +1,5 @@
+export let pool
+import { director } from '../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -43,7 +45,7 @@
  * @class
  * @name cc.pool
  */
-cc.pool = /** @lends cc.pool# */{
+pool = /** @lends cc.pool# */{
     _pool: {},
 
     _releaseCB: function () {
@@ -52,7 +54,7 @@ cc.pool = /** @lends cc.pool# */{
 
     _autoRelease: function (obj) {
         var running = obj._running === undefined ? false : !obj._running;
-        cc.director.getScheduler().schedule(this._releaseCB, obj, 0, 0, 0, running)
+        director.getScheduler().schedule(this._releaseCB, obj, 0, 0, 0, running)
     },
 
     /**

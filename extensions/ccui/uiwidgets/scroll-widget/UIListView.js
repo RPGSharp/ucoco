@@ -1,3 +1,10 @@
+import { log } from '../../../../CCDebugger.js'
+import { assert } from '../../../../src/runtime-state.js'
+import { p } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { pLength } from '../../../../cocos2d/core/support/CCPointExtension.js'
+import { pSub } from '../../../../cocos2d/core/support/CCPointExtension.js'
+import { pMult } from '../../../../cocos2d/core/support/CCPointExtension.js'
+import { ccui } from '../../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -75,7 +82,7 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
      */
     setItemModel: function (model) {
         if (!model) {
-            cc.log("Can't set a null to item model!");
+            log("Can't set a null to item model!");
             return;
         }
 
@@ -103,7 +110,7 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
                 for (i = 0; i < length; i++) {
                     totalHeight += locItems[i].getContentSize().height;
                 }
-                this.setInnerContainerSize(cc.size(this._contentSize.width, totalHeight));
+                this.setInnerContainerSize(size(this._contentSize.width, totalHeight));
                 break;
             case ccui.ScrollView.DIR_HORIZONTAL:
                 length = locItems.length;
@@ -111,7 +118,7 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
                 for (i = 0; i < length; i++) {
                     totalWidth += locItems[i].getContentSize().width;
                 }
-                this.setInnerContainerSize(cc.size(totalWidth, this._contentSize.height));
+                this.setInnerContainerSize(size(totalWidth, this._contentSize.height));
                 break;
             default:
                 break;
@@ -119,7 +126,7 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
     },
 
     _remedyLayoutParameter: function (item) {
-        cc.assert(null != item, "ListView Item can't be nil!");
+        assert(null != item, "ListView Item can't be nil!");
 
         var linearLayoutParameter = item.getLayoutParameter(ccui.LayoutParameter.LINEAR);
         var isLayoutParameterExists = true;
@@ -144,7 +151,7 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
 
     //@since v3.3
     _remedyVerticalLayoutParameter: function (layoutParameter, itemIndex) {
-        cc.assert(null != layoutParameter, "Layout parameter can't be nil!");
+        assert(null != layoutParameter, "Layout parameter can't be nil!");
 
         switch (this._gravity) {
             case ccui.ListView.GRAVITY_LEFT:
@@ -167,7 +174,7 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
 
     //@since v3.3
     _remedyHorizontalLayoutParameter: function (layoutParameter, itemIndex) {
-        cc.assert(null != layoutParameter, "Layout parameter can't be nil!");
+        assert(null != layoutParameter, "Layout parameter can't be nil!");
 
         switch (this._gravity) {
             case ccui.ListView.GRAVITY_TOP:
@@ -437,7 +444,7 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
 
     _getHowMuchOutOfBoundary: function (addition) {
         if (addition === undefined)
-            addition = cc.p(0, 0);
+            addition = p(0, 0);
 
         if (!this._magneticAllowedOutOfBoundary || this._items.length === 0) {
             return ccui.ScrollView.prototype._getHowMuchOutOfBoundary.call(this, addition);
@@ -457,8 +464,8 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
 
         var lastItemIndex = this._items.length - 1;
         var contentSize = this.getContentSize();
-        var firstItemAdjustment = cc.p(0, 0);
-        var lastItemAdjustment = cc.p(0, 0);
+        var firstItemAdjustment = p(0, 0);
+        var lastItemAdjustment = p(0, 0);
 
         switch (this._magneticType) {
             case  ccui.ListView.MAGNETIC_CENTER:
@@ -488,7 +495,7 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
 
 
         // Calculate the actual amount
-        var outOfBoundaryAmount = cc.p(0, 0);
+        var outOfBoundaryAmount = p(0, 0);
 
         if (this._innerContainer.getLeftBoundary() + addition.x > leftBoundary) {
             outOfBoundaryAmount.x = leftBoundary - (this._innerContainer.getLeftBoundary() + addition.x);
@@ -512,14 +519,14 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
     },
 
     _calculateItemPositionWithAnchor: function (item, itemAnchorPoint) {
-        var origin = cc.p(item.getLeftBoundary(), item.getBottomBoundary());
+        var origin = p(item.getLeftBoundary(), item.getBottomBoundary());
         var size = item.getContentSize();
 
-        return cc.p(origin.x + size.width * itemAnchorPoint.x, origin.y + size.height * itemAnchorPoint.y);
+        return p(origin.x + size.width * itemAnchorPoint.x, origin.y + size.height * itemAnchorPoint.y);
     },
 
     _findClosestItem: function (targetPosition, items, itemAnchorPoint, firstIndex, distanceFromFirst, lastIndex, distanceFromLast) {
-        cc.assert(firstIndex >= 0 && lastIndex < items.length && firstIndex <= lastIndex, "");
+        assert(firstIndex >= 0 && lastIndex < items.length && firstIndex <= lastIndex, "");
         if (firstIndex === lastIndex) {
             return items[firstIndex];
         }
@@ -535,7 +542,7 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
         // Binary search
         var midIndex = Math.floor((firstIndex + lastIndex) / 2);
         var itemPosition = this._calculateItemPositionWithAnchor(items[midIndex], itemAnchorPoint);
-        var distanceFromMid = cc.pLength(cc.pSub(targetPosition, itemPosition));
+        var distanceFromMid = pLength(pSub(targetPosition, itemPosition));
 
         if (distanceFromFirst <= distanceFromLast) {
             // Left half
@@ -562,11 +569,11 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
         // Find the closest item through binary search
         var firstIndex = 0;
         var firstPosition = this._calculateItemPositionWithAnchor(this._items[firstIndex], itemAnchorPoint);
-        var distanceFromFirst = cc.pLength(cc.pSub(targetPosition, firstPosition));
+        var distanceFromFirst = pLength(pSub(targetPosition, firstPosition));
 
         var lastIndex = this._items.length - 1;
         var lastPosition = this._calculateItemPositionWithAnchor(this._items[lastIndex], itemAnchorPoint);
-        var distanceFromLast = cc.pLength(cc.pSub(targetPosition, lastPosition));
+        var distanceFromLast = pLength(pSub(targetPosition, lastPosition));
 
         return this._findClosestItem(targetPosition, this._items, itemAnchorPoint, firstIndex, distanceFromFirst, lastIndex, distanceFromLast);
     },
@@ -583,7 +590,7 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
     getClosestItemToPositionInCurrentView: function (positionRatioInView, itemAnchorPoint) {
         // Calculate the target position
         var contentSize = this.getContentSize();
-        var targetPosition = cc.pMult(this._innerContainer.getPosition(), -1);
+        var targetPosition = pMult(this._innerContainer.getPosition(), -1);
         targetPosition.x += contentSize.width * positionRatioInView.x;
         targetPosition.y += contentSize.height * positionRatioInView.y;
 
@@ -595,7 +602,7 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
      * @returns {?ccui.Widget} A item instance.
      */
     getCenterItemInCurrentView: function () {
-        return this.getClosestItemToPositionInCurrentView(cc.p(0.5, 0.5), cc.p(0.5, 0.5));
+        return this.getClosestItemToPositionInCurrentView(p(0.5, 0.5), p(0.5, 0.5));
     },
 
     /**
@@ -604,7 +611,7 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
      */
     getLeftmostItemInCurrentView: function () {
         if (this._direction === ccui.ScrollView.DIR_HORIZONTAL) {
-            return this.getClosestItemToPositionInCurrentView(cc.p(0, 0.5), cc.p(0.5, 0.5));
+            return this.getClosestItemToPositionInCurrentView(p(0, 0.5), p(0.5, 0.5));
         }
 
         return null;
@@ -616,7 +623,7 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
      */
     getRightmostItemInCurrentView: function () {
         if (this._direction === ccui.ScrollView.DIR_HORIZONTAL) {
-            return this.getClosestItemToPositionInCurrentView(cc.p(1, 0.5), cc.p(0.5, 0.5));
+            return this.getClosestItemToPositionInCurrentView(p(1, 0.5), p(0.5, 0.5));
         }
 
         return null;
@@ -628,7 +635,7 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
      */
     getTopmostItemInCurrentView: function () {
         if (this._direction === ccui.ScrollView.DIR_VERTICAL) {
-            return this.getClosestItemToPositionInCurrentView(cc.p(0.5, 1), cc.p(0.5, 0.5));
+            return this.getClosestItemToPositionInCurrentView(p(0.5, 1), p(0.5, 0.5));
         }
 
         return null;
@@ -640,7 +647,7 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
      */
     getBottommostItemInCurrentView: function () {
         if (this._direction === ccui.ScrollView.DIR_VERTICAL) {
-            return this.getClosestItemToPositionInCurrentView(cc.p(0.5, 0), cc.p(0.5, 0.5));
+            return this.getClosestItemToPositionInCurrentView(p(0.5, 0), p(0.5, 0.5));
         }
 
         return null;
@@ -648,12 +655,12 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
 
     _calculateItemDestination: function (positionRatioInView, item, itemAnchorPoint) {
         var contentSize = this.getContentSize();
-        var positionInView = cc.p(0, 0);
+        var positionInView = p(0, 0);
         positionInView.x += contentSize.width * positionRatioInView.x;
         positionInView.y += contentSize.height * positionRatioInView.y;
 
         var itemPosition = this._calculateItemPositionWithAnchor(item, itemAnchorPoint);
-        return cc.pMult(cc.pSub(itemPosition, positionInView), -1);
+        return pMult(pSub(itemPosition, positionInView), -1);
     },
 
     jumpToBottom: function () {
@@ -728,7 +735,7 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
         var destination = this._calculateItemDestination(positionRatioInView, item, itemAnchorPoint);
 
         if (!this.bounceEnabled) {
-            var delta = cc.pSub(destination, this._innerContainer.getPosition());
+            var delta = pSub(destination, this._innerContainer.getPosition());
             var outOfBoundary = this._getHowMuchOutOfBoundary(delta);
             destination.x += outOfBoundary.x;
             destination.y += outOfBoundary.y;
@@ -921,13 +928,13 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
 
                 // Adjust the delta move amount according to the magnetic type
                 var magneticAnchorPoint = this._getAnchorPointByMagneticType(magType);
-                var magneticPosition = cc.pMult(this._innerContainer.getPosition(), -1);
+                var magneticPosition = pMult(this._innerContainer.getPosition(), -1);
                 magneticPosition.x += this.width * magneticAnchorPoint.x;
                 magneticPosition.y += this.height * magneticAnchorPoint.y;
 
-                var pTargetItem = this.getClosestItemToPosition(cc.pSub(magneticPosition, adjustedDeltaMove), magneticAnchorPoint);
+                var pTargetItem = this.getClosestItemToPosition(pSub(magneticPosition, adjustedDeltaMove), magneticAnchorPoint);
                 var itemPosition = this._calculateItemPositionWithAnchor(pTargetItem, magneticAnchorPoint);
-                adjustedDeltaMove = cc.pSub(magneticPosition, itemPosition);
+                adjustedDeltaMove = pSub(magneticPosition, itemPosition);
             }
         }
         ccui.ScrollView.prototype._startAttenuatingAutoScroll.call(this, adjustedDeltaMove, initialVelocity);
@@ -936,22 +943,22 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
     _getAnchorPointByMagneticType: function (magneticType) {
         switch (magneticType) {
             case ccui.ListView.MAGNETIC_NONE:
-                return cc.p(0, 0);
+                return p(0, 0);
             case ccui.ListView.MAGNETIC_BOTH_END:
-                return cc.p(0, 1);
+                return p(0, 1);
             case ccui.ListView.MAGNETIC_CENTER:
-                return cc.p(0.5, 0.5);
+                return p(0.5, 0.5);
             case ccui.ListView.MAGNETIC_LEFT:
-                return cc.p(0, 0.5);
+                return p(0, 0.5);
             case ccui.ListView.MAGNETIC_RIGHT:
-                return cc.p(1, 0.5);
+                return p(1, 0.5);
             case ccui.ListView.MAGNETIC_TOP:
-                return cc.p(0.5, 1);
+                return p(0.5, 1);
             case ccui.ListView.MAGNETIC_BOTTOM:
-                return cc.p(0.5, 0);
+                return p(0.5, 0);
         }
 
-        return cc.p(0, 0);
+        return p(0, 0);
     },
 
     _startMagneticScroll: function () {
@@ -961,7 +968,7 @@ ccui.ListView = ccui.ScrollView.extend(/** @lends ccui.ListView# */{
 
         // Find the closest item
         var magneticAnchorPoint = this._getAnchorPointByMagneticType(this._magneticType);
-        var magneticPosition = cc.pMult(this._innerContainer.getPosition(), -1);
+        var magneticPosition = pMult(this._innerContainer.getPosition(), -1);
         magneticPosition.x += this.width * magneticAnchorPoint.x;
         magneticPosition.y += this.height * magneticAnchorPoint.y;
 

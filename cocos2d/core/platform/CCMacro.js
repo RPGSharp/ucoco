@@ -1,3 +1,128 @@
+import { onGameReady } from '../../../src/runtime-state.js'
+export let INVALID_INDEX
+export let PI
+export let FLT_MAX
+export let FLT_MIN
+export let RAD
+export let DEG
+export let UINT_MAX
+export let swap
+export let lerp
+export let rand
+export let randomMinus1To1
+export let random0To1
+export let degreesToRadians
+export let radiansToDegrees
+export let radiansToDegress
+export let REPEAT_FOREVER
+export let nodeDrawSetup
+export let enableDefaultGLStates
+export let disableDefaultGLStates
+export let incrementGLDraws
+export let FLT_EPSILON
+export let contentScaleFactor
+export let pointPointsToPixels
+export let pointPixelsToPoints
+export let _pointPixelsToPointsOut
+export let sizePointsToPixels
+export let sizePixelsToPoints
+export let _sizePixelsToPointsOut
+export let rectPixelsToPoints
+export let rectPointsToPixels
+export let ONE
+export let ZERO
+export let SRC_ALPHA
+export let SRC_ALPHA_SATURATE
+export let SRC_COLOR
+export let DST_ALPHA
+export let DST_COLOR
+export let ONE_MINUS_SRC_ALPHA
+export let ONE_MINUS_SRC_COLOR
+export let ONE_MINUS_DST_ALPHA
+export let ONE_MINUS_DST_COLOR
+export let ONE_MINUS_CONSTANT_ALPHA
+export let ONE_MINUS_CONSTANT_COLOR
+export let LINEAR
+export let REPEAT
+export let CLAMP_TO_EDGE
+export let MIRRORED_REPEAT
+export let BLEND_SRC
+export let BLEND_DST
+export let checkGLErrorDebug
+export let ORIENTATION_PORTRAIT
+export let ORIENTATION_LANDSCAPE
+export let ORIENTATION_AUTO
+export let CONCURRENCY_HTTP_REQUEST_COUNT
+export let BATCH_VERTEX_COUNT
+export let VERTEX_ATTRIB_FLAG_NONE
+export let VERTEX_ATTRIB_FLAG_POSITION
+export let VERTEX_ATTRIB_FLAG_COLOR
+export let VERTEX_ATTRIB_FLAG_TEX_COORDS
+export let VERTEX_ATTRIB_FLAG_POS_COLOR_TEX
+export let GL_ALL
+export let VERTEX_ATTRIB_POSITION
+export let VERTEX_ATTRIB_COLOR
+export let VERTEX_ATTRIB_TEX_COORDS
+export let VERTEX_ATTRIB_MAX
+export let UNIFORM_PMATRIX
+export let UNIFORM_MVMATRIX
+export let UNIFORM_MVPMATRIX
+export let UNIFORM_TIME
+export let UNIFORM_SINTIME
+export let UNIFORM_COSTIME
+export let UNIFORM_RANDOM01
+export let UNIFORM_SAMPLER
+export let UNIFORM_MAX
+export let SHADER_POSITION_TEXTURECOLOR
+export let SHADER_SPRITE_POSITION_TEXTURECOLOR
+export let SHADER_SPRITE_POSITION_TEXTURECOLOR_GRAY
+export let SHADER_POSITION_TEXTURECOLORALPHATEST
+export let SHADER_SPRITE_POSITION_TEXTURECOLORALPHATEST
+export let SHADER_POSITION_COLOR
+export let SHADER_SPRITE_POSITION_COLOR
+export let SHADER_POSITION_TEXTURE
+export let SHADER_POSITION_TEXTURE_UCOLOR
+export let SHADER_POSITION_TEXTUREA8COLOR
+export let SHADER_POSITION_UCOLOR
+export let SHADER_POSITION_LENGTHTEXTURECOLOR
+export let UNIFORM_PMATRIX_S
+export let UNIFORM_MVMATRIX_S
+export let UNIFORM_MVPMATRIX_S
+export let UNIFORM_TIME_S
+export let UNIFORM_SINTIME_S
+export let UNIFORM_COSTIME_S
+export let UNIFORM_RANDOM01_S
+export let UNIFORM_SAMPLER_S
+export let UNIFORM_ALPHA_TEST_VALUE_S
+export let ATTRIBUTE_NAME_COLOR
+export let ATTRIBUTE_NAME_POSITION
+export let ATTRIBUTE_NAME_TEX_COORD
+export let ATTRIBUTE_NAME_MVMAT
+export let ITEM_SIZE
+export let CURRENT_ITEM
+export let ZOOM_ACTION_TAG
+export let NORMAL_TAG
+export let SELECTED_TAG
+export let DISABLE_TAG
+export let arrayVerifyType
+export let arrayRemoveObject
+export let arrayRemoveArray
+export let arrayAppendObjectsToIndex
+export let copyArray
+import { isObject } from '../../../CCBoot.js'
+import { isUndefined } from '../../../CCBoot.js'
+import { log } from '../../../CCDebugger.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { g_NumberOfDraws, incGNumberOfDraws } from '../CCDirector.js'
+import { director } from '../../../CCBoot.js'
+import { p } from '../cocoa/CCGeometry.js'
+import { size } from '../cocoa/CCGeometry.js'
+import { rect } from '../cocoa/CCGeometry.js'
+import { _renderType } from '../../../CCBoot.js'
+import { OPTIMIZE_BLEND_FUNC_FOR_PREMULTIPLIED_ALPHA } from './CCConfig.js'
+import { _renderContext } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
+import { onSysReady } from '../../../src/runtime-state.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -28,45 +153,45 @@
  * @constant
  * @type Number
  */
-cc.INVALID_INDEX = -1;
+INVALID_INDEX = -1;
 
 /**
  * PI is the ratio of a circle's circumference to its diameter.
  * @constant
  * @type Number
  */
-cc.PI = Math.PI;
+PI = Math.PI;
 
 /**
  * @constant
  * @type Number
  */
-cc.FLT_MAX = parseFloat('3.402823466e+38F');
+FLT_MAX = parseFloat('3.402823466e+38F');
 
 /**
  * @constant
  * @type Number
  */
-cc.FLT_MIN = parseFloat("1.175494351e-38F");
+FLT_MIN = parseFloat("1.175494351e-38F");
 
 /**
  * @constant
  * @type Number
  */
-cc.RAD = cc.PI / 180;
+RAD = PI / 180;
 
 /**
  * @constant
  * @type Number
  */
-cc.DEG = 180 / cc.PI;
+DEG = 180 / PI;
 
 /**
  * maximum unsigned int value
  * @constant
  * @type Number
  */
-cc.UINT_MAX = 0xffffffff;
+UINT_MAX = 0xffffffff;
 
 /**
  * <p>
@@ -80,13 +205,13 @@ cc.UINT_MAX = 0xffffffff;
  * @function
  * @deprecated since v3.0
  */
-cc.swap = function (x, y, ref) {
-    if (cc.isObject(ref) && !cc.isUndefined(ref.x) && !cc.isUndefined(ref.y)) {
+swap = function (x, y, ref) {
+    if (isObject(ref) && !isUndefined(ref.x) && !isUndefined(ref.y)) {
         var tmp = ref[x];
         ref[x] = ref[y];
         ref[y] = tmp;
     } else
-        cc.log(cc._LogInfos.swap);
+        log(_LogInfos.swap);
 };
 
 /**
@@ -101,7 +226,7 @@ cc.swap = function (x, y, ref) {
  * cc.lerp(2,10,0.5)//returns 6<br/>
  * cc.lerp(2,10,0.2)//returns 3.6
  */
-cc.lerp = function (a, b, r) {
+lerp = function (a, b, r) {
     return a + (b - a) * r;
 };
 
@@ -110,7 +235,7 @@ cc.lerp = function (a, b, r) {
  * @function
  * @returns {number}
  */
-cc.rand = function () {
+rand = function () {
 	return Math.random() * 0xffffff;
 };
 
@@ -119,7 +244,7 @@ cc.rand = function () {
  * @return {Number}
  * @function
  */
-cc.randomMinus1To1 = function () {
+randomMinus1To1 = function () {
     return (Math.random() - 0.5) * 2;
 };
 
@@ -128,7 +253,7 @@ cc.randomMinus1To1 = function () {
  * @return {Number}
  * @function
  */
-cc.random0To1 = Math.random;
+random0To1 = Math.random;
 
 /**
  * converts degrees to radians
@@ -136,8 +261,8 @@ cc.random0To1 = Math.random;
  * @return {Number}
  * @function
  */
-cc.degreesToRadians = function (angle) {
-    return angle * cc.RAD;
+degreesToRadians = function (angle) {
+    return angle * RAD;
 };
 
 /**
@@ -146,8 +271,8 @@ cc.degreesToRadians = function (angle) {
  * @return {Number}
  * @function
  */
-cc.radiansToDegrees = function (angle) {
-    return angle * cc.DEG;
+radiansToDegrees = function (angle) {
+    return angle * DEG;
 };
 /**
  * converts radians to degrees
@@ -155,23 +280,23 @@ cc.radiansToDegrees = function (angle) {
  * @return {Number}
  * @function
  */
-cc.radiansToDegress = function (angle) {
-    cc.log(cc._LogInfos.radiansToDegress);
-    return angle * cc.DEG;
+radiansToDegress = function (angle) {
+    log(_LogInfos.radiansToDegress);
+    return angle * DEG;
 };
 
 /**
  * @constant
  * @type Number
  */
-cc.REPEAT_FOREVER = Number.MAX_VALUE - 1;
+REPEAT_FOREVER = Number.MAX_VALUE - 1;
 
 /**
  * Helpful macro that setups the GL server state, the correct GL program and sets the Model View Projection matrix
  * @param {cc.Node} node setup node
  * @function
  */
-cc.nodeDrawSetup = function (node) {
+nodeDrawSetup = function (node) {
     //cc.glEnable(node._glServerState);
     if (node._shaderProgram) {
         //cc._renderContext.useProgram(node._shaderProgram._programObj);
@@ -190,7 +315,7 @@ cc.nodeDrawSetup = function (node) {
  * </p>
  * @function
  */
-cc.enableDefaultGLStates = function () {
+enableDefaultGLStates = function () {
     //TODO OPENGL STUFF
     /*
      glEnableClientState(GL_VERTEX_ARRAY);
@@ -208,7 +333,7 @@ cc.enableDefaultGLStates = function () {
  * </p>
  * @function
  */
-cc.disableDefaultGLStates = function () {
+disableDefaultGLStates = function () {
     //TODO OPENGL
     /*
      glDisable(GL_TEXTURE_2D);
@@ -226,15 +351,15 @@ cc.disableDefaultGLStates = function () {
  * @param {Number} addNumber
  * @function
  */
-cc.incrementGLDraws = function (addNumber) {
-    cc.g_NumberOfDraws += addNumber;
+incrementGLDraws = function (addNumber) {
+    incGNumberOfDraws(addNumber);
 };
 
 /**
  * @constant
  * @type Number
  */
-cc.FLT_EPSILON = 0.0000001192092896;
+FLT_EPSILON = 0.0000001192092896;
 
 /**
  * <p>
@@ -244,8 +369,8 @@ cc.FLT_EPSILON = 0.0000001192092896;
  * @return {Number}
  * @function
  */
-cc.contentScaleFactor = function () {
-    return cc.director._contentScaleFactor;
+contentScaleFactor = function () {
+    return director._contentScaleFactor;
 };
 
 /**
@@ -254,9 +379,9 @@ cc.contentScaleFactor = function () {
  * @return {cc.Point}
  * @function
  */
-cc.pointPointsToPixels = function (points) {
-    var scale = cc.contentScaleFactor();
-    return cc.p(points.x * scale, points.y * scale);
+pointPointsToPixels = function (points) {
+    var scale = contentScaleFactor();
+    return p(points.x * scale, points.y * scale);
 };
 
 /**
@@ -265,13 +390,13 @@ cc.pointPointsToPixels = function (points) {
  * @return {cc.Point}
  * @function
  */
-cc.pointPixelsToPoints = function (pixels) {
-	var scale = cc.contentScaleFactor();
-	return cc.p(pixels.x / scale, pixels.y / scale);
+pointPixelsToPoints = function (pixels) {
+	var scale = contentScaleFactor();
+	return p(pixels.x / scale, pixels.y / scale);
 };
 
-cc._pointPixelsToPointsOut = function(pixels, outPoint){
-	var scale = cc.contentScaleFactor();
+_pointPixelsToPointsOut = function(pixels, outPoint){
+	var scale = contentScaleFactor();
 	outPoint.x = pixels.x / scale;
 	outPoint.y = pixels.y / scale;
 };
@@ -282,9 +407,9 @@ cc._pointPixelsToPointsOut = function(pixels, outPoint){
  * @return {cc.Size}
  * @function
  */
-cc.sizePointsToPixels = function (sizeInPoints) {
-    var scale = cc.contentScaleFactor();
-    return cc.size(sizeInPoints.width * scale, sizeInPoints.height * scale);
+sizePointsToPixels = function (sizeInPoints) {
+    var scale = contentScaleFactor();
+    return size(sizeInPoints.width * scale, sizeInPoints.height * scale);
 };
 
 /**
@@ -293,13 +418,13 @@ cc.sizePointsToPixels = function (sizeInPoints) {
  * @return {cc.Size}
  * @function
  */
-cc.sizePixelsToPoints = function (sizeInPixels) {
-    var scale = cc.contentScaleFactor();
-    return cc.size(sizeInPixels.width / scale, sizeInPixels.height / scale);
+sizePixelsToPoints = function (sizeInPixels) {
+    var scale = contentScaleFactor();
+    return size(sizeInPixels.width / scale, sizeInPixels.height / scale);
 };
 
-cc._sizePixelsToPointsOut = function (sizeInPixels, outSize) {
-    var scale = cc.contentScaleFactor();
+_sizePixelsToPointsOut = function (sizeInPixels, outSize) {
+    var scale = contentScaleFactor();
     outSize.width = sizeInPixels.width / scale;
     outSize.height = sizeInPixels.height / scale;
 };
@@ -310,9 +435,9 @@ cc._sizePixelsToPointsOut = function (sizeInPixels, outSize) {
  * @return {cc.Rect}
  * @function
  */
-cc.rectPixelsToPoints = function (pixel) {
-    var scale = cc.contentScaleFactor();
-    return cc.rect(pixel.x / scale, pixel.y / scale,
+rectPixelsToPoints = function (pixel) {
+    var scale = contentScaleFactor();
+    return rect(pixel.x / scale, pixel.y / scale,
         pixel.width / scale, pixel.height / scale);
 };
 
@@ -322,9 +447,9 @@ cc.rectPixelsToPoints = function (pixel) {
  * @return {cc.Rect}
  * @function
  */
-cc.rectPointsToPixels = function (point) {
-   var scale = cc.contentScaleFactor();
-    return cc.rect(point.x * scale, point.y * scale,
+rectPointsToPixels = function (point) {
+   var scale = contentScaleFactor();
+    return rect(point.x * scale, point.y * scale,
         point.width * scale, point.height * scale);
 };
 
@@ -333,107 +458,107 @@ cc.rectPointsToPixels = function (point) {
  * @constant
  * @type Number
  */
-cc.ONE = 1;
+ONE = 1;
 
 /**
  * @constant
  * @type Number
  */
-cc.ZERO = 0;
+ZERO = 0;
 
 /**
  * @constant
  * @type Number
  */
-cc.SRC_ALPHA = 0x0302;
+SRC_ALPHA = 0x0302;
 
 /**
  * @constant
  * @type Number
  */
-cc.SRC_ALPHA_SATURATE = 0x308;
+SRC_ALPHA_SATURATE = 0x308;
 
 /**
  * @constant
  * @type Number
  */
-cc.SRC_COLOR = 0x300;
+SRC_COLOR = 0x300;
 
 /**
  * @constant
  * @type Number
  */
-cc.DST_ALPHA = 0x304;
+DST_ALPHA = 0x304;
 
 /**
  * @constant
  * @type Number
  */
-cc.DST_COLOR = 0x306;
+DST_COLOR = 0x306;
 
 /**
  * @constant
  * @type Number
  */
-cc.ONE_MINUS_SRC_ALPHA = 0x0303;
+ONE_MINUS_SRC_ALPHA = 0x0303;
 
 /**
  * @constant
  * @type Number
  */
-cc.ONE_MINUS_SRC_COLOR = 0x301;
+ONE_MINUS_SRC_COLOR = 0x301;
 
 /**
  * @constant
  * @type Number
  */
-cc.ONE_MINUS_DST_ALPHA = 0x305;
+ONE_MINUS_DST_ALPHA = 0x305;
 
 /**
  * @constant
  * @type Number
  */
-cc.ONE_MINUS_DST_COLOR = 0x0307;
+ONE_MINUS_DST_COLOR = 0x0307;
 
 /**
  * @constant
  * @type Number
  */
-cc.ONE_MINUS_CONSTANT_ALPHA	= 0x8004;
+ONE_MINUS_CONSTANT_ALPHA	= 0x8004;
 
 /**
  * @constant
  * @type Number
  */
-cc.ONE_MINUS_CONSTANT_COLOR	= 0x8002;
+ONE_MINUS_CONSTANT_COLOR	= 0x8002;
 
 /**
  * the constant variable equals gl.LINEAR for texture
  * @constant
  * @type Number
  */
-cc.LINEAR	= 0x2601;
+LINEAR	= 0x2601;
 
 /**
  * the constant variable equals gl.REPEAT for texture
  * @constant
  * @type Number
  */
-cc.REPEAT	= 0x2901;
+REPEAT	= 0x2901;
 
 /**
  * the constant variable equals gl.CLAMP_TO_EDGE for texture
  * @constant
  * @type Number
  */
-cc.CLAMP_TO_EDGE	= 0x812f;
+CLAMP_TO_EDGE	= 0x812f;
 
 /**
  * the constant variable equals gl.MIRRORED_REPEAT for texture
  * @constant
  * @type Number
  */
-cc.MIRRORED_REPEAT   = 0x8370;
+MIRRORED_REPEAT   = 0x8370;
 
 /**
  * default gl blend src function. Compatible with premultiplied alpha images.
@@ -441,30 +566,32 @@ cc.MIRRORED_REPEAT   = 0x8370;
  * @name cc.BLEND_SRC
  * @type Number
  */
-cc.BLEND_SRC = cc.SRC_ALPHA;
-cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
-    if (cc._renderType === cc.game.RENDER_TYPE_WEBGL
-         && cc.OPTIMIZE_BLEND_FUNC_FOR_PREMULTIPLIED_ALPHA) {
-        cc.BLEND_SRC = cc.ONE;
+BLEND_SRC = SRC_ALPHA;
+onGameReady(function (game) {
+game.addEventListener(game.EVENT_RENDERER_INITED, function () {
+    if (_renderType === game.RENDER_TYPE_WEBGL
+         && OPTIMIZE_BLEND_FUNC_FOR_PREMULTIPLIED_ALPHA) {
+        BLEND_SRC = ONE;
     }
 });
+})
 
 /**
  * default gl blend dst function. Compatible with premultiplied alpha images.
  * @constant
  * @type Number
  */
-cc.BLEND_DST = cc.ONE_MINUS_SRC_ALPHA;
+BLEND_DST = ONE_MINUS_SRC_ALPHA;
 
 /**
  * Check webgl error.Error will be shown in console if exists.
  * @function
  */
-cc.checkGLErrorDebug = function () {
-    if (cc.renderMode === cc.game.RENDER_TYPE_WEBGL) {
-        var _error = cc._renderContext.getError();
+checkGLErrorDebug = function () {
+    if (_renderType === game.RENDER_TYPE_WEBGL) {
+        var _error = _renderContext.getError();
         if (_error) {
-            cc.log(cc._LogInfos.checkGLErrorDebug, _error);
+            log(_LogInfos.checkGLErrorDebug, _error);
         }
     }
 };
@@ -475,21 +602,21 @@ cc.checkGLErrorDebug = function () {
  * @constant
  * @type Number
  */
-cc.ORIENTATION_PORTRAIT = 1;
+ORIENTATION_PORTRAIT = 1;
 
 /**
  * Device oriented horizontally, home button on the right (UIDeviceOrientationLandscapeLeft)
  * @constant
  * @type Number
  */
-cc.ORIENTATION_LANDSCAPE = 2;
+ORIENTATION_LANDSCAPE = 2;
 
 /**
  * Device oriented vertically, home button on the top (UIDeviceOrientationPortraitUpsideDown)
  * @constant
  * @type Number
  */
-cc.ORIENTATION_AUTO = 3;
+ORIENTATION_AUTO = 3;
 
 /**
  * The limit count for concurrency http request, useful in some mobile browsers
@@ -497,14 +624,16 @@ cc.ORIENTATION_AUTO = 3;
  * @constant
  * @type Number
  */
-cc.CONCURRENCY_HTTP_REQUEST_COUNT = cc.sys.isMobile ? 20 : 0;
+onSysReady(function (sys) {
+    CONCURRENCY_HTTP_REQUEST_COUNT = sys.isMobile ? 20 : 0;
+});
 
 /**
  * The maximum vertex count for a single batched draw call.
  * @constant
  * @type Number
  */
-cc.BATCH_VERTEX_COUNT = 2000;
+BATCH_VERTEX_COUNT = 2000;
 
 
 // ------------------- vertex attrib flags -----------------------------
@@ -512,234 +641,234 @@ cc.BATCH_VERTEX_COUNT = 2000;
  * @constant
  * @type {Number}
  */
-cc.VERTEX_ATTRIB_FLAG_NONE = 0;
+VERTEX_ATTRIB_FLAG_NONE = 0;
 /**
  * @constant
  * @type {Number}
  */
-cc.VERTEX_ATTRIB_FLAG_POSITION = 1 << 0;
+VERTEX_ATTRIB_FLAG_POSITION = 1 << 0;
 /**
  * @constant
  * @type {Number}
  */
-cc.VERTEX_ATTRIB_FLAG_COLOR = 1 << 1;
+VERTEX_ATTRIB_FLAG_COLOR = 1 << 1;
 /**
  * @constant
  * @type {Number}
  */
-cc.VERTEX_ATTRIB_FLAG_TEX_COORDS = 1 << 2;
+VERTEX_ATTRIB_FLAG_TEX_COORDS = 1 << 2;
 /**
  * @constant
  * @type {Number}
  */
-cc.VERTEX_ATTRIB_FLAG_POS_COLOR_TEX = ( cc.VERTEX_ATTRIB_FLAG_POSITION | cc.VERTEX_ATTRIB_FLAG_COLOR | cc.VERTEX_ATTRIB_FLAG_TEX_COORDS );
+VERTEX_ATTRIB_FLAG_POS_COLOR_TEX = ( VERTEX_ATTRIB_FLAG_POSITION | VERTEX_ATTRIB_FLAG_COLOR | VERTEX_ATTRIB_FLAG_TEX_COORDS );
 
 /**
  * GL server side states
  * @constant
  * @type {Number}
  */
-cc.GL_ALL = 0;
+GL_ALL = 0;
 
 //-------------Vertex Attributes-----------
 /**
  * @constant
  * @type {Number}
  */
-cc.VERTEX_ATTRIB_POSITION = 0;
+VERTEX_ATTRIB_POSITION = 0;
 /**
  * @constant
  * @type {Number}
  */
-cc.VERTEX_ATTRIB_COLOR = 1;
+VERTEX_ATTRIB_COLOR = 1;
 /**
  * @constant
  * @type {Number}
  */
-cc.VERTEX_ATTRIB_TEX_COORDS = 2;
+VERTEX_ATTRIB_TEX_COORDS = 2;
 /**
  * @constant
  * @type {Number}
  */
-cc.VERTEX_ATTRIB_MAX = 7;
+VERTEX_ATTRIB_MAX = 7;
 
 //------------Uniforms------------------
 /**
  * @constant
  * @type {Number}
  */
-cc.UNIFORM_PMATRIX = 0;
+UNIFORM_PMATRIX = 0;
 /**
  * @constant
  * @type {Number}
  */
-cc.UNIFORM_MVMATRIX = 1;
+UNIFORM_MVMATRIX = 1;
 /**
  * @constant
  * @type {Number}
  */
-cc.UNIFORM_MVPMATRIX = 2;
+UNIFORM_MVPMATRIX = 2;
 /**
  * @constant
  * @type {Number}
  */
-cc.UNIFORM_TIME = 3;
+UNIFORM_TIME = 3;
 /**
  * @constant
  * @type {Number}
  */
-cc.UNIFORM_SINTIME = 4;
+UNIFORM_SINTIME = 4;
 /**
  * @constant
  * @type {Number}
  */
-cc.UNIFORM_COSTIME = 5;
+UNIFORM_COSTIME = 5;
 /**
  * @constant
  * @type {Number}
  */
-cc.UNIFORM_RANDOM01 = 6;
+UNIFORM_RANDOM01 = 6;
 /**
  * @constant
  * @type {Number}
  */
-cc.UNIFORM_SAMPLER = 7;
+UNIFORM_SAMPLER = 7;
 /**
  * @constant
  * @type {Number}
  */
-cc.UNIFORM_MAX = 8;
+UNIFORM_MAX = 8;
 
 //------------Shader Name---------------
 /**
  * @constant
  * @type {String}
  */
-cc.SHADER_POSITION_TEXTURECOLOR = "ShaderPositionTextureColor";
+SHADER_POSITION_TEXTURECOLOR = "ShaderPositionTextureColor";
 /**
  * @constant
  * @type {String}
  */
-cc.SHADER_SPRITE_POSITION_TEXTURECOLOR = "ShaderSpritePositionTextureColor";
+SHADER_SPRITE_POSITION_TEXTURECOLOR = "ShaderSpritePositionTextureColor";
 /**
  * @constant
  * @type {String}
  */
-cc.SHADER_SPRITE_POSITION_TEXTURECOLOR_GRAY = "ShaderSpritePositionTextureColorGray";
+SHADER_SPRITE_POSITION_TEXTURECOLOR_GRAY = "ShaderSpritePositionTextureColorGray";
 /**
  * @constant
  * @type {String}
  */
-cc.SHADER_POSITION_TEXTURECOLORALPHATEST = "ShaderPositionTextureColorAlphaTest";
+SHADER_POSITION_TEXTURECOLORALPHATEST = "ShaderPositionTextureColorAlphaTest";
 /**
  * @constant
  * @type {String}
  */
-cc.SHADER_SPRITE_POSITION_TEXTURECOLORALPHATEST = "ShaderSpritePositionTextureColorAlphaTest";
+SHADER_SPRITE_POSITION_TEXTURECOLORALPHATEST = "ShaderSpritePositionTextureColorAlphaTest";
 /**
  * @constant
  * @type {String}
  */
-cc.SHADER_POSITION_COLOR = "ShaderPositionColor";
+SHADER_POSITION_COLOR = "ShaderPositionColor";
 /**
  * @constant
  * @type {String}
  */
-cc.SHADER_SPRITE_POSITION_COLOR = "ShaderSpritePositionColor";
+SHADER_SPRITE_POSITION_COLOR = "ShaderSpritePositionColor";
 /**
  * @constant
  * @type {String}
  */
-cc.SHADER_POSITION_TEXTURE = "ShaderPositionTexture";
+SHADER_POSITION_TEXTURE = "ShaderPositionTexture";
 /**
  * @constant
  * @type {String}
  */
-cc.SHADER_POSITION_TEXTURE_UCOLOR = "ShaderPositionTextureUColor";
+SHADER_POSITION_TEXTURE_UCOLOR = "ShaderPositionTextureUColor";
 /**
  * @constant
  * @type {String}
  */
-cc.SHADER_POSITION_TEXTUREA8COLOR = "ShaderPositionTextureA8Color";
+SHADER_POSITION_TEXTUREA8COLOR = "ShaderPositionTextureA8Color";
 /**
  * @constant
  * @type {String}
  */
-cc.SHADER_POSITION_UCOLOR = "ShaderPositionUColor";
+SHADER_POSITION_UCOLOR = "ShaderPositionUColor";
 /**
  * @constant
  * @type {String}
  */
-cc.SHADER_POSITION_LENGTHTEXTURECOLOR = "ShaderPositionLengthTextureColor";
+SHADER_POSITION_LENGTHTEXTURECOLOR = "ShaderPositionLengthTextureColor";
 
 //------------uniform names----------------
 /**
  * @constant
  * @type {String}
  */
-cc.UNIFORM_PMATRIX_S = "CC_PMatrix";
+UNIFORM_PMATRIX_S = "CC_PMatrix";
 /**
  * @constant
  * @type {String}
  */
-cc.UNIFORM_MVMATRIX_S = "CC_MVMatrix";
+UNIFORM_MVMATRIX_S = "CC_MVMatrix";
 /**
  * @constant
  * @type {String}
  */
-cc.UNIFORM_MVPMATRIX_S = "CC_MVPMatrix";
+UNIFORM_MVPMATRIX_S = "CC_MVPMatrix";
 /**
  * @constant
  * @type {String}
  */
-cc.UNIFORM_TIME_S = "CC_Time";
+UNIFORM_TIME_S = "CC_Time";
 /**
  * @constant
  * @type {String}
  */
-cc.UNIFORM_SINTIME_S = "CC_SinTime";
+UNIFORM_SINTIME_S = "CC_SinTime";
 /**
  * @constant
  * @type {String}
  */
-cc.UNIFORM_COSTIME_S = "CC_CosTime";
+UNIFORM_COSTIME_S = "CC_CosTime";
 /**
  * @constant
  * @type {String}
  */
-cc.UNIFORM_RANDOM01_S = "CC_Random01";
+UNIFORM_RANDOM01_S = "CC_Random01";
 /**
  * @constant
  * @type {String}
  */
-cc.UNIFORM_SAMPLER_S = "CC_Texture0";
+UNIFORM_SAMPLER_S = "CC_Texture0";
 /**
  * @constant
  * @type {String}
  */
-cc.UNIFORM_ALPHA_TEST_VALUE_S = "CC_alpha_value";
+UNIFORM_ALPHA_TEST_VALUE_S = "CC_alpha_value";
 
 //------------Attribute names--------------
 /**
  * @constant
  * @type {String}
  */
-cc.ATTRIBUTE_NAME_COLOR = "a_color";
+ATTRIBUTE_NAME_COLOR = "a_color";
 /**
  * @constant
  * @type {String}
  */
-cc.ATTRIBUTE_NAME_POSITION = "a_position";
+ATTRIBUTE_NAME_POSITION = "a_position";
 /**
  * @constant
  * @type {String}
  */
-cc.ATTRIBUTE_NAME_TEX_COORD = "a_texCoord";
+ATTRIBUTE_NAME_TEX_COORD = "a_texCoord";
 /**
  * @constant
  * @type {String}
  */
-cc.ATTRIBUTE_NAME_MVMAT = "a_mvMatrix";
+ATTRIBUTE_NAME_MVMAT = "a_mvMatrix";
 
 
 /**
@@ -747,40 +876,40 @@ cc.ATTRIBUTE_NAME_MVMAT = "a_mvMatrix";
  * @constant
  * @type Number
  */
-cc.ITEM_SIZE = 32;
+ITEM_SIZE = 32;
 
 /**
  * default tag for current item
  * @constant
  * @type Number
  */
-cc.CURRENT_ITEM = 0xc0c05001;
+CURRENT_ITEM = 0xc0c05001;
 /**
  * default tag for zoom action tag
  * @constant
  * @type Number
  */
-cc.ZOOM_ACTION_TAG = 0xc0c05002;
+ZOOM_ACTION_TAG = 0xc0c05002;
 /**
  * default tag for normal
  * @constant
  * @type Number
  */
-cc.NORMAL_TAG = 8801;
+NORMAL_TAG = 8801;
 
 /**
  * default selected tag
  * @constant
  * @type Number
  */
-cc.SELECTED_TAG = 8802;
+SELECTED_TAG = 8802;
 
 /**
  * default disabled tag
  * @constant
  * @type Number
  */
-cc.DISABLE_TAG = 8803;
+DISABLE_TAG = 8803;
 
 
 // Array utils
@@ -792,11 +921,11 @@ cc.DISABLE_TAG = 8803;
  * @return {Boolean}
  * @function
  */
-cc.arrayVerifyType = function (arr, type) {
+arrayVerifyType = function (arr, type) {
     if (arr && arr.length > 0) {
         for (var i = 0; i < arr.length; i++) {
             if (!(arr[i] instanceof  type)) {
-                cc.log("element type is wrong!");
+                log("element type is wrong!");
                 return false;
             }
         }
@@ -810,7 +939,7 @@ cc.arrayVerifyType = function (arr, type) {
  * @param {Array} arr Source Array
  * @param {*} delObj  remove object
  */
-cc.arrayRemoveObject = function (arr, delObj) {
+arrayRemoveObject = function (arr, delObj) {
     for (var i = 0, l = arr.length; i < l; i++) {
         if (arr[i] === delObj) {
             arr.splice(i, 1);
@@ -825,9 +954,9 @@ cc.arrayRemoveObject = function (arr, delObj) {
  * @param {Array} arr Source Array
  * @param {Array} minusArr minus Array
  */
-cc.arrayRemoveArray = function (arr, minusArr) {
+arrayRemoveArray = function (arr, minusArr) {
     for (var i = 0, l = minusArr.length; i < l; i++) {
-        cc.arrayRemoveObject(arr, minusArr[i]);
+        arrayRemoveObject(arr, minusArr[i]);
     }
 };
 
@@ -839,7 +968,7 @@ cc.arrayRemoveArray = function (arr, minusArr) {
  * @param {Number} index
  * @return {Array}
  */
-cc.arrayAppendObjectsToIndex = function(arr, addObjs,index){
+arrayAppendObjectsToIndex = function(arr, addObjs,index){
     arr.splice.apply(arr, [index, 0].concat(addObjs));
     return arr;
 };
@@ -849,7 +978,7 @@ cc.arrayAppendObjectsToIndex = function(arr, addObjs,index){
  * @param {Array} arr
  * @return {Array}
  */
-cc.copyArray = function(arr){
+copyArray = function(arr){
     var i, len = arr.length, arr_clone = new Array(len);
     for (i = 0; i < len; i += 1)
         arr_clone[i] = arr[i];

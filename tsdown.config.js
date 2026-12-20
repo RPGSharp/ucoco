@@ -14,9 +14,5 @@ export default defineConfig({
       sourcemap: true,
       outputOptions: { entryFileNames: 'ucoco.js' },
     },
-    iife: {
-      sourcemap: true,
-      outputOptions: { entryFileNames: 'ucoco.iife.js' },
-    },
   },
 })

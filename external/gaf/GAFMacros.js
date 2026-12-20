@@ -1,4 +1,4 @@
-var gaf = gaf || {};
+export const gaf = {}
 
 gaf.COMPRESSION_NONE = 0x00474146;
 gaf.COMPRESSION_ZIP = 0x00474143;

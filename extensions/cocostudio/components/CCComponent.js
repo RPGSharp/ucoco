@@ -1,3 +1,5 @@
+export let Component
+import { Class } from '../../../cocos2d/core/platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -28,7 +30,7 @@
  * @class
  * @extends cc.Class
  */
-cc.Component = cc.Class.extend(/** @lends cc.Component# */{
+Component = Class.extend(/** @lends cc.Component# */{
     _owner: null,
     _name: "",
     _enabled: true,
@@ -130,7 +132,7 @@ cc.Component = cc.Class.extend(/** @lends cc.Component# */{
  * @deprecated since v3.0, please use new construction instead.
  * @return {cc.Component}
  */
-cc.Component.create = function(){
-    return new cc.Component();
+Component.create = function(){
+    return new Component();
 };
 

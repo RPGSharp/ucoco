@@ -1,3 +1,71 @@
+export let ActionInterval
+export let actionInterval
+export let Sequence
+export let Repeat
+export let repeat
+export let RepeatForever
+export let repeatForever
+export let Spawn
+export let spawn
+export let RotateTo
+export let rotateTo
+export let RotateBy
+export let rotateBy
+export let MoveBy
+export let moveBy
+export let MoveTo
+export let moveTo
+export let SkewTo
+export let skewTo
+export let SkewBy
+export let skewBy
+export let JumpBy
+export let jumpBy
+export let JumpTo
+export let jumpTo
+export let bezierAt
+export let BezierBy
+export let bezierBy
+export let BezierTo
+export let bezierTo
+export let ScaleTo
+export let scaleTo
+export let ScaleBy
+export let scaleBy
+export let Blink
+export let blink
+export let FadeTo
+export let fadeTo
+export let FadeIn
+export let fadeIn
+export let FadeOut
+export let fadeOut
+export let TintTo
+export let tintTo
+export let TintBy
+export let tintBy
+export let DelayTime
+export let delayTime
+export let ReverseTime
+export let reverseTime
+export let Animate
+export let animate
+export let TargetedAction
+export let targetedAction
+export let sequence
+import { FiniteTimeAction } from './CCAction.js'
+import { FLT_EPSILON } from '../core/platform/CCMacro.js'
+import { Action } from './CCAction.js'
+import { log } from '../../CCDebugger.js'
+import { ActionInstant } from './CCActionInstant.js'
+import { p } from '../core/cocoa/CCGeometry.js'
+import { ENABLE_STACKABLE_ACTIONS } from '../core/platform/CCConfig.js'
+import { pAdd } from '../core/support/CCPointExtension.js'
+import { pNeg } from '../core/support/CCPointExtension.js'
+import { pSub } from '../core/support/CCPointExtension.js'
+import { arrayVerifyType } from '../core/platform/CCMacro.js'
+import { AnimationFrame } from '../core/sprites/CCAnimation.js'
+import { Animation } from '../core/sprites/CCAnimation.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -43,7 +111,7 @@
  * @example
  * var actionInterval = new cc.ActionInterval(3);
  */
-cc.ActionInterval = cc.FiniteTimeAction.extend(/** @lends cc.ActionInterval# */{
+ActionInterval = FiniteTimeAction.extend(/** @lends cc.ActionInterval# */{
     _elapsed: 0,
     _firstTick: false,
     _easeList: null,
@@ -64,7 +132,7 @@ cc.ActionInterval = cc.FiniteTimeAction.extend(/** @lends cc.ActionInterval# */{
         this.MAX_VALUE = 2;
         this._repeatMethod = false;//Compatible with repeat class, Discard after can be deleted
         this._speedMethod = false;//Compatible with repeat class, Discard after can be deleted
-        cc.FiniteTimeAction.prototype.ctor.call(this);
+        FiniteTimeAction.prototype.ctor.call(this);
         d !== undefined && this.initWithDuration(d);
     },
 
@@ -82,7 +150,7 @@ cc.ActionInterval = cc.FiniteTimeAction.extend(/** @lends cc.ActionInterval# */{
      * @return {Boolean}
      */
     initWithDuration: function (d) {
-        this._duration = (d === 0) ? cc.FLT_EPSILON : d;
+        this._duration = (d === 0) ? FLT_EPSILON : d;
         // prevent division by 0
         // This comparison could be in step:, but it might decrease the performance
         // by 3% in heavy based action games.
@@ -127,7 +195,7 @@ cc.ActionInterval = cc.FiniteTimeAction.extend(/** @lends cc.ActionInterval# */{
      * @returns {cc.ActionInterval}
      */
     clone: function () {
-        var action = new cc.ActionInterval(this._duration);
+        var action = new ActionInterval(this._duration);
         this._cloneDecoration(action);
         return action;
     },
@@ -199,7 +267,7 @@ cc.ActionInterval = cc.FiniteTimeAction.extend(/** @lends cc.ActionInterval# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.Action.prototype.startWithTarget.call(this, target);
+        Action.prototype.startWithTarget.call(this, target);
         this._elapsed = 0;
         this._firstTick = true;
     },
@@ -211,7 +279,7 @@ cc.ActionInterval = cc.FiniteTimeAction.extend(/** @lends cc.ActionInterval# */{
      * @return {?cc.Action}
      */
     reverse: function () {
-        cc.log("cc.IntervalAction: reverse not implemented.");
+        log("cc.IntervalAction: reverse not implemented.");
         return null;
     },
 
@@ -222,7 +290,7 @@ cc.ActionInterval = cc.FiniteTimeAction.extend(/** @lends cc.ActionInterval# */{
      */
     setAmplitudeRate: function (amp) {
         // Abstract class needs implementation
-        cc.log("cc.ActionInterval.setAmplitudeRate(): it should be overridden in subclass.");
+        log("cc.ActionInterval.setAmplitudeRate(): it should be overridden in subclass.");
     },
 
     /**
@@ -232,7 +300,7 @@ cc.ActionInterval = cc.FiniteTimeAction.extend(/** @lends cc.ActionInterval# */{
      */
     getAmplitudeRate: function () {
         // Abstract class needs implementation
-        cc.log("cc.ActionInterval.getAmplitudeRate(): it should be overridden in subclass.");
+        log("cc.ActionInterval.getAmplitudeRate(): it should be overridden in subclass.");
         return 0;
     },
 
@@ -246,7 +314,7 @@ cc.ActionInterval = cc.FiniteTimeAction.extend(/** @lends cc.ActionInterval# */{
      */
     speed: function (speed) {
         if (speed <= 0) {
-            cc.log("The speed parameter error");
+            log("The speed parameter error");
             return this;
         }
 
@@ -282,7 +350,7 @@ cc.ActionInterval = cc.FiniteTimeAction.extend(/** @lends cc.ActionInterval# */{
     repeat: function (times) {
         times = Math.round(times);
         if (isNaN(times) || times < 1) {
-            cc.log("The repeat parameter error");
+            log("The repeat parameter error");
             return this;
         }
         this._repeatMethod = true;//Compatible with repeat class, Discard after can be deleted
@@ -312,8 +380,8 @@ cc.ActionInterval = cc.FiniteTimeAction.extend(/** @lends cc.ActionInterval# */{
  * // example
  * var actionInterval = cc.actionInterval(3);
  */
-cc.actionInterval = function (d) {
-    return new cc.ActionInterval(d);
+actionInterval = function (d) {
+    return new ActionInterval(d);
 };
 
 /**
@@ -324,7 +392,7 @@ cc.actionInterval = function (d) {
  * @param {Number} d duration in seconds
  * @return {cc.ActionInterval}
  */
-cc.ActionInterval.create = cc.actionInterval;
+ActionInterval.create = actionInterval;
 
 /**
  * Runs actions sequentially, one after another.
@@ -338,7 +406,7 @@ cc.ActionInterval.create = cc.actionInterval;
  * // create sequence with array
  * var seq = new cc.Sequence(actArray);
  */
-cc.Sequence = cc.ActionInterval.extend(/** @lends cc.Sequence# */{
+Sequence = ActionInterval.extend(/** @lends cc.Sequence# */{
     _actions: null,
     _split: null,
     _last: 0,
@@ -349,20 +417,20 @@ cc.Sequence = cc.ActionInterval.extend(/** @lends cc.Sequence# */{
      * @param {Array|cc.FiniteTimeAction} tempArray
      */
     ctor: function (tempArray) {
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
         this._actions = [];
 
         var paramArray = (tempArray instanceof Array) ? tempArray : arguments;
         var last = paramArray.length - 1;
         if ((last >= 0) && (paramArray[last] == null))
-            cc.log("parameters should not be ending with null in Javascript");
+            log("parameters should not be ending with null in Javascript");
 
         if (last >= 0) {
             var prev = paramArray[0], action1;
             for (var i = 1; i < last; i++) {
                 if (paramArray[i]) {
                     action1 = prev;
-                    prev = cc.Sequence._actionOneTwo(action1, paramArray[i]);
+                    prev = Sequence._actionOneTwo(action1, paramArray[i]);
                 }
             }
             this.initWithTwoActions(prev, paramArray[last]);
@@ -392,7 +460,7 @@ cc.Sequence = cc.ActionInterval.extend(/** @lends cc.Sequence# */{
      * @returns {cc.Sequence}
      */
     clone: function () {
-        var action = new cc.Sequence();
+        var action = new Sequence();
         this._cloneDecoration(action);
         action.initWithTwoActions(this._actions[0].clone(), this._actions[1].clone());
         return action;
@@ -403,7 +471,7 @@ cc.Sequence = cc.ActionInterval.extend(/** @lends cc.Sequence# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
         this._split = this._actions[0]._duration / this._duration;
         this._last = -1;
     },
@@ -415,7 +483,7 @@ cc.Sequence = cc.ActionInterval.extend(/** @lends cc.Sequence# */{
         // Issue #1305
         if (this._last !== -1)
             this._actions[this._last].stop();
-        cc.Action.prototype.stop.call(this);
+        Action.prototype.stop.call(this);
     },
 
     /**
@@ -476,7 +544,7 @@ cc.Sequence = cc.ActionInterval.extend(/** @lends cc.Sequence# */{
      * @return {cc.Sequence}
      */
     reverse: function () {
-        var action = cc.Sequence._actionOneTwo(this._actions[1].reverse(), this._actions[0].reverse());
+        var action = Sequence._actionOneTwo(this._actions[1].reverse(), this._actions[0].reverse());
         this._cloneDecoration(action);
         this._reverseEaseList(action);
         return action;
@@ -496,10 +564,10 @@ cc.Sequence = cc.ActionInterval.extend(/** @lends cc.Sequence# */{
  * var seq = cc.sequence(actArray);
  * todo: It should be use new
  */
-cc.sequence = function (/*Multiple Arguments*/tempArray) {
+sequence = function (/*Multiple Arguments*/tempArray) {
     var paramArray = (tempArray instanceof Array) ? tempArray : arguments;
     if ((paramArray.length > 0) && (paramArray[paramArray.length - 1] == null))
-        cc.log("parameters should not be ending with null in Javascript");
+        log("parameters should not be ending with null in Javascript");
 
     var result, current, i, repeat;
     while (paramArray && paramArray.length > 0) {
@@ -515,7 +583,7 @@ cc.sequence = function (/*Multiple Arguments*/tempArray) {
         }
 
         for (i; i < repeat; i++) {
-            result = cc.Sequence._actionOneTwo(result, current);
+            result = Sequence._actionOneTwo(result, current);
         }
     }
 
@@ -530,7 +598,7 @@ cc.sequence = function (/*Multiple Arguments*/tempArray) {
  * @param {Array|cc.FiniteTimeAction} tempArray
  * @return {cc.Sequence}
  */
-cc.Sequence.create = cc.sequence;
+Sequence.create = sequence;
 
 /** creates the action
  * @param {cc.FiniteTimeAction} actionOne
@@ -538,8 +606,8 @@ cc.Sequence.create = cc.sequence;
  * @return {cc.Sequence}
  * @private
  */
-cc.Sequence._actionOneTwo = function (actionOne, actionTwo) {
-    var sequence = new cc.Sequence();
+Sequence._actionOneTwo = function (actionOne, actionTwo) {
+    var sequence = new Sequence();
     sequence.initWithTwoActions(actionOne, actionTwo);
     return sequence;
 };
@@ -554,7 +622,7 @@ cc.Sequence._actionOneTwo = function (actionOne, actionTwo) {
  * @example
  * var rep = new cc.Repeat(cc.sequence(jump2, jump1), 5);
  */
-cc.Repeat = cc.ActionInterval.extend(/** @lends cc.Repeat# */{
+Repeat = ActionInterval.extend(/** @lends cc.Repeat# */{
     _times: 0,
     _total: 0,
     _nextDt: 0,
@@ -568,7 +636,7 @@ cc.Repeat = cc.ActionInterval.extend(/** @lends cc.Repeat# */{
      * @param {Number} times
      */
     ctor: function (action, times) {
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
 
         times !== undefined && this.initWithAction(action, times);
     },
@@ -584,7 +652,7 @@ cc.Repeat = cc.ActionInterval.extend(/** @lends cc.Repeat# */{
         if (this.initWithDuration(duration)) {
             this._times = times;
             this._innerAction = action;
-            if (action instanceof cc.ActionInstant) {
+            if (action instanceof ActionInstant) {
                 this._actionInstant = true;
                 this._times -= 1;
             }
@@ -599,7 +667,7 @@ cc.Repeat = cc.ActionInterval.extend(/** @lends cc.Repeat# */{
      * @returns {cc.Repeat}
      */
     clone: function () {
-        var action = new cc.Repeat();
+        var action = new Repeat();
         this._cloneDecoration(action);
         action.initWithAction(this._innerAction.clone(), this._times);
         return action;
@@ -612,7 +680,7 @@ cc.Repeat = cc.ActionInterval.extend(/** @lends cc.Repeat# */{
     startWithTarget: function (target) {
         this._total = 0;
         this._nextDt = this._innerAction._duration / this._duration;
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
         this._innerAction.startWithTarget(target);
     },
 
@@ -621,7 +689,7 @@ cc.Repeat = cc.ActionInterval.extend(/** @lends cc.Repeat# */{
      */
     stop: function () {
         this._innerAction.stop();
-        cc.Action.prototype.stop.call(this);
+        Action.prototype.stop.call(this);
     },
 
     /**
@@ -677,7 +745,7 @@ cc.Repeat = cc.ActionInterval.extend(/** @lends cc.Repeat# */{
      * @return {cc.Repeat}
      */
     reverse: function () {
-        var action = new cc.Repeat(this._innerAction.reverse(), this._times);
+        var action = new Repeat(this._innerAction.reverse(), this._times);
         this._cloneDecoration(action);
         this._reverseEaseList(action);
         return action;
@@ -712,8 +780,8 @@ cc.Repeat = cc.ActionInterval.extend(/** @lends cc.Repeat# */{
  * // example
  * var rep = cc.repeat(cc.sequence(jump2, jump1), 5);
  */
-cc.repeat = function (action, times) {
-    return new cc.Repeat(action, times);
+repeat = function (action, times) {
+    return new Repeat(action, times);
 };
 
 /**
@@ -725,7 +793,7 @@ cc.repeat = function (action, times) {
  * @param {Number} times
  * @return {cc.Repeat}
  */
-cc.Repeat.create = cc.repeat;
+Repeat.create = repeat;
 
 
 /**  Repeats an action for ever.  <br/>
@@ -737,7 +805,7 @@ cc.Repeat.create = cc.repeat;
  * @example
  * var rep = new cc.RepeatForever(cc.sequence(jump2, jump1), 5);
  */
-cc.RepeatForever = cc.ActionInterval.extend(/** @lends cc.RepeatForever# */{
+RepeatForever = ActionInterval.extend(/** @lends cc.RepeatForever# */{
     _innerAction: null, //CCActionInterval
 
     /**
@@ -746,7 +814,7 @@ cc.RepeatForever = cc.ActionInterval.extend(/** @lends cc.RepeatForever# */{
      * @param {cc.FiniteTimeAction} action
      */
     ctor: function (action) {
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
         this._innerAction = null;
 
         action && this.initWithAction(action);
@@ -769,7 +837,7 @@ cc.RepeatForever = cc.ActionInterval.extend(/** @lends cc.RepeatForever# */{
      * @returns {cc.RepeatForever}
      */
     clone: function () {
-        var action = new cc.RepeatForever();
+        var action = new RepeatForever();
         this._cloneDecoration(action);
         action.initWithAction(this._innerAction.clone());
         return action;
@@ -780,7 +848,7 @@ cc.RepeatForever = cc.ActionInterval.extend(/** @lends cc.RepeatForever# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
         this._innerAction.startWithTarget(target);
     },
 
@@ -815,7 +883,7 @@ cc.RepeatForever = cc.ActionInterval.extend(/** @lends cc.RepeatForever# */{
      * @return {cc.RepeatForever}
      */
     reverse: function () {
-        var action = new cc.RepeatForever(this._innerAction.reverse());
+        var action = new RepeatForever(this._innerAction.reverse());
         this._cloneDecoration(action);
         this._reverseEaseList(action);
         return action;
@@ -849,8 +917,8 @@ cc.RepeatForever = cc.ActionInterval.extend(/** @lends cc.RepeatForever# */{
  * // example
  * var repeat = cc.repeatForever(cc.rotateBy(1.0, 360));
  */
-cc.repeatForever = function (action) {
-    return new cc.RepeatForever(action);
+repeatForever = function (action) {
+    return new RepeatForever(action);
 };
 
 /**
@@ -864,14 +932,14 @@ cc.repeatForever = function (action) {
  * @example
  * var action = new cc.Spawn(cc.jumpBy(2, cc.p(300, 0), 50, 4), cc.rotateBy(2, 720));
  */
-cc.RepeatForever.create = cc.repeatForever;
+RepeatForever.create = repeatForever;
 
 
 /** Spawn a new action immediately
  * @class
  * @extends cc.ActionInterval
  */
-cc.Spawn = cc.ActionInterval.extend(/** @lends cc.Spawn# */{
+Spawn = ActionInterval.extend(/** @lends cc.Spawn# */{
     _one: null,
     _two: null,
 
@@ -880,7 +948,7 @@ cc.Spawn = cc.ActionInterval.extend(/** @lends cc.Spawn# */{
      * @param {Array|cc.FiniteTimeAction} tempArray
      */
     ctor: function (tempArray) {
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
         this._one = null;
         this._two = null;
 
@@ -896,14 +964,14 @@ cc.Spawn = cc.ActionInterval.extend(/** @lends cc.Spawn# */{
         }
         last = paramArray.length - 1;
         if ((last >= 0) && (paramArray[last] == null))
-            cc.log("parameters should not be ending with null in Javascript");
+            log("parameters should not be ending with null in Javascript");
 
         if (last >= 0) {
             var prev = paramArray[0], action1;
             for (i = 1; i < last; i++) {
                 if (paramArray[i]) {
                     action1 = prev;
-                    prev = cc.Spawn._actionOneTwo(action1, paramArray[i]);
+                    prev = Spawn._actionOneTwo(action1, paramArray[i]);
                 }
             }
             this.initWithTwoActions(prev, paramArray[last]);
@@ -929,9 +997,9 @@ cc.Spawn = cc.ActionInterval.extend(/** @lends cc.Spawn# */{
             this._two = action2;
 
             if (d1 > d2) {
-                this._two = cc.Sequence._actionOneTwo(action2, cc.delayTime(d1 - d2));
+                this._two = Sequence._actionOneTwo(action2, delayTime(d1 - d2));
             } else if (d1 < d2) {
-                this._one = cc.Sequence._actionOneTwo(action1, cc.delayTime(d2 - d1));
+                this._one = Sequence._actionOneTwo(action1, delayTime(d2 - d1));
             }
 
             ret = true;
@@ -944,7 +1012,7 @@ cc.Spawn = cc.ActionInterval.extend(/** @lends cc.Spawn# */{
      * @returns {cc.Spawn}
      */
     clone: function () {
-        var action = new cc.Spawn();
+        var action = new Spawn();
         this._cloneDecoration(action);
         action.initWithTwoActions(this._one.clone(), this._two.clone());
         return action;
@@ -955,7 +1023,7 @@ cc.Spawn = cc.ActionInterval.extend(/** @lends cc.Spawn# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
         this._one.startWithTarget(target);
         this._two.startWithTarget(target);
     },
@@ -966,7 +1034,7 @@ cc.Spawn = cc.ActionInterval.extend(/** @lends cc.Spawn# */{
     stop: function () {
         this._one.stop();
         this._two.stop();
-        cc.Action.prototype.stop.call(this);
+        Action.prototype.stop.call(this);
     },
 
     /**
@@ -986,7 +1054,7 @@ cc.Spawn = cc.ActionInterval.extend(/** @lends cc.Spawn# */{
      * @return {cc.Spawn}
      */
     reverse: function () {
-        var action = cc.Spawn._actionOneTwo(this._one.reverse(), this._two.reverse());
+        var action = Spawn._actionOneTwo(this._one.reverse(), this._two.reverse());
         this._cloneDecoration(action);
         this._reverseEaseList(action);
         return action;
@@ -1003,15 +1071,15 @@ cc.Spawn = cc.ActionInterval.extend(/** @lends cc.Spawn# */{
  * var action = cc.spawn(cc.jumpBy(2, cc.p(300, 0), 50, 4), cc.rotateBy(2, 720));
  * todo:It should be the direct use new
  */
-cc.spawn = function (/*Multiple Arguments*/tempArray) {
+spawn = function (/*Multiple Arguments*/tempArray) {
     var paramArray = (tempArray instanceof Array) ? tempArray : arguments;
     if ((paramArray.length > 0) && (paramArray[paramArray.length - 1] == null))
-        cc.log("parameters should not be ending with null in Javascript");
+        log("parameters should not be ending with null in Javascript");
 
     var prev = paramArray[0];
     for (var i = 1; i < paramArray.length; i++) {
         if (paramArray[i] != null)
-            prev = cc.Spawn._actionOneTwo(prev, paramArray[i]);
+            prev = Spawn._actionOneTwo(prev, paramArray[i]);
     }
     return prev;
 };
@@ -1024,7 +1092,7 @@ cc.spawn = function (/*Multiple Arguments*/tempArray) {
  * @param {Array|cc.FiniteTimeAction}tempArray
  * @return {cc.Spawn}
  */
-cc.Spawn.create = cc.spawn;
+Spawn.create = spawn;
 
 /**
  * @param {cc.FiniteTimeAction} action1
@@ -1032,8 +1100,8 @@ cc.Spawn.create = cc.spawn;
  * @return {cc.Spawn}
  * @private
  */
-cc.Spawn._actionOneTwo = function (action1, action2) {
-    var pSpawn = new cc.Spawn();
+Spawn._actionOneTwo = function (action1, action2) {
+    var pSpawn = new Spawn();
     pSpawn.initWithTwoActions(action1, action2);
     return pSpawn;
 };
@@ -1051,7 +1119,7 @@ cc.Spawn._actionOneTwo = function (action1, action2) {
  * @example
  * var rotateTo = new cc.RotateTo(2, 61.0);
  */
-cc.RotateTo = cc.ActionInterval.extend(/** @lends cc.RotateTo# */{
+RotateTo = ActionInterval.extend(/** @lends cc.RotateTo# */{
     _dstAngleX: 0,
     _startAngleX: 0,
     _diffAngleX: 0,
@@ -1068,7 +1136,7 @@ cc.RotateTo = cc.ActionInterval.extend(/** @lends cc.RotateTo# */{
      * @param {Number} [deltaAngleY] deltaAngleY in degrees.
      */
     ctor: function (duration, deltaAngleX, deltaAngleY) {
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
 
         deltaAngleX !== undefined && this.initWithDuration(duration, deltaAngleX, deltaAngleY);
     },
@@ -1081,7 +1149,7 @@ cc.RotateTo = cc.ActionInterval.extend(/** @lends cc.RotateTo# */{
      * @return {Boolean}
      */
     initWithDuration: function (duration, deltaAngleX, deltaAngleY) {
-        if (cc.ActionInterval.prototype.initWithDuration.call(this, duration)) {
+        if (ActionInterval.prototype.initWithDuration.call(this, duration)) {
             this._dstAngleX = deltaAngleX || 0;
             this._dstAngleY = deltaAngleY !== undefined ? deltaAngleY : this._dstAngleX;
             return true;
@@ -1094,7 +1162,7 @@ cc.RotateTo = cc.ActionInterval.extend(/** @lends cc.RotateTo# */{
      * @returns {cc.RotateTo}
      */
     clone: function () {
-        var action = new cc.RotateTo();
+        var action = new RotateTo();
         this._cloneDecoration(action);
         action.initWithDuration(this._duration, this._dstAngleX, this._dstAngleY);
         return action;
@@ -1105,7 +1173,7 @@ cc.RotateTo = cc.ActionInterval.extend(/** @lends cc.RotateTo# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
 
         // Calculate X
         var locStartAngleX = target.rotationX % 360.0;
@@ -1133,7 +1201,7 @@ cc.RotateTo = cc.ActionInterval.extend(/** @lends cc.RotateTo# */{
      * @returns {cc.Action}
      */
     reverse: function () {
-        cc.log("cc.RotateTo.reverse(): it should be overridden in subclass.");
+        log("cc.RotateTo.reverse(): it should be overridden in subclass.");
     },
 
     /**
@@ -1161,8 +1229,8 @@ cc.RotateTo = cc.ActionInterval.extend(/** @lends cc.RotateTo# */{
  * // example
  * var rotateTo = cc.rotateTo(2, 61.0);
  */
-cc.rotateTo = function (duration, deltaAngleX, deltaAngleY) {
-    return new cc.RotateTo(duration, deltaAngleX, deltaAngleY);
+rotateTo = function (duration, deltaAngleX, deltaAngleY) {
+    return new RotateTo(duration, deltaAngleX, deltaAngleY);
 };
 
 /**
@@ -1176,7 +1244,7 @@ cc.rotateTo = function (duration, deltaAngleX, deltaAngleY) {
  * @param {Number} [deltaAngleY] deltaAngleY in degrees.
  * @return {cc.RotateTo}
  */
-cc.RotateTo.create = cc.rotateTo;
+RotateTo.create = rotateTo;
 
 
 /**
@@ -1190,7 +1258,7 @@ cc.RotateTo.create = cc.rotateTo;
  * @example
  * var actionBy = new cc.RotateBy(2, 360);
  */
-cc.RotateBy = cc.ActionInterval.extend(/** @lends cc.RotateBy# */{
+RotateBy = ActionInterval.extend(/** @lends cc.RotateBy# */{
     _angleX: 0,
     _startAngleX: 0,
     _angleY: 0,
@@ -1203,7 +1271,7 @@ cc.RotateBy = cc.ActionInterval.extend(/** @lends cc.RotateBy# */{
      * @param {Number} [deltaAngleY] deltaAngleY in degrees
      */
     ctor: function (duration, deltaAngleX, deltaAngleY) {
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
 
         deltaAngleX !== undefined && this.initWithDuration(duration, deltaAngleX, deltaAngleY);
     },
@@ -1216,7 +1284,7 @@ cc.RotateBy = cc.ActionInterval.extend(/** @lends cc.RotateBy# */{
      * @return {Boolean}
      */
     initWithDuration: function (duration, deltaAngleX, deltaAngleY) {
-        if (cc.ActionInterval.prototype.initWithDuration.call(this, duration)) {
+        if (ActionInterval.prototype.initWithDuration.call(this, duration)) {
             this._angleX = deltaAngleX || 0;
             this._angleY = deltaAngleY || this._angleX;
             return true;
@@ -1229,7 +1297,7 @@ cc.RotateBy = cc.ActionInterval.extend(/** @lends cc.RotateBy# */{
      * @returns {cc.RotateBy}
      */
     clone: function () {
-        var action = new cc.RotateBy();
+        var action = new RotateBy();
         this._cloneDecoration(action);
         action.initWithDuration(this._duration, this._angleX, this._angleY);
         return action;
@@ -1240,7 +1308,7 @@ cc.RotateBy = cc.ActionInterval.extend(/** @lends cc.RotateBy# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
         this._startAngleX = target.rotationX;
         this._startAngleY = target.rotationY;
     },
@@ -1262,7 +1330,7 @@ cc.RotateBy = cc.ActionInterval.extend(/** @lends cc.RotateBy# */{
      * @return {cc.RotateBy}
      */
     reverse: function () {
-        var action = new cc.RotateBy(this._duration, -this._angleX, -this._angleY);
+        var action = new RotateBy(this._duration, -this._angleX, -this._angleY);
         this._cloneDecoration(action);
         this._reverseEaseList(action);
         return action;
@@ -1281,8 +1349,8 @@ cc.RotateBy = cc.ActionInterval.extend(/** @lends cc.RotateBy# */{
  * // example
  * var actionBy = cc.rotateBy(2, 360);
  */
-cc.rotateBy = function (duration, deltaAngleX, deltaAngleY) {
-    return new cc.RotateBy(duration, deltaAngleX, deltaAngleY);
+rotateBy = function (duration, deltaAngleX, deltaAngleY) {
+    return new RotateBy(duration, deltaAngleX, deltaAngleY);
 };
 /**
  * Please use cc.rotateBy instead.
@@ -1295,7 +1363,7 @@ cc.rotateBy = function (duration, deltaAngleX, deltaAngleY) {
  * @param {Number} [deltaAngleY] deltaAngleY in degrees
  * @return {cc.RotateBy}
  */
-cc.RotateBy.create = cc.rotateBy;
+RotateBy.create = rotateBy;
 
 
 /**
@@ -1313,7 +1381,7 @@ cc.RotateBy.create = cc.rotateBy;
  * @example
  * var actionBy = cc.moveBy(2, cc.p(windowSize.width - 40, windowSize.height - 40));
  */
-cc.MoveBy = cc.ActionInterval.extend(/** @lends cc.MoveBy# */{
+MoveBy = ActionInterval.extend(/** @lends cc.MoveBy# */{
     _positionDelta: null,
     _startPosition: null,
     _previousPosition: null,
@@ -1325,11 +1393,11 @@ cc.MoveBy = cc.ActionInterval.extend(/** @lends cc.MoveBy# */{
      * @param {Number} [deltaY]
      */
     ctor: function (duration, deltaPos, deltaY) {
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
 
-        this._positionDelta = cc.p(0, 0);
-        this._startPosition = cc.p(0, 0);
-        this._previousPosition = cc.p(0, 0);
+        this._positionDelta = p(0, 0);
+        this._startPosition = p(0, 0);
+        this._previousPosition = p(0, 0);
 
         deltaPos !== undefined && this.initWithDuration(duration, deltaPos, deltaY);
     },
@@ -1342,7 +1410,7 @@ cc.MoveBy = cc.ActionInterval.extend(/** @lends cc.MoveBy# */{
      * @return {Boolean}
      */
     initWithDuration: function (duration, position, y) {
-        if (cc.ActionInterval.prototype.initWithDuration.call(this, duration)) {
+        if (ActionInterval.prototype.initWithDuration.call(this, duration)) {
             if (position.x !== undefined) {
                 y = position.y;
                 position = position.x;
@@ -1360,7 +1428,7 @@ cc.MoveBy = cc.ActionInterval.extend(/** @lends cc.MoveBy# */{
      * @returns {cc.MoveBy}
      */
     clone: function () {
-        var action = new cc.MoveBy();
+        var action = new MoveBy();
         this._cloneDecoration(action);
         action.initWithDuration(this._duration, this._positionDelta);
         return action;
@@ -1371,7 +1439,7 @@ cc.MoveBy = cc.ActionInterval.extend(/** @lends cc.MoveBy# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
         var locPosX = target.getPositionX();
         var locPosY = target.getPositionY();
         this._previousPosition.x = locPosX;
@@ -1390,7 +1458,7 @@ cc.MoveBy = cc.ActionInterval.extend(/** @lends cc.MoveBy# */{
             var x = this._positionDelta.x * dt;
             var y = this._positionDelta.y * dt;
             var locStartPosition = this._startPosition;
-            if (cc.ENABLE_STACKABLE_ACTIONS) {
+            if (ENABLE_STACKABLE_ACTIONS) {
                 var targetX = this.target.getPositionX();
                 var targetY = this.target.getPositionY();
                 var locPreviousPosition = this._previousPosition;
@@ -1413,7 +1481,7 @@ cc.MoveBy = cc.ActionInterval.extend(/** @lends cc.MoveBy# */{
      * @return {cc.MoveBy}
      */
     reverse: function () {
-        var action = new cc.MoveBy(this._duration, cc.p(-this._positionDelta.x, -this._positionDelta.y));
+        var action = new MoveBy(this._duration, p(-this._positionDelta.x, -this._positionDelta.y));
         this._cloneDecoration(action);
         this._reverseEaseList(action);
         return action;
@@ -1432,8 +1500,8 @@ cc.MoveBy = cc.ActionInterval.extend(/** @lends cc.MoveBy# */{
  * // example
  * var actionBy = cc.moveBy(2, cc.p(windowSize.width - 40, windowSize.height - 40));
  */
-cc.moveBy = function (duration, deltaPos, deltaY) {
-    return new cc.MoveBy(duration, deltaPos, deltaY);
+moveBy = function (duration, deltaPos, deltaY) {
+    return new MoveBy(duration, deltaPos, deltaY);
 };
 /**
  * Please use cc.moveBy instead.
@@ -1445,7 +1513,7 @@ cc.moveBy = function (duration, deltaPos, deltaY) {
  * @param {Number} deltaY
  * @return {cc.MoveBy}
  */
-cc.MoveBy.create = cc.moveBy;
+MoveBy.create = moveBy;
 
 
 /**
@@ -1460,7 +1528,7 @@ cc.MoveBy.create = cc.moveBy;
  * @example
  * var actionTo = new cc.MoveTo(2, cc.p(80, 80));
  */
-cc.MoveTo = cc.MoveBy.extend(/** @lends cc.MoveTo# */{
+MoveTo = MoveBy.extend(/** @lends cc.MoveTo# */{
     _endPosition: null,
 
     /**
@@ -1470,8 +1538,8 @@ cc.MoveTo = cc.MoveBy.extend(/** @lends cc.MoveTo# */{
      * @param {Number} y
      */
     ctor: function (duration, position, y) {
-        cc.MoveBy.prototype.ctor.call(this);
-        this._endPosition = cc.p(0, 0);
+        MoveBy.prototype.ctor.call(this);
+        this._endPosition = p(0, 0);
 
         position !== undefined && this.initWithDuration(duration, position, y);
     },
@@ -1484,7 +1552,7 @@ cc.MoveTo = cc.MoveBy.extend(/** @lends cc.MoveTo# */{
      * @return {Boolean}
      */
     initWithDuration: function (duration, position, y) {
-        if (cc.MoveBy.prototype.initWithDuration.call(this, duration, position, y)) {
+        if (MoveBy.prototype.initWithDuration.call(this, duration, position, y)) {
             if (position.x !== undefined) {
                 y = position.y;
                 position = position.x;
@@ -1502,7 +1570,7 @@ cc.MoveTo = cc.MoveBy.extend(/** @lends cc.MoveTo# */{
      * @returns {cc.MoveTo}
      */
     clone: function () {
-        var action = new cc.MoveTo();
+        var action = new MoveTo();
         this._cloneDecoration(action);
         action.initWithDuration(this._duration, this._endPosition);
         return action;
@@ -1513,7 +1581,7 @@ cc.MoveTo = cc.MoveBy.extend(/** @lends cc.MoveTo# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.MoveBy.prototype.startWithTarget.call(this, target);
+        MoveBy.prototype.startWithTarget.call(this, target);
         this._positionDelta.x = this._endPosition.x - target.getPositionX();
         this._positionDelta.y = this._endPosition.y - target.getPositionY();
     }
@@ -1531,8 +1599,8 @@ cc.MoveTo = cc.MoveBy.extend(/** @lends cc.MoveTo# */{
  * // example
  * var actionTo = cc.moveTo(2, cc.p(80, 80));
  */
-cc.moveTo = function (duration, position, y) {
-    return new cc.MoveTo(duration, position, y);
+moveTo = function (duration, position, y) {
+    return new MoveTo(duration, position, y);
 };
 /**
  * Please use cc.moveTo instead.
@@ -1544,7 +1612,7 @@ cc.moveTo = function (duration, position, y) {
  * @param {Number} y
  * @return {cc.MoveTo}
  */
-cc.MoveTo.create = cc.moveTo;
+MoveTo.create = moveTo;
 
 /**
  * Skews a cc.Node object to given angles by modifying it's skewX and skewY attributes
@@ -1556,7 +1624,7 @@ cc.MoveTo.create = cc.moveTo;
  * @example
  * var actionTo = new cc.SkewTo(2, 37.2, -37.2);
  */
-cc.SkewTo = cc.ActionInterval.extend(/** @lends cc.SkewTo# */{
+SkewTo = ActionInterval.extend(/** @lends cc.SkewTo# */{
     _skewX: 0,
     _skewY: 0,
     _startSkewX: 0,
@@ -1573,7 +1641,7 @@ cc.SkewTo = cc.ActionInterval.extend(/** @lends cc.SkewTo# */{
      * @param {Number} sy
      */
     ctor: function (t, sx, sy) {
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
 
         sy !== undefined && this.initWithDuration(t, sx, sy);
     },
@@ -1587,7 +1655,7 @@ cc.SkewTo = cc.ActionInterval.extend(/** @lends cc.SkewTo# */{
      */
     initWithDuration: function (t, sx, sy) {
         var ret = false;
-        if (cc.ActionInterval.prototype.initWithDuration.call(this, t)) {
+        if (ActionInterval.prototype.initWithDuration.call(this, t)) {
             this._endSkewX = sx;
             this._endSkewY = sy;
             ret = true;
@@ -1600,7 +1668,7 @@ cc.SkewTo = cc.ActionInterval.extend(/** @lends cc.SkewTo# */{
      * @returns {cc.SkewTo}
      */
     clone: function () {
-        var action = new cc.SkewTo();
+        var action = new SkewTo();
         this._cloneDecoration(action);
         action.initWithDuration(this._duration, this._endSkewX, this._endSkewY);
         return action;
@@ -1611,7 +1679,7 @@ cc.SkewTo = cc.ActionInterval.extend(/** @lends cc.SkewTo# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
 
         this._startSkewX = target.skewX % 180;
         this._deltaX = this._endSkewX - this._startSkewX;
@@ -1651,8 +1719,8 @@ cc.SkewTo = cc.ActionInterval.extend(/** @lends cc.SkewTo# */{
  * // example
  * var actionTo = cc.skewTo(2, 37.2, -37.2);
  */
-cc.skewTo = function (t, sx, sy) {
-    return new cc.SkewTo(t, sx, sy);
+skewTo = function (t, sx, sy) {
+    return new SkewTo(t, sx, sy);
 };
 /**
  * Please use cc.skewTo instead.
@@ -1665,7 +1733,7 @@ cc.skewTo = function (t, sx, sy) {
  * @param {Number} sy
  * @return {cc.SkewTo}
  */
-cc.SkewTo.create = cc.skewTo;
+SkewTo.create = skewTo;
 
 /**
  * Skews a cc.Node object by skewX and skewY degrees.
@@ -1676,7 +1744,7 @@ cc.SkewTo.create = cc.skewTo;
  * @param {Number} sx  skew in degrees for X axis
  * @param {Number} sy  skew in degrees for Y axis
  */
-cc.SkewBy = cc.SkewTo.extend(/** @lends cc.SkewBy# */{
+SkewBy = SkewTo.extend(/** @lends cc.SkewBy# */{
 
     /**
      * Constructor function, override it to extend the construction behavior, remember to call "this._super()" in the extended "ctor" function.
@@ -1685,7 +1753,7 @@ cc.SkewBy = cc.SkewTo.extend(/** @lends cc.SkewBy# */{
      * @param {Number} sy  skew in degrees for Y axis
      */
     ctor: function (t, sx, sy) {
-        cc.SkewTo.prototype.ctor.call(this);
+        SkewTo.prototype.ctor.call(this);
         sy !== undefined && this.initWithDuration(t, sx, sy);
     },
 
@@ -1698,7 +1766,7 @@ cc.SkewBy = cc.SkewTo.extend(/** @lends cc.SkewBy# */{
      */
     initWithDuration: function (t, deltaSkewX, deltaSkewY) {
         var ret = false;
-        if (cc.SkewTo.prototype.initWithDuration.call(this, t, deltaSkewX, deltaSkewY)) {
+        if (SkewTo.prototype.initWithDuration.call(this, t, deltaSkewX, deltaSkewY)) {
             this._skewX = deltaSkewX;
             this._skewY = deltaSkewY;
             ret = true;
@@ -1711,7 +1779,7 @@ cc.SkewBy = cc.SkewTo.extend(/** @lends cc.SkewBy# */{
      * @returns {cc.SkewBy}
      */
     clone: function () {
-        var action = new cc.SkewBy();
+        var action = new SkewBy();
         this._cloneDecoration(action);
         action.initWithDuration(this._duration, this._skewX, this._skewY);
         return action;
@@ -1722,7 +1790,7 @@ cc.SkewBy = cc.SkewTo.extend(/** @lends cc.SkewBy# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.SkewTo.prototype.startWithTarget.call(this, target);
+        SkewTo.prototype.startWithTarget.call(this, target);
         this._deltaX = this._skewX;
         this._deltaY = this._skewY;
         this._endSkewX = this._startSkewX + this._deltaX;
@@ -1734,7 +1802,7 @@ cc.SkewBy = cc.SkewTo.extend(/** @lends cc.SkewBy# */{
      * @return {cc.SkewBy}
      */
     reverse: function () {
-        var action = new cc.SkewBy(this._duration, -this._skewX, -this._skewY);
+        var action = new SkewBy(this._duration, -this._skewX, -this._skewY);
         this._cloneDecoration(action);
         this._reverseEaseList(action);
         return action;
@@ -1753,8 +1821,8 @@ cc.SkewBy = cc.SkewTo.extend(/** @lends cc.SkewBy# */{
  * // example
  * var actionBy = cc.skewBy(2, 0, -90);
  */
-cc.skewBy = function (t, sx, sy) {
-    return new cc.SkewBy(t, sx, sy);
+skewBy = function (t, sx, sy) {
+    return new SkewBy(t, sx, sy);
 };
 /**
  * Please use cc.skewBy instead. <br />
@@ -1767,7 +1835,7 @@ cc.skewBy = function (t, sx, sy) {
  * @param {Number} sy sy skew in degrees for Y axis
  * @return {cc.SkewBy}
  */
-cc.SkewBy.create = cc.skewBy;
+SkewBy.create = skewBy;
 
 
 /**
@@ -1784,7 +1852,7 @@ cc.SkewBy.create = cc.skewBy;
  * var actionBy = new cc.JumpBy(2, cc.p(300, 0), 50, 4);
  * var actionBy = new cc.JumpBy(2, 300, 0, 50, 4);
  */
-cc.JumpBy = cc.ActionInterval.extend(/** @lends cc.JumpBy# */{
+JumpBy = ActionInterval.extend(/** @lends cc.JumpBy# */{
     _startPosition: null,
     _delta: null,
     _height: 0,
@@ -1800,10 +1868,10 @@ cc.JumpBy = cc.ActionInterval.extend(/** @lends cc.JumpBy# */{
      * @param {Number} jumps
      */
     ctor: function (duration, position, y, height, jumps) {
-        cc.ActionInterval.prototype.ctor.call(this);
-        this._startPosition = cc.p(0, 0);
-        this._previousPosition = cc.p(0, 0);
-        this._delta = cc.p(0, 0);
+        ActionInterval.prototype.ctor.call(this);
+        this._startPosition = p(0, 0);
+        this._previousPosition = p(0, 0);
+        this._delta = p(0, 0);
 
         height !== undefined && this.initWithDuration(duration, position, y, height, jumps);
     },
@@ -1820,7 +1888,7 @@ cc.JumpBy = cc.ActionInterval.extend(/** @lends cc.JumpBy# */{
      * actionBy.initWithDuration(2, 300, 0, 50, 4);
      */
     initWithDuration: function (duration, position, y, height, jumps) {
-        if (cc.ActionInterval.prototype.initWithDuration.call(this, duration)) {
+        if (ActionInterval.prototype.initWithDuration.call(this, duration)) {
             if (jumps === undefined) {
                 jumps = height;
                 height = y;
@@ -1841,7 +1909,7 @@ cc.JumpBy = cc.ActionInterval.extend(/** @lends cc.JumpBy# */{
      * @returns {cc.JumpBy}
      */
     clone: function () {
-        var action = new cc.JumpBy();
+        var action = new JumpBy();
         this._cloneDecoration(action);
         action.initWithDuration(this._duration, this._delta, this._height, this._jumps);
         return action;
@@ -1852,7 +1920,7 @@ cc.JumpBy = cc.ActionInterval.extend(/** @lends cc.JumpBy# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
         var locPosX = target.getPositionX();
         var locPosY = target.getPositionY();
         this._previousPosition.x = locPosX;
@@ -1874,7 +1942,7 @@ cc.JumpBy = cc.ActionInterval.extend(/** @lends cc.JumpBy# */{
 
             var x = this._delta.x * dt;
             var locStartPosition = this._startPosition;
-            if (cc.ENABLE_STACKABLE_ACTIONS) {
+            if (ENABLE_STACKABLE_ACTIONS) {
                 var targetX = this.target.getPositionX();
                 var targetY = this.target.getPositionY();
                 var locPreviousPosition = this._previousPosition;
@@ -1897,7 +1965,7 @@ cc.JumpBy = cc.ActionInterval.extend(/** @lends cc.JumpBy# */{
      * @return {cc.JumpBy}
      */
     reverse: function () {
-        var action = new cc.JumpBy(this._duration, cc.p(-this._delta.x, -this._delta.y), this._height, this._jumps);
+        var action = new JumpBy(this._duration, p(-this._delta.x, -this._delta.y), this._height, this._jumps);
         this._cloneDecoration(action);
         this._reverseEaseList(action);
         return action;
@@ -1919,8 +1987,8 @@ cc.JumpBy = cc.ActionInterval.extend(/** @lends cc.JumpBy# */{
  * var actionBy = cc.jumpBy(2, cc.p(300, 0), 50, 4);
  * var actionBy = cc.jumpBy(2, 300, 0, 50, 4);
  */
-cc.jumpBy = function (duration, position, y, height, jumps) {
-    return new cc.JumpBy(duration, position, y, height, jumps);
+jumpBy = function (duration, position, y, height, jumps) {
+    return new JumpBy(duration, position, y, height, jumps);
 };
 /**
  * Please use cc.jumpBy instead. <br />
@@ -1935,7 +2003,7 @@ cc.jumpBy = function (duration, position, y, height, jumps) {
  * @param {Number} jumps
  * @return {cc.JumpBy}
  */
-cc.JumpBy.create = cc.jumpBy;
+JumpBy.create = jumpBy;
 
 /**
  * Moves a cc.Node object to a parabolic position simulating a jump movement by modifying it's position attribute. <br />
@@ -1951,7 +2019,7 @@ cc.JumpBy.create = cc.jumpBy;
  * var actionTo = new cc.JumpTo(2, cc.p(300, 0), 50, 4);
  * var actionTo = new cc.JumpTo(2, 300, 0, 50, 4);
  */
-cc.JumpTo = cc.JumpBy.extend(/** @lends cc.JumpTo# */{
+JumpTo = JumpBy.extend(/** @lends cc.JumpTo# */{
     _endPosition: null,
 
     /**
@@ -1963,8 +2031,8 @@ cc.JumpTo = cc.JumpBy.extend(/** @lends cc.JumpTo# */{
      * @param {Number} jumps
      */
     ctor: function (duration, position, y, height, jumps) {
-        cc.JumpBy.prototype.ctor.call(this);
-        this._endPosition = cc.p(0, 0);
+        JumpBy.prototype.ctor.call(this);
+        this._endPosition = p(0, 0);
 
         height !== undefined && this.initWithDuration(duration, position, y, height, jumps);
     },
@@ -1981,7 +2049,7 @@ cc.JumpTo = cc.JumpBy.extend(/** @lends cc.JumpTo# */{
      * actionTo.initWithDuration(2, 300, 0, 50, 4);
      */
     initWithDuration: function (duration, position, y, height, jumps) {
-        if (cc.JumpBy.prototype.initWithDuration.call(this, duration, position, y, height, jumps)) {
+        if (JumpBy.prototype.initWithDuration.call(this, duration, position, y, height, jumps)) {
             if (jumps === undefined) {
                 y = position.y;
                 position = position.x;
@@ -1997,7 +2065,7 @@ cc.JumpTo = cc.JumpBy.extend(/** @lends cc.JumpTo# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.JumpBy.prototype.startWithTarget.call(this, target);
+        JumpBy.prototype.startWithTarget.call(this, target);
         this._delta.x = this._endPosition.x - this._startPosition.x;
         this._delta.y = this._endPosition.y - this._startPosition.y;
     },
@@ -2007,7 +2075,7 @@ cc.JumpTo = cc.JumpBy.extend(/** @lends cc.JumpTo# */{
      * @returns {cc.JumpTo}
      */
     clone: function () {
-        var action = new cc.JumpTo();
+        var action = new JumpTo();
         this._cloneDecoration(action);
         action.initWithDuration(this._duration, this._endPosition, this._height, this._jumps);
         return action;
@@ -2029,8 +2097,8 @@ cc.JumpTo = cc.JumpBy.extend(/** @lends cc.JumpTo# */{
  * var actionTo = cc.jumpTo(2, cc.p(300, 300), 50, 4);
  * var actionTo = cc.jumpTo(2, 300, 300, 50, 4);
  */
-cc.jumpTo = function (duration, position, y, height, jumps) {
-    return new cc.JumpTo(duration, position, y, height, jumps);
+jumpTo = function (duration, position, y, height, jumps) {
+    return new JumpTo(duration, position, y, height, jumps);
 };
 /**
  * Please use cc.jumpTo instead.
@@ -2045,7 +2113,7 @@ cc.jumpTo = function (duration, position, y, height, jumps) {
  * @param {Number} jumps
  * @return {cc.JumpTo}
  */
-cc.JumpTo.create = cc.jumpTo;
+JumpTo.create = jumpTo;
 
 /**
  * @function
@@ -2056,7 +2124,7 @@ cc.JumpTo.create = cc.jumpTo;
  * @param {Number} t
  * @return {Number}
  */
-cc.bezierAt = function (a, b, c, d, t) {
+bezierAt = function (a, b, c, d, t) {
     return (Math.pow(1 - t, 3) * a +
     3 * t * (Math.pow(1 - t, 2)) * b +
     3 * Math.pow(t, 2) * (1 - t) * c +
@@ -2073,7 +2141,7 @@ cc.bezierAt = function (a, b, c, d, t) {
  * var bezier = [cc.p(0, windowSize.height / 2), cc.p(300, -windowSize.height / 2), cc.p(300, 100)];
  * var bezierForward = new cc.BezierBy(3, bezier);
  */
-cc.BezierBy = cc.ActionInterval.extend(/** @lends cc.BezierBy# */{
+BezierBy = ActionInterval.extend(/** @lends cc.BezierBy# */{
     _config: null,
     _startPosition: null,
     _previousPosition: null,
@@ -2084,10 +2152,10 @@ cc.BezierBy = cc.ActionInterval.extend(/** @lends cc.BezierBy# */{
      * @param {Array} c Array of points
      */
     ctor: function (t, c) {
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
         this._config = [];
-        this._startPosition = cc.p(0, 0);
-        this._previousPosition = cc.p(0, 0);
+        this._startPosition = p(0, 0);
+        this._previousPosition = p(0, 0);
 
         c && this.initWithDuration(t, c);
     },
@@ -2099,7 +2167,7 @@ cc.BezierBy = cc.ActionInterval.extend(/** @lends cc.BezierBy# */{
      * @return {Boolean}
      */
     initWithDuration: function (t, c) {
-        if (cc.ActionInterval.prototype.initWithDuration.call(this, t)) {
+        if (ActionInterval.prototype.initWithDuration.call(this, t)) {
             this._config = c;
             return true;
         }
@@ -2111,12 +2179,12 @@ cc.BezierBy = cc.ActionInterval.extend(/** @lends cc.BezierBy# */{
      * @returns {cc.BezierBy}
      */
     clone: function () {
-        var action = new cc.BezierBy();
+        var action = new BezierBy();
         this._cloneDecoration(action);
         var newConfigs = [];
         for (var i = 0; i < this._config.length; i++) {
             var selConf = this._config[i];
-            newConfigs.push(cc.p(selConf.x, selConf.y));
+            newConfigs.push(p(selConf.x, selConf.y));
         }
         action.initWithDuration(this._duration, newConfigs);
         return action;
@@ -2127,7 +2195,7 @@ cc.BezierBy = cc.ActionInterval.extend(/** @lends cc.BezierBy# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
         var locPosX = target.getPositionX();
         var locPosY = target.getPositionY();
         this._previousPosition.x = locPosX;
@@ -2154,11 +2222,11 @@ cc.BezierBy = cc.ActionInterval.extend(/** @lends cc.BezierBy# */{
             var yc = locConfig[1].y;
             var yd = locConfig[2].y;
 
-            var x = cc.bezierAt(xa, xb, xc, xd, dt);
-            var y = cc.bezierAt(ya, yb, yc, yd, dt);
+            var x = bezierAt(xa, xb, xc, xd, dt);
+            var y = bezierAt(ya, yb, yc, yd, dt);
 
             var locStartPosition = this._startPosition;
-            if (cc.ENABLE_STACKABLE_ACTIONS) {
+            if (ENABLE_STACKABLE_ACTIONS) {
                 var targetX = this.target.getPositionX();
                 var targetY = this.target.getPositionY();
                 var locPreviousPosition = this._previousPosition;
@@ -2183,10 +2251,10 @@ cc.BezierBy = cc.ActionInterval.extend(/** @lends cc.BezierBy# */{
     reverse: function () {
         var locConfig = this._config;
         var r = [
-            cc.pAdd(locConfig[1], cc.pNeg(locConfig[2])),
-            cc.pAdd(locConfig[0], cc.pNeg(locConfig[2])),
-            cc.pNeg(locConfig[2])];
-        var action = new cc.BezierBy(this._duration, r);
+            pAdd(locConfig[1], pNeg(locConfig[2])),
+            pAdd(locConfig[0], pNeg(locConfig[2])),
+            pNeg(locConfig[2])];
+        var action = new BezierBy(this._duration, r);
         this._cloneDecoration(action);
         this._reverseEaseList(action);
         return action;
@@ -2205,8 +2273,8 @@ cc.BezierBy = cc.ActionInterval.extend(/** @lends cc.BezierBy# */{
  * var bezier = [cc.p(0, windowSize.height / 2), cc.p(300, -windowSize.height / 2), cc.p(300, 100)];
  * var bezierForward = cc.bezierBy(3, bezier);
  */
-cc.bezierBy = function (t, c) {
-    return new cc.BezierBy(t, c);
+bezierBy = function (t, c) {
+    return new BezierBy(t, c);
 };
 /**
  * Please use cc.bezierBy instead.
@@ -2218,7 +2286,7 @@ cc.bezierBy = function (t, c) {
  * @param {Array} c Array of points
  * @return {cc.BezierBy}
  */
-cc.BezierBy.create = cc.bezierBy;
+BezierBy.create = bezierBy;
 
 
 /** An action that moves the target with a cubic Bezier curve to a destination point.
@@ -2230,7 +2298,7 @@ cc.BezierBy.create = cc.bezierBy;
  * var bezier = [cc.p(0, windowSize.height / 2), cc.p(300, -windowSize.height / 2), cc.p(300, 100)];
  * var bezierTo = new cc.BezierTo(2, bezier);
  */
-cc.BezierTo = cc.BezierBy.extend(/** @lends cc.BezierTo# */{
+BezierTo = BezierBy.extend(/** @lends cc.BezierTo# */{
     _toConfig: null,
 
     /**
@@ -2240,7 +2308,7 @@ cc.BezierTo = cc.BezierBy.extend(/** @lends cc.BezierTo# */{
      * var bezierTo = new cc.BezierTo(2, bezier);
      */
     ctor: function (t, c) {
-        cc.BezierBy.prototype.ctor.call(this);
+        BezierBy.prototype.ctor.call(this);
         this._toConfig = [];
         c && this.initWithDuration(t, c);
     },
@@ -2252,7 +2320,7 @@ cc.BezierTo = cc.BezierBy.extend(/** @lends cc.BezierTo# */{
      * @return {Boolean}
      */
     initWithDuration: function (t, c) {
-        if (cc.ActionInterval.prototype.initWithDuration.call(this, t)) {
+        if (ActionInterval.prototype.initWithDuration.call(this, t)) {
             this._toConfig = c;
             return true;
         }
@@ -2264,7 +2332,7 @@ cc.BezierTo = cc.BezierBy.extend(/** @lends cc.BezierTo# */{
      * @returns {cc.BezierTo}
      */
     clone: function () {
-        var action = new cc.BezierTo();
+        var action = new BezierTo();
         this._cloneDecoration(action);
         action.initWithDuration(this._duration, this._toConfig);
         return action;
@@ -2275,14 +2343,14 @@ cc.BezierTo = cc.BezierBy.extend(/** @lends cc.BezierTo# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.BezierBy.prototype.startWithTarget.call(this, target);
+        BezierBy.prototype.startWithTarget.call(this, target);
         var locStartPos = this._startPosition;
         var locToConfig = this._toConfig;
         var locConfig = this._config;
 
-        locConfig[0] = cc.pSub(locToConfig[0], locStartPos);
-        locConfig[1] = cc.pSub(locToConfig[1], locStartPos);
-        locConfig[2] = cc.pSub(locToConfig[2], locStartPos);
+        locConfig[0] = pSub(locToConfig[0], locStartPos);
+        locConfig[1] = pSub(locToConfig[1], locStartPos);
+        locConfig[2] = pSub(locToConfig[2], locStartPos);
     }
 });
 /**
@@ -2296,8 +2364,8 @@ cc.BezierTo = cc.BezierBy.extend(/** @lends cc.BezierTo# */{
  * var bezier = [cc.p(0, windowSize.height / 2), cc.p(300, -windowSize.height / 2), cc.p(300, 100)];
  * var bezierTo = cc.bezierTo(2, bezier);
  */
-cc.bezierTo = function (t, c) {
-    return new cc.BezierTo(t, c);
+bezierTo = function (t, c) {
+    return new BezierTo(t, c);
 };
 /**
  * Please use cc.bezierTo instead
@@ -2307,7 +2375,7 @@ cc.bezierTo = function (t, c) {
  * @param {Array} c array of points
  * @return {cc.BezierTo}
  */
-cc.BezierTo.create = cc.bezierTo;
+BezierTo.create = bezierTo;
 
 
 /** Scales a cc.Node object to a zoom factor by modifying it's scale attribute.
@@ -2324,7 +2392,7 @@ cc.BezierTo.create = cc.bezierTo;
  * // It scales to 0.5 in x and 2 in Y
  * var actionTo = new cc.ScaleTo(2, 0.5, 2);
  */
-cc.ScaleTo = cc.ActionInterval.extend(/** @lends cc.ScaleTo# */{
+ScaleTo = ActionInterval.extend(/** @lends cc.ScaleTo# */{
     _scaleX: 1,
     _scaleY: 1,
     _startScaleX: 1,
@@ -2341,7 +2409,7 @@ cc.ScaleTo = cc.ActionInterval.extend(/** @lends cc.ScaleTo# */{
      * @param {Number} [sy] scale parameter in Y, if Null equal to sx
      */
     ctor: function (duration, sx, sy) {
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
         sx !== undefined && this.initWithDuration(duration, sx, sy);
     },
 
@@ -2353,7 +2421,7 @@ cc.ScaleTo = cc.ActionInterval.extend(/** @lends cc.ScaleTo# */{
      * @return {Boolean}
      */
     initWithDuration: function (duration, sx, sy) { //function overload here
-        if (cc.ActionInterval.prototype.initWithDuration.call(this, duration)) {
+        if (ActionInterval.prototype.initWithDuration.call(this, duration)) {
             this._endScaleX = sx;
             this._endScaleY = (sy != null) ? sy : sx;
             return true;
@@ -2366,7 +2434,7 @@ cc.ScaleTo = cc.ActionInterval.extend(/** @lends cc.ScaleTo# */{
      * @returns {cc.ScaleTo}
      */
     clone: function () {
-        var action = new cc.ScaleTo();
+        var action = new ScaleTo();
         this._cloneDecoration(action);
         action.initWithDuration(this._duration, this._endScaleX, this._endScaleY);
         return action;
@@ -2377,7 +2445,7 @@ cc.ScaleTo = cc.ActionInterval.extend(/** @lends cc.ScaleTo# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
         this._startScaleX = target.scaleX;
         this._startScaleY = target.scaleY;
         this._deltaX = this._endScaleX - this._startScaleX;
@@ -2411,8 +2479,8 @@ cc.ScaleTo = cc.ActionInterval.extend(/** @lends cc.ScaleTo# */{
  * // It scales to 0.5 in x and 2 in Y
  * var actionTo = cc.scaleTo(2, 0.5, 2);
  */
-cc.scaleTo = function (duration, sx, sy) { //function overload
-    return new cc.ScaleTo(duration, sx, sy);
+scaleTo = function (duration, sx, sy) { //function overload
+    return new ScaleTo(duration, sx, sy);
 };
 /**
  * Please use cc.scaleTo instead.
@@ -2424,7 +2492,7 @@ cc.scaleTo = function (duration, sx, sy) { //function overload
  * @param {Number} [sy] scale parameter in Y, if Null equal to sx
  * @return {cc.ScaleTo}
  */
-cc.ScaleTo.create = cc.scaleTo;
+ScaleTo.create = scaleTo;
 
 
 /** Scales a cc.Node object a zoom factor by modifying it's scale attribute.
@@ -2432,13 +2500,13 @@ cc.ScaleTo.create = cc.scaleTo;
  * @class
  * @extends cc.ScaleTo
  */
-cc.ScaleBy = cc.ScaleTo.extend(/** @lends cc.ScaleBy# */{
+ScaleBy = ScaleTo.extend(/** @lends cc.ScaleBy# */{
     /**
      * Start the action with target.
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.ScaleTo.prototype.startWithTarget.call(this, target);
+        ScaleTo.prototype.startWithTarget.call(this, target);
         this._deltaX = this._startScaleX * this._endScaleX - this._startScaleX;
         this._deltaY = this._startScaleY * this._endScaleY - this._startScaleY;
     },
@@ -2448,7 +2516,7 @@ cc.ScaleBy = cc.ScaleTo.extend(/** @lends cc.ScaleBy# */{
      * @return {cc.ScaleBy}
      */
     reverse: function () {
-        var action = new cc.ScaleBy(this._duration, 1 / this._endScaleX, 1 / this._endScaleY);
+        var action = new ScaleBy(this._duration, 1 / this._endScaleX, 1 / this._endScaleY);
         this._cloneDecoration(action);
         this._reverseEaseList(action);
         return action;
@@ -2459,7 +2527,7 @@ cc.ScaleBy = cc.ScaleTo.extend(/** @lends cc.ScaleBy# */{
      * @returns {cc.ScaleBy}
      */
     clone: function () {
-        var action = new cc.ScaleBy();
+        var action = new ScaleBy();
         this._cloneDecoration(action);
         action.initWithDuration(this._duration, this._endScaleX, this._endScaleY);
         return action;
@@ -2480,8 +2548,8 @@ cc.ScaleBy = cc.ScaleTo.extend(/** @lends cc.ScaleBy# */{
  * //example with sy, it scales by 0.25 in X and 4.5 in Y
  * var actionBy2 = cc.scaleBy(2, 0.25, 4.5);
  */
-cc.scaleBy = function (duration, sx, sy) {
-    return new cc.ScaleBy(duration, sx, sy);
+scaleBy = function (duration, sx, sy) {
+    return new ScaleBy(duration, sx, sy);
 };
 /**
  * Please use cc.scaleBy instead.
@@ -2494,7 +2562,7 @@ cc.scaleBy = function (duration, sx, sy) {
  * @param {Number|Null} [sy=] sy scale parameter in Y, if Null equal to sx
  * @return {cc.ScaleBy}
  */
-cc.ScaleBy.create = cc.scaleBy;
+ScaleBy.create = scaleBy;
 
 /** Blinks a cc.Node object by modifying it's visible attribute
  * @class
@@ -2504,7 +2572,7 @@ cc.ScaleBy.create = cc.scaleBy;
  * @example
  * var action = new cc.Blink(2, 10);
  */
-cc.Blink = cc.ActionInterval.extend(/** @lends cc.Blink# */{
+Blink = ActionInterval.extend(/** @lends cc.Blink# */{
     _times: 0,
     _originalState: false,
 
@@ -2514,7 +2582,7 @@ cc.Blink = cc.ActionInterval.extend(/** @lends cc.Blink# */{
      * @param {Number} blinks  blinks in times
      */
     ctor: function (duration, blinks) {
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
         blinks !== undefined && this.initWithDuration(duration, blinks);
     },
 
@@ -2525,7 +2593,7 @@ cc.Blink = cc.ActionInterval.extend(/** @lends cc.Blink# */{
      * @return {Boolean}
      */
     initWithDuration: function (duration, blinks) {
-        if (cc.ActionInterval.prototype.initWithDuration.call(this, duration)) {
+        if (ActionInterval.prototype.initWithDuration.call(this, duration)) {
             this._times = blinks;
             return true;
         }
@@ -2537,7 +2605,7 @@ cc.Blink = cc.ActionInterval.extend(/** @lends cc.Blink# */{
      * @returns {cc.Blink}
      */
     clone: function () {
-        var action = new cc.Blink();
+        var action = new Blink();
         this._cloneDecoration(action);
         action.initWithDuration(this._duration, this._times);
         return action;
@@ -2561,7 +2629,7 @@ cc.Blink = cc.ActionInterval.extend(/** @lends cc.Blink# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
         this._originalState = target.visible;
     },
 
@@ -2570,7 +2638,7 @@ cc.Blink = cc.ActionInterval.extend(/** @lends cc.Blink# */{
      */
     stop: function () {
         this.target.visible = this._originalState;
-        cc.ActionInterval.prototype.stop.call(this);
+        ActionInterval.prototype.stop.call(this);
     },
 
     /**
@@ -2578,7 +2646,7 @@ cc.Blink = cc.ActionInterval.extend(/** @lends cc.Blink# */{
      * @return {cc.Blink}
      */
     reverse: function () {
-        var action = new cc.Blink(this._duration, this._times);
+        var action = new Blink(this._duration, this._times);
         this._cloneDecoration(action);
         this._reverseEaseList(action);
         return action;
@@ -2594,8 +2662,8 @@ cc.Blink = cc.ActionInterval.extend(/** @lends cc.Blink# */{
  * // example
  * var action = cc.blink(2, 10);
  */
-cc.blink = function (duration, blinks) {
-    return new cc.Blink(duration, blinks);
+blink = function (duration, blinks) {
+    return new Blink(duration, blinks);
 };
 /**
  * Please use cc.blink instead.
@@ -2606,7 +2674,7 @@ cc.blink = function (duration, blinks) {
  * @param blinks blinks in times
  * @return {cc.Blink}
  */
-cc.Blink.create = cc.blink;
+Blink.create = blink;
 
 /** Fades an object that implements the cc.RGBAProtocol protocol. It modifies the opacity from the current value to a custom one.
  * @warning This action doesn't support "reverse"
@@ -2617,7 +2685,7 @@ cc.Blink.create = cc.blink;
  * @example
  * var action = new cc.FadeTo(1.0, 0);
  */
-cc.FadeTo = cc.ActionInterval.extend(/** @lends cc.FadeTo# */{
+FadeTo = ActionInterval.extend(/** @lends cc.FadeTo# */{
     _toOpacity: 0,
     _fromOpacity: 0,
 
@@ -2627,7 +2695,7 @@ cc.FadeTo = cc.ActionInterval.extend(/** @lends cc.FadeTo# */{
      * @param {Number} opacity 0-255, 0 is transparent
      */
     ctor: function (duration, opacity) {
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
         opacity !== undefined && this.initWithDuration(duration, opacity);
     },
 
@@ -2638,7 +2706,7 @@ cc.FadeTo = cc.ActionInterval.extend(/** @lends cc.FadeTo# */{
      * @return {Boolean}
      */
     initWithDuration: function (duration, opacity) {
-        if (cc.ActionInterval.prototype.initWithDuration.call(this, duration)) {
+        if (ActionInterval.prototype.initWithDuration.call(this, duration)) {
             this._toOpacity = opacity;
             return true;
         }
@@ -2650,7 +2718,7 @@ cc.FadeTo = cc.ActionInterval.extend(/** @lends cc.FadeTo# */{
      * @returns {cc.FadeTo}
      */
     clone: function () {
-        var action = new cc.FadeTo();
+        var action = new FadeTo();
         this._cloneDecoration(action);
         action.initWithDuration(this._duration, this._toOpacity);
         return action;
@@ -2671,7 +2739,7 @@ cc.FadeTo = cc.ActionInterval.extend(/** @lends cc.FadeTo# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
         this._fromOpacity = target.opacity;
     }
 });
@@ -2686,8 +2754,8 @@ cc.FadeTo = cc.ActionInterval.extend(/** @lends cc.FadeTo# */{
  * // example
  * var action = cc.fadeTo(1.0, 0);
  */
-cc.fadeTo = function (duration, opacity) {
-    return new cc.FadeTo(duration, opacity);
+fadeTo = function (duration, opacity) {
+    return new FadeTo(duration, opacity);
 };
 /**
  * Please use cc.fadeTo instead.
@@ -2698,7 +2766,7 @@ cc.fadeTo = function (duration, opacity) {
  * @param {Number} opacity 0-255, 0 is transparent
  * @return {cc.FadeTo}
  */
-cc.FadeTo.create = cc.fadeTo;
+FadeTo.create = fadeTo;
 
 /** Fades In an object that implements the cc.RGBAProtocol protocol. It modifies the opacity from 0 to 255.<br/>
  * The "reverse" of this action is FadeOut
@@ -2706,7 +2774,7 @@ cc.FadeTo.create = cc.fadeTo;
  * @extends cc.FadeTo
  * @param {Number} duration duration in seconds
  */
-cc.FadeIn = cc.FadeTo.extend(/** @lends cc.FadeIn# */{
+FadeIn = FadeTo.extend(/** @lends cc.FadeIn# */{
     _reverseAction: null,
 
     /**
@@ -2714,7 +2782,7 @@ cc.FadeIn = cc.FadeTo.extend(/** @lends cc.FadeIn# */{
      * @param {Number} duration duration in seconds
      */
     ctor: function (duration) {
-        cc.FadeTo.prototype.ctor.call(this);
+        FadeTo.prototype.ctor.call(this);
         if (duration == null)
             duration = 0;
         this.initWithDuration(duration, 255);
@@ -2725,7 +2793,7 @@ cc.FadeIn = cc.FadeTo.extend(/** @lends cc.FadeIn# */{
      * @return {cc.FadeOut}
      */
     reverse: function () {
-        var action = new cc.FadeOut();
+        var action = new FadeOut();
         action.initWithDuration(this._duration, 0);
         this._cloneDecoration(action);
         this._reverseEaseList(action);
@@ -2737,7 +2805,7 @@ cc.FadeIn = cc.FadeTo.extend(/** @lends cc.FadeIn# */{
      * @returns {cc.FadeIn}
      */
     clone: function () {
-        var action = new cc.FadeIn();
+        var action = new FadeIn();
         this._cloneDecoration(action);
         action.initWithDuration(this._duration, this._toOpacity);
         return action;
@@ -2750,7 +2818,7 @@ cc.FadeIn = cc.FadeTo.extend(/** @lends cc.FadeIn# */{
     startWithTarget: function (target) {
         if (this._reverseAction)
             this._toOpacity = this._reverseAction._fromOpacity;
-        cc.FadeTo.prototype.startWithTarget.call(this, target);
+        FadeTo.prototype.startWithTarget.call(this, target);
     }
 });
 
@@ -2763,8 +2831,8 @@ cc.FadeIn = cc.FadeTo.extend(/** @lends cc.FadeIn# */{
  * //example
  * var action = cc.fadeIn(1.0);
  */
-cc.fadeIn = function (duration) {
-    return new cc.FadeIn(duration);
+fadeIn = function (duration) {
+    return new FadeIn(duration);
 };
 /**
  * Please use cc.fadeIn instead.
@@ -2774,7 +2842,7 @@ cc.fadeIn = function (duration) {
  * @param {Number} duration duration in seconds
  * @return {cc.FadeIn}
  */
-cc.FadeIn.create = cc.fadeIn;
+FadeIn.create = fadeIn;
 
 
 /** Fades Out an object that implements the cc.RGBAProtocol protocol. It modifies the opacity from 255 to 0.
@@ -2783,14 +2851,14 @@ cc.FadeIn.create = cc.fadeIn;
  * @extends cc.FadeTo
  * @param {Number} duration duration in seconds
  */
-cc.FadeOut = cc.FadeTo.extend(/** @lends cc.FadeOut# */{
+FadeOut = FadeTo.extend(/** @lends cc.FadeOut# */{
 
     /**
      * Constructor function, override it to extend the construction behavior, remember to call "this._super()" in the extended "ctor" function.
      * @param {Number} duration duration in seconds
      */
     ctor: function (duration) {
-        cc.FadeTo.prototype.ctor.call(this);
+        FadeTo.prototype.ctor.call(this);
         if (duration == null)
             duration = 0;
         this.initWithDuration(duration, 0);
@@ -2801,7 +2869,7 @@ cc.FadeOut = cc.FadeTo.extend(/** @lends cc.FadeOut# */{
      * @return {cc.FadeIn}
      */
     reverse: function () {
-        var action = new cc.FadeIn();
+        var action = new FadeIn();
         action._reverseAction = this;
         action.initWithDuration(this._duration, 255);
         this._cloneDecoration(action);
@@ -2814,7 +2882,7 @@ cc.FadeOut = cc.FadeTo.extend(/** @lends cc.FadeOut# */{
      * @returns {cc.FadeOut}
      */
     clone: function () {
-        var action = new cc.FadeOut();
+        var action = new FadeOut();
         this._cloneDecoration(action);
         action.initWithDuration(this._duration, this._toOpacity);
         return action;
@@ -2830,8 +2898,8 @@ cc.FadeOut = cc.FadeTo.extend(/** @lends cc.FadeOut# */{
  * // example
  * var action = cc.fadeOut(1.0);
  */
-cc.fadeOut = function (d) {
-    return new cc.FadeOut(d);
+fadeOut = function (d) {
+    return new FadeOut(d);
 };
 /**
  * Please use cc.fadeOut instead.
@@ -2841,7 +2909,7 @@ cc.fadeOut = function (d) {
  * @param {Number} d  duration in seconds
  * @return {cc.FadeOut}
  */
-cc.FadeOut.create = cc.fadeOut;
+FadeOut.create = fadeOut;
 
 /** Tints a cc.Node that implements the cc.NodeRGB protocol from current tint to a custom one.
  * @warning This action doesn't support "reverse"
@@ -2854,7 +2922,7 @@ cc.FadeOut.create = cc.fadeOut;
  * @example
  * var action = new cc.TintTo(2, 255, 0, 255);
  */
-cc.TintTo = cc.ActionInterval.extend(/** @lends cc.TintTo# */{
+TintTo = ActionInterval.extend(/** @lends cc.TintTo# */{
     _to: null,
     _from: null,
 
@@ -2866,9 +2934,9 @@ cc.TintTo = cc.ActionInterval.extend(/** @lends cc.TintTo# */{
      * @param {Number} blue 0-255
      */
     ctor: function (duration, red, green, blue) {
-        cc.ActionInterval.prototype.ctor.call(this);
-        this._to = cc.color(0, 0, 0);
-        this._from = cc.color(0, 0, 0);
+        ActionInterval.prototype.ctor.call(this);
+        this._to = color(0, 0, 0);
+        this._from = color(0, 0, 0);
 
         blue !== undefined && this.initWithDuration(duration, red, green, blue);
     },
@@ -2882,8 +2950,8 @@ cc.TintTo = cc.ActionInterval.extend(/** @lends cc.TintTo# */{
      * @return {Boolean}
      */
     initWithDuration: function (duration, red, green, blue) {
-        if (cc.ActionInterval.prototype.initWithDuration.call(this, duration)) {
-            this._to = cc.color(red, green, blue);
+        if (ActionInterval.prototype.initWithDuration.call(this, duration)) {
+            this._to = color(red, green, blue);
             return true;
         }
         return false;
@@ -2894,7 +2962,7 @@ cc.TintTo = cc.ActionInterval.extend(/** @lends cc.TintTo# */{
      * @returns {cc.TintTo}
      */
     clone: function () {
-        var action = new cc.TintTo();
+        var action = new TintTo();
         this._cloneDecoration(action);
         var locTo = this._to;
         action.initWithDuration(this._duration, locTo.r, locTo.g, locTo.b);
@@ -2906,7 +2974,7 @@ cc.TintTo = cc.ActionInterval.extend(/** @lends cc.TintTo# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
 
         this._from = this.target.color;
     },
@@ -2920,7 +2988,7 @@ cc.TintTo = cc.ActionInterval.extend(/** @lends cc.TintTo# */{
         var locFrom = this._from, locTo = this._to;
         if (locFrom) {
             this.target.setColor(
-                cc.color(
+                color(
                     locFrom.r + (locTo.r - locFrom.r) * dt,
                     locFrom.g + (locTo.g - locFrom.g) * dt,
                     locFrom.b + (locTo.b - locFrom.b) * dt)
@@ -2941,8 +3009,8 @@ cc.TintTo = cc.ActionInterval.extend(/** @lends cc.TintTo# */{
  * // example
  * var action = cc.tintTo(2, 255, 0, 255);
  */
-cc.tintTo = function (duration, red, green, blue) {
-    return new cc.TintTo(duration, red, green, blue);
+tintTo = function (duration, red, green, blue) {
+    return new TintTo(duration, red, green, blue);
 };
 /**
  * Please use cc.tintTo instead.
@@ -2955,7 +3023,7 @@ cc.tintTo = function (duration, red, green, blue) {
  * @param {Number} blue 0-255
  * @return {cc.TintTo}
  */
-cc.TintTo.create = cc.tintTo;
+TintTo.create = tintTo;
 
 
 /**  Tints a cc.Node that implements the cc.NodeRGB protocol from current tint to a custom one.
@@ -2969,7 +3037,7 @@ cc.TintTo.create = cc.tintTo;
  * @example
  * var action = new cc.TintBy(2, -127, -255, -127);
  */
-cc.TintBy = cc.ActionInterval.extend(/** @lends cc.TintBy# */{
+TintBy = ActionInterval.extend(/** @lends cc.TintBy# */{
     _deltaR: 0,
     _deltaG: 0,
     _deltaB: 0,
@@ -2986,7 +3054,7 @@ cc.TintBy = cc.ActionInterval.extend(/** @lends cc.TintBy# */{
      * @param {Number} deltaBlue
      */
     ctor: function (duration, deltaRed, deltaGreen, deltaBlue) {
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
         deltaBlue !== undefined && this.initWithDuration(duration, deltaRed, deltaGreen, deltaBlue);
     },
 
@@ -2999,7 +3067,7 @@ cc.TintBy = cc.ActionInterval.extend(/** @lends cc.TintBy# */{
      * @return {Boolean}
      */
     initWithDuration: function (duration, deltaRed, deltaGreen, deltaBlue) {
-        if (cc.ActionInterval.prototype.initWithDuration.call(this, duration)) {
+        if (ActionInterval.prototype.initWithDuration.call(this, duration)) {
             this._deltaR = deltaRed;
             this._deltaG = deltaGreen;
             this._deltaB = deltaBlue;
@@ -3013,7 +3081,7 @@ cc.TintBy = cc.ActionInterval.extend(/** @lends cc.TintBy# */{
      * @returns {cc.TintBy}
      */
     clone: function () {
-        var action = new cc.TintBy();
+        var action = new TintBy();
         this._cloneDecoration(action);
         action.initWithDuration(this._duration, this._deltaR, this._deltaG, this._deltaB);
         return action;
@@ -3024,7 +3092,7 @@ cc.TintBy = cc.ActionInterval.extend(/** @lends cc.TintBy# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
 
         var color = target.color;
         this._fromR = color.r;
@@ -3040,7 +3108,7 @@ cc.TintBy = cc.ActionInterval.extend(/** @lends cc.TintBy# */{
     update: function (dt) {
         dt = this._computeEaseTime(dt);
 
-        this.target.color = cc.color(this._fromR + this._deltaR * dt,
+        this.target.color = color(this._fromR + this._deltaR * dt,
             this._fromG + this._deltaG * dt,
             this._fromB + this._deltaB * dt);
 
@@ -3051,7 +3119,7 @@ cc.TintBy = cc.ActionInterval.extend(/** @lends cc.TintBy# */{
      * @return {cc.TintBy}
      */
     reverse: function () {
-        var action = new cc.TintBy(this._duration, -this._deltaR, -this._deltaG, -this._deltaB);
+        var action = new TintBy(this._duration, -this._deltaR, -this._deltaG, -this._deltaB);
         this._cloneDecoration(action);
         this._reverseEaseList(action);
         return action;
@@ -3071,8 +3139,8 @@ cc.TintBy = cc.ActionInterval.extend(/** @lends cc.TintBy# */{
  * // example
  * var action = cc.tintBy(2, -127, -255, -127);
  */
-cc.tintBy = function (duration, deltaRed, deltaGreen, deltaBlue) {
-    return new cc.TintBy(duration, deltaRed, deltaGreen, deltaBlue);
+tintBy = function (duration, deltaRed, deltaGreen, deltaBlue) {
+    return new TintBy(duration, deltaRed, deltaGreen, deltaBlue);
 };
 /**
  * Please use cc.tintBy instead.
@@ -3086,13 +3154,13 @@ cc.tintBy = function (duration, deltaRed, deltaGreen, deltaBlue) {
  * @param {Number} deltaBlue
  * @return {cc.TintBy}
  */
-cc.TintBy.create = cc.tintBy;
+TintBy.create = tintBy;
 
 /** Delays the action a certain amount of seconds
  * @class
  * @extends cc.ActionInterval
  */
-cc.DelayTime = cc.ActionInterval.extend(/** @lends cc.DelayTime# */{
+DelayTime = ActionInterval.extend(/** @lends cc.DelayTime# */{
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
      * Will be overwrite.
@@ -3106,7 +3174,7 @@ cc.DelayTime = cc.ActionInterval.extend(/** @lends cc.DelayTime# */{
      * @return {cc.DelayTime}
      */
     reverse: function () {
-        var action = new cc.DelayTime(this._duration);
+        var action = new DelayTime(this._duration);
         this._cloneDecoration(action);
         this._reverseEaseList(action);
         return action;
@@ -3117,7 +3185,7 @@ cc.DelayTime = cc.ActionInterval.extend(/** @lends cc.DelayTime# */{
      * @returns {cc.DelayTime}
      */
     clone: function () {
-        var action = new cc.DelayTime();
+        var action = new DelayTime();
         this._cloneDecoration(action);
         action.initWithDuration(this._duration);
         return action;
@@ -3133,8 +3201,8 @@ cc.DelayTime = cc.ActionInterval.extend(/** @lends cc.DelayTime# */{
  * // example
  * var delay = cc.delayTime(1);
  */
-cc.delayTime = function (d) {
-    return new cc.DelayTime(d);
+delayTime = function (d) {
+    return new DelayTime(d);
 };
 /**
  * Please use cc.delayTime instead.
@@ -3144,7 +3212,7 @@ cc.delayTime = function (d) {
  * @param {Number} d duration in seconds
  * @return {cc.DelayTime}
  */
-cc.DelayTime.create = cc.delayTime;
+DelayTime.create = delayTime;
 
 /**
  * <p>
@@ -3159,7 +3227,7 @@ cc.DelayTime.create = cc.delayTime;
  * @example
  *  var reverse = new cc.ReverseTime(this);
  */
-cc.ReverseTime = cc.ActionInterval.extend(/** @lends cc.ReverseTime# */{
+ReverseTime = ActionInterval.extend(/** @lends cc.ReverseTime# */{
     _other: null,
 
     /**
@@ -3167,7 +3235,7 @@ cc.ReverseTime = cc.ActionInterval.extend(/** @lends cc.ReverseTime# */{
      * @param {cc.FiniteTimeAction} action
      */
     ctor: function (action) {
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
         this._other = null;
 
         action && this.initWithAction(action);
@@ -3183,7 +3251,7 @@ cc.ReverseTime = cc.ActionInterval.extend(/** @lends cc.ReverseTime# */{
         if (action === this._other)
             throw new Error("cc.ReverseTime.initWithAction(): the action was already passed in.");
 
-        if (cc.ActionInterval.prototype.initWithDuration.call(this, action._duration)) {
+        if (ActionInterval.prototype.initWithDuration.call(this, action._duration)) {
             // Don't leak if action is reused
             this._other = action;
             return true;
@@ -3196,7 +3264,7 @@ cc.ReverseTime = cc.ActionInterval.extend(/** @lends cc.ReverseTime# */{
      * @returns {cc.ReverseTime}
      */
     clone: function () {
-        var action = new cc.ReverseTime();
+        var action = new ReverseTime();
         this._cloneDecoration(action);
         action.initWithAction(this._other.clone());
         return action;
@@ -3207,7 +3275,7 @@ cc.ReverseTime = cc.ActionInterval.extend(/** @lends cc.ReverseTime# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
         this._other.startWithTarget(target);
     },
 
@@ -3234,7 +3302,7 @@ cc.ReverseTime = cc.ActionInterval.extend(/** @lends cc.ReverseTime# */{
      */
     stop: function () {
         this._other.stop();
-        cc.Action.prototype.stop.call(this);
+        Action.prototype.stop.call(this);
     }
 });
 
@@ -3247,8 +3315,8 @@ cc.ReverseTime = cc.ActionInterval.extend(/** @lends cc.ReverseTime# */{
  * // example
  *  var reverse = cc.reverseTime(this);
  */
-cc.reverseTime = function (action) {
-    return new cc.ReverseTime(action);
+reverseTime = function (action) {
+    return new ReverseTime(action);
 };
 /**
  * Please use cc.reverseTime instead.
@@ -3258,7 +3326,7 @@ cc.reverseTime = function (action) {
  * @param {cc.FiniteTimeAction} action
  * @return {cc.ReverseTime}
  */
-cc.ReverseTime.create = cc.reverseTime;
+ReverseTime.create = reverseTime;
 
 
 /**  Animates a sprite given the name of an Animation
@@ -3269,7 +3337,7 @@ cc.ReverseTime.create = cc.reverseTime;
  * // create the animation with animation
  * var anim = new cc.Animate(dance_grey);
  */
-cc.Animate = cc.ActionInterval.extend(/** @lends cc.Animate# */{
+Animate = ActionInterval.extend(/** @lends cc.Animate# */{
     _animation: null,
     _nextFrame: 0,
     _origFrame: null,
@@ -3283,7 +3351,7 @@ cc.Animate = cc.ActionInterval.extend(/** @lends cc.Animate# */{
      * @param {cc.Animation} animation
      */
     ctor: function (animation) {
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
         this._splitTimes = [];
 
         animation && this.initWithAnimation(animation);
@@ -3332,7 +3400,7 @@ cc.Animate = cc.ActionInterval.extend(/** @lends cc.Animate# */{
             var newUnitOfTimeValue = singleDuration / animation.getTotalDelayUnits();
 
             var frames = animation.getFrames();
-            cc.arrayVerifyType(frames, cc.AnimationFrame);
+            arrayVerifyType(frames, AnimationFrame);
 
             for (var i = 0; i < frames.length; i++) {
                 var frame = frames[i];
@@ -3350,7 +3418,7 @@ cc.Animate = cc.ActionInterval.extend(/** @lends cc.Animate# */{
      * @returns {cc.Animate}
      */
     clone: function () {
-        var action = new cc.Animate();
+        var action = new Animate();
         this._cloneDecoration(action);
         action.initWithAnimation(this._animation.clone());
         return action;
@@ -3361,7 +3429,7 @@ cc.Animate = cc.ActionInterval.extend(/** @lends cc.Animate# */{
      * @param {cc.Sprite} target
      */
     startWithTarget: function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
         if (this._animation.getRestoreOriginalFrame())
             this._origFrame = target.getSpriteFrame();
         this._nextFrame = 0;
@@ -3411,7 +3479,7 @@ cc.Animate = cc.ActionInterval.extend(/** @lends cc.Animate# */{
         var locAnimation = this._animation;
         var oldArray = locAnimation.getFrames();
         var newArray = [];
-        cc.arrayVerifyType(oldArray, cc.AnimationFrame);
+        arrayVerifyType(oldArray, AnimationFrame);
         if (oldArray.length > 0) {
             for (var i = oldArray.length - 1; i >= 0; i--) {
                 var element = oldArray[i];
@@ -3420,9 +3488,9 @@ cc.Animate = cc.ActionInterval.extend(/** @lends cc.Animate# */{
                 newArray.push(element.clone());
             }
         }
-        var newAnim = new cc.Animation(newArray, locAnimation.getDelayPerUnit(), locAnimation.getLoops());
+        var newAnim = new Animation(newArray, locAnimation.getDelayPerUnit(), locAnimation.getLoops());
         newAnim.setRestoreOriginalFrame(locAnimation.getRestoreOriginalFrame());
-        var action = new cc.Animate(newAnim);
+        var action = new Animate(newAnim);
         this._cloneDecoration(action);
         this._reverseEaseList(action);
 
@@ -3435,7 +3503,7 @@ cc.Animate = cc.ActionInterval.extend(/** @lends cc.Animate# */{
     stop: function () {
         if (this._animation.getRestoreOriginalFrame() && this.target)
             this.target.setSpriteFrame(this._origFrame);
-        cc.Action.prototype.stop.call(this);
+        Action.prototype.stop.call(this);
     }
 });
 
@@ -3449,8 +3517,8 @@ cc.Animate = cc.ActionInterval.extend(/** @lends cc.Animate# */{
  * // create the animation with animation
  * var anim = cc.animate(dance_grey);
  */
-cc.animate = function (animation) {
-    return new cc.Animate(animation);
+animate = function (animation) {
+    return new Animate(animation);
 };
 /**
  * Please use cc.animate instead
@@ -3460,7 +3528,7 @@ cc.animate = function (animation) {
  * @param {cc.Animation} animation
  * @return {cc.Animate}
  */
-cc.Animate.create = cc.animate;
+Animate.create = animate;
 
 /**
  * <p>
@@ -3472,7 +3540,7 @@ cc.Animate.create = cc.animate;
  * @param {cc.Node} target
  * @param {cc.FiniteTimeAction} action
  */
-cc.TargetedAction = cc.ActionInterval.extend(/** @lends cc.TargetedAction# */{
+TargetedAction = ActionInterval.extend(/** @lends cc.TargetedAction# */{
     _action: null,
     _forcedTarget: null,
 
@@ -3483,7 +3551,7 @@ cc.TargetedAction = cc.ActionInterval.extend(/** @lends cc.TargetedAction# */{
      * @param {cc.FiniteTimeAction} action
      */
     ctor: function (target, action) {
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
         action && this.initWithTarget(target, action);
     },
 
@@ -3507,7 +3575,7 @@ cc.TargetedAction = cc.ActionInterval.extend(/** @lends cc.TargetedAction# */{
      * @returns {cc.TargetedAction}
      */
     clone: function () {
-        var action = new cc.TargetedAction();
+        var action = new TargetedAction();
         this._cloneDecoration(action);
         action.initWithTarget(this._forcedTarget, this._action.clone());
         return action;
@@ -3518,7 +3586,7 @@ cc.TargetedAction = cc.ActionInterval.extend(/** @lends cc.TargetedAction# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
         this._action.startWithTarget(this._forcedTarget);
     },
 
@@ -3563,8 +3631,8 @@ cc.TargetedAction = cc.ActionInterval.extend(/** @lends cc.TargetedAction# */{
  * @param {cc.FiniteTimeAction} action
  * @return {cc.TargetedAction}
  */
-cc.targetedAction = function (target, action) {
-    return new cc.TargetedAction(target, action);
+targetedAction = function (target, action) {
+    return new TargetedAction(target, action);
 };
 /**
  * Please use cc.targetedAction instead
@@ -3575,4 +3643,4 @@ cc.targetedAction = function (target, action) {
  * @param {cc.FiniteTimeAction} action
  * @return {cc.TargetedAction}
  */
-cc.TargetedAction.create = cc.targetedAction;
+TargetedAction.create = targetedAction;

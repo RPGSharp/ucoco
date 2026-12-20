@@ -1,3 +1,12 @@
+import { log } from '../../../../CCDebugger.js'
+import { isUndefined } from '../../../../CCBoot.js'
+import { Sprite } from '../../../../cocos2d/core/sprites/CCSprite.js'
+import { spriteFrameCache } from '../../../../cocos2d/core/sprites/CCSpriteFrameCache.js'
+import { TMXTiledMap } from '../../../../cocos2d/tilemap/CCTMXTiledMap.js'
+import { ParticleSystem } from '../../../../cocos2d/particle/CCParticleSystem.js'
+import { loader } from '../../../../CCBoot.js'
+import { Node } from '../../../../cocos2d/core/base-nodes/CCNode.js'
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -36,7 +45,7 @@
             if (parser)
                 node = parser.call(this, json, resourcePath);
             else
-                cc.log("Can't find the parser : %s", this.getClass(json));
+                log("Can't find the parser : %s", this.getClass(json));
 
             return node;
         },
@@ -48,25 +57,25 @@
         },
 
         setPropertyFromJsonDict: function (node, json) {
-            var x = (cc.isUndefined(json["x"])) ? 0 : json["x"];
-            var y = (cc.isUndefined(json["y"])) ? 0 : json["y"];
+            var x = (isUndefined(json["x"])) ? 0 : json["x"];
+            var y = (isUndefined(json["y"])) ? 0 : json["y"];
             node.setPosition(x, y);
 
-            var bVisible = Boolean((cc.isUndefined(json["visible"])) ? 1 : json["visible"]);
+            var bVisible = Boolean((isUndefined(json["visible"])) ? 1 : json["visible"]);
             node.setVisible(bVisible);
 
-            var nTag = (cc.isUndefined(json["objecttag"])) ? -1 : json["objecttag"];
+            var nTag = (isUndefined(json["objecttag"])) ? -1 : json["objecttag"];
             node.setTag(nTag);
 
-            var nZorder = (cc.isUndefined(json["zorder"])) ? 0 : json["zorder"];
+            var nZorder = (isUndefined(json["zorder"])) ? 0 : json["zorder"];
             node.setLocalZOrder(nZorder);
 
-            var fScaleX = (cc.isUndefined(json["scalex"])) ? 1 : json["scalex"];
-            var fScaleY = (cc.isUndefined(json["scaley"])) ? 1 : json["scaley"];
+            var fScaleX = (isUndefined(json["scalex"])) ? 1 : json["scalex"];
+            var fScaleY = (isUndefined(json["scaley"])) ? 1 : json["scaley"];
             node.setScaleX(fScaleX);
             node.setScaleY(fScaleY);
 
-            var fRotationZ = (cc.isUndefined(json["rotation"])) ? 0 : json["rotation"];
+            var fRotationZ = (isUndefined(json["rotation"])) ? 0 : json["rotation"];
             node.setRotation(fRotationZ);
 
             var sName = json["name"] || "";
@@ -90,12 +99,12 @@
 
     var componentsParser = {
         "CCSprite": function (node, component, resourcePath) {
-            var child = new cc.Sprite();
+            var child = new Sprite();
             loadTexture(component["fileData"], resourcePath, function (path, type) {
                 if (type === 0)
                     child.setTexture(path);
                 else if (type === 1) {
-                    var spriteFrame = cc.spriteFrameCache.getSpriteFrame(path);
+                    var spriteFrame = spriteFrameCache.getSpriteFrame(path);
                     child.setSpriteFrame(spriteFrame);
                 }
             });
@@ -107,7 +116,7 @@
             var child = null;
             loadTexture(component["fileData"], resourcePath, function (path, type) {
                 if (type === 0)
-                    child = new cc.TMXTiledMap(path);
+                    child = new TMXTiledMap(path);
             });
             var render = new ccs.ComRender(child, "CCTMXTiledMap");
             node.addComponent(render);
@@ -117,9 +126,9 @@
             var child = null;
             loadTexture(component["fileData"], resourcePath, function (path, type) {
                 if (type === 0)
-                    child = new cc.ParticleSystem(path);
+                    child = new ParticleSystem(path);
                 else
-                    cc.log("unknown resourcetype on CCParticleSystemQuad!");
+                    log("unknown resourcetype on CCParticleSystemQuad!");
                 child.setPosition(0, 0);
             });
             var render = new ccs.ComRender(child, "CCParticleSystemQuad");
@@ -130,8 +139,8 @@
             var child = null;
             loadTexture(component["fileData"], resourcePath, function (path, type) {
                 if (type === 0) {
-                    var jsonDict = cc.loader.getRes(path);
-                    if (!jsonDict) cc.log("Please load the resource [%s] first!", path);
+                    var jsonDict = loader.getRes(path);
+                    if (!jsonDict) log("Please load the resource [%s] first!", path);
                     var armature_data = jsonDict["armature_data"];
                     var subData = armature_data[0];
                     var name = subData["name"];
@@ -172,7 +181,7 @@
                         attribute.parse(path);
                     node.addComponent(attribute);
                 } else
-                    cc.log("unknown resourcetype on CCComAttribute!");
+                    log("unknown resourcetype on CCComAttribute!");
             });
             return attribute;
         },
@@ -214,12 +223,12 @@
             if (!path)
                 return;
             if (plist) {
-                if (cc.loader.getRes(resourcePath + plist)) {
+                if (loader.getRes(resourcePath + plist)) {
                     loadedPlist[resourcePath + plist] = true;
-                    cc.spriteFrameCache.addSpriteFrames(resourcePath + plist);
+                    spriteFrameCache.addSpriteFrames(resourcePath + plist);
                 } else {
                     if (!loadedPlist[resourcePath + plist])
-                        cc.log("%s need to be preloaded", resourcePath + plist);
+                        log("%s need to be preloaded", resourcePath + plist);
                 }
             }
             if (type !== 0)
@@ -238,7 +247,7 @@
             if (parser)
                 render = parser(node, component, resourcePath);
             else
-                cc.log("Can't find the component parser : %s", component["classname"]);
+                log("Can't find the component parser : %s", component["classname"]);
             var name = component["name"];
             if (render && name) {
                 render.setName(name);
@@ -247,13 +256,13 @@
     };
 
     parser.registerParser("CCNode", function (options, resourcePath) {
-        var node = new cc.Node();
+        var node = new Node();
         this.setPropertyFromJsonDict(node, options);
         this.parseChild.call(this, node, options["gameobjects"], resourcePath);
         this.parseComponents(node, options["components"], resourcePath);
         var size = options["CanvasSize"];
         if (size)
-            node.setContentSize(cc.size(size["_width"], size["_height"]));
+            node.setContentSize(size(size["_width"], size["_height"]));
 
         return node;
     });

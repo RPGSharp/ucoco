@@ -1,3 +1,12 @@
+import { Point } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { inject } from '../../../cocos2d/core/platform/CCClass.js'
+import { BlendFunc } from '../../../cocos2d/core/platform/CCTypes.js'
+import { _renderContext } from '../../../CCBoot.js'
+import { shaderCache } from '../../../cocos2d/shaders/CCShaderCache.js'
+import { SHADER_SPRITE_POSITION_TEXTURECOLOR } from '../../../cocos2d/core/platform/CCMacro.js'
+import { GLProgramState } from '../../../cocos2d/shaders/CCGLProgramState.js'
+import { ccs } from '../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -29,14 +38,14 @@
         this._needDraw = true;
 
         this._parentCmd = null;
-        this._realAnchorPointInPoints = new cc.Point(0, 0);
+        this._realAnchorPointInPoints = new Point(0, 0);
 
         this._transform = {a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0};
         this._worldTransform = {a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0};
     };
 
-    var proto = ccs.Armature.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
-    cc.inject(ccs.Armature.RenderCmd, proto);
+    var proto = ccs.Armature.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
+    inject(ccs.Armature.RenderCmd, proto);
     proto.constructor = ccs.Armature.WebGLRenderCmd;
 
     proto.uploadData = function (f32buffer, ui32buffer, vertexDataOffset) {
@@ -44,7 +53,7 @@
         var parentCmd = this._parentCmd || this;
 
         var locChildren = node._children;
-        var alphaPremultiplied = cc.BlendFunc.ALPHA_PREMULTIPLIED, alphaNonPremultipled = cc.BlendFunc.ALPHA_NON_PREMULTIPLIED;
+        var alphaPremultiplied = BlendFunc.ALPHA_PREMULTIPLIED, alphaNonPremultipled = BlendFunc.ALPHA_NON_PREMULTIPLIED;
         for (var i = 0, len = locChildren.length; i < len; i++) {
             var selBone = locChildren[i];
             var boneCmd = selBone._renderCmd;
@@ -75,7 +84,7 @@
                                 }
                             }
                             // Support batch for Armature skin
-                            cc.renderer._uploadBufferData(cmd);
+                            renderer._uploadBufferData(cmd);
                         }
                         break;
                     case ccs.DISPLAY_TYPE_ARMATURE:
@@ -87,25 +96,25 @@
                         boneCmd._syncStatus(parentCmd);
                         cmd._syncStatus(boneCmd);
                         if (cmd.uploadData) {
-                            cc.renderer._uploadBufferData(cmd);
+                            renderer._uploadBufferData(cmd);
                         }
                         else if (cmd.rendering) {
                             // Finish previous batch
-                            cc.renderer._batchRendering();
-                            cmd.rendering(cc._renderContext);
+                            renderer._batchRendering();
+                            cmd.rendering(_renderContext);
                         }
                         break;
                 }
-            } else if (selBone instanceof cc.Node) {
+            } else if (selBone instanceof Node) {
                 selBone.setShaderProgram(this._shaderProgram);
                 boneCmd._syncStatus(parentCmd);
                 if (boneCmd.uploadData) {
-                    cc.renderer._uploadBufferData(boneCmd);
+                    renderer._uploadBufferData(boneCmd);
                 }
                 else if (boneCmd.rendering) {
                     // Finish previous batch
-                    cc.renderer._batchRendering();
-                    boneCmd.rendering(cc._renderContext);
+                    renderer._batchRendering();
+                    boneCmd.rendering(_renderContext);
                 }
             }
         }
@@ -114,18 +123,18 @@
     };
 
     proto.initShaderCache = function () {
-        this._shaderProgram = cc.shaderCache.programForKey(cc.SHADER_SPRITE_POSITION_TEXTURECOLOR);
+        this._shaderProgram = shaderCache.programForKey(SHADER_SPRITE_POSITION_TEXTURECOLOR);
     };
 
     proto.setShaderProgram = function (shaderProgram) {
-        this._glProgramState = cc.GLProgramState.getOrCreateWithGLProgram(shaderProgram);
+        this._glProgramState = GLProgramState.getOrCreateWithGLProgram(shaderProgram);
     };
 
     proto._updateColorAndOpacity = function (skinRenderCmd, bone) {
         //update displayNode's color and opacity
         var parentColor = bone._renderCmd._displayedColor, parentOpacity = bone._renderCmd._displayedOpacity;
 
-        var flags = cc.Node._dirtyFlags, locFlag = skinRenderCmd._dirtyFlag;
+        var flags = Node._dirtyFlags, locFlag = skinRenderCmd._dirtyFlag;
         var colorDirty = locFlag & flags.colorDirty,
             opacityDirty = locFlag & flags.opacityDirty;
         if (colorDirty)
@@ -149,8 +158,7 @@
         this._syncStatus(parentCmd);
 
         node.sortAllChildren();
-        var renderer = cc.renderer,
-            children = node._children, child,
+        var children = node._children, child,
             i, len = children.length;
 
         if (isNaN(node._customZ)) {

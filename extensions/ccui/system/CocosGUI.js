@@ -1,3 +1,6 @@
+import { Class } from '../../../cocos2d/core/platform/CCClass.js'
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { ProtectedNode } from '../base-classes/CCProtectedNode.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -28,23 +31,23 @@
  * @namespace
  * @name ccui
  */
-var ccui = ccui || {};
+export const ccui = {}
 
 //These classes defines are use for jsDoc
 /**
  * The same as cc.Class
  * @class
  */
-ccui.Class = ccui.Class || cc.Class;
-ccui.Class.extend = ccui.Class.extend || cc.Class.extend;
+ccui.Class = ccui.Class || Class;
+ccui.Class.extend = ccui.Class.extend || Class.extend;
 
 /**
  * that same as cc.Node
  * @class
  * @extends ccui.Class
  */
-ccui.Node = ccui.Node || cc.Node;
-ccui.Node.extend = ccui.Node.extend || cc.Node.extend;
+ccui.Node = ccui.Node || Node;
+ccui.Node.extend = ccui.Node.extend || Node.extend;
 
 
 /**
@@ -52,8 +55,8 @@ ccui.Node.extend = ccui.Node.extend || cc.Node.extend;
  * @class
  * @extends ccui.Node
  */
-ccui.ProtectedNode = ccui.ProtectedNode || cc.ProtectedNode;
-ccui.ProtectedNode.extend = ccui.ProtectedNode.extend || cc.ProtectedNode.extend;
+ccui.ProtectedNode = ccui.ProtectedNode || ProtectedNode;
+ccui.ProtectedNode.extend = ccui.ProtectedNode.extend || ProtectedNode.extend;
 
 /**
  * Cocos UI version

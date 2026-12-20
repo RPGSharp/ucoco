@@ -1,3 +1,36 @@
+export let ShakyTiles3D
+export let shakyTiles3D
+export let ShatteredTiles3D
+export let shatteredTiles3D
+export let Tile
+export let ShuffleTiles
+export let shuffleTiles
+export let FadeOutTRTiles
+export let fadeOutTRTiles
+export let FadeOutBLTiles
+export let fadeOutBLTiles
+export let FadeOutUpTiles
+export let fadeOutUpTiles
+export let FadeOutDownTiles
+export let fadeOutDownTiles
+export let TurnOffTiles
+export let turnOffTiles
+export let WavesTiles3D
+export let wavesTiles3D
+export let JumpTiles3D
+export let jumpTiles3D
+export let SplitRows
+export let splitRows
+export let SplitCols
+export let splitCols
+import { TiledGrid3DAction } from './CCActionGrid.js'
+import { GridAction } from './CCActionGrid.js'
+import { p } from '../core/cocoa/CCGeometry.js'
+import { rand } from '../core/platform/CCMacro.js'
+import { size } from '../core/cocoa/CCGeometry.js'
+import { Quad3 } from '../core/platform/CCTypes.js'
+import { director } from '../../CCBoot.js'
+import { renderer } from '../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -34,7 +67,7 @@
  * @param {Number} range
  * @param {Boolean} shakeZ
  */
-cc.ShakyTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.ShakyTiles3D# */{
+ShakyTiles3D = TiledGrid3DAction.extend(/** @lends cc.ShakyTiles3D# */{
     _randRange:0,
     _shakeZ:false,
 
@@ -47,7 +80,7 @@ cc.ShakyTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.ShakyTiles3D# */{
 	 * @param {Boolean} shakeZ
 	 */
     ctor:function (duration, gridSize, range, shakeZ) {
-        cc.GridAction.prototype.ctor.call(this);
+        GridAction.prototype.ctor.call(this);
 		shakeZ !== undefined && this.initWithDuration(duration, gridSize, range, shakeZ);
     },
 
@@ -60,7 +93,7 @@ cc.ShakyTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.ShakyTiles3D# */{
      * @return {Boolean}
      */
     initWithDuration:function (duration, gridSize, range, shakeZ) {
-        if (cc.TiledGrid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
+        if (TiledGrid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
             this._randRange = range;
             this._shakeZ = shakeZ;
             return true;
@@ -74,7 +107,7 @@ cc.ShakyTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.ShakyTiles3D# */{
      */
     update:function (dt) {
         var locGridSize = this._gridSize, locRandRange = this._randRange;
-        var locPos = cc.p(0, 0);
+        var locPos = p(0, 0);
         for (var i = 0; i < locGridSize.width; ++i) {
             for (var j = 0; j < locGridSize.height; ++j) {
                 locPos.x = i;
@@ -82,22 +115,22 @@ cc.ShakyTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.ShakyTiles3D# */{
                 var coords = this.originalTile(locPos);
 
                 // X
-                coords.bl.x += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
-                coords.br.x += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
-                coords.tl.x += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
-                coords.tr.x += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
+                coords.bl.x += ( rand() % (locRandRange * 2) ) - locRandRange;
+                coords.br.x += ( rand() % (locRandRange * 2) ) - locRandRange;
+                coords.tl.x += ( rand() % (locRandRange * 2) ) - locRandRange;
+                coords.tr.x += ( rand() % (locRandRange * 2) ) - locRandRange;
 
                 // Y
-                coords.bl.y += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
-                coords.br.y += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
-                coords.tl.y += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
-                coords.tr.y += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
+                coords.bl.y += ( rand() % (locRandRange * 2) ) - locRandRange;
+                coords.br.y += ( rand() % (locRandRange * 2) ) - locRandRange;
+                coords.tl.y += ( rand() % (locRandRange * 2) ) - locRandRange;
+                coords.tr.y += ( rand() % (locRandRange * 2) ) - locRandRange;
 
                 if (this._shakeZ) {
-                    coords.bl.z += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
-                    coords.br.z += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
-                    coords.tl.z += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
-                    coords.tr.z += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
+                    coords.bl.z += ( rand() % (locRandRange * 2) ) - locRandRange;
+                    coords.br.z += ( rand() % (locRandRange * 2) ) - locRandRange;
+                    coords.tl.z += ( rand() % (locRandRange * 2) ) - locRandRange;
+                    coords.tr.z += ( rand() % (locRandRange * 2) ) - locRandRange;
                 }
 
                 this.setTile(locPos, coords);
@@ -116,8 +149,8 @@ cc.ShakyTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.ShakyTiles3D# */{
  * @param {Boolean} shakeZ
  * @return {cc.ShakyTiles3D}
  */
-cc.shakyTiles3D = function (duration, gridSize, range, shakeZ) {
-    return new cc.ShakyTiles3D(duration, gridSize, range, shakeZ);
+shakyTiles3D = function (duration, gridSize, range, shakeZ) {
+    return new ShakyTiles3D(duration, gridSize, range, shakeZ);
 };
 
 /**
@@ -132,7 +165,7 @@ cc.shakyTiles3D = function (duration, gridSize, range, shakeZ) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.shakyTiles3D instead.
  */
-cc.ShakyTiles3D.create = cc.shakyTiles3D;
+ShakyTiles3D.create = shakyTiles3D;
 
 /**
  * cc.ShatteredTiles3D action. <br />
@@ -144,7 +177,7 @@ cc.ShakyTiles3D.create = cc.shakyTiles3D;
  * @param {Number} range
  * @param {Boolean} shatterZ
  */
-cc.ShatteredTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.ShatteredTiles3D# */{
+ShatteredTiles3D = TiledGrid3DAction.extend(/** @lends cc.ShatteredTiles3D# */{
     _randRange:0,
     _once:false,
     _shatterZ:false,
@@ -158,7 +191,7 @@ cc.ShatteredTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.ShatteredTiles3D
 	 * @param {Boolean} shatterZ
 	 */
     ctor:function (duration, gridSize, range, shatterZ) {
-        cc.GridAction.prototype.ctor.call(this);
+        GridAction.prototype.ctor.call(this);
 		shatterZ !== undefined && this.initWithDuration(duration, gridSize, range, shatterZ);
     },
 
@@ -171,7 +204,7 @@ cc.ShatteredTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.ShatteredTiles3D
      * @return {Boolean}
      */
     initWithDuration:function (duration, gridSize, range, shatterZ) {
-        if (cc.TiledGrid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
+        if (TiledGrid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
             this._once = false;
             this._randRange = range;
             this._shatterZ = shatterZ;
@@ -187,7 +220,7 @@ cc.ShatteredTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.ShatteredTiles3D
     update:function (dt) {
         if (this._once === false) {
             var locGridSize = this._gridSize, locRandRange = this._randRange;
-            var coords, locPos = cc.p(0, 0);
+            var coords, locPos = p(0, 0);
             for (var i = 0; i < locGridSize.width; ++i) {
                 for (var j = 0; j < locGridSize.height; ++j) {
                     locPos.x = i;
@@ -195,22 +228,22 @@ cc.ShatteredTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.ShatteredTiles3D
                     coords = this.originalTile(locPos);
 
                     // X
-                    coords.bl.x += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
-                    coords.br.x += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
-                    coords.tl.x += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
-                    coords.tr.x += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
+                    coords.bl.x += ( rand() % (locRandRange * 2) ) - locRandRange;
+                    coords.br.x += ( rand() % (locRandRange * 2) ) - locRandRange;
+                    coords.tl.x += ( rand() % (locRandRange * 2) ) - locRandRange;
+                    coords.tr.x += ( rand() % (locRandRange * 2) ) - locRandRange;
 
                     // Y
-                    coords.bl.y += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
-                    coords.br.y += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
-                    coords.tl.y += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
-                    coords.tr.y += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
+                    coords.bl.y += ( rand() % (locRandRange * 2) ) - locRandRange;
+                    coords.br.y += ( rand() % (locRandRange * 2) ) - locRandRange;
+                    coords.tl.y += ( rand() % (locRandRange * 2) ) - locRandRange;
+                    coords.tr.y += ( rand() % (locRandRange * 2) ) - locRandRange;
 
                     if (this._shatterZ) {
-                        coords.bl.z += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
-                        coords.br.z += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
-                        coords.tl.z += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
-                        coords.tr.z += ( cc.rand() % (locRandRange * 2) ) - locRandRange;
+                        coords.bl.z += ( rand() % (locRandRange * 2) ) - locRandRange;
+                        coords.br.z += ( rand() % (locRandRange * 2) ) - locRandRange;
+                        coords.tl.z += ( rand() % (locRandRange * 2) ) - locRandRange;
+                        coords.tr.z += ( rand() % (locRandRange * 2) ) - locRandRange;
                     }
                     this.setTile(locPos, coords);
                 }
@@ -230,8 +263,8 @@ cc.ShatteredTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.ShatteredTiles3D
  * @param {Boolean} shatterZ
  * @return {cc.ShatteredTiles3D}
  */
-cc.shatteredTiles3D = function (duration, gridSize, range, shatterZ) {
-    return new cc.ShatteredTiles3D(duration, gridSize, range, shatterZ);
+shatteredTiles3D = function (duration, gridSize, range, shatterZ) {
+    return new ShatteredTiles3D(duration, gridSize, range, shatterZ);
 };
 
 /**
@@ -246,7 +279,7 @@ cc.shatteredTiles3D = function (duration, gridSize, range, shatterZ) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.shatteredTiles3D instead.
  */
-cc.ShatteredTiles3D.create = cc.shatteredTiles3D;
+ShatteredTiles3D.create = shatteredTiles3D;
 
 /**
  * A Tile composed of position, startPosition and delta.
@@ -256,10 +289,10 @@ cc.ShatteredTiles3D.create = cc.shatteredTiles3D;
  * @param {cc.Point} [startPosition=cc.p(0,0)]
  * @param {cc.Size} [delta=cc.p(0,0)]
  */
-cc.Tile = function (position, startPosition, delta) {
-    this.position = position || cc.p(0,0);
-    this.startPosition = startPosition || cc.p(0,0);
-    this.delta = delta || cc.p(0,0);
+Tile = function (position, startPosition, delta) {
+    this.position = position || p(0,0);
+    this.startPosition = startPosition || p(0,0);
+    this.delta = delta || p(0,0);
 };
 
 /**
@@ -271,7 +304,7 @@ cc.Tile = function (position, startPosition, delta) {
  * @param {cc.Size} gridSize
  * @param {Number} seed
  */
-cc.ShuffleTiles = cc.TiledGrid3DAction.extend(/** @lends cc.ShuffleTiles# */{
+ShuffleTiles = TiledGrid3DAction.extend(/** @lends cc.ShuffleTiles# */{
     _seed:0,
     _tilesCount:0,
     _tilesOrder:null,
@@ -285,7 +318,7 @@ cc.ShuffleTiles = cc.TiledGrid3DAction.extend(/** @lends cc.ShuffleTiles# */{
 	 * @param {Number} seed
 	 */
     ctor:function (duration, gridSize, seed) {
-        cc.GridAction.prototype.ctor.call(this);
+        GridAction.prototype.ctor.call(this);
         this._tilesOrder = [];
         this._tiles = [];
 
@@ -300,7 +333,7 @@ cc.ShuffleTiles = cc.TiledGrid3DAction.extend(/** @lends cc.ShuffleTiles# */{
      * @return {Boolean}
      */
     initWithDuration:function (duration, gridSize, seed) {
-        if (cc.TiledGrid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
+        if (TiledGrid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
             this._seed = seed;
             this._tilesOrder.length = 0;
             this._tiles.length = 0;
@@ -316,7 +349,7 @@ cc.ShuffleTiles = cc.TiledGrid3DAction.extend(/** @lends cc.ShuffleTiles# */{
      */
     shuffle:function (array, len) {
         for (var i = len - 1; i >= 0; i--) {
-            var j = 0 | (cc.rand() % (i + 1));
+            var j = 0 | (rand() % (i + 1));
             var v = array[i];
             array[i] = array[j];
             array[j] = v;
@@ -330,7 +363,7 @@ cc.ShuffleTiles = cc.TiledGrid3DAction.extend(/** @lends cc.ShuffleTiles# */{
     getDelta:function (pos) {
         var locGridSize = this._gridSize;
         var idx = pos.width * locGridSize.height + pos.height;
-        return cc.size(((this._tilesOrder[idx] / locGridSize.height) - pos.width),
+        return size(((this._tilesOrder[idx] / locGridSize.height) - pos.width),
             ((this._tilesOrder[idx] % locGridSize.height) - pos.height));
     },
 
@@ -364,7 +397,7 @@ cc.ShuffleTiles = cc.TiledGrid3DAction.extend(/** @lends cc.ShuffleTiles# */{
      * @param {cc.Node} target
      */
     startWithTarget:function (target) {
-        cc.TiledGrid3DAction.prototype.startWithTarget.call(this, target);
+        TiledGrid3DAction.prototype.startWithTarget.call(this, target);
         var locGridSize = this._gridSize;
 
         this._tilesCount = locGridSize.width * locGridSize.height;
@@ -381,12 +414,12 @@ cc.ShuffleTiles = cc.TiledGrid3DAction.extend(/** @lends cc.ShuffleTiles# */{
 
         var locTiles = this._tiles ;
         locTiles.length = 0;
-        var tileIndex = 0, tempSize = cc.size(0,0);
+        var tileIndex = 0, tempSize = size(0,0);
         for (var i = 0; i < locGridSize.width; ++i) {
             for (var j = 0; j < locGridSize.height; ++j) {
-                locTiles[tileIndex] = new cc.Tile();
-                locTiles[tileIndex].position = cc.p(i, j);
-                locTiles[tileIndex].startPosition = cc.p(i, j);
+                locTiles[tileIndex] = new Tile();
+                locTiles[tileIndex].position = p(i, j);
+                locTiles[tileIndex].startPosition = p(i, j);
                 tempSize.width = i;
                 tempSize.height = j;
                 locTiles[tileIndex].delta = this.getDelta(tempSize);
@@ -401,7 +434,7 @@ cc.ShuffleTiles = cc.TiledGrid3DAction.extend(/** @lends cc.ShuffleTiles# */{
      */
     update:function (dt) {
         var tileIndex = 0, locGridSize = this._gridSize, locTiles = this._tiles;
-        var selTile, locPos = cc.p(0, 0);
+        var selTile, locPos = p(0, 0);
         for (var i = 0; i < locGridSize.width; ++i) {
             for (var j = 0; j < locGridSize.height; ++j) {
                 locPos.x = i;
@@ -425,8 +458,8 @@ cc.ShuffleTiles = cc.TiledGrid3DAction.extend(/** @lends cc.ShuffleTiles# */{
  * @param {Number} seed
  * @return {cc.ShuffleTiles}
  */
-cc.shuffleTiles = function (duration, gridSize, seed) {
-    return new cc.ShuffleTiles(duration, gridSize, seed);
+shuffleTiles = function (duration, gridSize, seed) {
+    return new ShuffleTiles(duration, gridSize, seed);
 };
 
 /**
@@ -440,7 +473,7 @@ cc.shuffleTiles = function (duration, gridSize, seed) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.shuffleTiles instead.
  */
-cc.ShuffleTiles.create = cc.shuffleTiles;
+ShuffleTiles.create = shuffleTiles;
 
 /**
  * cc.FadeOutTRTiles action. Fades out the tiles in a Top-Right direction. <br />
@@ -448,7 +481,7 @@ cc.ShuffleTiles.create = cc.shuffleTiles;
  * @class
  * @extends cc.TiledGrid3DAction
  */
-cc.FadeOutTRTiles = cc.TiledGrid3DAction.extend(/** @lends cc.FadeOutTRTiles# */{
+FadeOutTRTiles = TiledGrid3DAction.extend(/** @lends cc.FadeOutTRTiles# */{
     /**
      * Test function
      * @param {cc.Point} pos
@@ -476,7 +509,7 @@ cc.FadeOutTRTiles = cc.TiledGrid3DAction.extend(/** @lends cc.FadeOutTRTiles# */
      * @param {cc.Point} pos
      */
     turnOffTile:function (pos) {
-        this.setTile(pos, new cc.Quad3());
+        this.setTile(pos, new Quad3());
     },
 
     /**
@@ -509,7 +542,7 @@ cc.FadeOutTRTiles = cc.TiledGrid3DAction.extend(/** @lends cc.FadeOutTRTiles# */
      */
     update:function (dt) {
         var locGridSize = this._gridSize;
-        var locPos = cc.p(0, 0),  distance;
+        var locPos = p(0, 0),  distance;
         for (var i = 0; i < locGridSize.width; ++i) {
             for (var j = 0; j < locGridSize.height; ++j) {
                 locPos.x = i;
@@ -534,8 +567,8 @@ cc.FadeOutTRTiles = cc.TiledGrid3DAction.extend(/** @lends cc.FadeOutTRTiles# */
  * @param gridSize
  * @return {cc.FadeOutTRTiles}
  */
-cc.fadeOutTRTiles = function (duration, gridSize) {
-    return new cc.FadeOutTRTiles(duration, gridSize);
+fadeOutTRTiles = function (duration, gridSize) {
+    return new FadeOutTRTiles(duration, gridSize);
 };
 
 /**
@@ -548,7 +581,7 @@ cc.fadeOutTRTiles = function (duration, gridSize) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.fadeOutTRTiles instead.
  */
-cc.FadeOutTRTiles.create = cc.fadeOutTRTiles;
+FadeOutTRTiles.create = fadeOutTRTiles;
 
 /**
  * cc.FadeOutBLTiles action. Fades out the tiles in a Bottom-Left direction. <br />
@@ -556,7 +589,7 @@ cc.FadeOutTRTiles.create = cc.fadeOutTRTiles;
  * @class
  * @extends cc.FadeOutTRTiles
  */
-cc.FadeOutBLTiles = cc.FadeOutTRTiles.extend(/** @lends cc.FadeOutBLTiles# */{
+FadeOutBLTiles = FadeOutTRTiles.extend(/** @lends cc.FadeOutBLTiles# */{
     /**
      * Test function
      * @param {cc.Point} pos
@@ -582,8 +615,8 @@ cc.FadeOutBLTiles = cc.FadeOutTRTiles.extend(/** @lends cc.FadeOutBLTiles# */{
  * @param gridSize
  * @return {cc.FadeOutBLTiles}
  */
-cc.fadeOutBLTiles = function (duration, gridSize) {
-    return new cc.FadeOutBLTiles(duration, gridSize);
+fadeOutBLTiles = function (duration, gridSize) {
+    return new FadeOutBLTiles(duration, gridSize);
 };
 
 /**
@@ -596,7 +629,7 @@ cc.fadeOutBLTiles = function (duration, gridSize) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.fadeOutBLTiles instead.
  */
-cc.FadeOutBLTiles.create = cc.fadeOutBLTiles;
+FadeOutBLTiles.create = fadeOutBLTiles;
 
 /**
  * cc.FadeOutUpTiles action. Fades out the tiles in upwards direction. <br />
@@ -604,7 +637,7 @@ cc.FadeOutBLTiles.create = cc.fadeOutBLTiles;
  * @class
  * @extends cc.FadeOutTRTiles
  */
-cc.FadeOutUpTiles = cc.FadeOutTRTiles.extend(/** @lends cc.FadeOutUpTiles# */{
+FadeOutUpTiles = FadeOutTRTiles.extend(/** @lends cc.FadeOutUpTiles# */{
     /**
      * Test function
      * @param {cc.Point} pos
@@ -638,8 +671,8 @@ cc.FadeOutUpTiles = cc.FadeOutTRTiles.extend(/** @lends cc.FadeOutUpTiles# */{
  * @param {cc.Size} gridSize
  * @return {cc.FadeOutUpTiles}
  */
-cc.fadeOutUpTiles = function (duration, gridSize) {
-    return new cc.FadeOutUpTiles(duration, gridSize);
+fadeOutUpTiles = function (duration, gridSize) {
+    return new FadeOutUpTiles(duration, gridSize);
 };
 
 /**
@@ -652,7 +685,7 @@ cc.fadeOutUpTiles = function (duration, gridSize) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.fadeOutUpTiles instead.
  */
-cc.FadeOutUpTiles.create = cc.fadeOutUpTiles;
+FadeOutUpTiles.create = fadeOutUpTiles;
 
 /**
  * cc.FadeOutDownTiles action. Fades out the tiles in downwards direction. <br />
@@ -660,7 +693,7 @@ cc.FadeOutUpTiles.create = cc.fadeOutUpTiles;
  * @class
  * @extends cc.FadeOutUpTiles
  */
-cc.FadeOutDownTiles = cc.FadeOutUpTiles.extend(/** @lends cc.FadeOutDownTiles# */{
+FadeOutDownTiles = FadeOutUpTiles.extend(/** @lends cc.FadeOutDownTiles# */{
     /**
      * Test function
      * @param {cc.Point} pos
@@ -682,8 +715,8 @@ cc.FadeOutDownTiles = cc.FadeOutUpTiles.extend(/** @lends cc.FadeOutDownTiles# *
  * @param {cc.Size} gridSize
  * @return {cc.FadeOutDownTiles}
  */
-cc.fadeOutDownTiles = function (duration, gridSize) {
-    return new cc.FadeOutDownTiles(duration, gridSize);
+fadeOutDownTiles = function (duration, gridSize) {
+    return new FadeOutDownTiles(duration, gridSize);
 };
 /**
  * Please use cc.fadeOutDownTiles instead. <br />
@@ -695,7 +728,7 @@ cc.fadeOutDownTiles = function (duration, gridSize) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.fadeOutDownTiles instead.
  */
-cc.FadeOutDownTiles.create = cc.fadeOutDownTiles;
+FadeOutDownTiles.create = fadeOutDownTiles;
 
 /**
  * cc.TurnOffTiles action.<br/>
@@ -713,7 +746,7 @@ cc.FadeOutDownTiles.create = cc.fadeOutDownTiles;
  * // turnOffTiles with seed
  * var toff = new cc.TurnOffTiles(this._duration, cc.size(x, y), 0);
  */
-cc.TurnOffTiles = cc.TiledGrid3DAction.extend(/** @lends cc.TurnOffTiles# */{
+TurnOffTiles = TiledGrid3DAction.extend(/** @lends cc.TurnOffTiles# */{
     _seed:null,
     _tilesCount:0,
     _tilesOrder:null,
@@ -726,7 +759,7 @@ cc.TurnOffTiles = cc.TiledGrid3DAction.extend(/** @lends cc.TurnOffTiles# */{
 	 * @param {Number|Null} [seed=0]
 	 */
     ctor:function (duration, gridSize, seed) {
-        cc.GridAction.prototype.ctor.call(this);
+        GridAction.prototype.ctor.call(this);
         this._tilesOrder = [];
 
 		gridSize !== undefined && this.initWithDuration(duration, gridSize, seed);
@@ -740,7 +773,7 @@ cc.TurnOffTiles = cc.TiledGrid3DAction.extend(/** @lends cc.TurnOffTiles# */{
      * @return {Boolean}
      */
     initWithDuration:function (duration, gridSize, seed) {
-        if (cc.TiledGrid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
+        if (TiledGrid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
             this._seed = seed || 0;
             this._tilesOrder.length = 0;
             return true;
@@ -755,7 +788,7 @@ cc.TurnOffTiles = cc.TiledGrid3DAction.extend(/** @lends cc.TurnOffTiles# */{
      */
     shuffle:function (array, len) {
         for (var i = len - 1; i >= 0; i--) {
-            var j = 0 | (cc.rand() % (i + 1));
+            var j = 0 | (rand() % (i + 1));
             var v = array[i];
             array[i] = array[j];
             array[j] = v;
@@ -775,7 +808,7 @@ cc.TurnOffTiles = cc.TiledGrid3DAction.extend(/** @lends cc.TurnOffTiles# */{
      * @param {cc.Point} pos
      */
     turnOffTile:function (pos) {
-        this.setTile(pos, new cc.Quad3());
+        this.setTile(pos, new Quad3());
     },
 
     /**
@@ -783,7 +816,7 @@ cc.TurnOffTiles = cc.TiledGrid3DAction.extend(/** @lends cc.TurnOffTiles# */{
      * @param {cc.Node} target
      */
     startWithTarget:function (target) {
-        cc.TiledGrid3DAction.prototype.startWithTarget.call(this, target);
+        TiledGrid3DAction.prototype.startWithTarget.call(this, target);
 
         this._tilesCount = this._gridSize.width * this._gridSize.height;
         var locTilesOrder = this._tilesOrder;
@@ -799,7 +832,7 @@ cc.TurnOffTiles = cc.TiledGrid3DAction.extend(/** @lends cc.TurnOffTiles# */{
      */
     update:function (dt) {
         var l = 0 | (dt * this._tilesCount), locGridSize = this._gridSize;
-        var t,tilePos = cc.p(0,0), locTilesOrder = this._tilesOrder;
+        var t,tilePos = p(0,0), locTilesOrder = this._tilesOrder;
         for (var i = 0; i < this._tilesCount; i++) {
             t = locTilesOrder[i];
             tilePos.x = 0 | (t / locGridSize.height);
@@ -828,8 +861,8 @@ cc.TurnOffTiles = cc.TiledGrid3DAction.extend(/** @lends cc.TurnOffTiles# */{
  * // turnOffTiles with seed
  * var toff = cc.turnOffTiles(this._duration, cc.size(x, y), 0);
  */
-cc.turnOffTiles = function (duration, gridSize, seed) {
-    return new cc.TurnOffTiles(duration, gridSize, seed);
+turnOffTiles = function (duration, gridSize, seed) {
+    return new TurnOffTiles(duration, gridSize, seed);
 };
 /**
  * Please use cc.turnOffTiles instead. <br />
@@ -842,7 +875,7 @@ cc.turnOffTiles = function (duration, gridSize, seed) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.turnOffTiles instead.
  */
-cc.TurnOffTiles.create = cc.turnOffTiles;
+TurnOffTiles.create = turnOffTiles;
 
 /**
  * cc.WavesTiles3D action. <br />
@@ -854,7 +887,7 @@ cc.TurnOffTiles.create = cc.turnOffTiles;
  * @param {Number} waves
  * @param {Number} amplitude
  */
-cc.WavesTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.WavesTiles3D# */{
+WavesTiles3D = TiledGrid3DAction.extend(/** @lends cc.WavesTiles3D# */{
     _waves:0,
     _amplitude:0,
     _amplitudeRate:0,
@@ -868,7 +901,7 @@ cc.WavesTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.WavesTiles3D# */{
 	 * @param {Number} amplitude
 	 */
     ctor:function (duration, gridSize, waves, amplitude) {
-        cc.GridAction.prototype.ctor.call(this);
+        GridAction.prototype.ctor.call(this);
 		amplitude !== undefined && this.initWithDuration(duration, gridSize, waves, amplitude);
     },
 
@@ -913,7 +946,7 @@ cc.WavesTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.WavesTiles3D# */{
      * @return {Boolean}
      */
     initWithDuration:function (duration, gridSize, waves, amplitude) {
-        if (cc.TiledGrid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
+        if (TiledGrid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
             this._waves = waves;
             this._amplitude = amplitude;
             this._amplitudeRate = 1.0;
@@ -928,7 +961,7 @@ cc.WavesTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.WavesTiles3D# */{
      */
     update:function (dt) {
         var locGridSize = this._gridSize, locWaves = this._waves, locAmplitude = this._amplitude, locAmplitudeRate = this._amplitudeRate;
-        var locPos = cc.p(0, 0), coords;
+        var locPos = p(0, 0), coords;
         for (var i = 0; i < locGridSize.width; i++) {
             for (var j = 0; j < locGridSize.height; j++) {
                 locPos.x = i;
@@ -955,8 +988,8 @@ cc.WavesTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.WavesTiles3D# */{
  * @param {Number} amplitude
  * @return {cc.WavesTiles3D}
  */
-cc.wavesTiles3D = function (duration, gridSize, waves, amplitude) {
-    return new cc.WavesTiles3D(duration, gridSize, waves, amplitude);
+wavesTiles3D = function (duration, gridSize, waves, amplitude) {
+    return new WavesTiles3D(duration, gridSize, waves, amplitude);
 };
 /**
  * Please use cc.wavesTiles3D instead
@@ -970,7 +1003,7 @@ cc.wavesTiles3D = function (duration, gridSize, waves, amplitude) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.wavesTiles3D instead.
  */
-cc.WavesTiles3D.create = cc.wavesTiles3D;
+WavesTiles3D.create = wavesTiles3D;
 
 /**
  * cc.JumpTiles3D action.  A sin function is executed to move the tiles across the Z axis. <br />
@@ -982,7 +1015,7 @@ cc.WavesTiles3D.create = cc.wavesTiles3D;
  * @param {Number} numberOfJumps
  * @param {Number} amplitude
  */
-cc.JumpTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.JumpTiles3D# */{
+JumpTiles3D = TiledGrid3DAction.extend(/** @lends cc.JumpTiles3D# */{
     _jumps:0,
     _amplitude:0,
     _amplitudeRate:0,
@@ -996,7 +1029,7 @@ cc.JumpTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.JumpTiles3D# */{
 	 * @param {Number} amplitude
 	 */
     ctor:function (duration, gridSize, numberOfJumps, amplitude) {
-        cc.GridAction.prototype.ctor.call(this);
+        GridAction.prototype.ctor.call(this);
 		amplitude !== undefined && this.initWithDuration(duration, gridSize, numberOfJumps, amplitude);
     },
 
@@ -1040,7 +1073,7 @@ cc.JumpTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.JumpTiles3D# */{
      * @param {Number} amplitude
      */
     initWithDuration:function (duration, gridSize, numberOfJumps, amplitude) {
-        if (cc.TiledGrid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
+        if (TiledGrid3DAction.prototype.initWithDuration.call(this, duration, gridSize)) {
             this._jumps = numberOfJumps;
             this._amplitude = amplitude;
             this._amplitudeRate = 1.0;
@@ -1059,7 +1092,7 @@ cc.JumpTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.JumpTiles3D# */{
 
         var locGridSize = this._gridSize;
         var locGrid = this.target.grid;
-        var coords, locPos = cc.p(0, 0);
+        var coords, locPos = p(0, 0);
         for (var i = 0; i < locGridSize.width; i++) {
             for (var j = 0; j < locGridSize.height; j++) {
                 locPos.x = i;
@@ -1097,8 +1130,8 @@ cc.JumpTiles3D = cc.TiledGrid3DAction.extend(/** @lends cc.JumpTiles3D# */{
  * @param {Number} amplitude
  * @return {cc.JumpTiles3D}
  */
-cc.jumpTiles3D = function (duration, gridSize, numberOfJumps, amplitude) {
-    return new cc.JumpTiles3D(duration, gridSize, numberOfJumps, amplitude);
+jumpTiles3D = function (duration, gridSize, numberOfJumps, amplitude) {
+    return new JumpTiles3D(duration, gridSize, numberOfJumps, amplitude);
 };
 
 /**
@@ -1113,7 +1146,7 @@ cc.jumpTiles3D = function (duration, gridSize, numberOfJumps, amplitude) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.jumpTiles3D instead.
  */
-cc.JumpTiles3D.create = cc.jumpTiles3D;
+JumpTiles3D.create = jumpTiles3D;
 
 /**
  * cc.SplitRows action. <br />
@@ -1123,7 +1156,7 @@ cc.JumpTiles3D.create = cc.jumpTiles3D;
  * @param {Number} duration
  * @param {Number} rows
  */
-cc.SplitRows = cc.TiledGrid3DAction.extend(/** @lends cc.SplitRows# */{
+SplitRows = TiledGrid3DAction.extend(/** @lends cc.SplitRows# */{
     _rows:0,
     _winSize:null,
 
@@ -1134,7 +1167,7 @@ cc.SplitRows = cc.TiledGrid3DAction.extend(/** @lends cc.SplitRows# */{
 	 * @param {Number} rows
 	 */
     ctor:function (duration, rows) {
-        cc.GridAction.prototype.ctor.call(this);
+        GridAction.prototype.ctor.call(this);
 		rows !== undefined && this.initWithDuration(duration, rows);
     },
 
@@ -1146,7 +1179,7 @@ cc.SplitRows = cc.TiledGrid3DAction.extend(/** @lends cc.SplitRows# */{
      */
     initWithDuration:function (duration, rows) {
         this._rows = rows;
-        return cc.TiledGrid3DAction.prototype.initWithDuration.call(this, duration, cc.size(1, rows));
+        return TiledGrid3DAction.prototype.initWithDuration.call(this, duration, size(1, rows));
     },
 
     /**
@@ -1155,7 +1188,7 @@ cc.SplitRows = cc.TiledGrid3DAction.extend(/** @lends cc.SplitRows# */{
      */
     update:function (dt) {
         var locGridSize = this._gridSize, locWinSizeWidth = this._winSize.width;
-        var coords, direction, locPos = cc.p(0, 0);
+        var coords, direction, locPos = p(0, 0);
         for (var j = 0; j < locGridSize.height; ++j) {
             locPos.y = j;
             coords = this.originalTile(locPos);
@@ -1178,8 +1211,8 @@ cc.SplitRows = cc.TiledGrid3DAction.extend(/** @lends cc.SplitRows# */{
      * @param {cc.Node} target
      */
     startWithTarget:function (target) {
-        cc.TiledGrid3DAction.prototype.startWithTarget.call(this, target);
-        this._winSize = cc.director.getWinSizeInPixels();
+        TiledGrid3DAction.prototype.startWithTarget.call(this, target);
+        this._winSize = director.getWinSizeInPixels();
     }
 });
 
@@ -1191,8 +1224,8 @@ cc.SplitRows = cc.TiledGrid3DAction.extend(/** @lends cc.SplitRows# */{
  * @param {Number} rows
  * @return {cc.SplitRows}
  */
-cc.splitRows = function (duration, rows) {
-    return new cc.SplitRows(duration, rows);
+splitRows = function (duration, rows) {
+    return new SplitRows(duration, rows);
 };
 
 /**
@@ -1205,7 +1238,7 @@ cc.splitRows = function (duration, rows) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.splitRows instead.
  */
-cc.SplitRows.create = cc.splitRows;
+SplitRows.create = splitRows;
 
 /**
  * cc.SplitCols action. <br />
@@ -1215,7 +1248,7 @@ cc.SplitRows.create = cc.splitRows;
  * @param {Number} duration
  * @param {Number} cols
  */
-cc.SplitCols = cc.TiledGrid3DAction.extend(/** @lends cc.SplitCols# */{
+SplitCols = TiledGrid3DAction.extend(/** @lends cc.SplitCols# */{
     _cols:0,
     _winSize:null,
 
@@ -1226,7 +1259,7 @@ cc.SplitCols = cc.TiledGrid3DAction.extend(/** @lends cc.SplitCols# */{
 	 * @param {Number} cols
 	 */
     ctor:function (duration, cols) {
-        cc.GridAction.prototype.ctor.call(this);
+        GridAction.prototype.ctor.call(this);
 		cols !== undefined && this.initWithDuration(duration, cols);
     },
     /**
@@ -1237,7 +1270,7 @@ cc.SplitCols = cc.TiledGrid3DAction.extend(/** @lends cc.SplitCols# */{
      */
     initWithDuration:function (duration, cols) {
         this._cols = cols;
-        return cc.TiledGrid3DAction.prototype.initWithDuration.call(this, duration, cc.size(cols, 1));
+        return TiledGrid3DAction.prototype.initWithDuration.call(this, duration, size(cols, 1));
     },
 
     /**
@@ -1246,7 +1279,7 @@ cc.SplitCols = cc.TiledGrid3DAction.extend(/** @lends cc.SplitCols# */{
      */
     update:function (dt) {
         var locGridSizeWidth = this._gridSize.width, locWinSizeHeight = this._winSize.height;
-        var coords, direction, locPos = cc.p(0, 0);
+        var coords, direction, locPos = p(0, 0);
         for (var i = 0; i < locGridSizeWidth; ++i) {
             locPos.x = i;
             coords = this.originalTile(locPos);
@@ -1262,7 +1295,7 @@ cc.SplitCols = cc.TiledGrid3DAction.extend(/** @lends cc.SplitCols# */{
 
             this.setTile(locPos, coords);
         }
-        cc.renderer.childrenOrderDirty = true;
+        renderer.childrenOrderDirty = true;
     },
 
     /**
@@ -1270,8 +1303,8 @@ cc.SplitCols = cc.TiledGrid3DAction.extend(/** @lends cc.SplitCols# */{
      * @param {cc.Node} target
      */
     startWithTarget:function (target) {
-        cc.TiledGrid3DAction.prototype.startWithTarget.call(this, target);
-        this._winSize = cc.director.getWinSizeInPixels();
+        TiledGrid3DAction.prototype.startWithTarget.call(this, target);
+        this._winSize = director.getWinSizeInPixels();
     }
 });
 
@@ -1283,8 +1316,8 @@ cc.SplitCols = cc.TiledGrid3DAction.extend(/** @lends cc.SplitCols# */{
  * @param {Number} cols
  * @return {cc.SplitCols}
  */
-cc.splitCols = function (duration, cols) {
-    return new cc.SplitCols(duration, cols);
+splitCols = function (duration, cols) {
+    return new SplitCols(duration, cols);
 };
 
 /**
@@ -1297,4 +1330,4 @@ cc.splitCols = function (duration, cols) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.splitCols instead.
  */
-cc.SplitCols.create = cc.splitCols;
+SplitCols.create = splitCols;

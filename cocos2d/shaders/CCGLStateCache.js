@@ -1,3 +1,29 @@
+export let _currentProjectionMatrix
+export let MAX_ACTIVETEXTURE
+export let _currentShaderProgram
+export let _currentBoundTexture
+export let _blendingSource
+export let _blendingDest
+export let _GLServerState
+export let _uVAO
+export let glInvalidateStateCache
+export let glUseProgram
+export let glDeleteProgram
+export let setBlending
+export let glBlendFunc
+export let glBlendFuncForParticle
+export let glBlendResetToCache
+export let setProjectionMatrixDirty
+export let glBindTexture2D
+export let glBindTexture2DN
+export let glDeleteTexture
+export let glDeleteTextureN
+export let glBindVAO
+export let glEnable
+import { ENABLE_GL_STATE_CACHE } from '../core/platform/CCConfig.js'
+import { TEXTURE_ATLAS_USE_VAO } from '../core/platform/CCConfig.js'
+import { kmGLFreeAll } from '../kazmath/gl/matrix.js'
+import { _renderContext } from '../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -24,18 +50,18 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc._currentProjectionMatrix = -1;
+_currentProjectionMatrix = -1;
 
-if (cc.ENABLE_GL_STATE_CACHE) {
-    cc.MAX_ACTIVETEXTURE = 16;
+if (ENABLE_GL_STATE_CACHE) {
+    MAX_ACTIVETEXTURE = 16;
 
-    cc._currentShaderProgram = -1;
-    cc._currentBoundTexture = [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1];
-    cc._blendingSource = -1;
-    cc._blendingDest = -1;
-    cc._GLServerState = 0;
-    if(cc.TEXTURE_ATLAS_USE_VAO)
-        cc._uVAO = 0;
+    _currentShaderProgram = -1;
+    _currentBoundTexture = [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1];
+    _blendingSource = -1;
+    _blendingDest = -1;
+    _GLServerState = 0;
+    if(TEXTURE_ATLAS_USE_VAO)
+        _uVAO = 0;
 }
 
 // GL State Cache functions
@@ -45,17 +71,17 @@ if (cc.ENABLE_GL_STATE_CACHE) {
  * If CC_ENABLE_GL_STATE_CACHE it will reset the GL state cache.
  * @function
  */
-cc.glInvalidateStateCache = function () {
-    cc.kmGLFreeAll();
-    cc._currentProjectionMatrix = -1;
-    if (cc.ENABLE_GL_STATE_CACHE) {
-        cc._currentShaderProgram = -1;
-        for (var i = 0; i < cc.MAX_ACTIVETEXTURE; i++) {
-            cc._currentBoundTexture[i] = -1;
+glInvalidateStateCache = function () {
+    kmGLFreeAll();
+    _currentProjectionMatrix = -1;
+    if (ENABLE_GL_STATE_CACHE) {
+        _currentShaderProgram = -1;
+        for (var i = 0; i < MAX_ACTIVETEXTURE; i++) {
+            _currentBoundTexture[i] = -1;
         }
-        cc._blendingSource = -1;
-        cc._blendingDest = -1;
-        cc._GLServerState = 0;
+        _blendingSource = -1;
+        _blendingDest = -1;
+        _GLServerState = 0;
     }
 };
 
@@ -65,13 +91,13 @@ cc.glInvalidateStateCache = function () {
  * @function
  * @param {WebGLProgram} program
  */
-cc.glUseProgram = cc.ENABLE_GL_STATE_CACHE ? function (program) {
-    if (program !== cc._currentShaderProgram) {
-        cc._currentShaderProgram = program;
-        cc._renderContext.useProgram(program);
+glUseProgram = ENABLE_GL_STATE_CACHE ? function (program) {
+    if (program !== _currentShaderProgram) {
+        _currentShaderProgram = program;
+        _renderContext.useProgram(program);
     }
 } : function (program) {
-    cc._renderContext.useProgram(program);
+    _renderContext.useProgram(program);
 };
 
 /**
@@ -80,10 +106,10 @@ cc.glUseProgram = cc.ENABLE_GL_STATE_CACHE ? function (program) {
  * @function
  * @param {WebGLProgram} program
  */
-cc.glDeleteProgram = function (program) {
-    if (cc.ENABLE_GL_STATE_CACHE) {
-        if (program === cc._currentShaderProgram)
-            cc._currentShaderProgram = -1;
+glDeleteProgram = function (program) {
+    if (ENABLE_GL_STATE_CACHE) {
+        if (program === _currentShaderProgram)
+            _currentShaderProgram = -1;
     }
     gl.deleteProgram(program);
 };
@@ -93,13 +119,13 @@ cc.glDeleteProgram = function (program) {
  * @param {Number} sfactor
  * @param {Number} dfactor
  */
-cc.setBlending = function (sfactor, dfactor) {
-    var ctx = cc._renderContext;
+setBlending = function (sfactor, dfactor) {
+    var ctx = _renderContext;
     if ((sfactor === ctx.ONE) && (dfactor === ctx.ZERO)) {
         ctx.disable(ctx.BLEND);
     } else {
         ctx.enable(ctx.BLEND);
-        cc._renderContext.blendFunc(sfactor,dfactor);
+        _renderContext.blendFunc(sfactor,dfactor);
         //TODO need fix for WebGL
         //ctx.blendFuncSeparate(ctx.SRC_ALPHA, dfactor, sfactor, dfactor);
     }
@@ -112,24 +138,24 @@ cc.setBlending = function (sfactor, dfactor) {
  * @param {Number} sfactor
  * @param {Number} dfactor
  */
-cc.glBlendFunc = cc.ENABLE_GL_STATE_CACHE ? function (sfactor, dfactor) {
-    if ((sfactor !== cc._blendingSource) || (dfactor !== cc._blendingDest)) {
-        cc._blendingSource = sfactor;
-        cc._blendingDest = dfactor;
-        cc.setBlending(sfactor, dfactor);
+glBlendFunc = ENABLE_GL_STATE_CACHE ? function (sfactor, dfactor) {
+    if ((sfactor !== _blendingSource) || (dfactor !== _blendingDest)) {
+        _blendingSource = sfactor;
+        _blendingDest = dfactor;
+        setBlending(sfactor, dfactor);
     }
-} : cc.setBlending;
+} : setBlending;
 
 /**
  * @function
  * @param {Number} sfactor
  * @param {Number} dfactor
  */
-cc.glBlendFuncForParticle = function(sfactor, dfactor) {
-    if ((sfactor !== cc._blendingSource) || (dfactor !== cc._blendingDest)) {
-        cc._blendingSource = sfactor;
-        cc._blendingDest = dfactor;
-        var ctx = cc._renderContext;
+glBlendFuncForParticle = function(sfactor, dfactor) {
+    if ((sfactor !== _blendingSource) || (dfactor !== _blendingDest)) {
+        _blendingSource = sfactor;
+        _blendingDest = dfactor;
+        var ctx = _renderContext;
         if ((sfactor === ctx.ONE) && (dfactor === ctx.ZERO)) {
             ctx.disable(ctx.BLEND);
         } else {
@@ -145,21 +171,21 @@ cc.glBlendFuncForParticle = function(sfactor, dfactor) {
  * If CC_ENABLE_GL_STATE_CACHE is disabled, it will just set the default blending mode using GL_FUNC_ADD.
  * @function
  */
-cc.glBlendResetToCache = function () {
-    var ctx = cc._renderContext;
+glBlendResetToCache = function () {
+    var ctx = _renderContext;
     ctx.blendEquation(ctx.FUNC_ADD);
-    if (cc.ENABLE_GL_STATE_CACHE)
-        cc.setBlending(cc._blendingSource, cc._blendingDest);
+    if (ENABLE_GL_STATE_CACHE)
+        setBlending(_blendingSource, _blendingDest);
     else
-        cc.setBlending(ctx.BLEND_SRC, ctx.BLEND_DST);
+        setBlending(ctx.BLEND_SRC, ctx.BLEND_DST);
 };
 
 /**
  * sets the projection matrix as dirty
  * @function
  */
-cc.setProjectionMatrixDirty = function () {
-    cc._currentProjectionMatrix = -1;
+setProjectionMatrixDirty = function () {
+    _currentProjectionMatrix = -1;
 };
 
 /**
@@ -168,8 +194,8 @@ cc.setProjectionMatrixDirty = function () {
  * @function
  * @param {cc.Texture2D} textureId
  */
-cc.glBindTexture2D = function (textureId) {
-    cc.glBindTexture2DN(0, textureId);
+glBindTexture2D = function (textureId) {
+    glBindTexture2DN(0, textureId);
 };
 
 /**
@@ -179,19 +205,19 @@ cc.glBindTexture2D = function (textureId) {
  * @param {Number} textureUnit
  * @param {cc.Texture2D} textureId
  */
-cc.glBindTexture2DN = cc.ENABLE_GL_STATE_CACHE ? function (textureUnit, textureId) {
-    if (cc._currentBoundTexture[textureUnit] === textureId)
+glBindTexture2DN = ENABLE_GL_STATE_CACHE ? function (textureUnit, textureId) {
+    if (_currentBoundTexture[textureUnit] === textureId)
         return;
-    cc._currentBoundTexture[textureUnit] = textureId;
+    _currentBoundTexture[textureUnit] = textureId;
 
-    var ctx = cc._renderContext;
+    var ctx = _renderContext;
     ctx.activeTexture(ctx.TEXTURE0 + textureUnit);
     if(textureId)
         ctx.bindTexture(ctx.TEXTURE_2D, textureId._webTextureObj);
     else
         ctx.bindTexture(ctx.TEXTURE_2D, null);
 } : function (textureUnit, textureId) {
-    var ctx = cc._renderContext;
+    var ctx = _renderContext;
     ctx.activeTexture(ctx.TEXTURE0 + textureUnit);
     if(textureId)
         ctx.bindTexture(ctx.TEXTURE_2D, textureId._webTextureObj);
@@ -205,8 +231,8 @@ cc.glBindTexture2DN = cc.ENABLE_GL_STATE_CACHE ? function (textureUnit, textureI
  * @function
  * @param {WebGLTexture} textureId
  */
-cc.glDeleteTexture = function (textureId) {
-    cc.glDeleteTextureN(0, textureId);
+glDeleteTexture = function (textureId) {
+    glDeleteTextureN(0, textureId);
 };
 
 /**
@@ -216,12 +242,12 @@ cc.glDeleteTexture = function (textureId) {
  * @param {Number} textureUnit
  * @param {WebGLTexture} textureId
  */
-cc.glDeleteTextureN = function (textureUnit, textureId) {
-    if (cc.ENABLE_GL_STATE_CACHE) {
-        if (textureId === cc._currentBoundTexture[ textureUnit ])
-            cc._currentBoundTexture[ textureUnit ] = -1;
+glDeleteTextureN = function (textureUnit, textureId) {
+    if (ENABLE_GL_STATE_CACHE) {
+        if (textureId === _currentBoundTexture[ textureUnit ])
+            _currentBoundTexture[ textureUnit ] = -1;
     }
-    cc._renderContext.deleteTexture(textureId._webTextureObj);
+    _renderContext.deleteTexture(textureId._webTextureObj);
 };
 
 /**
@@ -230,13 +256,13 @@ cc.glDeleteTextureN = function (textureUnit, textureId) {
  * @function
  * @param {Number} vaoId
  */
-cc.glBindVAO = function (vaoId) {
-    if (!cc.TEXTURE_ATLAS_USE_VAO)
+glBindVAO = function (vaoId) {
+    if (!TEXTURE_ATLAS_USE_VAO)
         return;
 
-    if (cc.ENABLE_GL_STATE_CACHE) {
-        if (cc._uVAO !== vaoId) {
-            cc._uVAO = vaoId;
+    if (ENABLE_GL_STATE_CACHE) {
+        if (_uVAO !== vaoId) {
+            _uVAO = vaoId;
             //TODO need fixed
             //glBindVertexArray(vaoId);
         }
@@ -251,8 +277,8 @@ cc.glBindVAO = function (vaoId) {
  * @function
  * @param {Number} flags
  */
-cc.glEnable = function (flags) {
-    if (cc.ENABLE_GL_STATE_CACHE) {
+glEnable = function (flags) {
+    if (ENABLE_GL_STATE_CACHE) {
         /*var enabled;
 
          */

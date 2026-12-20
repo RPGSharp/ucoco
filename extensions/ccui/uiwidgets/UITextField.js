@@ -1,3 +1,10 @@
+import { TextFieldTTF } from '../../../cocos2d/text-input/CCTextFieldTTF.js'
+import { LabelTTF } from '../../../cocos2d/core/labelttf/CCLabelTTF.js'
+import { rect } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { size } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { log } from '../../../CCDebugger.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -27,7 +34,7 @@
  * @ignore
  */
 //it's a private class, it's a renderer of ccui.TextField.
-ccui._TextFieldRenderer = cc.TextFieldTTF.extend({
+ccui._TextFieldRenderer = TextFieldTTF.extend({
     _maxLengthEnabled: false,
     _maxLength: 0,
     _passwordEnabled: false,
@@ -39,7 +46,7 @@ ccui._TextFieldRenderer = cc.TextFieldTTF.extend({
     _className: "_TextFieldRenderer",
 
     ctor: function () {
-        cc.TextFieldTTF.prototype.ctor.call(this);
+        TextFieldTTF.prototype.ctor.call(this);
         this._maxLengthEnabled = false;
         this._maxLength = 0;
         this._passwordEnabled = false;
@@ -51,8 +58,8 @@ ccui._TextFieldRenderer = cc.TextFieldTTF.extend({
     },
 
     onEnter: function () {
-        cc.TextFieldTTF.prototype.onEnter.call(this);
-        cc.TextFieldTTF.prototype.setDelegate.call(this, this);
+        TextFieldTTF.prototype.onEnter.call(this);
+        TextFieldTTF.prototype.setDelegate.call(this, this);
     },
 
     onTextFieldAttachWithIME: function (sender) {
@@ -65,7 +72,7 @@ ccui._TextFieldRenderer = cc.TextFieldTTF.extend({
             return false;
 
         this.setInsertText(true);
-        return (this._maxLengthEnabled) && (cc.TextFieldTTF.prototype.getCharCount.call(this) >= this._maxLength);
+        return (this._maxLengthEnabled) && (TextFieldTTF.prototype.getCharCount.call(this) >= this._maxLength);
     },
 
     onTextFieldDeleteBackward: function (sender, delText, nLen) {
@@ -92,26 +99,26 @@ ccui._TextFieldRenderer = cc.TextFieldTTF.extend({
                 }
             }
         }
-        cc.TextFieldTTF.prototype.insertText.call(this, input_text, len);
+        TextFieldTTF.prototype.insertText.call(this, input_text, len);
 
         // password
-        if (this._passwordEnabled && cc.TextFieldTTF.prototype.getCharCount.call(this) > 0)
+        if (this._passwordEnabled && TextFieldTTF.prototype.getCharCount.call(this) > 0)
             this.setPasswordText(this.getString());
     },
 
     deleteBackward: function () {
-        cc.TextFieldTTF.prototype.deleteBackward.call(this);
+        TextFieldTTF.prototype.deleteBackward.call(this);
 
-        if (cc.TextFieldTTF.prototype.getCharCount.call(this) > 0 && this._passwordEnabled)
+        if (TextFieldTTF.prototype.getCharCount.call(this) > 0 && this._passwordEnabled)
             this.setPasswordText(this._inputText);
     },
 
     openIME: function () {
-        cc.TextFieldTTF.prototype.attachWithIME.call(this);
+        TextFieldTTF.prototype.attachWithIME.call(this);
     },
 
     closeIME: function () {
-        cc.TextFieldTTF.prototype.detachWithIME.call(this);
+        TextFieldTTF.prototype.detachWithIME.call(this);
     },
 
     setMaxLengthEnabled: function (enable) {
@@ -131,7 +138,7 @@ ccui._TextFieldRenderer = cc.TextFieldTTF.extend({
     },
 
     getCharCount: function () {
-        return cc.TextFieldTTF.prototype.getCharCount.call(this);
+        return TextFieldTTF.prototype.getCharCount.call(this);
     },
 
     setPasswordEnabled: function (enable) {
@@ -162,7 +169,7 @@ ccui._TextFieldRenderer = cc.TextFieldTTF.extend({
         for (var i = 0; i < max; ++i)
             tempStr += this._passwordStyleText;
 
-        cc.LabelTTF.prototype.setString.call(this, tempStr);
+        LabelTTF.prototype.setString.call(this, tempStr);
     },
 
     setAttachWithIME: function (attach) {
@@ -300,7 +307,7 @@ ccui.TextField = ccui.Widget.extend(/** @lends ccui.TextField# */{
     hitTest: function(pt){
         if (this._useTouchArea) {
             var nsp = this.convertToNodeSpace(pt);
-            var bb = cc.rect(
+            var bb = rect(
                 -this._touchWidth * this._anchorPoint.x,
                 -this._touchHeight * this._anchorPoint.y,
                 this._touchWidth, this._touchHeight
@@ -317,7 +324,7 @@ ccui.TextField = ccui.Widget.extend(/** @lends ccui.TextField# */{
      * @returns {cc.Size}
      */
     getTouchSize: function () {
-        return cc.size(this._touchWidth, this._touchHeight);
+        return size(this._touchWidth, this._touchHeight);
     },
 
     /**
@@ -326,7 +333,7 @@ ccui.TextField = ccui.Widget.extend(/** @lends ccui.TextField# */{
      * @param {String} text
      */
     setText: function (text) {
-        cc.log("Please use the setString");
+        log("Please use the setString");
         this.setString(text);
     },
 
@@ -445,7 +452,7 @@ ccui.TextField = ccui.Widget.extend(/** @lends ccui.TextField# */{
      * @returns {String}
      */
     getStringValue: function () {
-        cc.log("Please use the getString");
+        log("Please use the getString");
         return this.getString();
     },
 
@@ -843,28 +850,28 @@ var _p = ccui.TextField.prototype;
 // Extended properties
 /** @expose */
 _p.string;
-cc.defineGetterSetter(_p, "string", _p.getString, _p.setString);
+defineGetterSetter(_p, "string", _p.getString, _p.setString);
 /** @expose */
 _p.placeHolder;
-cc.defineGetterSetter(_p, "placeHolder", _p.getPlaceHolder, _p.setPlaceHolder);
+defineGetterSetter(_p, "placeHolder", _p.getPlaceHolder, _p.setPlaceHolder);
 /** @expose */
 _p.font;
-cc.defineGetterSetter(_p, "font", _p._getFont, _p._setFont);
+defineGetterSetter(_p, "font", _p._getFont, _p._setFont);
 /** @expose */
 _p.fontSize;
-cc.defineGetterSetter(_p, "fontSize", _p.getFontSize, _p.setFontSize);
+defineGetterSetter(_p, "fontSize", _p.getFontSize, _p.setFontSize);
 /** @expose */
 _p.fontName;
-cc.defineGetterSetter(_p, "fontName", _p.getFontName, _p.setFontName);
+defineGetterSetter(_p, "fontName", _p.getFontName, _p.setFontName);
 /** @expose */
 _p.maxLengthEnabled;
-cc.defineGetterSetter(_p, "maxLengthEnabled", _p.isMaxLengthEnabled, _p.setMaxLengthEnabled);
+defineGetterSetter(_p, "maxLengthEnabled", _p.isMaxLengthEnabled, _p.setMaxLengthEnabled);
 /** @expose */
 _p.maxLength;
-cc.defineGetterSetter(_p, "maxLength", _p.getMaxLength, _p.setMaxLength);
+defineGetterSetter(_p, "maxLength", _p.getMaxLength, _p.setMaxLength);
 /** @expose */
 _p.passwordEnabled;
-cc.defineGetterSetter(_p, "passwordEnabled", _p.isPasswordEnabled, _p.setPasswordEnabled);
+defineGetterSetter(_p, "passwordEnabled", _p.isPasswordEnabled, _p.setPasswordEnabled);
 
 _p = null;
 

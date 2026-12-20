@@ -1,3 +1,5 @@
+export let screen
+import { game } from '../../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -30,7 +32,7 @@
  * @class
  * @name cc.screen
  */
-cc.screen = /** @lends cc.screen# */{
+screen = /** @lends cc.screen# */{
     _supportsFullScreen: false,
     // the pre fullscreenchange function
     _preOnFullScreenChange: null,
@@ -81,7 +83,7 @@ cc.screen = /** @lends cc.screen# */{
      */
     init: function () {
         this._fn = {};
-        var i, val, map = this._fnMap, valL;
+        var i, val, l, map = this._fnMap, valL;
         for (i = 0, l = map.length; i < l; i++) {
             val = map[i];
             if (val && val[1] in document) {
@@ -147,7 +149,7 @@ cc.screen = /** @lends cc.screen# */{
      */
     autoFullScreen: function (element, onFullScreenChange) {
         element = element || document.body;
-        var touchTarget = cc.game.canvas || element;
+        var touchTarget = game.canvas || element;
         var theScreen = this;
         // Function bind will be too complicated here because we need the callback function's reference to remove the listener
         function callback() {
@@ -158,4 +160,4 @@ cc.screen = /** @lends cc.screen# */{
         touchTarget.addEventListener(this._touchEvent, callback);
     }
 };
-cc.screen.init();
+screen.init();

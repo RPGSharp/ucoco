@@ -1,3 +1,6 @@
+import { LabelTTF } from './CCLabelTTF.js'
+import { Sprite } from '../sprites/CCSprite.js'
+import { inject } from '../platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -24,14 +27,14 @@
 
 // ----------------------------------- LabelTTF WebGL render cmd ----------------------------
 (function () {
-    cc.LabelTTF.WebGLRenderCmd = function (renderable) {
+    LabelTTF.WebGLRenderCmd = function (renderable) {
         this._spriteCmdCtor(renderable);
         this._cacheCmdCtor();
     };
-    var proto = cc.LabelTTF.WebGLRenderCmd.prototype = Object.create(cc.Sprite.WebGLRenderCmd.prototype);
+    var proto = LabelTTF.WebGLRenderCmd.prototype = Object.create(Sprite.WebGLRenderCmd.prototype);
 
-    cc.inject(cc.LabelTTF.CacheRenderCmd.prototype, proto);
-    proto.constructor = cc.LabelTTF.WebGLRenderCmd;
+    inject(LabelTTF.CacheRenderCmd.prototype, proto);
+    proto.constructor = LabelTTF.WebGLRenderCmd;
     proto._updateColor = function () {
     };
 })();

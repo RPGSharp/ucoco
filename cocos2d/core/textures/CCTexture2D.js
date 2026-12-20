@@ -1,3 +1,31 @@
+import './TexturesWebGL.js'
+import './TexturesPropertyDefine.js'
+import { getClass, onGameReady, setClass } from '../../../src/runtime-state.js'
+export let ALIGN_CENTER
+export let ALIGN_TOP
+export let ALIGN_TOP_RIGHT
+export let ALIGN_RIGHT
+export let ALIGN_BOTTOM_RIGHT
+export let ALIGN_BOTTOM
+export let ALIGN_BOTTOM_LEFT
+export let ALIGN_LEFT
+export let ALIGN_TOP_LEFT
+export let PVRHaveAlphaPremultiplied_
+export let Texture2D
+import { _renderType } from '../../../CCBoot.js'
+import { size } from '../cocoa/CCGeometry.js'
+import { contentScaleFactor } from '../platform/CCMacro.js'
+import { loader } from '../../../CCBoot.js'
+import { log } from '../../../CCDebugger.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { REPEAT } from '../platform/CCMacro.js'
+import { sys } from '../../../CCBoot.js'
+import { rect } from '../cocoa/CCGeometry.js'
+import { Class } from '../platform/CCClass.js'
+import { assert } from '../../../src/runtime-state.js'
+import { isFunction } from '../../../src/runtime-state.js'
+import { _tmp } from '../platform/CCCommon.js'
+import { EventHelper } from '../event-manager/CCEventHelper.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -31,74 +59,75 @@
  * @constant
  * @type Number
  */
-cc.ALIGN_CENTER = 0x33;
+ALIGN_CENTER = 0x33;
 
 /**
  * Horizontal center and vertical top.
  * @constant
  * @type Number
  */
-cc.ALIGN_TOP = 0x13;
+ALIGN_TOP = 0x13;
 
 /**
  * Horizontal right and vertical top.
  * @constant
  * @type Number
  */
-cc.ALIGN_TOP_RIGHT = 0x12;
+ALIGN_TOP_RIGHT = 0x12;
 
 /**
  * Horizontal right and vertical center.
  * @constant
  * @type Number
  */
-cc.ALIGN_RIGHT = 0x32;
+ALIGN_RIGHT = 0x32;
 
 /**
  * Horizontal right and vertical bottom.
  * @constant
  * @type Number
  */
-cc.ALIGN_BOTTOM_RIGHT = 0x22;
+ALIGN_BOTTOM_RIGHT = 0x22;
 
 /**
  * Horizontal center and vertical bottom.
  * @constant
  * @type Number
  */
-cc.ALIGN_BOTTOM = 0x23;
+ALIGN_BOTTOM = 0x23;
 
 /**
  * Horizontal left and vertical bottom.
  * @constant
  * @type Number
  */
-cc.ALIGN_BOTTOM_LEFT = 0x21;
+ALIGN_BOTTOM_LEFT = 0x21;
 
 /**
  * Horizontal left and vertical center.
  * @constant
  * @type Number
  */
-cc.ALIGN_LEFT = 0x31;
+ALIGN_LEFT = 0x31;
 
 /**
  * Horizontal left and vertical top.
  * @constant
  * @type Number
  */
-cc.ALIGN_TOP_LEFT = 0x11;
+ALIGN_TOP_LEFT = 0x11;
 //----------------------Possible texture pixel formats----------------------------
 
 
 // By default PVR images are treated as if they don't have the alpha channel premultiplied
-cc.PVRHaveAlphaPremultiplied_ = false;
+PVRHaveAlphaPremultiplied_ = false;
 
 //cc.Texture2DWebGL move to TextureWebGL.js
 
-cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
+onGameReady(function (game) {
+game.addEventListener(game.EVENT_RENDERER_INITED, function () {
 
-    if (cc._renderType === cc.game.RENDER_TYPE_CANVAS) {
+    if (_renderType === game.RENDER_TYPE_CANVAS) {
 
         var proto = {
             _contentSize: null,
@@ -108,7 +137,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
             _pattern: null,
 
             ctor: function () {
-                this._contentSize = cc.size(0, 0);
+                this._contentSize = size(0, 0);
                 this._textureLoaded = false;
                 this._htmlElementObj = null;
                 this._pattern = "";
@@ -137,15 +166,15 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
              * @returns {cc.Size}
              */
             getContentSize: function () {
-                var locScaleFactor = cc.contentScaleFactor();
-                return cc.size(this._contentSize.width / locScaleFactor, this._contentSize.height / locScaleFactor);
+                var locScaleFactor = contentScaleFactor();
+                return size(this._contentSize.width / locScaleFactor, this._contentSize.height / locScaleFactor);
             },
 
             _getWidth: function () {
-                return this._contentSize.width / cc.contentScaleFactor();
+                return this._contentSize.width / contentScaleFactor();
             },
             _getHeight: function () {
-                return this._contentSize.height / cc.contentScaleFactor();
+                return this._contentSize.height / contentScaleFactor();
             },
 
             /**
@@ -227,7 +256,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
 
             releaseTexture: function () {
                 this._htmlElementObj = null;
-                cc.loader.release(this.url);
+                loader.release(this.url);
             },
 
             getName: function () {
@@ -299,7 +328,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
              * @warning does not support on HTML5
              */
             initWithETCFile: function (file) {
-                cc.log(cc._LogInfos.Texture2D_initWithETCFile);
+                log(_LogInfos.Texture2D_initWithETCFile);
                 return false;
             },
 
@@ -308,7 +337,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
              * @warning does not support on HTML5
              */
             initWithPVRFile: function (file) {
-                cc.log(cc._LogInfos.Texture2D_initWithPVRFile);
+                log(_LogInfos.Texture2D_initWithPVRFile);
                 return false;
             },
 
@@ -317,7 +346,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
              * @warning does not support on HTML5
              */
             initWithPVRTCData: function (data, level, bpp, hasAlpha, length, pixelFormat) {
-                cc.log(cc._LogInfos.Texture2D_initWithPVRTCData);
+                log(_LogInfos.Texture2D_initWithPVRTCData);
                 return false;
             },
 
@@ -325,17 +354,17 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                 if (magFilter !== undefined)
                     texParams = {minFilter: texParams, magFilter: magFilter, wrapS: wrapS, wrapT: wrapT};
 
-                if (texParams.wrapS === cc.REPEAT && texParams.wrapT === cc.REPEAT) {
+                if (texParams.wrapS === REPEAT && texParams.wrapT === REPEAT) {
                     this._pattern = "repeat";
                     return;
                 }
 
-                if (texParams.wrapS === cc.REPEAT) {
+                if (texParams.wrapS === REPEAT) {
                     this._pattern = "repeat-x";
                     return;
                 }
 
-                if (texParams.wrapT === cc.REPEAT) {
+                if (texParams.wrapT === REPEAT) {
                     this._pattern = "repeat-y";
                     return;
                 }
@@ -411,7 +440,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                 if (this._isGray) {
                     this._backupElement = this._htmlElementObj;
                     if (!this._grayElementObj)
-                        this._grayElementObj = cc.Texture2D._generateGrayTexture(this._htmlElementObj);
+                        this._grayElementObj = Texture2D._generateGrayTexture(this._htmlElementObj);
                     this._htmlElementObj = this._grayElementObj;
                 } else {
                     if (this._backupElement !== null)
@@ -422,8 +451,8 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
             _generateGrayTexture: function() {
                 if(!this._textureLoaded)
                     return null;
-                var grayElement = cc.Texture2D._generateGrayTexture(this._htmlElementObj);
-                var newTexture = new cc.Texture2D();
+                var grayElement = Texture2D._generateGrayTexture(this._htmlElementObj);
+                var newTexture = new Texture2D();
                 newTexture.initWithElement(grayElement);
                 newTexture.handleLoadedTexture();
                 return newTexture;
@@ -465,7 +494,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
         };
 
         //change color function
-        if (cc.sys._supportCanvasNewBlendModes) {
+        if (sys._supportCanvasNewBlendModes) {
             //multiply mode
             //Primary afferent, Draw a new texture based on rect
             proto._generateColorTexture = function (r, g, b, rect, canvas) {
@@ -476,7 +505,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                     canvas = document.createElement("canvas");
                 var textureImage = this._htmlElementObj;
                 if (!rect)
-                    rect = cc.rect(0, 0, textureImage.width, textureImage.height);
+                    rect = rect(0, 0, textureImage.width, textureImage.height);
 
                 canvas.width = rect.width;
                 canvas.height = rect.height;
@@ -499,7 +528,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                 );
                 if (onlyCanvas)
                     return canvas;
-                var newTexture = new cc.Texture2D();
+                var newTexture = new Texture2D();
                 newTexture.initWithElement(canvas);
                 newTexture.handleLoadedTexture();
                 return newTexture;
@@ -515,7 +544,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
 
                 var textureImage = this._htmlElementObj;
                 if (!rect)
-                    rect = cc.rect(0, 0, textureImage.width, textureImage.height);
+                    rect = rect(0, 0, textureImage.width, textureImage.height);
                 var x, y, w, h;
                 x = rect.x; y = rect.y; w = rect.width; h = rect.height;
                 if (!w || !h)
@@ -525,7 +554,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                 canvas.height = h;
                 
                 var context = canvas.getContext("2d");
-                var tintedImgCache = cc.textureCache.getTextureColors(this);
+                var tintedImgCache = textureCache.getTextureColors(this);
                 context.globalCompositeOperation = 'lighter';
                 context.drawImage(
                     tintedImgCache[3],
@@ -559,7 +588,7 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                 if (onlyCanvas)
                     return canvas;
 
-                var newTexture = new cc.Texture2D();
+                var newTexture = new Texture2D();
                 newTexture.initWithElement(canvas);
                 newTexture.handleLoadedTexture();
                 return newTexture;
@@ -587,13 +616,14 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
          * @property {Number}           maxS            - Texture max S
          * @property {Number}           maxT            - Texture max T
          */
-        cc.Texture2D = cc.Class.extend(/** @lends cc.Texture2D# */proto);
+        Texture2D = Class.extend(/** @lends cc.Texture2D# */proto);
+        setClass('Texture2D', Texture2D);
 
-        cc.Texture2D._generateGrayTexture = function (texture, rect, renderCanvas) {
+        Texture2D._generateGrayTexture = function (texture, rect, renderCanvas) {
             if (texture === null)
                 return null;
             renderCanvas = renderCanvas || document.createElement("canvas");
-            rect = rect || cc.rect(0, 0, texture.width, texture.height);
+            rect = rect || rect(0, 0, texture.width, texture.height);
             renderCanvas.width = rect.width;
             renderCanvas.height = rect.height;
 
@@ -608,15 +638,17 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
             return renderCanvas;
         };
 
-    } else if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
-        cc.assert(cc.isFunction(cc._tmp.WebGLTexture2D), cc._LogInfos.MissingFile, "TexturesWebGL.js");
-        cc._tmp.WebGLTexture2D();
-        delete cc._tmp.WebGLTexture2D;
+    } else if (_renderType === game.RENDER_TYPE_WEBGL) {
+        assert(isFunction(_tmp.WebGLTexture2D), _LogInfos.MissingFile, "TexturesWebGL.js");
+        _tmp.WebGLTexture2D();
+        delete _tmp.WebGLTexture2D;
     }
 
-    cc.EventHelper.prototype.apply(cc.Texture2D.prototype);
+    Texture2D = Texture2D || getClass('Texture2D');
+    EventHelper.prototype.apply(Texture2D.prototype);
 
-    cc.assert(cc.isFunction(cc._tmp.PrototypeTexture2D), cc._LogInfos.MissingFile, "TexturesPropertyDefine.js");
-    cc._tmp.PrototypeTexture2D();
-    delete cc._tmp.PrototypeTexture2D;
+    assert(isFunction(_tmp.PrototypeTexture2D), _LogInfos.MissingFile, "TexturesPropertyDefine.js");
+    _tmp.PrototypeTexture2D();
+    delete _tmp.PrototypeTexture2D;
 });
+})

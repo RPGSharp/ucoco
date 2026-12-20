@@ -1,3 +1,12 @@
+import { path } from '../../../CCBoot.js'
+import { onLoaderReady } from '../../../src/runtime-state.js'
+import { log } from '../../../CCDebugger.js'
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { warn } from '../../../CCDebugger.js'
+import { Class } from '../../../cocos2d/core/platform/CCClass.js'
+import { director } from '../../../CCBoot.js'
+import { ccui } from '../../ccui/system/CocosGUI.js'
+import { ccs } from '../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -33,13 +42,13 @@ ccs._load = (function () {
      */
     var load = function (file, type, path) {
 
-        var json = cc.loader.getRes(file);
+        var json = loader.getRes(file);
 
         if (!json)
-            return cc.log("%s does not exist", file);
+            return log("%s does not exist", file);
         var ext = extname(file).toLocaleLowerCase();
         if (ext !== "json" && ext !== "exportjson")
-            return cc.log("%s load error, must be json file", file);
+            return log("%s load error, must be json file", file);
 
         var parse;
         if (!type) {
@@ -56,20 +65,20 @@ ccs._load = (function () {
         }
 
         if (!parse) {
-            cc.log("Can't find the parser : %s", file);
-            return new cc.Node();
+            log("Can't find the parser : %s", file);
+            return new Node();
         }
         var version = json["version"] || json["Version"];
         if (!version && json["armature_data"]) {
-            cc.warn("%s is armature. please use:", file);
-            cc.warn("    ccs.armatureDataManager.addArmatureFileInfoAsync(%s);", file);
-            cc.warn("    var armature = new ccs.Armature('name');");
-            return new cc.Node();
+            warn("%s is armature. please use:", file);
+            warn("    ccs.armatureDataManager.addArmatureFileInfoAsync(%s);", file);
+            warn("    var armature = new ccs.Armature('name');");
+            return new Node();
         }
         var currentParser = getParser(parse, version);
         if (!currentParser) {
-            cc.log("Can't find the parser : %s", file);
-            return new cc.Node();
+            log("Can't find the parser : %s", file);
+            return new Node();
         }
 
         return currentParser.parse(file, json, path) || null;
@@ -84,7 +93,7 @@ ccs._load = (function () {
 
     load.registerParser = function (name, version, target) {
         if (!name || !version || !target)
-            return cc.log("register parser error");
+            return log("register parser error");
         if (!parser[name])
             parser[name] = {};
         parser[name][version] = target;
@@ -120,7 +129,7 @@ ccs._load = (function () {
 
 })();
 
-ccs._parser = cc.Class.extend({
+ccs._parser = Class.extend({
 
     ctor: function () {
         this.parsers = {};
@@ -160,7 +169,7 @@ ccs._parser = cc.Class.extend({
         if (parser)
             widget = parser.call(this, json, resourcePath);
         else
-            cc.log("Can't find the parser : %s", this.getClass(json));
+            log("Can't find the parser : %s", this.getClass(json));
 
         return widget;
     },
@@ -212,7 +221,7 @@ ccs.load.preload = true;
  */
 ccs.loadWithVisibleSize = function (file, path) {
     var object = ccs.load(file, path);
-    var size = cc.director.getVisibleSize();
+    var size = director.getVisibleSize();
     if (object.node && size) {
         object.node.setContentSize(size.width, size.height);
         ccui.helper.doLayout(object.node);
@@ -249,11 +258,11 @@ ccs.csLoader = {
     }
 };
 
-cc.loader.register(["json"], {
+onLoaderReady(function (loader) {
+loader.register(["json"], {
     load: function (realUrl, url, res, cb) {
-        cc.loader.loadJson(realUrl, function (error, data) {
-            var path = cc.path;
-            if (data && data["Content"] && data["Content"]["Content"]["UsedResources"]) {
+        loader.loadJson(realUrl, function (error, data) {
+if (data && data["Content"] && data["Content"]["Content"]["UsedResources"]) {
                 var UsedResources = data["Content"]["Content"]["UsedResources"],
                     dirname = path.dirname(url),
                     list = [],
@@ -268,7 +277,7 @@ cc.loader.register(["json"], {
                         list.push(normalUrl);
                     }
                 }
-                cc.loader.load(list, function () {
+                loader.load(list, function () {
                     cb(error, data);
                 });
             } else {
@@ -278,3 +287,4 @@ cc.loader.register(["json"], {
         });
     }
 });
+})

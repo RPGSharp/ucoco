@@ -1,4 +1,6 @@
-var gaf = gaf || {};
+import { onLoaderReady } from '../../src/runtime-state.js'
+import { gaf } from './GAFMacros.js'
+
 gaf._tmp = gaf._tmp || {};
 gaf._initialized = false;
 
@@ -21,4 +23,6 @@ gaf._setup = function()
     gaf._initialized = true;
 };
 
-cc.loader.register('.gaf', new gaf.CCGAFLoader());
+onLoaderReady(function (loader) {
+loader.register('.gaf', new gaf.CCGAFLoader());
+})

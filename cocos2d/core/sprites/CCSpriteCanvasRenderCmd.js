@@ -1,3 +1,14 @@
+import { rect as rect$cc } from '../cocoa/CCGeometry.js'
+import { Sprite } from './CCSprite.js'
+import { Node } from '../base-nodes/CCNode.js'
+import { rectEqualToRect } from '../cocoa/CCGeometry.js'
+import { Texture2D } from '../textures/CCTexture2D.js'
+import { error } from '../../../CCDebugger.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { _renderContext } from '../../../CCBoot.js'
+import { g_NumberOfDraws, incGNumberOfDraws } from '../CCDirector.js'
+import { _rectEqualToZero } from '../cocoa/CCGeometry.js'
+import { contentScaleFactor } from '../platform/CCMacro.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -23,7 +34,7 @@
  ****************************************************************************/
 
 (function () {
-    cc.Sprite.CanvasRenderCmd = function (renderable) {
+    Sprite.CanvasRenderCmd = function (renderable) {
         this._rootCtor(renderable);
         this._needDraw = true;
         this._textureCoord = {
@@ -41,9 +52,9 @@
         this._textureToRender = null;
     };
 
-    var proto = cc.Sprite.CanvasRenderCmd.prototype = Object.create(cc.Node.CanvasRenderCmd.prototype);
-    proto.constructor = cc.Sprite.CanvasRenderCmd;
-    proto._spriteCmdCtor = cc.Sprite.CanvasRenderCmd;
+    var proto = Sprite.CanvasRenderCmd.prototype = Object.create(Node.CanvasRenderCmd.prototype);
+    proto.constructor = Sprite.CanvasRenderCmd;
+    proto._spriteCmdCtor = Sprite.CanvasRenderCmd;
 
     proto.setDirtyRecursively = function (value) {
     };
@@ -55,25 +66,25 @@
             node._texture = texture;
 
             var texSize = texture._contentSize;
-            var rect = cc.rect(0, 0, texSize.width, texSize.height);
+            var rect = rect$cc(0, 0, texSize.width, texSize.height);
             node.setTextureRect(rect);
             this._updateColor();
         }
     };
 
     proto._setColorDirty = function () {
-        this.setDirtyFlag(cc.Node._dirtyFlags.colorDirty | cc.Node._dirtyFlags.opacityDirty);
+        this.setDirtyFlag(Node._dirtyFlags.colorDirty | Node._dirtyFlags.opacityDirty);
     };
 
     proto.isFrameDisplayed = function (frame) {      //TODO there maybe has a bug
         var node = this._node;
         if (frame.getTexture() !== node._texture)
             return false;
-        return cc.rectEqualToRect(frame.getRect(), node._rect);
+        return rectEqualToRect(frame.getRect(), node._rect);
     };
 
     proto.updateBlendFunc = function (blendFunc) {
-        this._blendFuncStr = cc.Node.CanvasRenderCmd._getCompositeOperationByBlendFunc(blendFunc);
+        this._blendFuncStr = Node.CanvasRenderCmd._getCompositeOperationByBlendFunc(blendFunc);
     };
 
     proto._setBatchNodeForAddChild = function (child) {
@@ -83,13 +94,13 @@
     proto._handleTextureForRotatedTexture = function (texture, rect, rotated, counterclockwise) {
         if (rotated && texture.isLoaded()) {
             var tempElement = texture.getHtmlElementObj();
-            tempElement = cc.Sprite.CanvasRenderCmd._cutRotateImageToCanvas(tempElement, rect, counterclockwise);
-            var tempTexture = new cc.Texture2D();
+            tempElement = Sprite.CanvasRenderCmd._cutRotateImageToCanvas(tempElement, rect, counterclockwise);
+            var tempTexture = new Texture2D();
             tempTexture.initWithElement(tempElement);
             tempTexture.handleLoadedTexture();
             texture = tempTexture;
             rect.x = rect.y = 0;
-            this._node._rect = cc.rect(0, 0, rect.width, rect.height);
+            this._node._rect = rect(0, 0, rect.width, rect.height);
         }
         return texture;
     };
@@ -98,9 +109,9 @@
         if (texture && texture.url) {
             var _x = rect.x + rect.width, _y = rect.y + rect.height;
             if (_x > texture.width)
-                cc.error(cc._LogInfos.RectWidth, texture.url);
+                error(_LogInfos.RectWidth, texture.url);
             if (_y > texture.height)
-                cc.error(cc._LogInfos.RectHeight, texture.url);
+                error(_LogInfos.RectHeight, texture.url);
         }
     };
 
@@ -112,7 +123,7 @@
         if ((texture && (locTextureCoord.width === 0 || locTextureCoord.height === 0 || !texture._textureLoaded)) || alpha === 0)
             return;
 
-        var wrapper = ctx || cc._renderContext, context = wrapper.getContext();
+        var wrapper = ctx || _renderContext, context = wrapper.getContext();
         var locX = node._offsetPosition.x, locHeight = node._rect.height, locWidth = node._rect.width,
             locY = -node._offsetPosition.y - locHeight, image;
 
@@ -167,7 +178,7 @@
         }
         if (node._flippedX || node._flippedY)
             wrapper.restore();
-        cc.g_NumberOfDraws++;
+        incGNumberOfDraws();
     };
 
     proto._updateColor = function () {
@@ -195,8 +206,8 @@
         node._textureLoaded = true;
         var locRect = node._rect, locRenderCmd = this._renderCmd;
         if (!locRect) {
-            locRect = cc.rect(0, 0, sender.width, sender.height);
-        } else if (cc._rectEqualToZero(locRect)) {
+            locRect = rect(0, 0, sender.width, sender.height);
+        } else if (_rectEqualToZero(locRect)) {
             locRect.width = sender.width;
             locRect.height = sender.height;
         }
@@ -219,7 +230,7 @@
         if (needConvert === undefined)
             needConvert = true;
         var locTextureRect = this._textureCoord,
-            scaleFactor = needConvert ? cc.contentScaleFactor() : 1;
+            scaleFactor = needConvert ? contentScaleFactor() : 1;
         locTextureRect.renderX = locTextureRect.x = 0 | (rect.x * scaleFactor);
         locTextureRect.renderY = locTextureRect.y = 0 | (rect.y * scaleFactor);
         locTextureRect.width = 0 | (rect.width * scaleFactor);
@@ -227,7 +238,7 @@
         locTextureRect.validRect = !(locTextureRect.width === 0 || locTextureRect.height === 0 || locTextureRect.x < 0 || locTextureRect.y < 0);
     };
 
-    cc.Sprite.CanvasRenderCmd._cutRotateImageToCanvas = function (texture, rect, counterclockwise) {
+    Sprite.CanvasRenderCmd._cutRotateImageToCanvas = function (texture, rect, counterclockwise) {
         if (!texture)
             return null;
 

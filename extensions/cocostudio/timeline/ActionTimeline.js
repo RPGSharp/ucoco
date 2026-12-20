@@ -1,3 +1,7 @@
+import { Action } from '../../../cocos2d/actions/CCAction.js'
+import { log } from '../../../CCDebugger.js'
+import { arrayRemoveObject } from '../../../cocos2d/core/platform/CCMacro.js'
+import { ccs } from '../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -123,7 +127,7 @@ ccs.ActionTimelineData.create = function (actionTag) {
  * @property gotoFrameAndPlay
  * @property gotoFrameAndPause
  */
-ccs.ActionTimeline = cc.Action.extend({
+ccs.ActionTimeline = Action.extend({
 
     _timelineMap: null,
     _timelineList: null,
@@ -141,7 +145,7 @@ ccs.ActionTimeline = cc.Action.extend({
     _lastFrameListener: null,
 
     ctor: function () {
-        cc.Action.prototype.ctor.call(this);
+        Action.prototype.ctor.call(this);
         this._timelineMap = {};
         this._timelineList = [];
         this._animationInfos = {};
@@ -299,7 +303,7 @@ ccs.ActionTimeline = cc.Action.extend({
             this._currentFrame = frameIndex;
             this._time = this._currentFrame * this._frameInternal;
         } else {
-            cc.log("frame index is not between start frame and end frame");
+            log("frame index is not between start frame and end frame");
         }
 
     },
@@ -341,8 +345,8 @@ ccs.ActionTimeline = cc.Action.extend({
                     if (item === timeline)
                         return true;
                 })) {
-                cc.arrayRemoveObject(this._timelineMap[tag], timeline);
-                cc.arrayRemoveObject(this._timelineList, timeline);
+                arrayRemoveObject(this._timelineMap[tag], timeline);
+                arrayRemoveObject(this._timelineList, timeline);
                 timeline.setActionTimeline(null);
             }
         }
@@ -449,7 +453,7 @@ ccs.ActionTimeline = cc.Action.extend({
      * @param {cc.Node} target
      */
     startWithTarget: function(target){
-        cc.Action.prototype.startWithTarget.call(this, target);
+        Action.prototype.startWithTarget.call(this, target);
 
         var self = this;
         var callback = function(child){
@@ -485,7 +489,7 @@ ccs.ActionTimeline = cc.Action.extend({
     play: function (name, loop) {
         var info = this._animationInfos[name];
         if (!info)
-            return cc.log("Can't find animation info for %s", name);
+            return log("Can't find animation info for %s", name);
 
         this.gotoFrameAndPlay(info.startIndex, info.endIndex, loop);
     },

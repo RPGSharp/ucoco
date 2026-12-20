@@ -1,4 +1,6 @@
-var gaf = gaf || {};
+import { Zlib } from '../../../cocos2d/compression/zlib.min.js'
+import { gaf } from '../GAFMacros.js'
+
 
 //@Private class
 gaf.Loader = function(){
@@ -51,7 +53,7 @@ gaf.Loader = function(){
         else if(header.compression == gaf.COMPRESSION_ZIP){ // GAC
             var compressed = stream.dataRaw.slice(stream.tell());
 
-            var inflate = new window.Zlib.Inflate(new Uint8Array(compressed));
+            var inflate = new Zlib.Inflate(new Uint8Array(compressed));
             var decompressed = inflate.decompress();
             stream = new gaf.DataReader(decompressed.buffer);
         }

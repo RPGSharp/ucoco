@@ -8,13 +8,14 @@ const dist = path.join(root, 'dist')
 
 const bootScript = `
 <script>
-window.__boot = function (cc) {
+window.__boot = function (cc, renderMode) {
+  if (!globalThis.cc || globalThis.cc !== cc) throw new Error('global cc bridge missing');
   cc.game.config = {
     id: 'gameCanvas',
     width: 800,
     height: 480,
     modules: ['cocos2d'],
-    renderMode: 0,
+    renderMode: renderMode,
     showFPS: true,
     debugMode: 0,
     frameRate: 60
@@ -31,25 +32,20 @@ window.__boot = function (cc) {
 </script>
 `
 
-function page(body) {
+function page(renderMode) {
     return `<!doctype html><html><head><meta charset="utf-8"><title>smoke</title></head><body>
 <canvas id="gameCanvas" width="800" height="480"></canvas>
 ${bootScript}
-${body}
+<script type="module">
+import cc from '/dist/ucoco.js';
+window.__boot(cc, ${renderMode});
+</script>
 </body></html>`
 }
 
 const pages = {
-    '/iife.html': page(`
-<script src="/dist/ucoco.iife.js"></script>
-<script>window.__boot(globalThis.cc);</script>
-`),
-    '/esm.html': page(`
-<script type="module">
-import cc from '/dist/ucoco.js';
-window.__boot(cc);
-</script>
-`),
+    '/esm-canvas.html': page(0),
+    '/esm-webgl.html': page(1),
 }
 
 const server = http.createServer((req, res) => {
@@ -59,7 +55,7 @@ const server = http.createServer((req, res) => {
         res.end(pages[url])
         return
     }
-    if (url === '/dist/ucoco.iife.js' || url === '/dist/ucoco.js') {
+    if (url === '/dist/ucoco.js') {
         const file = path.join(dist, path.basename(url))
         if (!fs.existsSync(file)) {
             res.writeHead(404)
@@ -109,7 +105,7 @@ function runChrome(url) {
 }
 
 async function main() {
-    for (const target of ['iife', 'esm']) {
+    for (const target of ['esm-canvas', 'esm-webgl']) {
         const result = await runChrome(`http://127.0.0.1:${server.address().port}/${target}.html`)
         const dump = result.stdout + result.stderr
         const problems = dump.match(/Uncaught|TypeError|ReferenceError|SyntaxError|Failed to load module script/gi) || []

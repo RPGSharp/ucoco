@@ -1,3 +1,23 @@
+import { size as size$cc } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+export let TABLEVIEW_FILL_TOPDOWN
+export let TABLEVIEW_FILL_BOTTOMUP
+export let TableViewCell
+export let TableViewDelegate
+export let TableViewDataSource
+export let TableView
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { INVALID_INDEX } from '../../../cocos2d/core/platform/CCMacro.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
+import { ScrollViewDelegate } from './CCScrollView.js'
+import { Class } from '../../../cocos2d/core/platform/CCClass.js'
+import { ScrollView } from './CCScrollView.js'
+import { SCROLLVIEW_DIRECTION_NONE } from './CCScrollView.js'
+import { SCROLLVIEW_DIRECTION_HORIZONTAL } from './CCScrollView.js'
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { arrayRemoveObject } from '../../../cocos2d/core/platform/CCMacro.js'
+import { ArrayForObjectSorting } from './CCSorting.js'
+import { SCROLLVIEW_DIRECTION_VERTICAL } from './CCScrollView.js'
+import { rectContainsPoint } from '../../../cocos2d/core/cocoa/CCGeometry.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -30,14 +50,14 @@
  * @constant
  * @type {number}
  */
-cc.TABLEVIEW_FILL_TOPDOWN = 0;
+TABLEVIEW_FILL_TOPDOWN = 0;
 
 /**
  * The constant value of the fill style from bottom to top for cc.TableView
  * @constant
  * @type {number}
  */
-cc.TABLEVIEW_FILL_BOTTOMUP = 1;
+TABLEVIEW_FILL_BOTTOMUP = 1;
 
 /**
  * Abstract class for SWTableView cell node
@@ -47,7 +67,7 @@ cc.TABLEVIEW_FILL_BOTTOMUP = 1;
  *
  * @property {Number}   objectId    - The index used internally by SWTableView and its subclasses
  */
-cc.TableViewCell = cc.Node.extend(/** @lends cc.TableViewCell# */{
+TableViewCell = Node.extend(/** @lends cc.TableViewCell# */{
     _idx: 0,
     _className: "TableViewCell",
 
@@ -65,7 +85,7 @@ cc.TableViewCell = cc.Node.extend(/** @lends cc.TableViewCell# */{
      * Cleans up any resources linked to this cell and resets <code>idx</code> property.
      */
     reset: function () {
-        this._idx = cc.INVALID_INDEX;
+        this._idx = INVALID_INDEX;
     },
 
     setObjectID: function (idx) {
@@ -76,18 +96,18 @@ cc.TableViewCell = cc.Node.extend(/** @lends cc.TableViewCell# */{
     }
 });
 
-var _p = cc.TableViewCell.prototype;
+var _p = TableViewCell.prototype;
 
 /** @expose */
 _p.objectId;
-cc.defineGetterSetter(_p, "objectId", _p.getObjectID, _p.setObjectID);
+defineGetterSetter(_p, "objectId", _p.getObjectID, _p.setObjectID);
 
 _p = null;
 
 /**
  * Sole purpose of this delegate is to single touch event in this version.
  */
-cc.TableViewDelegate = cc.ScrollViewDelegate.extend(/** @lends cc.TableViewDelegate# */{
+TableViewDelegate = ScrollViewDelegate.extend(/** @lends cc.TableViewDelegate# */{
     /**
      * Delegate to respond touch event
      *
@@ -133,7 +153,7 @@ cc.TableViewDelegate = cc.ScrollViewDelegate.extend(/** @lends cc.TableViewDeleg
 /**
  * Data source that governs table backend data.
  */
-cc.TableViewDataSource = cc.Class.extend(/** @lends cc.TableViewDataSource# */{
+TableViewDataSource = Class.extend(/** @lends cc.TableViewDataSource# */{
     /**
      * cell size for a given index
      * @param {cc.TableView} table table to hold the instances of Class
@@ -150,7 +170,7 @@ cc.TableViewDataSource = cc.Class.extend(/** @lends cc.TableViewDataSource# */{
      * @return {cc.Size} cell size
      */
     cellSizeForTable: function (table) {
-        return cc.size(0, 0);
+        return size(0, 0);
     },
 
     /**
@@ -185,7 +205,7 @@ cc.TableViewDataSource = cc.Class.extend(/** @lends cc.TableViewDataSource# */{
  * @property {Number}                   verticalFillOrder   - The index to determine how cell is ordered and filled in the view
  *
  */
-cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
+TableView = ScrollView.extend(/** @lends cc.TableView# */{
     _vOrdering: null,
     _indices: null,
     _cellsFreed: null,
@@ -202,8 +222,8 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
      * @param container
      */
     ctor: function (dataSource, size, container) {
-        cc.ScrollView.prototype.ctor.call(this);
-        this._oldDirection = cc.SCROLLVIEW_DIRECTION_NONE;
+        ScrollView.prototype.ctor.call(this);
+        this._oldDirection = SCROLLVIEW_DIRECTION_NONE;
         this._cellsPositions = [];
 
         this.initWithViewSize(size, container);
@@ -217,7 +237,7 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
         var high = this._dataSource.numberOfCellsInTableView(this) - 1;
         var search;
         switch (this.getDirection()) {
-            case cc.SCROLLVIEW_DIRECTION_HORIZONTAL:
+            case SCROLLVIEW_DIRECTION_HORIZONTAL:
                 search = offset.x;
                 break;
             default:
@@ -250,14 +270,14 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
         var locDataSource = this._dataSource;
         var maxIdx = locDataSource.numberOfCellsInTableView(this) - 1;
 
-        if (this._vOrdering === cc.TABLEVIEW_FILL_TOPDOWN)
+        if (this._vOrdering === TABLEVIEW_FILL_TOPDOWN)
             locOffset.y = this.getContainer().getContentSize().height - locOffset.y;
 
         var index = this.__indexFromOffset(locOffset);
         if (index !== -1) {
             index = Math.max(0, index);
             if (index > maxIdx)
-                index = cc.INVALID_INDEX;
+                index = INVALID_INDEX;
         }
         return index;
     },
@@ -265,11 +285,11 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
     __offsetFromIndex: function (index) {
         var offset;
         switch (this.getDirection()) {
-            case cc.SCROLLVIEW_DIRECTION_HORIZONTAL:
-                offset = cc.p(this._cellsPositions[index], 0);
+            case SCROLLVIEW_DIRECTION_HORIZONTAL:
+                offset = p(this._cellsPositions[index], 0);
                 break;
             default:
-                offset = cc.p(0, this._cellsPositions[index]);
+                offset = p(0, this._cellsPositions[index]);
                 break;
         }
 
@@ -280,7 +300,7 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
         var offset = this.__offsetFromIndex(index);
 
         var cellSize = this._dataSource.tableCellSizeForIndex(this, index);
-        if (this._vOrdering === cc.TABLEVIEW_FILL_TOPDOWN)
+        if (this._vOrdering === TABLEVIEW_FILL_TOPDOWN)
             offset.y = this.getContainer().getContentSize().height - offset.y - cellSize.height;
 
         return offset;
@@ -297,7 +317,7 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
                 locCellsPositions[i] = currentPos;
                 cellSize = locDataSource.tableCellSizeForIndex(this, i);
                 switch (this.getDirection()) {
-                    case cc.SCROLLVIEW_DIRECTION_HORIZONTAL:
+                    case SCROLLVIEW_DIRECTION_HORIZONTAL:
                         currentPos += cellSize.width;
                         break;
                     default:
@@ -310,18 +330,18 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
     },
 
     _updateContentSize: function () {
-        var size = cc.size(0, 0);
+        var size = size$cc(0, 0);
 
         var cellsCount = this._dataSource.numberOfCellsInTableView(this);
 
         if (cellsCount > 0) {
             var maxPosition = this._cellsPositions[cellsCount];
             switch (this.getDirection()) {
-                case cc.SCROLLVIEW_DIRECTION_HORIZONTAL:
-                    size = cc.size(maxPosition, this._viewSize.height);
+                case SCROLLVIEW_DIRECTION_HORIZONTAL:
+                    size = size(maxPosition, this._viewSize.height);
                     break;
                 default:
-                    size = cc.size(this._viewSize.width, maxPosition);
+                    size = size(this._viewSize.width, maxPosition);
                     break;
             }
         }
@@ -329,10 +349,10 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
         this.setContentSize(size);
 
         if (this._oldDirection !== this._direction) {
-            if (this._direction === cc.SCROLLVIEW_DIRECTION_HORIZONTAL) {
-                this.setContentOffset(cc.p(0, 0));
+            if (this._direction === SCROLLVIEW_DIRECTION_HORIZONTAL) {
+                this.setContentOffset(p(0, 0));
             } else {
-                this.setContentOffset(cc.p(0, this.minContainerOffset().y));
+                this.setContentOffset(p(0, this.minContainerOffset().y));
             }
             this._oldDirection = this._direction;
         }
@@ -344,7 +364,7 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
 
         this._cellsFreed.addObject(cell);
         this._cellsUsed.removeSortedObject(cell);
-        cc.arrayRemoveObject(this._indices, cell.getIdx());
+        arrayRemoveObject(this._indices, cell.getIdx());
 
         cell.reset();
         if (cell.getParent() === this.getContainer()) {
@@ -410,15 +430,15 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
     },
 
     initWithViewSize: function (size, container) {
-        if (cc.ScrollView.prototype.initWithViewSize.call(this, size, container)) {
-            this._cellsUsed = new cc.ArrayForObjectSorting();
-            this._cellsFreed = new cc.ArrayForObjectSorting();
+        if (ScrollView.prototype.initWithViewSize.call(this, size, container)) {
+            this._cellsUsed = new ArrayForObjectSorting();
+            this._cellsFreed = new ArrayForObjectSorting();
             this._indices = [];
             this._tableViewDelegate = null;
-            this._vOrdering = cc.TABLEVIEW_FILL_BOTTOMUP;
-            this.setDirection(cc.SCROLLVIEW_DIRECTION_VERTICAL);
+            this._vOrdering = TABLEVIEW_FILL_BOTTOMUP;
+            this.setDirection(SCROLLVIEW_DIRECTION_VERTICAL);
 
-            cc.ScrollView.prototype.setDelegate.call(this, this);
+            ScrollView.prototype.setDelegate.call(this, this);
             return true;
         }
         return false;
@@ -430,7 +450,7 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
      * @param idx index to find a cell
      */
     updateCellAtIndex: function (idx) {
-        if (idx === cc.INVALID_INDEX || idx > this._dataSource.numberOfCellsInTableView(this) - 1)
+        if (idx === INVALID_INDEX || idx > this._dataSource.numberOfCellsInTableView(this) - 1)
             return;
 
         var cell = this.cellAtIndex(idx);
@@ -448,7 +468,7 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
      * @param idx location to insert
      */
     insertCellAtIndex: function (idx) {
-        if (idx === cc.INVALID_INDEX || idx > this._dataSource.numberOfCellsInTableView(this) - 1)
+        if (idx === INVALID_INDEX || idx > this._dataSource.numberOfCellsInTableView(this) - 1)
             return;
 
         var newIdx, locCellsUsed = this._cellsUsed;
@@ -476,7 +496,7 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
      * @param idx index to find a cell
      */
     removeCellAtIndex: function (idx) {
-        if (idx === cc.INVALID_INDEX || idx > this._dataSource.numberOfCellsInTableView(this) - 1)
+        if (idx === INVALID_INDEX || idx > this._dataSource.numberOfCellsInTableView(this) - 1)
             return;
 
         var cell = this.cellAtIndex(idx);
@@ -488,7 +508,7 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
 
         //remove first
         this._moveCellOutOfSight(cell);
-        cc.arrayRemoveObject(this._indices, idx);
+        arrayRemoveObject(this._indices, idx);
         this._updateCellPositions();
 
         for (var i = locCellsUsed.count() - 1; i > newIdx; i--) {
@@ -501,7 +521,7 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
      * reloads data from data source.  the view will be refreshed.
      */
     reloadData: function () {
-        this._oldDirection = cc.SCROLLVIEW_DIRECTION_NONE;
+        this._oldDirection = SCROLLVIEW_DIRECTION_NONE;
         var locCellsUsed = this._cellsUsed, locCellsFreed = this._cellsFreed, locContainer = this.getContainer();
         for (var i = 0, len = locCellsUsed.count(); i < len; i++) {
             var cell = locCellsUsed.objectAtIndex(i);
@@ -516,7 +536,7 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
         }
 
         this._indices = [];
-        this._cellsUsed = new cc.ArrayForObjectSorting();
+        this._cellsUsed = new ArrayForObjectSorting();
 
         this._updateCellPositions();
         this._updateContentSize();
@@ -570,20 +590,20 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
 
         var maxIdx = Math.max(countOfItems - 1, 0);
 
-        if (this._vOrdering === cc.TABLEVIEW_FILL_TOPDOWN)
+        if (this._vOrdering === TABLEVIEW_FILL_TOPDOWN)
             offset.y = offset.y + locViewSize.height / locContainer.getScaleY();
         var startIdx = this._indexFromOffset(offset);
-        if (startIdx === cc.INVALID_INDEX)
+        if (startIdx === INVALID_INDEX)
             startIdx = countOfItems - 1;
 
-        if (this._vOrdering === cc.TABLEVIEW_FILL_TOPDOWN)
+        if (this._vOrdering === TABLEVIEW_FILL_TOPDOWN)
             offset.y -= locViewSize.height / locContainer.getScaleY();
         else
             offset.y += locViewSize.height / locContainer.getScaleY();
         offset.x += locViewSize.width / locContainer.getScaleX();
 
         var endIdx = this._indexFromOffset(offset);
-        if (endIdx === cc.INVALID_INDEX)
+        if (endIdx === INVALID_INDEX)
             endIdx = countOfItems - 1;
 
         var cell, locCellsUsed = this._cellsUsed;
@@ -630,12 +650,12 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
 
         if (this._touchedCell) {
             var bb = this.getBoundingBox();
-            var tmpOrigin = cc.p(bb.x, bb.y);
+            var tmpOrigin = p(bb.x, bb.y);
             tmpOrigin = this._parent.convertToWorldSpace(tmpOrigin);
             bb.x = tmpOrigin.x;
             bb.y = tmpOrigin.y;
             var locTableViewDelegate = this._tableViewDelegate;
-            if (cc.rectContainsPoint(bb, touch.getLocation()) && locTableViewDelegate !== null) {
+            if (rectContainsPoint(bb, touch.getLocation()) && locTableViewDelegate !== null) {
                 if (locTableViewDelegate.tableCellUnhighlight)
                     locTableViewDelegate.tableCellUnhighlight(this, this._touchedCell);
                 if (locTableViewDelegate.tableCellTouched)
@@ -643,7 +663,7 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
             }
             this._touchedCell = null;
         }
-        cc.ScrollView.prototype.onTouchEnded.call(this, touch, event);
+        ScrollView.prototype.onTouchEnded.call(this, touch, event);
     },
 
     onTouchBegan: function (touch, event) {
@@ -652,7 +672,7 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
                 return false;
         }
 
-        var touchResult = cc.ScrollView.prototype.onTouchBegan.call(this, touch, event);
+        var touchResult = ScrollView.prototype.onTouchBegan.call(this, touch, event);
 
         if (this._touches.length === 1) {
             var index, point;
@@ -660,7 +680,7 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
             point = this.getContainer().convertTouchToNodeSpace(touch);
 
             index = this._indexFromOffset(point);
-            if (index === cc.INVALID_INDEX)
+            if (index === INVALID_INDEX)
                 this._touchedCell = null;
             else
                 this._touchedCell = this.cellAtIndex(index);
@@ -677,7 +697,7 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
     },
 
     onTouchMoved: function (touch, event) {
-        cc.ScrollView.prototype.onTouchMoved.call(this, touch, event);
+        ScrollView.prototype.onTouchMoved.call(this, touch, event);
 
         if (this._touchedCell && this.isTouchMoved()) {
             if (this._tableViewDelegate !== null && this._tableViewDelegate.tableCellUnhighlight)
@@ -687,7 +707,7 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
     },
 
     onTouchCancelled: function (touch, event) {
-        cc.ScrollView.prototype.onTouchCancelled.call(this, touch, event);
+        ScrollView.prototype.onTouchCancelled.call(this, touch, event);
 
         if (this._touchedCell) {
             if (this._tableViewDelegate !== null && this._tableViewDelegate.tableCellUnhighlight)
@@ -697,17 +717,17 @@ cc.TableView = cc.ScrollView.extend(/** @lends cc.TableView# */{
     }
 });
 
-var _p = cc.TableView.prototype;
+var _p = TableView.prototype;
 
 /** @expose */
 _p.dataSource;
-cc.defineGetterSetter(_p, "dataSource", _p.getDataSource, _p.setDataSource);
+defineGetterSetter(_p, "dataSource", _p.getDataSource, _p.setDataSource);
 /** @expose */
 _p.delegate;
-cc.defineGetterSetter(_p, "delegate", _p.getDelegate, _p.setDelegate);
+defineGetterSetter(_p, "delegate", _p.getDelegate, _p.setDelegate);
 /** @expose */
 _p.verticalFillOrder;
-cc.defineGetterSetter(_p, "verticalFillOrder", _p.getVerticalFillOrder, _p.setVerticalFillOrder);
+defineGetterSetter(_p, "verticalFillOrder", _p.getVerticalFillOrder, _p.setVerticalFillOrder);
 
 _p = null;
 
@@ -719,6 +739,6 @@ _p = null;
  * @param {cc.Node} [container] parent object for cells
  * @return {cc.TableView} table view
  */
-cc.TableView.create = function (dataSource, size, container) {
-    return new cc.TableView(dataSource, size, container);
+TableView.create = function (dataSource, size, container) {
+    return new TableView(dataSource, size, container);
 };

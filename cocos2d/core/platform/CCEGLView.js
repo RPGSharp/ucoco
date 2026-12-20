@@ -1,3 +1,35 @@
+import { director, sys } from '../../../CCBoot.js'
+export let Touches
+export let TouchesIntergerDict
+export let DENSITYDPI_DEVICE
+export let DENSITYDPI_HIGH
+export let DENSITYDPI_MEDIUM
+export let DENSITYDPI_LOW
+export let EGLView
+export let ContainerStrategy
+export let ContentStrategy
+export let ResolutionPolicy
+import { Class } from './CCClass.js'
+import { container } from '../../../CCBoot.js'
+import { getSys, onSysReady } from '../../../src/runtime-state.js'
+import { size } from '../cocoa/CCGeometry.js'
+import { _canvas } from '../../../CCBoot.js'
+import { rect } from '../cocoa/CCGeometry.js'
+import { visibleRect } from './CCVisibleRect.js'
+import { game } from '../../../CCBoot.js'
+import { eventManager } from '../event-manager/CCEventManager.js'
+import { ORIENTATION_AUTO } from './CCMacro.js'
+import { ORIENTATION_LANDSCAPE } from './CCMacro.js'
+import { ORIENTATION_PORTRAIT } from './CCMacro.js'
+import { contentScaleFactor } from './CCMacro.js'
+import { screen } from './CCScreen.js'
+import { _renderContext } from '../../../CCBoot.js'
+import { p } from '../cocoa/CCGeometry.js'
+import { log } from '../../../CCDebugger.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { winSize } from '../../../CCBoot.js'
+import { _renderType } from '../../../CCBoot.js'
+import { renderer } from '../../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -27,15 +59,18 @@
 /**
  * @ignore
  */
-cc.Touches = [];
-cc.TouchesIntergerDict = {};
+Touches = [];
+TouchesIntergerDict = {};
 
-cc.DENSITYDPI_DEVICE = "device-dpi";
-cc.DENSITYDPI_HIGH = "high-dpi";
-cc.DENSITYDPI_MEDIUM = "medium-dpi";
-cc.DENSITYDPI_LOW = "low-dpi";
+DENSITYDPI_DEVICE = "device-dpi";
+DENSITYDPI_HIGH = "high-dpi";
+DENSITYDPI_MEDIUM = "medium-dpi";
+DENSITYDPI_LOW = "low-dpi";
 
-var __BrowserGetter = {
+let __BrowserGetter
+
+onSysReady(function (sys) {
+__BrowserGetter = {
     init: function () {
         this.html = document.documentElement;
     },
@@ -54,25 +89,25 @@ var __BrowserGetter = {
     meta: {
         "width": "device-width"
     },
-    adaptationType: cc.sys.browserType
+    adaptationType: sys.browserType
 };
 
 if (window.navigator.userAgent.indexOf("OS 8_1_") > -1) //this mistake like MIUI, so use of MIUI treatment method
-    __BrowserGetter.adaptationType = cc.sys.BROWSER_TYPE_MIUI;
+    __BrowserGetter.adaptationType = sys.BROWSER_TYPE_MIUI;
 
-if (cc.sys.os === cc.sys.OS_IOS) // All browsers are WebView
-    __BrowserGetter.adaptationType = cc.sys.BROWSER_TYPE_SAFARI;
+if (sys.os === sys.OS_IOS) // All browsers are WebView
+    __BrowserGetter.adaptationType = sys.BROWSER_TYPE_SAFARI;
 
 switch (__BrowserGetter.adaptationType) {
-    case cc.sys.BROWSER_TYPE_SAFARI:
+    case sys.BROWSER_TYPE_SAFARI:
         __BrowserGetter.meta["minimal-ui"] = "true";
         break;
-    case cc.sys.BROWSER_TYPE_CHROME:
+    case sys.BROWSER_TYPE_CHROME:
         __BrowserGetter.__defineGetter__("target-densitydpi", function () {
-            return cc.view._targetDensityDPI;
+            return view._targetDensityDPI;
         });
         break;
-    case cc.sys.BROWSER_TYPE_MIUI:
+    case sys.BROWSER_TYPE_MIUI:
         __BrowserGetter.init = function (view) {
             if (view.__resizeWithBrowserSize) return;
             var resize = function () {
@@ -87,6 +122,7 @@ switch (__BrowserGetter.adaptationType) {
         };
         break;
 }
+})
 
 var _scissorRect = null;
 
@@ -105,7 +141,7 @@ var _scissorRect = null;
  * @name cc.view
  * @extend cc.Class
  */
-cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
+EGLView = Class.extend(/** @lends cc.view# */{
     _delegate: null,
     // Size of parent node that contains cc.container and cc._canvas
     _frameSize: null,
@@ -157,33 +193,33 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
      * Constructor of cc.EGLView
      */
     ctor: function () {
-        var _t = this, d = document, _strategyer = cc.ContainerStrategy, _strategy = cc.ContentStrategy;
+        var _t = this, d = document, _strategyer = ContainerStrategy, _strategy = ContentStrategy;
 
         __BrowserGetter.init(this);
 
-        _t._frame = (cc.container.parentNode === d.body) ? d.documentElement : cc.container.parentNode;
-        _t._frameSize = cc.size(0, 0);
+        _t._frame = (container.parentNode === d.body) ? d.documentElement : container.parentNode;
+        _t._frameSize = size(0, 0);
         _t._initFrameSize();
 
-        var w = cc._canvas.width, h = cc._canvas.height;
-        _t._designResolutionSize = cc.size(w, h);
-        _t._originalDesignResolutionSize = cc.size(w, h);
-        _t._viewPortRect = cc.rect(0, 0, w, h);
-        _t._visibleRect = cc.rect(0, 0, w, h);
+        var w = _canvas.width, h = _canvas.height;
+        _t._designResolutionSize = size(w, h);
+        _t._originalDesignResolutionSize = size(w, h);
+        _t._viewPortRect = rect(0, 0, w, h);
+        _t._visibleRect = rect(0, 0, w, h);
         _t._contentTranslateLeftTop = {left: 0, top: 0};
         _t._viewName = "Cocos2dHTML5";
 
-        var sys = cc.sys;
-        cc.visibleRect && cc.visibleRect.init(_t._visibleRect);
+        var sys = getSys();
+        visibleRect && visibleRect.init(_t._visibleRect);
 
         // Setup system default resolution policies
-        _t._rpExactFit = new cc.ResolutionPolicy(_strategyer.EQUAL_TO_FRAME, _strategy.EXACT_FIT);
-        _t._rpShowAll = new cc.ResolutionPolicy(_strategyer.PROPORTION_TO_FRAME, _strategy.SHOW_ALL);
-        _t._rpNoBorder = new cc.ResolutionPolicy(_strategyer.EQUAL_TO_FRAME, _strategy.NO_BORDER);
-        _t._rpFixedHeight = new cc.ResolutionPolicy(_strategyer.EQUAL_TO_FRAME, _strategy.FIXED_HEIGHT);
-        _t._rpFixedWidth = new cc.ResolutionPolicy(_strategyer.EQUAL_TO_FRAME, _strategy.FIXED_WIDTH);
+        _t._rpExactFit = new ResolutionPolicy(_strategyer.EQUAL_TO_FRAME, _strategy.EXACT_FIT);
+        _t._rpShowAll = new ResolutionPolicy(_strategyer.PROPORTION_TO_FRAME, _strategy.SHOW_ALL);
+        _t._rpNoBorder = new ResolutionPolicy(_strategyer.EQUAL_TO_FRAME, _strategy.NO_BORDER);
+        _t._rpFixedHeight = new ResolutionPolicy(_strategyer.EQUAL_TO_FRAME, _strategy.FIXED_HEIGHT);
+        _t._rpFixedWidth = new ResolutionPolicy(_strategyer.EQUAL_TO_FRAME, _strategy.FIXED_WIDTH);
 
-        _t._targetDensityDPI = cc.DENSITYDPI_HIGH;
+        _t._targetDensityDPI = DENSITYDPI_HIGH;
 
         if (sys.isMobile) {
             window.addEventListener('orientationchange', this._orientationChange);
@@ -198,7 +234,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
         if (this.setDesignResolutionSize) {
             view = this;
         } else {
-            view = cc.view;
+            view = view;
         }
         if (view._orientationChanging) {
             return;
@@ -206,8 +242,8 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
 
         // Check frame size changed or not
         var prevFrameW = view._frameSize.width, prevFrameH = view._frameSize.height, prevRotated = view._isRotated;
-        if (cc.sys.isMobile) {
-            var containerStyle = cc.game.container.style,
+        if (sys.isMobile) {
+            var containerStyle = game.container.style,
                 margin = containerStyle.margin;
             containerStyle.margin = '0';
             containerStyle.display = 'none';
@@ -230,20 +266,20 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
         }
         view._resizing = false;
 
-        cc.eventManager.dispatchCustomEvent('canvas-resize');
+        eventManager.dispatchCustomEvent('canvas-resize');
         if (view._resizeCallback) {
             view._resizeCallback.call();
         }
     },
 
     _orientationChange: function () {
-        cc.view._orientationChanging = true;
-        if (cc.sys.isMobile) {
-            cc.game.container.style.display = "none";
+        view._orientationChanging = true;
+        if (sys.isMobile) {
+            game.container.style.display = "none";
         }
         setTimeout(function () {
-            cc.view._orientationChanging = false;
-            cc.view._resizeEvent();
+            view._orientationChanging = false;
+            view._resizeEvent();
         }, 300);
     },
 
@@ -314,7 +350,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
      * @param {Number} orientation - Possible values: cc.ORIENTATION_LANDSCAPE | cc.ORIENTATION_PORTRAIT | cc.ORIENTATION_AUTO
      */
     setOrientation: function (orientation) {
-        orientation = orientation & cc.ORIENTATION_AUTO;
+        orientation = orientation & ORIENTATION_AUTO;
         if (orientation && this._orientation !== orientation) {
             this._orientation = orientation;
             if (this._resolutionPolicy) {
@@ -343,22 +379,22 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
         var h = __BrowserGetter.availHeight(this._frame);
         var isLandscape = w >= h;
 
-        if (!cc.sys.isMobile ||
-            (isLandscape && this._orientation & cc.ORIENTATION_LANDSCAPE) ||
-            (!isLandscape && this._orientation & cc.ORIENTATION_PORTRAIT)) {
+        if (!sys.isMobile ||
+            (isLandscape && this._orientation & ORIENTATION_LANDSCAPE) ||
+            (!isLandscape && this._orientation & ORIENTATION_PORTRAIT)) {
             locFrameSize.width = w;
             locFrameSize.height = h;
-            cc.container.style['-webkit-transform'] = 'rotate(0deg)';
-            cc.container.style.transform = 'rotate(0deg)';
+            container.style['-webkit-transform'] = 'rotate(0deg)';
+            container.style.transform = 'rotate(0deg)';
             this._isRotated = false;
         }
         else {
             locFrameSize.width = h;
             locFrameSize.height = w;
-            cc.container.style['-webkit-transform'] = 'rotate(90deg)';
-            cc.container.style.transform = 'rotate(90deg)';
-            cc.container.style['-webkit-transform-origin'] = '0px 0px 0px';
-            cc.container.style.transformOrigin = '0px 0px 0px';
+            container.style['-webkit-transform'] = 'rotate(90deg)';
+            container.style.transform = 'rotate(90deg)';
+            container.style['-webkit-transform-origin'] = '0px 0px 0px';
+            container.style.transformOrigin = '0px 0px 0px';
             this._isRotated = true;
         }
     },
@@ -418,7 +454,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
     // RenderTexture hacker
     _setScaleXYForRenderTexture: function () {
         //hack for RenderTexture on canvas mode when adapting multiple resolution resources
-        var scaleFactor = cc.contentScaleFactor();
+        var scaleFactor = contentScaleFactor();
         this._scaleX = scaleFactor;
         this._scaleY = scaleFactor;
     },
@@ -474,10 +510,10 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
      * @param {Boolean} enabled  Enable or disable auto full screen on mobile devices
      */
     enableAutoFullScreen: function (enabled) {
-        if (enabled && enabled !== this._autoFullScreen && cc.sys.isMobile && this._frame === document.documentElement) {
+        if (enabled && enabled !== this._autoFullScreen && sys.isMobile && this._frame === document.documentElement) {
             // Automatically full screen when user touches on mobile version
             this._autoFullScreen = true;
-            cc.screen.autoFullScreen(this._frame);
+            screen.autoFullScreen(this._frame);
         }
         else {
             this._autoFullScreen = false;
@@ -499,7 +535,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
      * @return {Boolean}
      */
     isOpenGLReady: function () {
-        return (cc.game.canvas && cc._renderContext);
+        return (game.canvas && _renderContext);
     },
 
     /*
@@ -509,7 +545,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
     setFrameZoomFactor: function (zoomFactor) {
         this._frameZoomFactor = zoomFactor;
         this.centerWindow();
-        cc.director.setProjection(cc.director.getProjection());
+        director.setProjection(director.getProjection());
     },
 
     /**
@@ -549,7 +585,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
      * @return {cc.Size}
      */
     getCanvasSize: function () {
-        return cc.size(cc._canvas.width, cc._canvas.height);
+        return size(_canvas.width, _canvas.height);
     },
 
     /**
@@ -559,7 +595,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
      * @return {cc.Size}
      */
     getFrameSize: function () {
-        return cc.size(this._frameSize.width, this._frameSize.height);
+        return size(this._frameSize.width, this._frameSize.height);
     },
 
     /**
@@ -574,7 +610,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
         this._frame.style.width = width + "px";
         this._frame.style.height = height + "px";
         this._resizeEvent();
-        cc.director.setProjection(cc.director.getProjection());
+        director.setProjection(director.getProjection());
     },
 
     /**
@@ -582,7 +618,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
      * @return {cc.Size}
      */
     getVisibleSize: function () {
-        return cc.size(this._visibleRect.width, this._visibleRect.height);
+        return size(this._visibleRect.width, this._visibleRect.height);
     },
 
     /**
@@ -590,7 +626,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
      * @return {cc.Size}
      */
     getVisibleSizeInPixel: function () {
-        return cc.size( this._visibleRect.width * this._scaleX,
+        return size( this._visibleRect.width * this._scaleX,
                         this._visibleRect.height * this._scaleY );
     },
 
@@ -599,7 +635,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
      * @return {cc.Point}
      */
     getVisibleOrigin: function () {
-        return cc.p(this._visibleRect.x, this._visibleRect.y);
+        return p(this._visibleRect.x, this._visibleRect.y);
     },
 
     /**
@@ -607,7 +643,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
      * @return {cc.Point}
      */
     getVisibleOriginInPixel: function () {
-        return cc.p(this._visibleRect.x * this._scaleX, 
+        return p(this._visibleRect.x * this._scaleX, 
                     this._visibleRect.y * this._scaleY);
     },
 
@@ -635,12 +671,12 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
      */
     setResolutionPolicy: function (resolutionPolicy) {
         var _t = this;
-        if (resolutionPolicy instanceof cc.ResolutionPolicy) {
+        if (resolutionPolicy instanceof ResolutionPolicy) {
             _t._resolutionPolicy = resolutionPolicy;
         }
         // Ensure compatibility with JSB
         else {
-            var _locPolicy = cc.ResolutionPolicy;
+            var _locPolicy = ResolutionPolicy;
             if (resolutionPolicy === _locPolicy.EXACT_FIT)
                 _t._resolutionPolicy = _t._rpExactFit;
             if (resolutionPolicy === _locPolicy.SHOW_ALL)
@@ -670,7 +706,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
     setDesignResolutionSize: function (width, height, resolutionPolicy) {
         // Defensive code
         if (!(width > 0 || height > 0)) {
-            cc.log(cc._LogInfos.EGLView_setDesignResolutionSize);
+            log(_LogInfos.EGLView_setDesignResolutionSize);
             return;
         }
 
@@ -681,7 +717,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
         }
 
         // Reinit frame size
-        if (cc.sys.isMobile)
+        if (sys.isMobile)
             this._adjustViewportMeta();
 
         // If resizing, then frame size is already initialized, this logic should be improved
@@ -689,7 +725,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
             this._initFrameSize();
 
         if (!policy) {
-            cc.log(cc._LogInfos.EGLView_setDesignResolutionSize_2);
+            log(_LogInfos.EGLView_setDesignResolutionSize_2);
             return;
         }
 
@@ -715,30 +751,29 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
 
             vb.x = -vp.x / this._scaleX;
             vb.y = -vp.y / this._scaleY;
-            vb.width = cc._canvas.width / this._scaleX;
-            vb.height = cc._canvas.height / this._scaleY;
-            cc._renderContext.setOffset && cc._renderContext.setOffset(vp.x, -vp.y);
+            vb.width = _canvas.width / this._scaleX;
+            vb.height = _canvas.height / this._scaleY;
+            _renderContext.setOffset && _renderContext.setOffset(vp.x, -vp.y);
         }
 
         // reset director's member variables to fit visible rect
-        var director = cc.director;
-        director._winSizeInPoints.width = this._designResolutionSize.width;
+director._winSizeInPoints.width = this._designResolutionSize.width;
         director._winSizeInPoints.height = this._designResolutionSize.height;
         policy.postApply(this);
-        cc.winSize.width = director._winSizeInPoints.width;
-        cc.winSize.height = director._winSizeInPoints.height;
+        winSize.width = director._winSizeInPoints.width;
+        winSize.height = director._winSizeInPoints.height;
 
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
+        if (_renderType === game.RENDER_TYPE_WEBGL) {
             // reset director's member variables to fit visible rect
             director.setGLDefaultValues();
         }
-        else if (cc._renderType === cc.game.RENDER_TYPE_CANVAS) {
-            cc.renderer._allNeedDraw = true;
+        else if (_renderType === game.RENDER_TYPE_CANVAS) {
+            renderer._allNeedDraw = true;
         }
 
         this._originalScaleX = this._scaleX;
         this._originalScaleY = this._scaleY;
-        cc.visibleRect && cc.visibleRect.init(this._visibleRect);
+        visibleRect && visibleRect.init(this._visibleRect);
     },
 
     /**
@@ -747,7 +782,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
      * @return {cc.Size}
      */
     getDesignResolutionSize: function () {
-        return cc.size(this._designResolutionSize.width, this._designResolutionSize.height);
+        return size(this._designResolutionSize.width, this._designResolutionSize.height);
     },
 
     /**
@@ -787,7 +822,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
      */
     setViewPortInPoints: function (x, y, w, h) {
         var locFrameZoomFactor = this._frameZoomFactor, locScaleX = this._scaleX, locScaleY = this._scaleY;
-        cc._renderContext.viewport((x * locScaleX * locFrameZoomFactor + this._viewPortRect.x * locFrameZoomFactor),
+        _renderContext.viewport((x * locScaleX * locFrameZoomFactor + this._viewPortRect.x * locFrameZoomFactor),
             (y * locScaleY * locFrameZoomFactor + this._viewPortRect.y * locFrameZoomFactor),
             (w * locScaleX * locFrameZoomFactor),
             (h * locScaleY * locFrameZoomFactor));
@@ -809,7 +844,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
 
         if (!_scissorRect) {
             var boxArr = gl.getParameter(gl.SCISSOR_BOX);
-            _scissorRect = cc.rect(boxArr[0], boxArr[1], boxArr[2], boxArr[3]);
+            _scissorRect = rect(boxArr[0], boxArr[1], boxArr[2], boxArr[3]);
         }
 
         if (_scissorRect.x != sx || _scissorRect.y != sy || _scissorRect.width != sw || _scissorRect.height != sh) {
@@ -817,7 +852,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
             _scissorRect.y = sy;
             _scissorRect.width = sw;
             _scissorRect.height = sh;
-            cc._renderContext.scissor(sx, sy, sw, sh);
+            _renderContext.scissor(sx, sy, sw, sh);
         }
     },
 
@@ -826,7 +861,7 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
      * @return {Boolean}
      */
     isScissorEnabled: function () {
-        return cc._renderContext.isEnabled(gl.SCISSOR_TEST);
+        return _renderContext.isEnabled(gl.SCISSOR_TEST);
     },
 
     /**
@@ -836,11 +871,11 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
     getScissorRect: function () {
         if (!_scissorRect) {
             var boxArr = gl.getParameter(gl.SCISSOR_BOX);
-            _scissorRect = cc.rect(boxArr[0], boxArr[1], boxArr[2], boxArr[3]);
+            _scissorRect = rect(boxArr[0], boxArr[1], boxArr[2], boxArr[3]);
         }
         var scaleXFactor = 1 / this._scaleX;
         var scaleYFactor = 1 / this._scaleY;
-        return cc.rect(
+        return rect(
             (_scissorRect.x - this._viewPortRect.x) * scaleXFactor,
             (_scissorRect.y - this._viewPortRect.y) * scaleYFactor,
             _scissorRect.width * scaleXFactor,
@@ -944,9 +979,9 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
  * @return {cc.EGLView}
  * @private
  */
-cc.EGLView._getInstance = function () {
+EGLView._getInstance = function () {
     if (!this._instance) {
-        this._instance = this._instance || new cc.EGLView();
+        this._instance = this._instance || new EGLView();
         this._instance.initialize();
     }
     return this._instance;
@@ -959,7 +994,7 @@ cc.EGLView._getInstance = function () {
  * @class
  * @extends cc.Class
  */
-cc.ContainerStrategy = cc.Class.extend(/** @lends cc.ContainerStrategy# */{
+ContainerStrategy = Class.extend(/** @lends cc.ContainerStrategy# */{
     /**
      * Manipulation before appling the strategy
      * @param {cc.view} The target view
@@ -984,8 +1019,8 @@ cc.ContainerStrategy = cc.Class.extend(/** @lends cc.ContainerStrategy# */{
     },
 
     _setupContainer: function (view, w, h) {
-        var locCanvas = cc.game.canvas, locContainer = cc.game.container;
-        if (cc.sys.os === cc.sys.OS_ANDROID) {
+        var locCanvas = game.canvas, locContainer = game.container;
+        if (sys.os === sys.OS_ANDROID) {
             document.body.style.width = (view._isRotated ? h : w) + 'px';
             document.body.style.height = (view._isRotated ? w : h) + 'px';
         }
@@ -1000,19 +1035,19 @@ cc.ContainerStrategy = cc.Class.extend(/** @lends cc.ContainerStrategy# */{
         // Setup canvas
         locCanvas.width = w * devicePixelRatio;
         locCanvas.height = h * devicePixelRatio;
-        cc._renderContext.resetCache && cc._renderContext.resetCache();
+        _renderContext.resetCache && _renderContext.resetCache();
     },
 
     _fixContainer: function () {
         // Add container to document body
-        document.body.insertBefore(cc.container, document.body.firstChild);
+        document.body.insertBefore(container, document.body.firstChild);
         // Set body's width height to window's size, and forbid overflow, so that game will be centered
         var bs = document.body.style;
         bs.width = window.innerWidth + "px";
         bs.height = window.innerHeight + "px";
         bs.overflow = "hidden";
         // Body size solution doesn't work on all mobile browser so this is the aleternative: fixed container
-        var contStyle = cc.container.style;
+        var contStyle = container.style;
         contStyle.position = "fixed";
         contStyle.left = contStyle.top = "0px";
         // Reposition body
@@ -1027,7 +1062,7 @@ cc.ContainerStrategy = cc.Class.extend(/** @lends cc.ContainerStrategy# */{
  * @class
  * @extends cc.Class
  */
-cc.ContentStrategy = cc.Class.extend(/** @lends cc.ContentStrategy# */{
+ContentStrategy = Class.extend(/** @lends cc.ContentStrategy# */{
 
     _result: {
         scale: [1, 1],
@@ -1039,12 +1074,12 @@ cc.ContentStrategy = cc.Class.extend(/** @lends cc.ContentStrategy# */{
         Math.abs(containerW - contentW) < 2 && (contentW = containerW);
         Math.abs(containerH - contentH) < 2 && (contentH = containerH);
 
-        var viewport = cc.rect(Math.round((containerW - contentW) / 2),
+        var viewport = rect(Math.round((containerW - contentW) / 2),
                                Math.round((containerH - contentH) / 2),
                                contentW, contentH);
 
         // Translate the content
-        if (cc._renderType === cc.game.RENDER_TYPE_CANVAS) {
+        if (_renderType === game.RENDER_TYPE_CANVAS) {
             //TODO: modify something for setTransform
             //cc._renderContext.translate(viewport.x, viewport.y + contentH);
         }
@@ -1088,9 +1123,9 @@ cc.ContentStrategy = cc.Class.extend(/** @lends cc.ContentStrategy# */{
      * @class
      * @extends cc.ContainerStrategy
      */
-    var EqualToFrame = cc.ContainerStrategy.extend({
+    var EqualToFrame = ContainerStrategy.extend({
         apply: function (view) {
-            var frameH = view._frameSize.height, containerStyle = cc.container.style;
+            var frameH = view._frameSize.height, containerStyle = container.style;
             this._setupContainer(view, view._frameSize.width, view._frameSize.height);
             // Setup container's margin and padding
             if (view._isRotated) {
@@ -1106,9 +1141,9 @@ cc.ContentStrategy = cc.Class.extend(/** @lends cc.ContentStrategy# */{
      * @class
      * @extends cc.ContainerStrategy
      */
-    var ProportionalToFrame = cc.ContainerStrategy.extend({
+    var ProportionalToFrame = ContainerStrategy.extend({
         apply: function (view, designedResolution) {
-            var frameW = view._frameSize.width, frameH = view._frameSize.height, containerStyle = cc.container.style,
+            var frameW = view._frameSize.width, frameH = view._frameSize.height, containerStyle = container.style,
                 designW = designedResolution.width, designH = designedResolution.height,
                 scaleX = frameW / designW, scaleY = frameH / designH,
                 containerW, containerH;
@@ -1172,9 +1207,9 @@ cc.ContentStrategy = cc.Class.extend(/** @lends cc.ContentStrategy# */{
      * @class
      * @extends cc.ContainerStrategy
      */
-    var OriginalContainer = cc.ContainerStrategy.extend({
+    var OriginalContainer = ContainerStrategy.extend({
         apply: function (view) {
-            this._setupContainer(view, cc._canvas.width, cc._canvas.height);
+            this._setupContainer(view, _canvas.width, _canvas.height);
         }
     });
 
@@ -1183,25 +1218,25 @@ cc.ContentStrategy = cc.Class.extend(/** @lends cc.ContentStrategy# */{
 // #NOT STABLE on Android# Alias: Strategy that scale proportionally the container's size to window's size
 //    cc.ContainerStrategy.PROPORTION_TO_WINDOW = new ProportionalToWindow();
 // Alias: Strategy that makes the container's size equals to the frame's size
-    cc.ContainerStrategy.EQUAL_TO_FRAME = new EqualToFrame();
+    ContainerStrategy.EQUAL_TO_FRAME = new EqualToFrame();
 // Alias: Strategy that scale proportionally the container's size to frame's size
-    cc.ContainerStrategy.PROPORTION_TO_FRAME = new ProportionalToFrame();
+    ContainerStrategy.PROPORTION_TO_FRAME = new ProportionalToFrame();
 // Alias: Strategy that keeps the original container's size
-    cc.ContainerStrategy.ORIGINAL_CONTAINER = new OriginalContainer();
+    ContainerStrategy.ORIGINAL_CONTAINER = new OriginalContainer();
 
 // Content scale strategys
-    var ExactFit = cc.ContentStrategy.extend({
+    var ExactFit = ContentStrategy.extend({
         apply: function (view, designedResolution) {
-            var containerW = cc._canvas.width, containerH = cc._canvas.height,
+            var containerW = _canvas.width, containerH = _canvas.height,
                 scaleX = containerW / designedResolution.width, scaleY = containerH / designedResolution.height;
 
             return this._buildResult(containerW, containerH, containerW, containerH, scaleX, scaleY);
         }
     });
 
-    var ShowAll = cc.ContentStrategy.extend({
+    var ShowAll = ContentStrategy.extend({
         apply: function (view, designedResolution) {
-            var containerW = cc._canvas.width, containerH = cc._canvas.height,
+            var containerW = _canvas.width, containerH = _canvas.height,
                 designW = designedResolution.width, designH = designedResolution.height,
                 scaleX = containerW / designW, scaleY = containerH / designH, scale = 0,
                 contentW, contentH;
@@ -1213,9 +1248,9 @@ cc.ContentStrategy = cc.Class.extend(/** @lends cc.ContentStrategy# */{
         }
     });
 
-    var NoBorder = cc.ContentStrategy.extend({
+    var NoBorder = ContentStrategy.extend({
         apply: function (view, designedResolution) {
-            var containerW = cc._canvas.width, containerH = cc._canvas.height,
+            var containerW = _canvas.width, containerH = _canvas.height,
                 designW = designedResolution.width, designH = designedResolution.height,
                 scaleX = containerW / designW, scaleY = containerH / designH, scale,
                 contentW, contentH;
@@ -1227,9 +1262,9 @@ cc.ContentStrategy = cc.Class.extend(/** @lends cc.ContentStrategy# */{
         }
     });
 
-    var FixedHeight = cc.ContentStrategy.extend({
+    var FixedHeight = ContentStrategy.extend({
         apply: function (view, designedResolution) {
-            var containerW = cc._canvas.width, containerH = cc._canvas.height,
+            var containerW = _canvas.width, containerH = _canvas.height,
                 designH = designedResolution.height, scale = containerH / designH,
                 contentW = containerW, contentH = containerH;
 
@@ -1237,13 +1272,13 @@ cc.ContentStrategy = cc.Class.extend(/** @lends cc.ContentStrategy# */{
         },
 
         postApply: function (view) {
-            cc.director._winSizeInPoints = view.getVisibleSize();
+            director._winSizeInPoints = view.getVisibleSize();
         }
     });
 
-    var FixedWidth = cc.ContentStrategy.extend({
+    var FixedWidth = ContentStrategy.extend({
         apply: function (view, designedResolution) {
-            var containerW = cc._canvas.width, containerH = cc._canvas.height,
+            var containerW = _canvas.width, containerH = _canvas.height,
                 designW = designedResolution.width, scale = containerW / designW,
                 contentW = containerW, contentH = containerH;
 
@@ -1251,20 +1286,20 @@ cc.ContentStrategy = cc.Class.extend(/** @lends cc.ContentStrategy# */{
         },
 
         postApply: function (view) {
-            cc.director._winSizeInPoints = view.getVisibleSize();
+            director._winSizeInPoints = view.getVisibleSize();
         }
     });
 
 // Alias: Strategy to scale the content's size to container's size, non proportional
-    cc.ContentStrategy.EXACT_FIT = new ExactFit();
+    ContentStrategy.EXACT_FIT = new ExactFit();
 // Alias: Strategy to scale the content's size proportionally to maximum size and keeps the whole content area to be visible
-    cc.ContentStrategy.SHOW_ALL = new ShowAll();
+    ContentStrategy.SHOW_ALL = new ShowAll();
 // Alias: Strategy to scale the content's size proportionally to fill the whole container area
-    cc.ContentStrategy.NO_BORDER = new NoBorder();
+    ContentStrategy.NO_BORDER = new NoBorder();
 // Alias: Strategy to scale the content's height to container's height and proportionally scale its width
-    cc.ContentStrategy.FIXED_HEIGHT = new FixedHeight();
+    ContentStrategy.FIXED_HEIGHT = new FixedHeight();
 // Alias: Strategy to scale the content's width to container's width and proportionally scale its height
-    cc.ContentStrategy.FIXED_WIDTH = new FixedWidth();
+    ContentStrategy.FIXED_WIDTH = new FixedWidth();
 
 })();
 
@@ -1277,7 +1312,7 @@ cc.ContentStrategy = cc.Class.extend(/** @lends cc.ContentStrategy# */{
  * @param {cc.ContainerStrategy} containerStg The container strategy
  * @param {cc.ContentStrategy} contentStg The content strategy
  */
-cc.ResolutionPolicy = cc.Class.extend(/** @lends cc.ResolutionPolicy# */{
+ResolutionPolicy = Class.extend(/** @lends cc.ResolutionPolicy# */{
     _containerStrategy: null,
     _contentStrategy: null,
 
@@ -1327,7 +1362,7 @@ cc.ResolutionPolicy = cc.Class.extend(/** @lends cc.ResolutionPolicy# */{
      * @param {cc.ContainerStrategy} containerStg
      */
     setContainerStrategy: function (containerStg) {
-        if (containerStg instanceof cc.ContainerStrategy)
+        if (containerStg instanceof ContainerStrategy)
             this._containerStrategy = containerStg;
     },
 
@@ -1336,7 +1371,7 @@ cc.ResolutionPolicy = cc.Class.extend(/** @lends cc.ResolutionPolicy# */{
      * @param {cc.ContentStrategy} contentStg
      */
     setContentStrategy: function (contentStg) {
-        if (contentStg instanceof cc.ContentStrategy)
+        if (contentStg instanceof ContentStrategy)
             this._contentStrategy = contentStg;
     }
 });
@@ -1350,7 +1385,7 @@ cc.ResolutionPolicy = cc.Class.extend(/** @lends cc.ResolutionPolicy# */{
  * The entire application is visible in the specified area without trying to preserve the original aspect ratio.<br/>
  * Distortion can occur, and the application may appear stretched or compressed.
  */
-cc.ResolutionPolicy.EXACT_FIT = 0;
+ResolutionPolicy.EXACT_FIT = 0;
 
 /**
  * @memberOf cc.ResolutionPolicy#
@@ -1361,7 +1396,7 @@ cc.ResolutionPolicy.EXACT_FIT = 0;
  * The entire application fills the specified area, without distortion but possibly with some cropping,<br/>
  * while maintaining the original aspect ratio of the application.
  */
-cc.ResolutionPolicy.NO_BORDER = 1;
+ResolutionPolicy.NO_BORDER = 1;
 
 /**
  * @memberOf cc.ResolutionPolicy#
@@ -1372,7 +1407,7 @@ cc.ResolutionPolicy.NO_BORDER = 1;
  * The entire application is visible in the specified area without distortion while maintaining the original<br/>
  * aspect ratio of the application. Borders can appear on two sides of the application.
  */
-cc.ResolutionPolicy.SHOW_ALL = 2;
+ResolutionPolicy.SHOW_ALL = 2;
 
 /**
  * @memberOf cc.ResolutionPolicy#
@@ -1385,7 +1420,7 @@ cc.ResolutionPolicy.SHOW_ALL = 2;
  * no distortion will occur however you must make sure your application works on different<br/>
  * aspect ratios
  */
-cc.ResolutionPolicy.FIXED_HEIGHT = 3;
+ResolutionPolicy.FIXED_HEIGHT = 3;
 
 /**
  * @memberOf cc.ResolutionPolicy#
@@ -1398,7 +1433,7 @@ cc.ResolutionPolicy.FIXED_HEIGHT = 3;
  * no distortion will occur however you must make sure your application works on different<br/>
  * aspect ratios
  */
-cc.ResolutionPolicy.FIXED_WIDTH = 4;
+ResolutionPolicy.FIXED_WIDTH = 4;
 
 /**
  * @memberOf cc.ResolutionPolicy#
@@ -1408,4 +1443,4 @@ cc.ResolutionPolicy.FIXED_WIDTH = 4;
  * @static
  * Unknow policy
  */
-cc.ResolutionPolicy.UNKNOWN = 5;
+ResolutionPolicy.UNKNOWN = 5;

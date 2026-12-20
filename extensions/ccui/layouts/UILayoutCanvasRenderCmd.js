@@ -1,3 +1,8 @@
+import { _renderContext } from '../../../CCBoot.js'
+import { CustomRenderCmd } from '../../../cocos2d/core/base-nodes/CCNodeCanvasRenderCmd.js'
+import { renderer } from '../../../CCBoot.js'
+import { ClippingNode } from '../../../cocos2d/clipping-nodes/CCClippingNode.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -38,7 +43,7 @@
     proto._layoutCmdCtor = ccui.Layout.CanvasRenderCmd;
 
     proto._onRenderSaveCmd = function (ctx, scaleX, scaleY) {
-        var wrapper = ctx || cc._renderContext, context = wrapper.getContext();
+        var wrapper = ctx || _renderContext, context = wrapper.getContext();
         wrapper.save();
         wrapper.save();
         wrapper.setTransform(this._worldTransform, scaleX, scaleY);
@@ -56,13 +61,13 @@
     };
 
     proto._onRenderClipCmd = function (ctx) {
-        var wrapper = ctx || cc._renderContext, context = wrapper.getContext();
+        var wrapper = ctx || _renderContext, context = wrapper.getContext();
         wrapper.restore();
         context.clip();
     };
 
     proto._onRenderRestoreCmd = function (ctx) {
-        var wrapper = ctx || cc._renderContext, context = wrapper.getContext();
+        var wrapper = ctx || _renderContext, context = wrapper.getContext();
 
         wrapper.restore();
     };
@@ -82,22 +87,22 @@
             return;
 
         if (!this._rendererSaveCmd) {
-            this._rendererSaveCmd = new cc.CustomRenderCmd(this, this._onRenderSaveCmd);
-            this._rendererClipCmd = new cc.CustomRenderCmd(this, this._onRenderClipCmd);
-            this._rendererRestoreCmd = new cc.CustomRenderCmd(this, this._onRenderRestoreCmd);
+            this._rendererSaveCmd = new CustomRenderCmd(this, this._onRenderSaveCmd);
+            this._rendererClipCmd = new CustomRenderCmd(this, this._onRenderClipCmd);
+            this._rendererRestoreCmd = new CustomRenderCmd(this, this._onRenderRestoreCmd);
         }
 
-        cc.renderer.pushRenderCommand(this._rendererSaveCmd);
+        renderer.pushRenderCommand(this._rendererSaveCmd);
         node._clippingStencil.visit(this);
 
-        cc.renderer.pushRenderCommand(this._rendererClipCmd);
+        renderer.pushRenderCommand(this._rendererClipCmd);
     };
 
     proto.postStencilVisit = proto.postScissorVisit = function () {
-        cc.renderer.pushRenderCommand(this._rendererRestoreCmd);
+        renderer.pushRenderCommand(this._rendererRestoreCmd);
     };
 
     ccui.Layout.CanvasRenderCmd._getSharedCache = function () {
-        return (cc.ClippingNode._sharedCache) || (cc.ClippingNode._sharedCache = document.createElement("canvas"));
+        return (ClippingNode._sharedCache) || (ClippingNode._sharedCache = document.createElement("canvas"));
     };
 })();

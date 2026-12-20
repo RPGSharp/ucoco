@@ -1,3 +1,4 @@
+import { math } from './utility.js'
 /**
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -26,8 +27,8 @@
  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
- (function(cc) {
-    var proto = cc.math.Vec3.prototype;
+ (function() {
+    var proto = math.Vec3.prototype;
 
     proto.transformCoordSIMD = function(mat4){
         var vec = SIMD.float32x4(this.x, this.y, this.z, 0.0);
@@ -48,4 +49,4 @@
 
         return this;
     };
-})(cc);
+})();

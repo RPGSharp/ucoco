@@ -1,3 +1,8 @@
+import { Sprite } from '../../../cocos2d/core/sprites/CCSprite.js'
+import { LabelBMFont } from '../../../cocos2d/labels/CCLabelBMFont.js'
+import { log } from '../../../CCDebugger.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -49,7 +54,7 @@ ccui.LabelBMFont = ccui.TextBMFont = ccui.Widget.extend(/** @lends ccui.TextBMFo
      */
     ctor: function (text, filename) {
         ccui.Widget.prototype.ctor.call(this);
-        this._loader = new cc.Sprite.LoadManager();
+        this._loader = new Sprite.LoadManager();
 
         if (filename !== undefined) {
             this.setFntFile(filename);
@@ -58,7 +63,7 @@ ccui.LabelBMFont = ccui.TextBMFont = ccui.Widget.extend(/** @lends ccui.TextBMFo
     },
 
     _initRenderer: function () {
-        this._labelBMFontRenderer = new cc.LabelBMFont();
+        this._labelBMFontRenderer = new LabelBMFont();
         this.addProtectedChild(this._labelBMFontRenderer, ccui.TextBMFont.RENDERER_ZORDER, -1);
     },
 
@@ -91,7 +96,7 @@ ccui.LabelBMFont = ccui.TextBMFont = ccui.Widget.extend(/** @lends ccui.TextBMFo
      * @param {String} value
      */
     setText: function (value) {
-        cc.log("Please use the setString");
+        log("Please use the setString");
         this.setString(value);
     },
 
@@ -202,7 +207,7 @@ var _p = ccui.TextBMFont.prototype;
 // Extended properties
 /** @expose */
 _p.string;
-cc.defineGetterSetter(_p, "string", _p.getString, _p.setString);
+defineGetterSetter(_p, "string", _p.getString, _p.setString);
 
 _p = null;
 

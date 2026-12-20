@@ -1,3 +1,16 @@
+export let MotionStreak
+import { Node } from '../core/base-nodes/CCNode.js'
+import { p } from '../core/cocoa/CCGeometry.js'
+import { BlendFunc } from '../core/platform/CCTypes.js'
+import { SRC_ALPHA } from '../core/platform/CCMacro.js'
+import { ONE_MINUS_SRC_ALPHA } from '../core/platform/CCMacro.js'
+import { log } from '../../CCDebugger.js'
+import { isString } from '../../CCBoot.js'
+import { textureCache } from '../core/textures/CCTextureCache.js'
+import { pDistanceSQ } from '../core/support/CCPointExtension.js'
+import { vertexLineToPolygon } from '../core/support/CCVertex.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -43,7 +56,7 @@
  * //example
  * new cc.MotionStreak(2, 3, 32, cc.color.GREEN, s_streak);
  */
-cc.MotionStreak = cc.Node.extend(/** @lends cc.MotionStreak# */{
+MotionStreak = Node.extend(/** @lends cc.MotionStreak# */{
     texture: null,
     fastMode: false,
     startingPositionInitialized: false,
@@ -82,9 +95,9 @@ cc.MotionStreak = cc.Node.extend(/** @lends cc.MotionStreak# */{
      * @param {string|cc.Texture2D} texture texture filename or texture
      */
     ctor: function (fade, minSeg, stroke, color, texture) {
-        cc.Node.prototype.ctor.call(this);
-        this._positionR = cc.p(0, 0);
-        this._blendFunc = new cc.BlendFunc(cc.SRC_ALPHA, cc.ONE_MINUS_SRC_ALPHA);
+        Node.prototype.ctor.call(this);
+        this._positionR = p(0, 0);
+        this._blendFunc = new BlendFunc(SRC_ALPHA, ONE_MINUS_SRC_ALPHA);
 
         this.fastMode = false;
         this.startingPositionInitialized = false;
@@ -161,7 +174,7 @@ cc.MotionStreak = cc.Node.extend(/** @lends cc.MotionStreak# */{
      * @returns {number}
      */
     getOpacity: function () {
-        cc.log("cc.MotionStreak.getOpacity has not been supported.");
+        log("cc.MotionStreak.getOpacity has not been supported.");
         return 0;
     },
 
@@ -171,7 +184,7 @@ cc.MotionStreak = cc.Node.extend(/** @lends cc.MotionStreak# */{
      * @param opacity
      */
     setOpacity: function (opacity) {
-        cc.log("cc.MotionStreak.setOpacity has not been supported.");
+        log("cc.MotionStreak.setOpacity has not been supported.");
     },
 
     /**
@@ -251,10 +264,10 @@ cc.MotionStreak = cc.Node.extend(/** @lends cc.MotionStreak# */{
         if (!texture)
             throw new Error("cc.MotionStreak.initWithFade(): Invalid filename or texture");
 
-        if (cc.isString(texture))
-            texture = cc.textureCache.addImage(texture);
+        if (isString(texture))
+            texture = textureCache.addImage(texture);
 
-        cc.Node.prototype.setPosition.call(this, cc.p(0, 0));
+        Node.prototype.setPosition.call(this, p(0, 0));
         this.anchorX = 0;
         this.anchorY = 0;
         this.ignoreAnchor = true;
@@ -446,10 +459,10 @@ cc.MotionStreak = cc.Node.extend(/** @lends cc.MotionStreak# */{
         if (locNuPoints >= this._maxPoints)
             appendNewPoint = false;
         else if (locNuPoints > 0) {
-            var a1 = cc.pDistanceSQ(cc.p(locPointVertexes[(locNuPoints - 1) * 2], locPointVertexes[(locNuPoints - 1) * 2 + 1]),
+            var a1 = pDistanceSQ(p(locPointVertexes[(locNuPoints - 1) * 2], locPointVertexes[(locNuPoints - 1) * 2 + 1]),
                     this._positionR) < this._minSeg;
-            var a2 = (locNuPoints === 1) ? false : (cc.pDistanceSQ(
-                cc.p(locPointVertexes[(locNuPoints - 2) * 2], locPointVertexes[(locNuPoints - 2) * 2 + 1]), this._positionR) < (this._minSeg * 2.0));
+            var a2 = (locNuPoints === 1) ? false : (pDistanceSQ(
+                p(locPointVertexes[(locNuPoints - 2) * 2], locPointVertexes[(locNuPoints - 2) * 2 + 1]), this._positionR) < (this._minSeg * 2.0));
             if (a1 || a2)
                 appendNewPoint = false;
         }
@@ -478,15 +491,15 @@ cc.MotionStreak = cc.Node.extend(/** @lends cc.MotionStreak# */{
             // Generate polygon
             if (locNuPoints > 0 && this.fastMode) {
                 if (locNuPoints > 1)
-                    cc.vertexLineToPolygon(locPointVertexes, this._stroke, this._vertices, locNuPoints, 1);
+                    vertexLineToPolygon(locPointVertexes, this._stroke, this._vertices, locNuPoints, 1);
                 else
-                    cc.vertexLineToPolygon(locPointVertexes, this._stroke, this._vertices, 0, 2);
+                    vertexLineToPolygon(locPointVertexes, this._stroke, this._vertices, 0, 2);
             }
             locNuPoints++;
         }
 
         if (!this.fastMode)
-            cc.vertexLineToPolygon(locPointVertexes, this._stroke, this._vertices, 0, locNuPoints);
+            vertexLineToPolygon(locPointVertexes, this._stroke, this._vertices, 0, locNuPoints);
 
         // Updated Tex Coords only if they are different than previous step
         if (locNuPoints && this._previousNuPoints !== locNuPoints) {
@@ -507,8 +520,8 @@ cc.MotionStreak = cc.Node.extend(/** @lends cc.MotionStreak# */{
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL)
-            return new cc.MotionStreak.WebGLRenderCmd(this);
+        if (_renderType === game.RENDER_TYPE_WEBGL)
+            return new MotionStreak.WebGLRenderCmd(this);
         else
             return null;  //MotionStreak doesn't support Canvas mode
     }
@@ -528,6 +541,6 @@ cc.MotionStreak = cc.Node.extend(/** @lends cc.MotionStreak# */{
  * //example
  * new cc.MotionStreak(2, 3, 32, cc.color.GREEN, s_streak);
  */
-cc.MotionStreak.create = function (fade, minSeg, stroke, color, texture) {
-    return new cc.MotionStreak(fade, minSeg, stroke, color, texture);
+MotionStreak.create = function (fade, minSeg, stroke, color, texture) {
+    return new MotionStreak(fade, minSeg, stroke, color, texture);
 };

@@ -1,3 +1,8 @@
+export let ActionTweenDelegate
+export let ActionTween
+export let actionTween
+import { Class } from '../core/platform/CCClass.js'
+import { ActionInterval } from './CCActionInterval.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -29,7 +34,7 @@
  * @class
  * @extends cc.Class
  */
-cc.ActionTweenDelegate = cc.Class.extend(/** @lends cc.ActionTweenDelegate */{
+ActionTweenDelegate = Class.extend(/** @lends cc.ActionTweenDelegate */{
 
     /**
      * Update Tween Action.
@@ -60,7 +65,7 @@ cc.ActionTweenDelegate = cc.Class.extend(/** @lends cc.ActionTweenDelegate */{
  * @param {Number} from
  * @param {Number} to
  */
-cc.ActionTween = cc.ActionInterval.extend(/** @lends cc.ActionTween */{
+ActionTween = ActionInterval.extend(/** @lends cc.ActionTween */{
     key: "",
     from: 0,
     to: 0,
@@ -75,7 +80,7 @@ cc.ActionTween = cc.ActionInterval.extend(/** @lends cc.ActionTween */{
      * @param {Number} to
      */
     ctor: function (duration, key, from, to) {
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
         this.key = "";
 
         to !== undefined && this.initWithDuration(duration, key, from, to);
@@ -90,7 +95,7 @@ cc.ActionTween = cc.ActionInterval.extend(/** @lends cc.ActionTween */{
      * @return {Boolean}
      */
     initWithDuration: function (duration, key, from, to) {
-        if (cc.ActionInterval.prototype.initWithDuration.call(this, duration)) {
+        if (ActionInterval.prototype.initWithDuration.call(this, duration)) {
             this.key = key;
             this.to = to;
             this.from = from;
@@ -106,7 +111,7 @@ cc.ActionTween = cc.ActionInterval.extend(/** @lends cc.ActionTween */{
     startWithTarget: function (target) {
         if (!target || !target.updateTweenAction)
             throw new Error("cc.ActionTween.startWithTarget(): target must be non-null, and target must implement updateTweenAction function");
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
         this.delta = this.to - this.from;
     },
 
@@ -124,7 +129,7 @@ cc.ActionTween = cc.ActionInterval.extend(/** @lends cc.ActionTween */{
      * @return {cc.ActionTween}
      */
     reverse: function () {
-        return new cc.ActionTween(this.duration, this.key, this.to, this.from);
+        return new ActionTween(this.duration, this.key, this.to, this.from);
     },
 
     /**
@@ -134,7 +139,7 @@ cc.ActionTween = cc.ActionInterval.extend(/** @lends cc.ActionTween */{
      * @return {cc.ActionTween}
      */
     clone: function () {
-        var action = new cc.ActionTween();
+        var action = new ActionTween();
         action.initWithDuration(this._duration, this.key, this.from, this.to);
         return action;
     }
@@ -149,8 +154,8 @@ cc.ActionTween = cc.ActionInterval.extend(/** @lends cc.ActionTween */{
  * @param {Number} to
  * @return {cc.ActionTween}
  */
-cc.actionTween = function (duration, key, from, to) {
-    return new cc.ActionTween(duration, key, from, to);
+actionTween = function (duration, key, from, to) {
+    return new ActionTween(duration, key, from, to);
 };
 
 /**
@@ -164,4 +169,4 @@ cc.actionTween = function (duration, key, from, to) {
  * @param {Number} to
  * @return {cc.ActionTween}
  */
-cc.ActionTween.create = cc.actionTween;
+ActionTween.create = actionTween;

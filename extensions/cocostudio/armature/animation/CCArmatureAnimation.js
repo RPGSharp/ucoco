@@ -1,3 +1,7 @@
+import { assert } from '../../../../src/runtime-state.js'
+import { log } from '../../../../CCDebugger.js'
+import { defineGetterSetter } from '../../../../cocos2d/core/platform/CCClass.js'
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -247,10 +251,10 @@ ccs.ArmatureAnimation = ccs.ProcessBase.extend(/** @lends ccs.ArmatureAnimation#
      * armature.getAnimation().play("run",-1,0);//not loop play
      */
     play: function (animationName, durationTo, loop) {
-        cc.assert(this._animationData, "this.animationData can not be null");
+        assert(this._animationData, "this.animationData can not be null");
 
         this._movementData = this._animationData.getMovement(animationName);
-        cc.assert(this._movementData, "this._movementData can not be null");
+        assert(this._movementData, "this._movementData can not be null");
 
         durationTo = (durationTo === undefined) ? -1 : durationTo;
         loop = (loop === undefined) ? -1 : loop;
@@ -318,7 +322,7 @@ ccs.ArmatureAnimation = ccs.ProcessBase.extend(/** @lends ccs.ArmatureAnimation#
      * @deprecated since v3.0, please use playWithIndex instead.
      */
     playByIndex: function (animationIndex, durationTo, durationTween, loop, tweenEasing) {
-        cc.log("playByIndex is deprecated. Use playWithIndex instead.");
+        log("playByIndex is deprecated. Use playWithIndex instead.");
         this.playWithIndex(animationIndex, durationTo, loop);
     },
 
@@ -330,7 +334,7 @@ ccs.ArmatureAnimation = ccs.ProcessBase.extend(/** @lends ccs.ArmatureAnimation#
      */
     playWithIndex: function (animationIndex, durationTo, loop) {
         var movName = this._animationData.movementNames;
-        cc.assert((animationIndex > -1) && (animationIndex < movName.length));
+        assert((animationIndex > -1) && (animationIndex < movName.length));
 
         var animationName = movName[animationIndex];
         this.play(animationName, durationTo, loop);
@@ -398,7 +402,7 @@ ccs.ArmatureAnimation = ccs.ProcessBase.extend(/** @lends ccs.ArmatureAnimation#
      */
     gotoAndPlay: function (frameIndex) {
         if (!this._movementData || frameIndex < 0 || frameIndex >= this._movementData.duration) {
-            cc.log("Please ensure you have played a movement, and the frameIndex is in the range.");
+            log("Please ensure you have played a movement, and the frameIndex is in the range.");
             return;
         }
 
@@ -655,10 +659,10 @@ var _p = ccs.ArmatureAnimation.prototype;
 // Extended properties
 /** @expose */
 _p.speedScale;
-cc.defineGetterSetter(_p, "speedScale", _p.getSpeedScale, _p.setSpeedScale);
+defineGetterSetter(_p, "speedScale", _p.getSpeedScale, _p.setSpeedScale);
 /** @expose */
 _p.animationScale;
-cc.defineGetterSetter(_p, "animationScale", _p.getAnimationScale, _p.setAnimationScale);
+defineGetterSetter(_p, "animationScale", _p.getAnimationScale, _p.setAnimationScale);
 
 _p = null;
 

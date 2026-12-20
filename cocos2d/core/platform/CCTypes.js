@@ -1,3 +1,43 @@
+import { onGameReady } from '../../../src/runtime-state.js'
+export let Color
+export let color
+export let colorEqual
+export let Acceleration
+export let Vertex2F
+export let Vertex3F
+export let Tex2F
+export let Quad2
+export let Quad3
+export let V3F_C4B_T2F
+export let V3F_C4B_T2F_Quad
+export let V3F_C4B_T2F_QuadZero
+export let V3F_C4B_T2F_QuadCopy
+export let V3F_C4B_T2F_QuadsCopy
+export let V2F_C4B_T2F
+export let V2F_C4B_T2F_Triangle
+export let vertex2
+export let vertex3
+export let tex2
+export let BlendFunc
+export let blendFuncDisable
+export let hexToColor
+export let colorToHex
+export let TEXT_ALIGNMENT_LEFT
+export let TEXT_ALIGNMENT_CENTER
+export let TEXT_ALIGNMENT_RIGHT
+export let VERTICAL_TEXT_ALIGNMENT_TOP
+export let VERTICAL_TEXT_ALIGNMENT_CENTER
+export let VERTICAL_TEXT_ALIGNMENT_BOTTOM
+export let _Dictionary
+export let FontDefinition
+export let _WebGLColor
+import { defineGetterSetter } from './CCClass.js'
+import { ONE } from './CCMacro.js'
+import { ZERO } from './CCMacro.js'
+import { Class } from './CCClass.js'
+import { _renderType } from '../../../CCBoot.js'
+import { ONE_MINUS_SRC_ALPHA } from './CCMacro.js'
+import { SRC_ALPHA } from './CCMacro.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -33,7 +73,7 @@
  * @param {Number} a
  * @see cc.color
  */
-cc.Color = function (r, g, b, a) {
+Color = function (r, g, b, a) {
     r = r || 0;
     g = g || 0;
     b = b || 0;
@@ -41,7 +81,7 @@ cc.Color = function (r, g, b, a) {
     this._val = ((r << 24) >>> 0) + (g << 16) + (b << 8) + a;
 };
 
-var _p = cc.Color.prototype;
+var _p = Color.prototype;
 _p._getR = function () {
     return (this._val & 0xff000000) >>> 24;
 };
@@ -70,16 +110,16 @@ _p._setA = function (value) {
 
 /** @expose */
 _p.r;
-cc.defineGetterSetter(_p, "r", _p._getR, _p._setR);
+defineGetterSetter(_p, "r", _p._getR, _p._setR);
 /** @expose */
 _p.g;
-cc.defineGetterSetter(_p, "g", _p._getG, _p._setG);
+defineGetterSetter(_p, "g", _p._getG, _p._setG);
 /** @expose */
 _p.b;
-cc.defineGetterSetter(_p, "b", _p._getB, _p._setB);
+defineGetterSetter(_p, "b", _p._getB, _p._setB);
 /** @expose */
 _p.a;
-cc.defineGetterSetter(_p, "a", _p._getA, _p._setA);
+defineGetterSetter(_p, "a", _p._getA, _p._setA);
 
 /**
  * Generate a color object based on multiple forms of parameters
@@ -102,14 +142,14 @@ cc.defineGetterSetter(_p, "a", _p._getA, _p._setA);
  * @param {Number} [a=255]
  * @return {cc.Color}
  */
-cc.color = function (r, g, b, a) {
+color = function (r, g, b, a) {
     if (r === undefined)
-        return new cc.Color(0, 0, 0, 255);
+        return new Color(0, 0, 0, 255);
     if (typeof r === 'object')
-        return new cc.Color(r.r, r.g, r.b, (r.a == null) ? 255 : r.a);
+        return new Color(r.r, r.g, r.b, (r.a == null) ? 255 : r.a);
     if (typeof r === 'string')
-        return cc.hexToColor(r);
-    return new cc.Color(r, g, b, (a == null ? 255 : a));
+        return hexToColor(r);
+    return new Color(r, g, b, (a == null ? 255 : a));
 };
 
 /**
@@ -119,7 +159,7 @@ cc.color = function (r, g, b, a) {
  * @param {cc.Color} color2
  * @return {Boolean}  true if both ccColor3B are equal. Otherwise it returns false.
  */
-cc.colorEqual = function (color1, color2) {
+colorEqual = function (color1, color2) {
     return color1.r === color2.r && color1.g === color2.g && color1.b === color2.b;
 };
 
@@ -132,7 +172,7 @@ cc.colorEqual = function (color1, color2) {
  * @param {Number} z
  * @param {Number} timestamp
  */
-cc.Acceleration = function (x, y, z, timestamp) {
+Acceleration = function (x, y, z, timestamp) {
     this.x = x || 0;
     this.y = y || 0;
     this.z = z || 0;
@@ -147,8 +187,8 @@ cc.Acceleration = function (x, y, z, timestamp) {
  * @param {Number}offset
  * @constructor
  */
-cc.Vertex2F = function (x, y, arrayBuffer, offset) {
-    this._arrayBuffer = arrayBuffer || new ArrayBuffer(cc.Vertex2F.BYTES_PER_ELEMENT);
+Vertex2F = function (x, y, arrayBuffer, offset) {
+    this._arrayBuffer = arrayBuffer || new ArrayBuffer(Vertex2F.BYTES_PER_ELEMENT);
     this._offset = offset || 0;
 
     this._view = new Float32Array(this._arrayBuffer, this._offset, 2);
@@ -159,9 +199,9 @@ cc.Vertex2F = function (x, y, arrayBuffer, offset) {
  * @constant
  * @type {number}
  */
-cc.Vertex2F.BYTES_PER_ELEMENT = 8;
+Vertex2F.BYTES_PER_ELEMENT = 8;
 
-_p = cc.Vertex2F.prototype;
+_p = Vertex2F.prototype;
 _p._getX = function () {
     return this._view[0];
 };
@@ -176,10 +216,10 @@ _p._setY = function (yValue) {
 };
 /** @expose */
 _p.x;
-cc.defineGetterSetter(_p, "x", _p._getX, _p._setX);
+defineGetterSetter(_p, "x", _p._getX, _p._setX);
 /** @expose */
 _p.y;
-cc.defineGetterSetter(_p, "y", _p._getY, _p._setY);
+defineGetterSetter(_p, "y", _p._getY, _p._setY);
 
 /**
  * @class cc.Vertex3F
@@ -190,8 +230,8 @@ cc.defineGetterSetter(_p, "y", _p._getY, _p._setY);
  * @param {Number} offset
  * @constructor
  */
-cc.Vertex3F = function (x, y, z, arrayBuffer, offset) {
-    this._arrayBuffer = arrayBuffer || new ArrayBuffer(cc.Vertex3F.BYTES_PER_ELEMENT);
+Vertex3F = function (x, y, z, arrayBuffer, offset) {
+    this._arrayBuffer = arrayBuffer || new ArrayBuffer(Vertex3F.BYTES_PER_ELEMENT);
     this._offset = offset || 0;
 
     var locArrayBuffer = this._arrayBuffer, locOffset = this._offset;
@@ -204,9 +244,9 @@ cc.Vertex3F = function (x, y, z, arrayBuffer, offset) {
  * @constant
  * @type {number}
  */
-cc.Vertex3F.BYTES_PER_ELEMENT = 12;
+Vertex3F.BYTES_PER_ELEMENT = 12;
 
-_p = cc.Vertex3F.prototype;
+_p = Vertex3F.prototype;
 _p._getX = function () {
     return this._view[0];
 };
@@ -227,13 +267,13 @@ _p._setZ = function (zValue) {
 };
 /** @expose */
 _p.x;
-cc.defineGetterSetter(_p, "x", _p._getX, _p._setX);
+defineGetterSetter(_p, "x", _p._getX, _p._setX);
 /** @expose */
 _p.y;
-cc.defineGetterSetter(_p, "y", _p._getY, _p._setY);
+defineGetterSetter(_p, "y", _p._getY, _p._setY);
 /** @expose */
 _p.z;
-cc.defineGetterSetter(_p, "z", _p._getZ, _p._setZ);
+defineGetterSetter(_p, "z", _p._getZ, _p._setZ);
 
 /**
  * @class cc.Tex2F
@@ -243,8 +283,8 @@ cc.defineGetterSetter(_p, "z", _p._getZ, _p._setZ);
  * @param {Number} offset
  * @constructor
  */
-cc.Tex2F = function (u, v, arrayBuffer, offset) {
-    this._arrayBuffer = arrayBuffer || new ArrayBuffer(cc.Tex2F.BYTES_PER_ELEMENT);
+Tex2F = function (u, v, arrayBuffer, offset) {
+    this._arrayBuffer = arrayBuffer || new ArrayBuffer(Tex2F.BYTES_PER_ELEMENT);
     this._offset = offset || 0;
 
     this._view = new Float32Array(this._arrayBuffer, this._offset, 2);
@@ -255,9 +295,9 @@ cc.Tex2F = function (u, v, arrayBuffer, offset) {
  * @constants
  * @type {number}
  */
-cc.Tex2F.BYTES_PER_ELEMENT = 8;
+Tex2F.BYTES_PER_ELEMENT = 8;
 
-_p = cc.Tex2F.prototype;
+_p = Tex2F.prototype;
 _p._getU = function () {
     return this._view[0];
 };
@@ -272,10 +312,10 @@ _p._setV = function (yValue) {
 };
 /** @expose */
 _p.u;
-cc.defineGetterSetter(_p, "u", _p._getU, _p._setU);
+defineGetterSetter(_p, "u", _p._getU, _p._setU);
 /** @expose */
 _p.v;
-cc.defineGetterSetter(_p, "v", _p._getV, _p._setV);
+defineGetterSetter(_p, "v", _p._getV, _p._setV);
 
 /**
  * @class cc.Quad2
@@ -287,26 +327,26 @@ cc.defineGetterSetter(_p, "v", _p._getV, _p._setV);
  * @param {Number} offset
  * @constructor
  */
-cc.Quad2 = function (tl, tr, bl, br, arrayBuffer, offset) {
-    this._arrayBuffer = arrayBuffer || new ArrayBuffer(cc.Quad2.BYTES_PER_ELEMENT);
+Quad2 = function (tl, tr, bl, br, arrayBuffer, offset) {
+    this._arrayBuffer = arrayBuffer || new ArrayBuffer(Quad2.BYTES_PER_ELEMENT);
     this._offset = offset || 0;
 
-    var locArrayBuffer = this._arrayBuffer, locOffset = this._offset, locElementLen = cc.Vertex2F.BYTES_PER_ELEMENT;
-    this._tl = tl ? new cc.Vertex2F(tl.x, tl.y, locArrayBuffer, locOffset) : new cc.Vertex2F(0, 0, locArrayBuffer, locOffset);
+    var locArrayBuffer = this._arrayBuffer, locOffset = this._offset, locElementLen = Vertex2F.BYTES_PER_ELEMENT;
+    this._tl = tl ? new Vertex2F(tl.x, tl.y, locArrayBuffer, locOffset) : new Vertex2F(0, 0, locArrayBuffer, locOffset);
     locOffset += locElementLen;
-    this._tr = tr ? new cc.Vertex2F(tr.x, tr.y, locArrayBuffer, locOffset) : new cc.Vertex2F(0, 0, locArrayBuffer, locOffset);
+    this._tr = tr ? new Vertex2F(tr.x, tr.y, locArrayBuffer, locOffset) : new Vertex2F(0, 0, locArrayBuffer, locOffset);
     locOffset += locElementLen;
-    this._bl = bl ? new cc.Vertex2F(bl.x, bl.y, locArrayBuffer, locOffset) : new cc.Vertex2F(0, 0, locArrayBuffer, locOffset);
+    this._bl = bl ? new Vertex2F(bl.x, bl.y, locArrayBuffer, locOffset) : new Vertex2F(0, 0, locArrayBuffer, locOffset);
     locOffset += locElementLen;
-    this._br = br ? new cc.Vertex2F(br.x, br.y, locArrayBuffer, locOffset) : new cc.Vertex2F(0, 0, locArrayBuffer, locOffset);
+    this._br = br ? new Vertex2F(br.x, br.y, locArrayBuffer, locOffset) : new Vertex2F(0, 0, locArrayBuffer, locOffset);
 };
 /**
  * @constant
  * @type {number}
  */
-cc.Quad2.BYTES_PER_ELEMENT = 32;
+Quad2.BYTES_PER_ELEMENT = 32;
 
-_p = cc.Quad2.prototype;
+_p = Quad2.prototype;
 _p._getTL = function () {
     return this._tl;
 };
@@ -338,16 +378,16 @@ _p._setBR = function (brValue) {
 
 /** @expose */
 _p.tl;
-cc.defineGetterSetter(_p, "tl", _p._getTL, _p._setTL);
+defineGetterSetter(_p, "tl", _p._getTL, _p._setTL);
 /** @expose */
 _p.tr;
-cc.defineGetterSetter(_p, "tr", _p._getTR, _p._setTR);
+defineGetterSetter(_p, "tr", _p._getTR, _p._setTR);
 /** @expose */
 _p.bl;
-cc.defineGetterSetter(_p, "bl", _p._getBL, _p._setBL);
+defineGetterSetter(_p, "bl", _p._getBL, _p._setBL);
 /** @expose */
 _p.br;
-cc.defineGetterSetter(_p, "br", _p._getBR, _p._setBR);
+defineGetterSetter(_p, "br", _p._getBR, _p._setBR);
 
 /**
  * A 3D Quad. 4 * 3 floats
@@ -358,24 +398,24 @@ cc.defineGetterSetter(_p, "br", _p._getBR, _p._setBR);
  * @param {cc.Vertex3F} tl
  * @param {cc.Vertex3F} tr
  */
-cc.Quad3 = function (bl, br, tl, tr, arrayBuffer, offset) {
-    this._arrayBuffer = arrayBuffer || new ArrayBuffer(cc.Quad3.BYTES_PER_ELEMENT);
+Quad3 = function (bl, br, tl, tr, arrayBuffer, offset) {
+    this._arrayBuffer = arrayBuffer || new ArrayBuffer(Quad3.BYTES_PER_ELEMENT);
     this._offset = offset || 0;
     
-    var locArrayBuffer = this._arrayBuffer, locOffset = this._offset, locElementLen = cc.Vertex3F.BYTES_PER_ELEMENT;
-    this.bl = bl ? new cc.Vertex3F(bl.x, bl.y, bl.z, locArrayBuffer, locOffset) : new cc.Vertex3F(0, 0, 0, locArrayBuffer, locOffset);
+    var locArrayBuffer = this._arrayBuffer, locOffset = this._offset, locElementLen = Vertex3F.BYTES_PER_ELEMENT;
+    this.bl = bl ? new Vertex3F(bl.x, bl.y, bl.z, locArrayBuffer, locOffset) : new Vertex3F(0, 0, 0, locArrayBuffer, locOffset);
     locOffset += locElementLen;
-    this.br = br ? new cc.Vertex3F(br.x, br.y, br.z, locArrayBuffer, locOffset) : new cc.Vertex3F(0, 0, 0, locArrayBuffer, locOffset);
+    this.br = br ? new Vertex3F(br.x, br.y, br.z, locArrayBuffer, locOffset) : new Vertex3F(0, 0, 0, locArrayBuffer, locOffset);
     locOffset += locElementLen;
-    this.tl = tl ? new cc.Vertex3F(tl.x, tl.y, tl.z, locArrayBuffer, locOffset) : new cc.Vertex3F(0, 0, 0, locArrayBuffer, locOffset);
+    this.tl = tl ? new Vertex3F(tl.x, tl.y, tl.z, locArrayBuffer, locOffset) : new Vertex3F(0, 0, 0, locArrayBuffer, locOffset);
     locOffset += locElementLen;
-    this.tr = tr ? new cc.Vertex3F(tr.x, tr.y, tr.z, locArrayBuffer, locOffset) : new cc.Vertex3F(0, 0, 0, locArrayBuffer, locOffset);
+    this.tr = tr ? new Vertex3F(tr.x, tr.y, tr.z, locArrayBuffer, locOffset) : new Vertex3F(0, 0, 0, locArrayBuffer, locOffset);
 };
 /**
  * @constant
  * @type {number}
  */
-cc.Quad3.BYTES_PER_ELEMENT = 48;
+Quad3.BYTES_PER_ELEMENT = 48;
 
 /**
  * @class cc.V3F_C4B_T2F
@@ -386,29 +426,29 @@ cc.Quad3.BYTES_PER_ELEMENT = 48;
  * @param {Number} offset
  * @constructor
  */
-cc.V3F_C4B_T2F = function (vertices, colors, texCoords, arrayBuffer, offset) {
-    this._arrayBuffer = arrayBuffer || new ArrayBuffer(cc.V3F_C4B_T2F.BYTES_PER_ELEMENT);
+V3F_C4B_T2F = function (vertices, colors, texCoords, arrayBuffer, offset) {
+    this._arrayBuffer = arrayBuffer || new ArrayBuffer(V3F_C4B_T2F.BYTES_PER_ELEMENT);
     this._offset = offset || 0;
 
     var locArrayBuffer = this._arrayBuffer, locOffset = this._offset;
-    this._vertices = vertices ? new cc.Vertex3F(vertices.x, vertices.y, vertices.z, locArrayBuffer, locOffset) :
-        new cc.Vertex3F(0, 0, 0, locArrayBuffer, locOffset);
+    this._vertices = vertices ? new Vertex3F(vertices.x, vertices.y, vertices.z, locArrayBuffer, locOffset) :
+        new Vertex3F(0, 0, 0, locArrayBuffer, locOffset);
 
-    locOffset += cc.Vertex3F.BYTES_PER_ELEMENT;
-    this._colors = colors ? new cc._WebGLColor(colors.r, colors.g, colors.b, colors.a, locArrayBuffer, locOffset) :
-        new cc._WebGLColor(0, 0, 0, 0, locArrayBuffer, locOffset);
+    locOffset += Vertex3F.BYTES_PER_ELEMENT;
+    this._colors = colors ? new _WebGLColor(colors.r, colors.g, colors.b, colors.a, locArrayBuffer, locOffset) :
+        new _WebGLColor(0, 0, 0, 0, locArrayBuffer, locOffset);
 
-    locOffset += cc._WebGLColor.BYTES_PER_ELEMENT;
-    this._texCoords = texCoords ? new cc.Tex2F(texCoords.u, texCoords.v, locArrayBuffer, locOffset) :
-        new cc.Tex2F(0, 0, locArrayBuffer, locOffset);
+    locOffset += _WebGLColor.BYTES_PER_ELEMENT;
+    this._texCoords = texCoords ? new Tex2F(texCoords.u, texCoords.v, locArrayBuffer, locOffset) :
+        new Tex2F(0, 0, locArrayBuffer, locOffset);
 };
 /**
  * @constant
  * @type {number}
  */
-cc.V3F_C4B_T2F.BYTES_PER_ELEMENT = 24;
+V3F_C4B_T2F.BYTES_PER_ELEMENT = 24;
 
-_p = cc.V3F_C4B_T2F.prototype;
+_p = V3F_C4B_T2F.prototype;
 _p._getVertices = function () {
     return this._vertices;
 };
@@ -437,13 +477,13 @@ _p._setTexCoords = function (texValue) {
 };
 /** @expose */
 _p.vertices;
-cc.defineGetterSetter(_p, "vertices", _p._getVertices, _p._setVertices);
+defineGetterSetter(_p, "vertices", _p._getVertices, _p._setVertices);
 /** @expose */
 _p.colors;
-cc.defineGetterSetter(_p, "colors", _p._getColor, _p._setColor);
+defineGetterSetter(_p, "colors", _p._getColor, _p._setColor);
 /** @expose */
 _p.texCoords;
-cc.defineGetterSetter(_p, "texCoords", _p._getTexCoords, _p._setTexCoords);
+defineGetterSetter(_p, "texCoords", _p._getTexCoords, _p._setTexCoords);
 
 /**
  * @cc.class cc.V3F_C4B_T2F_Quad
@@ -455,29 +495,29 @@ cc.defineGetterSetter(_p, "texCoords", _p._getTexCoords, _p._setTexCoords);
  * @param {Number} offset
  * @constructor
  */
-cc.V3F_C4B_T2F_Quad = function (tl, bl, tr, br, arrayBuffer, offset) {
-    this._arrayBuffer = arrayBuffer || new ArrayBuffer(cc.V3F_C4B_T2F_Quad.BYTES_PER_ELEMENT);
+V3F_C4B_T2F_Quad = function (tl, bl, tr, br, arrayBuffer, offset) {
+    this._arrayBuffer = arrayBuffer || new ArrayBuffer(V3F_C4B_T2F_Quad.BYTES_PER_ELEMENT);
     this._offset = offset || 0;
 
-    var locArrayBuffer = this._arrayBuffer, locOffset = this._offset, locElementLen = cc.V3F_C4B_T2F.BYTES_PER_ELEMENT;
-    this._tl = tl ? new cc.V3F_C4B_T2F(tl.vertices, tl.colors, tl.texCoords, locArrayBuffer, locOffset) :
-        new cc.V3F_C4B_T2F(null, null, null, locArrayBuffer, locOffset);
+    var locArrayBuffer = this._arrayBuffer, locOffset = this._offset, locElementLen = V3F_C4B_T2F.BYTES_PER_ELEMENT;
+    this._tl = tl ? new V3F_C4B_T2F(tl.vertices, tl.colors, tl.texCoords, locArrayBuffer, locOffset) :
+        new V3F_C4B_T2F(null, null, null, locArrayBuffer, locOffset);
     locOffset += locElementLen;
-    this._bl = bl ? new cc.V3F_C4B_T2F(bl.vertices, bl.colors, bl.texCoords, locArrayBuffer, locOffset) :
-        new cc.V3F_C4B_T2F(null, null, null, locArrayBuffer, locOffset);
+    this._bl = bl ? new V3F_C4B_T2F(bl.vertices, bl.colors, bl.texCoords, locArrayBuffer, locOffset) :
+        new V3F_C4B_T2F(null, null, null, locArrayBuffer, locOffset);
     locOffset += locElementLen;
-    this._tr = tr ? new cc.V3F_C4B_T2F(tr.vertices, tr.colors, tr.texCoords, locArrayBuffer, locOffset) :
-        new cc.V3F_C4B_T2F(null, null, null, locArrayBuffer, locOffset);
+    this._tr = tr ? new V3F_C4B_T2F(tr.vertices, tr.colors, tr.texCoords, locArrayBuffer, locOffset) :
+        new V3F_C4B_T2F(null, null, null, locArrayBuffer, locOffset);
     locOffset += locElementLen;
-    this._br = br ? new cc.V3F_C4B_T2F(br.vertices, br.colors, br.texCoords, locArrayBuffer, locOffset) :
-        new cc.V3F_C4B_T2F(null, null, null, locArrayBuffer, locOffset);
+    this._br = br ? new V3F_C4B_T2F(br.vertices, br.colors, br.texCoords, locArrayBuffer, locOffset) :
+        new V3F_C4B_T2F(null, null, null, locArrayBuffer, locOffset);
 };
 /**
  * @constant
  * @type {number}
  */
-cc.V3F_C4B_T2F_Quad.BYTES_PER_ELEMENT = 96;
-_p = cc.V3F_C4B_T2F_Quad.prototype;
+V3F_C4B_T2F_Quad.BYTES_PER_ELEMENT = 96;
+_p = V3F_C4B_T2F_Quad.prototype;
 _p._getTL = function () {
     return this._tl;
 };
@@ -520,26 +560,26 @@ _p._getArrayBuffer = function () {
 
 /** @expose */
 _p.tl;
-cc.defineGetterSetter(_p, "tl", _p._getTL, _p._setTL);
+defineGetterSetter(_p, "tl", _p._getTL, _p._setTL);
 /** @expose */
 _p.tr;
-cc.defineGetterSetter(_p, "tr", _p._getTR, _p._setTR);
+defineGetterSetter(_p, "tr", _p._getTR, _p._setTR);
 /** @expose */
 _p.bl;
-cc.defineGetterSetter(_p, "bl", _p._getBL, _p._setBL);
+defineGetterSetter(_p, "bl", _p._getBL, _p._setBL);
 /** @expose */
 _p.br;
-cc.defineGetterSetter(_p, "br", _p._getBR, _p._setBR);
+defineGetterSetter(_p, "br", _p._getBR, _p._setBR);
 /** @expose */
 _p.arrayBuffer;
-cc.defineGetterSetter(_p, "arrayBuffer", _p._getArrayBuffer, null);
+defineGetterSetter(_p, "arrayBuffer", _p._getArrayBuffer, null);
 
 /**
  * @function
  * @returns {cc.V3F_C4B_T2F_Quad}
  */
-cc.V3F_C4B_T2F_QuadZero = function () {
-    return new cc.V3F_C4B_T2F_Quad();
+V3F_C4B_T2F_QuadZero = function () {
+    return new V3F_C4B_T2F_Quad();
 };
 
 /**
@@ -547,9 +587,9 @@ cc.V3F_C4B_T2F_QuadZero = function () {
  * @param {cc.V3F_C4B_T2F_Quad} sourceQuad
  * @return {cc.V3F_C4B_T2F_Quad}
  */
-cc.V3F_C4B_T2F_QuadCopy = function (sourceQuad) {
+V3F_C4B_T2F_QuadCopy = function (sourceQuad) {
     if (!sourceQuad)
-        return cc.V3F_C4B_T2F_QuadZero();
+        return V3F_C4B_T2F_QuadZero();
 
     //return new cc.V3F_C4B_T2F_Quad(sourceQuad,tl,sourceQuad,bl,sourceQuad.tr,sourceQuad.br,null,0);
     var srcTL = sourceQuad.tl, srcBL = sourceQuad.bl, srcTR = sourceQuad.tr, srcBR = sourceQuad.br;
@@ -582,13 +622,13 @@ cc.V3F_C4B_T2F_QuadCopy = function (sourceQuad) {
  * @param {Array} sourceQuads
  * @returns {Array}
  */
-cc.V3F_C4B_T2F_QuadsCopy = function (sourceQuads) {
+V3F_C4B_T2F_QuadsCopy = function (sourceQuads) {
     if (!sourceQuads)
         return [];
 
     var retArr = [];
     for (var i = 0; i < sourceQuads.length; i++) {
-        retArr.push(cc.V3F_C4B_T2F_QuadCopy(sourceQuads[i]));
+        retArr.push(V3F_C4B_T2F_QuadCopy(sourceQuads[i]));
     }
     return retArr;
 };
@@ -603,27 +643,27 @@ cc.V3F_C4B_T2F_QuadsCopy = function (sourceQuads) {
  * @param {Number} offset
  * @constructor
  */
-cc.V2F_C4B_T2F = function (vertices, colors, texCoords, arrayBuffer, offset) {
-    this._arrayBuffer = arrayBuffer || new ArrayBuffer(cc.V2F_C4B_T2F.BYTES_PER_ELEMENT);
+V2F_C4B_T2F = function (vertices, colors, texCoords, arrayBuffer, offset) {
+    this._arrayBuffer = arrayBuffer || new ArrayBuffer(V2F_C4B_T2F.BYTES_PER_ELEMENT);
     this._offset = offset || 0;
 
     var locArrayBuffer = this._arrayBuffer, locOffset = this._offset;
-    this._vertices = vertices ? new cc.Vertex2F(vertices.x, vertices.y, locArrayBuffer, locOffset) :
-        new cc.Vertex2F(0, 0, locArrayBuffer, locOffset);
-    locOffset += cc.Vertex2F.BYTES_PER_ELEMENT;
-    this._colors = colors ? new cc._WebGLColor(colors.r, colors.g, colors.b, colors.a, locArrayBuffer, locOffset) :
-        new cc._WebGLColor(0, 0, 0, 0, locArrayBuffer, locOffset);
-    locOffset += cc._WebGLColor.BYTES_PER_ELEMENT;
-    this._texCoords = texCoords ? new cc.Tex2F(texCoords.u, texCoords.v, locArrayBuffer, locOffset) :
-        new cc.Tex2F(0, 0, locArrayBuffer, locOffset);
+    this._vertices = vertices ? new Vertex2F(vertices.x, vertices.y, locArrayBuffer, locOffset) :
+        new Vertex2F(0, 0, locArrayBuffer, locOffset);
+    locOffset += Vertex2F.BYTES_PER_ELEMENT;
+    this._colors = colors ? new _WebGLColor(colors.r, colors.g, colors.b, colors.a, locArrayBuffer, locOffset) :
+        new _WebGLColor(0, 0, 0, 0, locArrayBuffer, locOffset);
+    locOffset += _WebGLColor.BYTES_PER_ELEMENT;
+    this._texCoords = texCoords ? new Tex2F(texCoords.u, texCoords.v, locArrayBuffer, locOffset) :
+        new Tex2F(0, 0, locArrayBuffer, locOffset);
 };
 
 /**
  * @constant
  * @type {number}
  */
-cc.V2F_C4B_T2F.BYTES_PER_ELEMENT = 20;
-_p = cc.V2F_C4B_T2F.prototype;
+V2F_C4B_T2F.BYTES_PER_ELEMENT = 20;
+_p = V2F_C4B_T2F.prototype;
 _p._getVertices = function () {
     return this._vertices;
 };
@@ -651,13 +691,13 @@ _p._setTexCoords = function (texValue) {
 
 /** @expose */
 _p.vertices;
-cc.defineGetterSetter(_p, "vertices", _p._getVertices, _p._setVertices);
+defineGetterSetter(_p, "vertices", _p._getVertices, _p._setVertices);
 /** @expose */
 _p.colors;
-cc.defineGetterSetter(_p, "colors", _p._getColor, _p._setColor);
+defineGetterSetter(_p, "colors", _p._getColor, _p._setColor);
 /** @expose */
 _p.texCoords;
-cc.defineGetterSetter(_p, "texCoords", _p._getTexCoords, _p._setTexCoords);
+defineGetterSetter(_p, "texCoords", _p._getTexCoords, _p._setTexCoords);
 
 //redefine cc.V2F_C4B_T2F_Triangle
 /**
@@ -669,26 +709,26 @@ cc.defineGetterSetter(_p, "texCoords", _p._getTexCoords, _p._setTexCoords);
  * @param {Number} offset
  * @constructor
  */
-cc.V2F_C4B_T2F_Triangle = function (a, b, c, arrayBuffer, offset) {
-    this._arrayBuffer = arrayBuffer || new ArrayBuffer(cc.V2F_C4B_T2F_Triangle.BYTES_PER_ELEMENT);
+V2F_C4B_T2F_Triangle = function (a, b, c, arrayBuffer, offset) {
+    this._arrayBuffer = arrayBuffer || new ArrayBuffer(V2F_C4B_T2F_Triangle.BYTES_PER_ELEMENT);
     this._offset = offset || 0;
 
-    var locArrayBuffer = this._arrayBuffer, locOffset = this._offset, locElementLen = cc.V2F_C4B_T2F.BYTES_PER_ELEMENT;
-    this._a = a ? new cc.V2F_C4B_T2F(a.vertices, a.colors, a.texCoords, locArrayBuffer, locOffset) :
-        new cc.V2F_C4B_T2F(null, null, null, locArrayBuffer, locOffset);
+    var locArrayBuffer = this._arrayBuffer, locOffset = this._offset, locElementLen = V2F_C4B_T2F.BYTES_PER_ELEMENT;
+    this._a = a ? new V2F_C4B_T2F(a.vertices, a.colors, a.texCoords, locArrayBuffer, locOffset) :
+        new V2F_C4B_T2F(null, null, null, locArrayBuffer, locOffset);
     locOffset += locElementLen;
-    this._b = b ? new cc.V2F_C4B_T2F(b.vertices, b.colors, b.texCoords, locArrayBuffer, locOffset) :
-        new cc.V2F_C4B_T2F(null, null, null, locArrayBuffer, locOffset);
+    this._b = b ? new V2F_C4B_T2F(b.vertices, b.colors, b.texCoords, locArrayBuffer, locOffset) :
+        new V2F_C4B_T2F(null, null, null, locArrayBuffer, locOffset);
     locOffset += locElementLen;
-    this._c = c ? new cc.V2F_C4B_T2F(c.vertices, c.colors, c.texCoords, locArrayBuffer, locOffset) :
-        new cc.V2F_C4B_T2F(null, null, null, locArrayBuffer, locOffset);
+    this._c = c ? new V2F_C4B_T2F(c.vertices, c.colors, c.texCoords, locArrayBuffer, locOffset) :
+        new V2F_C4B_T2F(null, null, null, locArrayBuffer, locOffset);
 };
 /**
  * @constant
  * @type {number}
  */
-cc.V2F_C4B_T2F_Triangle.BYTES_PER_ELEMENT = 60;
-_p = cc.V2F_C4B_T2F_Triangle.prototype;
+V2F_C4B_T2F_Triangle.BYTES_PER_ELEMENT = 60;
+_p = V2F_C4B_T2F_Triangle.prototype;
 _p._getA = function () {
     return this._a;
 };
@@ -719,13 +759,13 @@ _p._setC = function (cValue) {
 
 /** @expose */
 _p.a;
-cc.defineGetterSetter(_p, "a", _p._getA, _p._setA);
+defineGetterSetter(_p, "a", _p._getA, _p._setA);
 /** @expose */
 _p.b;
-cc.defineGetterSetter(_p, "b", _p._getB, _p._setB);
+defineGetterSetter(_p, "b", _p._getB, _p._setB);
 /** @expose */
 _p.c;
-cc.defineGetterSetter(_p, "c", _p._getC, _p._setC);
+defineGetterSetter(_p, "c", _p._getC, _p._setC);
 
 /**
  * Helper macro that creates an Vertex2F type composed of 2 floats: x, y
@@ -734,8 +774,8 @@ cc.defineGetterSetter(_p, "c", _p._getC, _p._setC);
  * @param {Number} y
  * @return {cc.Vertex2F}
  */
-cc.vertex2 = function (x, y) {
-    return new cc.Vertex2F(x, y);
+vertex2 = function (x, y) {
+    return new Vertex2F(x, y);
 };
 
 /**
@@ -746,8 +786,8 @@ cc.vertex2 = function (x, y) {
  * @param {Number} z
  * @return {cc.Vertex3F}
  */
-cc.vertex3 = function (x, y, z) {
-    return new cc.Vertex3F(x, y, z);
+vertex3 = function (x, y, z) {
+    return new Vertex3F(x, y, z);
 };
 
 /**
@@ -757,8 +797,8 @@ cc.vertex3 = function (x, y, z) {
  * @param {Number} v
  * @return {cc.Tex2F}
  */
-cc.tex2 = function (u, v) {
-    return new cc.Tex2F(u, v);
+tex2 = function (u, v) {
+    return new Tex2F(u, v);
 };
 
 /**
@@ -768,7 +808,7 @@ cc.tex2 = function (u, v) {
  * @param {Number} src1 source blend function
  * @param {Number} dst1 destination blend function
  */
-cc.BlendFunc = function (src1, dst1) {
+BlendFunc = function (src1, dst1) {
     this.src = src1;
     this.dst = dst1;
 };
@@ -777,8 +817,8 @@ cc.BlendFunc = function (src1, dst1) {
  * @function
  * @returns {cc.BlendFunc}
  */
-cc.blendFuncDisable = function () {
-    return new cc.BlendFunc(cc.ONE, cc.ZERO);
+blendFuncDisable = function () {
+    return new BlendFunc(ONE, ZERO);
 };
 
 /**
@@ -788,13 +828,13 @@ cc.blendFuncDisable = function () {
  * @param {String} hex
  * @return {cc.Color}
  */
-cc.hexToColor = function (hex) {
+hexToColor = function (hex) {
     hex = hex.replace(/^#?/, "0x");
     var c = parseInt(hex);
     var r = c >> 16;
     var g = (c >> 8) % 256;
     var b = c % 256;
-    return new cc.Color(r, g, b);
+    return new Color(r, g, b);
 };
 
 /**
@@ -804,7 +844,7 @@ cc.hexToColor = function (hex) {
  * @param {cc.Color} color
  * @return {String}
  */
-cc.colorToHex = function (color) {
+colorToHex = function (color) {
     var hR = color.r.toString(16), hG = color.g.toString(16), hB = color.b.toString(16);
     return "#" + (color.r < 16 ? ("0" + hR) : hR) + (color.g < 16 ? ("0" + hG) : hG) + (color.b < 16 ? ("0" + hB) : hB);
 };
@@ -814,44 +854,44 @@ cc.colorToHex = function (color) {
  * @constant
  * @type Number
  */
-cc.TEXT_ALIGNMENT_LEFT = 0;
+TEXT_ALIGNMENT_LEFT = 0;
 
 /**
  * text alignment : center
  * @constant
  * @type Number
  */
-cc.TEXT_ALIGNMENT_CENTER = 1;
+TEXT_ALIGNMENT_CENTER = 1;
 
 /**
  * text alignment : right
  * @constant
  * @type Number
  */
-cc.TEXT_ALIGNMENT_RIGHT = 2;
+TEXT_ALIGNMENT_RIGHT = 2;
 
 /**
  * text alignment : top
  * @constant
  * @type Number
  */
-cc.VERTICAL_TEXT_ALIGNMENT_TOP = 0;
+VERTICAL_TEXT_ALIGNMENT_TOP = 0;
 
 /**
  * text alignment : center
  * @constant
  * @type Number
  */
-cc.VERTICAL_TEXT_ALIGNMENT_CENTER = 1;
+VERTICAL_TEXT_ALIGNMENT_CENTER = 1;
 
 /**
  * text alignment : bottom
  * @constant
  * @type Number
  */
-cc.VERTICAL_TEXT_ALIGNMENT_BOTTOM = 2;
+VERTICAL_TEXT_ALIGNMENT_BOTTOM = 2;
 
-cc._Dictionary = cc.Class.extend({
+_Dictionary = Class.extend({
     _keyMapTb: null,
     _valueMapTb: null,
     __currId: 0,
@@ -952,18 +992,18 @@ cc._Dictionary = cc.Class.extend({
  * @param {Object} properties - (OPTIONAL) Allow inline FontDefinition
  * @constructor
  */
-cc.FontDefinition = function (properties) {
+FontDefinition = function (properties) {
     var _t = this;
     _t.fontName = "Arial";
     _t.fontSize = 12;
-    _t.textAlign = cc.TEXT_ALIGNMENT_CENTER;
-    _t.verticalAlign = cc.VERTICAL_TEXT_ALIGNMENT_TOP;
-    _t.fillStyle = cc.color(255, 255, 255, 255);
+    _t.textAlign = TEXT_ALIGNMENT_CENTER;
+    _t.verticalAlign = VERTICAL_TEXT_ALIGNMENT_TOP;
+    _t.fillStyle = color(255, 255, 255, 255);
     _t.boundingWidth = 0;
     _t.boundingHeight = 0;
 
     _t.strokeEnabled = false;
-    _t.strokeStyle = cc.color(255, 255, 255, 255);
+    _t.strokeStyle = color(255, 255, 255, 255);
     _t.lineWidth = 1;
     _t.lineHeight = "normal";
     _t.fontStyle = "normal";
@@ -985,16 +1025,17 @@ cc.FontDefinition = function (properties) {
 /**
  * Web ONLY
  * */
-cc.FontDefinition.prototype._getCanvasFontStr = function () {
+FontDefinition.prototype._getCanvasFontStr = function () {
     var lineHeight = !this.lineHeight.charAt ? this.lineHeight + "px" : this.lineHeight;
     return this.fontStyle + " " + this.fontWeight + " " + this.fontSize + "px/" + lineHeight + " '" + this.fontName + "'";
 };
 
-cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
-    if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
+onGameReady(function (game) {
+game.addEventListener(game.EVENT_RENDERER_INITED, function () {
+    if (_renderType === game.RENDER_TYPE_WEBGL) {
         //redefine Color
-        cc._WebGLColor = function (r, g, b, a, arrayBuffer, offset) {
-            this._arrayBuffer = arrayBuffer || new ArrayBuffer(cc._WebGLColor.BYTES_PER_ELEMENT);
+        _WebGLColor = function (r, g, b, a, arrayBuffer, offset) {
+            this._arrayBuffer = arrayBuffer || new ArrayBuffer(_WebGLColor.BYTES_PER_ELEMENT);
             this._offset = offset || 0;
 
             var locArrayBuffer = this._arrayBuffer, locOffset = this._offset;
@@ -1008,8 +1049,8 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
             if (a === undefined)
                 this.a_undefined = true;
         };
-        cc._WebGLColor.BYTES_PER_ELEMENT = 4;
-        _p = cc._WebGLColor.prototype;
+        _WebGLColor.BYTES_PER_ELEMENT = 4;
+        _p = _WebGLColor.prototype;
         _p._getR = function () {
             return this._view[0];
         };
@@ -1034,21 +1075,22 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
         _p._setA = function (value) {
             this._view[3] = value < 0 ? 0 : value;
         };
-        cc.defineGetterSetter(_p, "r", _p._getR, _p._setR);
-        cc.defineGetterSetter(_p, "g", _p._getG, _p._setG);
-        cc.defineGetterSetter(_p, "b", _p._getB, _p._setB);
-        cc.defineGetterSetter(_p, "a", _p._getA, _p._setA);
+        defineGetterSetter(_p, "r", _p._getR, _p._setR);
+        defineGetterSetter(_p, "g", _p._getG, _p._setG);
+        defineGetterSetter(_p, "b", _p._getB, _p._setB);
+        defineGetterSetter(_p, "a", _p._getA, _p._setA);
     }
 });
+})
 
-_p = cc.color;
+_p = color;
 /**
  * White color (255, 255, 255, 255)
  * @returns {cc.Color}
  * @private
  */
 _p._getWhite = function () {
-    return cc.color(255, 255, 255);
+    return color(255, 255, 255);
 };
 
 /**
@@ -1057,7 +1099,7 @@ _p._getWhite = function () {
  * @private
  */
 _p._getYellow = function () {
-    return cc.color(255, 255, 0);
+    return color(255, 255, 0);
 };
 
 /**
@@ -1066,7 +1108,7 @@ _p._getYellow = function () {
  * @private
  */
 _p._getBlue = function () {
-    return  cc.color(0, 0, 255);
+    return  color(0, 0, 255);
 };
 
 /**
@@ -1075,7 +1117,7 @@ _p._getBlue = function () {
  * @private
  */
 _p._getGreen = function () {
-    return cc.color(0, 255, 0);
+    return color(0, 255, 0);
 };
 
 /**
@@ -1084,7 +1126,7 @@ _p._getGreen = function () {
  * @private
  */
 _p._getRed = function () {
-    return cc.color(255, 0, 0);
+    return color(255, 0, 0);
 };
 
 /**
@@ -1093,7 +1135,7 @@ _p._getRed = function () {
  * @private
  */
 _p._getMagenta = function () {
-    return cc.color(255, 0, 255);
+    return color(255, 0, 255);
 };
 
 /**
@@ -1102,7 +1144,7 @@ _p._getMagenta = function () {
  * @private
  */
 _p._getBlack = function () {
-    return cc.color(0, 0, 0);
+    return color(0, 0, 0);
 };
 
 /**
@@ -1111,7 +1153,7 @@ _p._getBlack = function () {
  * @private
  */
 _p._getOrange = function () {
-    return cc.color(255, 127, 0);
+    return color(255, 127, 0);
 };
 
 /**
@@ -1120,59 +1162,59 @@ _p._getOrange = function () {
  * @private
  */
 _p._getGray = function () {
-    return cc.color(166, 166, 166);
+    return color(166, 166, 166);
 };
 
 /** @expose */
 _p.WHITE;
-cc.defineGetterSetter(_p, "WHITE", _p._getWhite);
+defineGetterSetter(_p, "WHITE", _p._getWhite);
 /** @expose */
 _p.YELLOW;
-cc.defineGetterSetter(_p, "YELLOW", _p._getYellow);
+defineGetterSetter(_p, "YELLOW", _p._getYellow);
 /** @expose */
 _p.BLUE;
-cc.defineGetterSetter(_p, "BLUE", _p._getBlue);
+defineGetterSetter(_p, "BLUE", _p._getBlue);
 /** @expose */
 _p.GREEN;
-cc.defineGetterSetter(_p, "GREEN", _p._getGreen);
+defineGetterSetter(_p, "GREEN", _p._getGreen);
 /** @expose */
 _p.RED;
-cc.defineGetterSetter(_p, "RED", _p._getRed);
+defineGetterSetter(_p, "RED", _p._getRed);
 /** @expose */
 _p.MAGENTA;
-cc.defineGetterSetter(_p, "MAGENTA", _p._getMagenta);
+defineGetterSetter(_p, "MAGENTA", _p._getMagenta);
 /** @expose */
 _p.BLACK;
-cc.defineGetterSetter(_p, "BLACK", _p._getBlack);
+defineGetterSetter(_p, "BLACK", _p._getBlack);
 /** @expose */
 _p.ORANGE;
-cc.defineGetterSetter(_p, "ORANGE", _p._getOrange);
+defineGetterSetter(_p, "ORANGE", _p._getOrange);
 /** @expose */
 _p.GRAY;
-cc.defineGetterSetter(_p, "GRAY", _p._getGray);
+defineGetterSetter(_p, "GRAY", _p._getGray);
 
-cc.BlendFunc._disable = function(){
-    return new cc.BlendFunc(cc.ONE, cc.ZERO);
+BlendFunc._disable = function(){
+    return new BlendFunc(ONE, ZERO);
 };
-cc.BlendFunc._alphaPremultiplied = function(){
-    return new cc.BlendFunc(cc.ONE, cc.ONE_MINUS_SRC_ALPHA);
+BlendFunc._alphaPremultiplied = function(){
+    return new BlendFunc(ONE, ONE_MINUS_SRC_ALPHA);
 };
-cc.BlendFunc._alphaNonPremultiplied = function(){
-    return new cc.BlendFunc(cc.SRC_ALPHA, cc.ONE_MINUS_SRC_ALPHA);
+BlendFunc._alphaNonPremultiplied = function(){
+    return new BlendFunc(SRC_ALPHA, ONE_MINUS_SRC_ALPHA);
 };
-cc.BlendFunc._additive = function(){
-    return new cc.BlendFunc(cc.SRC_ALPHA, cc.ONE);
+BlendFunc._additive = function(){
+    return new BlendFunc(SRC_ALPHA, ONE);
 };
 
 /** @expose */
-cc.BlendFunc.DISABLE;
-cc.defineGetterSetter(cc.BlendFunc, "DISABLE", cc.BlendFunc._disable);
+BlendFunc.DISABLE;
+defineGetterSetter(BlendFunc, "DISABLE", BlendFunc._disable);
 /** @expose */
-cc.BlendFunc.ALPHA_PREMULTIPLIED;
-cc.defineGetterSetter(cc.BlendFunc, "ALPHA_PREMULTIPLIED", cc.BlendFunc._alphaPremultiplied);
+BlendFunc.ALPHA_PREMULTIPLIED;
+defineGetterSetter(BlendFunc, "ALPHA_PREMULTIPLIED", BlendFunc._alphaPremultiplied);
 /** @expose */
-cc.BlendFunc.ALPHA_NON_PREMULTIPLIED;
-cc.defineGetterSetter(cc.BlendFunc, "ALPHA_NON_PREMULTIPLIED", cc.BlendFunc._alphaNonPremultiplied);
+BlendFunc.ALPHA_NON_PREMULTIPLIED;
+defineGetterSetter(BlendFunc, "ALPHA_NON_PREMULTIPLIED", BlendFunc._alphaNonPremultiplied);
 /** @expose */
-cc.BlendFunc.ADDITIVE;
-cc.defineGetterSetter(cc.BlendFunc, "ADDITIVE", cc.BlendFunc._additive);
+BlendFunc.ADDITIVE;
+defineGetterSetter(BlendFunc, "ADDITIVE", BlendFunc._additive);

@@ -1,3 +1,8 @@
+import { size } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { rect } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { Sprite } from '../../../cocos2d/core/sprites/CCSprite.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -57,8 +62,8 @@ ccui.LoadingBar = ccui.Widget.extend(/** @lends ccui.LoadingBar# */{
      */
     ctor: function (textureName, percentage) {
         this._direction = ccui.LoadingBar.TYPE_LEFT;
-        this._barRendererTextureSize = cc.size(0, 0);
-        this._capInsets = cc.rect(0, 0, 0, 0);
+        this._barRendererTextureSize = size(0, 0);
+        this._capInsets = rect(0, 0, 0, 0);
         ccui.Widget.prototype.ctor.call(this);
 
         if (textureName !== undefined)
@@ -69,7 +74,7 @@ ccui.LoadingBar = ccui.Widget.extend(/** @lends ccui.LoadingBar# */{
 
     _initRenderer: function () {
         //todo use Scale9Sprite
-        this._barRenderer = new cc.Sprite();
+        this._barRenderer = new Sprite();
         this.addProtectedChild(this._barRenderer, ccui.LoadingBar.RENDERER_ZORDER, -1);
         this._barRenderer.setAnchorPoint(0.0, 0.5);
     },
@@ -179,7 +184,7 @@ ccui.LoadingBar = ccui.Widget.extend(/** @lends ccui.LoadingBar# */{
         this._scale9Enabled = enabled;
         this.removeProtectedChild(this._barRenderer);
 
-        this._barRenderer = this._scale9Enabled ? new ccui.Scale9Sprite() : new cc.Sprite();
+        this._barRenderer = this._scale9Enabled ? new ccui.Scale9Sprite() : new Sprite();
 
         this.loadTexture(this._textureFile, this._renderBarTexType);
         this.addProtectedChild(this._barRenderer, ccui.LoadingBar.RENDERER_ZORDER, -1);
@@ -224,7 +229,7 @@ ccui.LoadingBar = ccui.Widget.extend(/** @lends ccui.LoadingBar# */{
      * @returns {cc.Rect}
      */
     getCapInsets: function () {
-        return cc.rect(this._capInsets);
+        return rect(this._capInsets);
     },
 
     /**
@@ -257,7 +262,7 @@ ccui.LoadingBar = ccui.Widget.extend(/** @lends ccui.LoadingBar# */{
             rect = spriteRenderer.getTextureRect();
             rect.width = spriteTextureRect.width * res;
             spriteRenderer.setTextureRect(
-                cc.rect(
+                rect(
                     rect.x,
                     rect.y,
                     spriteTextureRect.width * res,
@@ -316,7 +321,7 @@ ccui.LoadingBar = ccui.Widget.extend(/** @lends ccui.LoadingBar# */{
      * @returns {cc.Size|*}
      */
     getVirtualRendererSize: function () {
-        return cc.size(this._barRendererTextureSize);
+        return size(this._barRendererTextureSize);
     },
 
     /**
@@ -369,7 +374,7 @@ ccui.LoadingBar = ccui.Widget.extend(/** @lends ccui.LoadingBar# */{
 
     _setScale9Scale: function () {
         var width = (this._percent) / 100 * this._totalLength;
-        this._barRenderer.setPreferredSize(cc.size(width, this._contentSize.height));
+        this._barRenderer.setPreferredSize(size(width, this._contentSize.height));
     },
 
     /**
@@ -401,10 +406,10 @@ var _p = ccui.LoadingBar.prototype;
 // Extended properties
 /** @expose */
 _p.direction;
-cc.defineGetterSetter(_p, "direction", _p.getDirection, _p.setDirection);
+defineGetterSetter(_p, "direction", _p.getDirection, _p.setDirection);
 /** @expose */
 _p.percent;
-cc.defineGetterSetter(_p, "percent", _p.getPercent, _p.setPercent);
+defineGetterSetter(_p, "percent", _p.getPercent, _p.setPercent);
 
 _p = null;
 

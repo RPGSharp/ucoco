@@ -1,3 +1,20 @@
+export let TGA_OK
+export let TGA_ERROR_FILE_OPEN
+export let TGA_ERROR_READING_FILE
+export let TGA_ERROR_INDEXED_COLOR
+export let TGA_ERROR_MEMORY
+export let TGA_ERROR_COMPRESSED_FILE
+export let ImageTGA
+export let tgaLoadHeader
+export let tgaLoadImageData
+export let tgaRGBtogreyscale
+export let tgaDestroy
+export let tgaLoadRLEImageData
+export let tgaFlipImage
+export let __getSubArray
+export let __setDataToArray
+export let BinaryStreamReader
+import { Class } from '../core/platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -28,37 +45,37 @@
  * @constant
  * @type Number
  */
-cc.TGA_OK = 0;
+TGA_OK = 0;
 
 /**
  * @constant
  * @type Number
  */
-cc.TGA_ERROR_FILE_OPEN = 1;
+TGA_ERROR_FILE_OPEN = 1;
 
 /**
  * @constant
  * @type Number
  */
-cc.TGA_ERROR_READING_FILE = 2;
+TGA_ERROR_READING_FILE = 2;
 
 /**
  * @constant
  * @type Number
  */
-cc.TGA_ERROR_INDEXED_COLOR = 3;
+TGA_ERROR_INDEXED_COLOR = 3;
 
 /**
  * @constant
  * @type Number
  */
-cc.TGA_ERROR_MEMORY = 4;
+TGA_ERROR_MEMORY = 4;
 
 /**
  * @constant
  * @type Number
  */
-cc.TGA_ERROR_COMPRESSED_FILE = 5;
+TGA_ERROR_COMPRESSED_FILE = 5;
 
 /**
  * TGA format
@@ -71,7 +88,7 @@ cc.TGA_ERROR_COMPRESSED_FILE = 5;
  * @param {Number} flipped
  * @constructor
  */
-cc.ImageTGA = function (status, type, pixelDepth, width, height, imageData, flipped) {
+ImageTGA = function (status, type, pixelDepth, width, height, imageData, flipped) {
     this.status = status || 0;
     this.type = type || 0;
     this.pixelDepth = pixelDepth || 0;
@@ -88,12 +105,12 @@ cc.ImageTGA = function (status, type, pixelDepth, width, height, imageData, flip
  * @param {cc.ImageTGA} psInfo
  * @return {Boolean}
  */
-cc.tgaLoadHeader = function (buffer, bufSize, psInfo) {
+tgaLoadHeader = function (buffer, bufSize, psInfo) {
     var step = 2;
     if (step + 1 > bufSize)
         return false;
 
-    var binaryReader = new cc.BinaryStreamReader(buffer);
+    var binaryReader = new BinaryStreamReader(buffer);
 
     binaryReader.setOffset(step);
     psInfo.type = binaryReader.readByte();
@@ -124,7 +141,7 @@ cc.tgaLoadHeader = function (buffer, bufSize, psInfo) {
  * @param {cc.ImageTGA} psInfo
  * @return {Boolean}
  */
-cc.tgaLoadImageData = function (buffer, bufSize, psInfo) {
+tgaLoadImageData = function (buffer, bufSize, psInfo) {
     var mode, total, i, aux;
     var step = 18;              // .size_t step = (sizeof(unsigned char) + sizeof(signed short)) * 6;
 
@@ -136,7 +153,7 @@ cc.tgaLoadImageData = function (buffer, bufSize, psInfo) {
     if (step + total > bufSize)
         return false;
 
-    psInfo.imageData = cc.__getSubArray(buffer, step, step + total);
+    psInfo.imageData = __getSubArray(buffer, step, step + total);
 
     // mode=3 or 4 implies that the image is RGB(A). However TGA
     // stores it as BGR(A) so we'll have to swap R and B.
@@ -154,7 +171,7 @@ cc.tgaLoadImageData = function (buffer, bufSize, psInfo) {
  * converts RGB to grayscale
  * @param {cc.ImageTGA} psInfo
  */
-cc.tgaRGBtogreyscale = function (psInfo) {
+tgaRGBtogreyscale = function (psInfo) {
     var i, j;
 
     // if the image is already grayscale do nothing
@@ -184,7 +201,7 @@ cc.tgaRGBtogreyscale = function (psInfo) {
  * releases the memory used for the image
  * @param {cc.ImageTGA} psInfo
  */
-cc.tgaDestroy = function (psInfo) {
+tgaDestroy = function (psInfo) {
     if (!psInfo)
         return;
 
@@ -199,7 +216,7 @@ cc.tgaDestroy = function (psInfo) {
  * @param psInfo
  * @returns {boolean}
  */
-cc.tgaLoadRLEImageData = function (buffer, bufSize, psInfo) {
+tgaLoadRLEImageData = function (buffer, bufSize, psInfo) {
     var mode, total, i, index = 0, skip = 0, flag = 0;
     var aux = [], runlength = 0;
 
@@ -235,7 +252,7 @@ cc.tgaLoadRLEImageData = function (buffer, bufSize, psInfo) {
             // no, read in the pixel data
             if (step + mode > bufSize)
                 break;
-            aux = cc.__getSubArray(buffer, step, step + mode);
+            aux = __getSubArray(buffer, step, step + mode);
             step += mode;
 
             // mode=3 or 4 implies that the image is RGB(A). However TGA
@@ -261,27 +278,27 @@ cc.tgaLoadRLEImageData = function (buffer, bufSize, psInfo) {
  * ImageTGA Flip
  * @param {cc.ImageTGA} psInfo
  */
-cc.tgaFlipImage = function (psInfo) {
+tgaFlipImage = function (psInfo) {
     // mode equal the number of components for each pixel
     var mode = psInfo.pixelDepth / 8;
     var rowbytes = psInfo.width * mode;
 
     for (var y = 0; y < (psInfo.height / 2); y++) {
-        var row = cc.__getSubArray(psInfo.imageData, y * rowbytes, y * rowbytes + rowbytes);
-        cc.__setDataToArray(cc.__getSubArray(psInfo.imageData, (psInfo.height - (y + 1)) * rowbytes, rowbytes), psInfo.imageData, y * rowbytes);
-        cc.__setDataToArray(row, psInfo.imageData, (psInfo.height - (y + 1)) * rowbytes);
+        var row = __getSubArray(psInfo.imageData, y * rowbytes, y * rowbytes + rowbytes);
+        __setDataToArray(__getSubArray(psInfo.imageData, (psInfo.height - (y + 1)) * rowbytes, rowbytes), psInfo.imageData, y * rowbytes);
+        __setDataToArray(row, psInfo.imageData, (psInfo.height - (y + 1)) * rowbytes);
     }
     psInfo.flipped = 0;
 };
 
-cc.__getSubArray = function (array, start, end) {
+__getSubArray = function (array, start, end) {
     if (array instanceof  Array)
         return array.slice(start, end);
     else
         return array.subarray(start, end);
 };
 
-cc.__setDataToArray = function (sourceData, destArray, startIndex) {
+__setDataToArray = function (sourceData, destArray, startIndex) {
     for (var i = 0; i < sourceData.length; i++)
         destArray[startIndex + i] = sourceData[i];
 };
@@ -292,7 +309,7 @@ cc.__setDataToArray = function (sourceData, destArray, startIndex) {
  * @class
  * @param binaryData
  */
-cc.BinaryStreamReader = cc.Class.extend({
+BinaryStreamReader = Class.extend({
     _binaryData: null,
     _offset: 0,
 

@@ -1,3 +1,6 @@
+import { PI } from '../../../../cocos2d/core/platform/CCMacro.js'
+import { defineGetterSetter } from '../../../../cocos2d/core/platform/CCClass.js'
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -212,7 +215,7 @@ ccs.Tween = ccs.ProcessBase.extend(/** @lends ccs.Tween# */{
         }
 
         if (locCurrentPercent < 1 && locLoopType < ccs.ANIMATION_TYPE_TO_LOOP_BACK)
-            locCurrentPercent = Math.sin(locCurrentPercent * cc.PI / 2);
+            locCurrentPercent = Math.sin(locCurrentPercent * PI / 2);
 
         this._currentPercent = locCurrentPercent;
         this._loopType = locLoopType;
@@ -433,7 +436,7 @@ var _p = ccs.Tween.prototype;
 // Extended properties
 /** @expose */
 _p.animation;
-cc.defineGetterSetter(_p, "animation", _p.getAnimation, _p.setAnimation);
+defineGetterSetter(_p, "animation", _p.getAnimation, _p.setAnimation);
 
 _p = null;
 

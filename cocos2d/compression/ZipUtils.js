@@ -1,3 +1,9 @@
+export let Codec
+export let unzip
+export let unzipBase64
+export let unzipBase64AsArray
+export let unzipAsArray
+export let StringToArray
 /*--
  Copyright 2009-2010 by Stefan Rusterholz.
  All rights reserved.
@@ -7,15 +13,15 @@
 /**
  * mixin cc.Codec
  */
-cc.Codec = {name:'Jacob__Codec'};
+Codec = {name:'Jacob__Codec'};
 
 /**
  * Unpack a gzipped byte array
  * @param {Array} input Byte array
  * @returns {String} Unpacked byte string
  */
-cc.unzip = function () {
-    return cc.Codec.GZip.gunzip.apply(cc.Codec.GZip, arguments);
+unzip = function () {
+    return Codec.GZip.gunzip.apply(Codec.GZip, arguments);
 };
 
 /**
@@ -23,9 +29,9 @@ cc.unzip = function () {
  * @param {String} input Byte string encoded as base64
  * @returns {String} Unpacked byte string
  */
-cc.unzipBase64 = function () {
-    var tmpInput = cc.Codec.Base64.decode.apply(cc.Codec.Base64, arguments);
-    return   cc.Codec.GZip.gunzip.apply(cc.Codec.GZip, [tmpInput]);
+unzipBase64 = function () {
+    var tmpInput = Codec.Base64.decode.apply(Codec.Base64, arguments);
+    return   Codec.GZip.gunzip.apply(Codec.GZip, [tmpInput]);
 };
 
 /**
@@ -34,7 +40,7 @@ cc.unzipBase64 = function () {
  * @param {Number} bytes Bytes per array item
  * @returns {Array} Unpacked byte array
  */
-cc.unzipBase64AsArray = function (input, bytes) {
+unzipBase64AsArray = function (input, bytes) {
     bytes = bytes || 1;
 
     var dec = this.unzipBase64(input),
@@ -54,7 +60,7 @@ cc.unzipBase64AsArray = function (input, bytes) {
  * @param {Number} bytes Bytes per array item
  * @returns {Array} Unpacked byte array
  */
-cc.unzipAsArray = function (input, bytes) {
+unzipAsArray = function (input, bytes) {
     bytes = bytes || 1;
 
     var dec = this.unzip(input),
@@ -73,7 +79,7 @@ cc.unzipAsArray = function (input, bytes) {
  * @param {String} input
  * @returns {Array} array
  */
-cc.StringToArray = function (input) {
+StringToArray = function (input) {
     var tmp = input.split(","), ar = [], i;
     for (i = 0; i < tmp.length; i++) {
         ar.push(parseInt(tmp[i]));

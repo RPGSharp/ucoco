@@ -1,3 +1,27 @@
+import { renderer } from '../../CCBoot.js'
+import { view } from '../../CCBoot.js'
+export let g_NumberOfDraws
+export let Director
+export let DisplayLinkDirector
+export let defaultFPS
+import { Class } from './platform/CCClass.js'
+import { eventManager } from './event-manager/CCEventManager.js'
+import { game } from '../../CCBoot.js'
+import { size } from './cocoa/CCGeometry.js'
+import { Scheduler } from './CCScheduler.js'
+import { ActionManager } from './CCActionManager.js'
+import { EventCustom } from './event-manager/CCEvent.js'
+import { _renderContext } from '../../CCBoot.js'
+import { assert } from '../../src/runtime-state.js'
+import { _LogInfos } from '../../CCDebugger.js'
+import { animationCache } from './sprites/CCAnimationCache.js'
+import { spriteFrameCache } from './sprites/CCSpriteFrameCache.js'
+import { textureCache } from './textures/CCTextureCache.js'
+import { Node } from './base-nodes/CCNode.js'
+import { checkGLErrorDebug } from './platform/CCMacro.js'
+import { log } from '../../CCDebugger.js'
+import { TransitionScene } from '../transitions/CCTransition.js'
+import { profiler } from './utils/CCProfiler.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -24,7 +48,7 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc.g_NumberOfDraws = 0;
+g_NumberOfDraws = 0;
 
 //----------------------------------------------------------------------------------------------------------------------
 
@@ -63,7 +87,7 @@ cc.g_NumberOfDraws = 0;
  * @class
  * @name cc.Director
  */
-cc.Director = cc.Class.extend(/** @lends cc.Director# */{
+Director = Class.extend(/** @lends cc.Director# */{
     //Variables
     _landscape: false,
     _nextDeltaTimeZero: false,
@@ -102,17 +126,17 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
     ctor: function () {
         var self = this;
         self._lastUpdate = Date.now();
-        cc.eventManager.addCustomListener(cc.game.EVENT_SHOW, function () {
+        eventManager.addCustomListener(game.EVENT_SHOW, function () {
             self._lastUpdate = Date.now();
         });
     },
 
     init: function () {
         // scenes
-        this._oldAnimationInterval = this._animationInterval = 1.0 / cc.defaultFPS;
+        this._oldAnimationInterval = this._animationInterval = 1.0 / defaultFPS;
         this._scenesStack = [];
         // Set default projection (3D)
-        this._projection = cc.Director.PROJECTION_DEFAULT;
+        this._projection = Director.PROJECTION_DEFAULT;
         // projection delegate if "Custom" projection is used
         this._projectionDelegate = null;
 
@@ -126,28 +150,28 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
         //purge?
         this._purgeDirectorInNextLoop = false;
 
-        this._winSizeInPoints = cc.size(0, 0);
+        this._winSizeInPoints = size(0, 0);
 
         this._openGLView = null;
         this._contentScaleFactor = 1.0;
 
         //scheduler
-        this._scheduler = new cc.Scheduler();
+        this._scheduler = new Scheduler();
         //action manager
-        if (cc.ActionManager) {
-            this._actionManager = new cc.ActionManager();
-            this._scheduler.scheduleUpdate(this._actionManager, cc.Scheduler.PRIORITY_SYSTEM, false);
+        if (ActionManager) {
+            this._actionManager = new ActionManager();
+            this._scheduler.scheduleUpdate(this._actionManager, Scheduler.PRIORITY_SYSTEM, false);
         } else {
             this._actionManager = null;
         }
 
-        this._eventAfterUpdate = new cc.EventCustom(cc.Director.EVENT_AFTER_UPDATE);
+        this._eventAfterUpdate = new EventCustom(Director.EVENT_AFTER_UPDATE);
         this._eventAfterUpdate.setUserData(this);
-        this._eventAfterVisit = new cc.EventCustom(cc.Director.EVENT_AFTER_VISIT);
+        this._eventAfterVisit = new EventCustom(Director.EVENT_AFTER_VISIT);
         this._eventAfterVisit.setUserData(this);
-        this._eventAfterDraw = new cc.EventCustom(cc.Director.EVENT_AFTER_DRAW);
+        this._eventAfterDraw = new EventCustom(Director.EVENT_AFTER_DRAW);
         this._eventAfterDraw.setUserData(this);
-        this._eventProjectionChanged = new cc.EventCustom(cc.Director.EVENT_PROJECTION_CHANGED);
+        this._eventProjectionChanged = new EventCustom(Director.EVENT_PROJECTION_CHANGED);
         this._eventProjectionChanged.setUserData(this);
 
         return true;
@@ -167,7 +191,7 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
             this._deltaTime = (now - this._lastUpdate) / 1000;
         }
 
-        if ((cc.game.config[cc.game.CONFIG_KEY.debugMode] > 0) && (this._deltaTime > 0.2))
+        if ((game.config[game.CONFIG_KEY.debugMode] > 0) && (this._deltaTime > 0.2))
             this._deltaTime = 1 / 60.0;
 
         this._lastUpdate = now;
@@ -183,8 +207,7 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
      */
     convertToGL: function (uiPoint) {
         var docElem = document.documentElement;
-        var view = cc.view;
-        var box = docElem.getBoundingClientRect();
+var box = docElem.getBoundingClientRect();
         box.left += window.pageXOffset - docElem.clientLeft;
         box.top += window.pageYOffset - docElem.clientTop;
         var x = view._devicePixelRatio * (uiPoint.x - box.left);
@@ -202,8 +225,7 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
      */
     convertToUI: function (glPoint) {
         var docElem = document.documentElement;
-        var view = cc.view;
-        var box = docElem.getBoundingClientRect();
+var box = docElem.getBoundingClientRect();
         box.left += window.pageXOffset - docElem.clientLeft;
         box.top += window.pageYOffset - docElem.clientTop;
         var uiPoint = {x: 0, y: 0};
@@ -222,15 +244,13 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
      *  Draw the scene. This method is called every frame. Don't call it manually.
      */
     drawScene: function () {
-        var renderer = cc.renderer;
-
-        // calculate "global" dt
+// calculate "global" dt
         this.calculateDeltaTime();
 
         //tick before glClear: issue #533
         if (!this._paused) {
             this._scheduler.update(this._deltaTime);
-            cc.eventManager.dispatchEvent(this._eventAfterUpdate);
+            eventManager.dispatchEvent(this._eventAfterUpdate);
         }
 
         /* to avoid flickr, nextScene MUST be here: after tick and before draw.
@@ -242,8 +262,8 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
         // draw the scene
         if (this._runningScene) {
             if (renderer.childrenOrderDirty) {
-                cc.renderer.clearRenderCommands();
-                cc.renderer.assignedZ = 0;
+                renderer.clearRenderCommands();
+                renderer.assignedZ = 0;
                 this._runningScene._renderCmd._curLevel = 0;                          //level start from 0;
                 this._runningScene.visit();
                 renderer.resetFlag();
@@ -259,14 +279,14 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
         if (this._notificationNode)
             this._notificationNode.visit();
 
-        cc.eventManager.dispatchEvent(this._eventAfterVisit);
-        cc.g_NumberOfDraws = 0;
+        eventManager.dispatchEvent(this._eventAfterVisit);
+        g_NumberOfDraws = 0;
 
-        renderer.rendering(cc._renderContext);
+        renderer.rendering(_renderContext);
         this._totalFrames++;
 
-        cc.eventManager.dispatchEvent(this._eventAfterDraw);
-        cc.eventManager.frameUpdateListeners();
+        eventManager.dispatchEvent(this._eventAfterDraw);
+        eventManager.frameUpdateListeners();
 
         this._calculateMPF();
     },
@@ -303,7 +323,7 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
      * @return {cc.Size}
      */
     getWinSize: function () {
-        return cc.size(this._winSizeInPoints);
+        return size(this._winSizeInPoints);
     },
 
     /**
@@ -313,7 +333,7 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
      * @return {cc.Size}
      */
     getWinSizeInPixels: function () {
-        return cc.size(this._winSizeInPoints.width * this._contentScaleFactor, this._winSizeInPoints.height * this._contentScaleFactor);
+        return size(this._winSizeInPoints.width * this._contentScaleFactor, this._winSizeInPoints.height * this._contentScaleFactor);
     },
 
     /**
@@ -363,7 +383,7 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
      */
     popScene: function () {
 
-        cc.assert(this._runningScene, cc._LogInfos.Director_popScene);
+        assert(this._runningScene, _LogInfos.Director_popScene);
 
         this._scenesStack.pop();
         var c = this._scenesStack.length;
@@ -380,9 +400,9 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
      * Removes cached all cocos2d cached data. It will purge the cc.textureCache, cc.spriteFrameCache, cc.animationCache
      */
     purgeCachedData: function () {
-        cc.animationCache._clear();
-        cc.spriteFrameCache._clear();
-        cc.textureCache._clear();
+        animationCache._clear();
+        spriteFrameCache._clear();
+        textureCache._clear();
     },
 
     /**
@@ -393,16 +413,16 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
         this.getScheduler().unscheduleAll();
 
         // Disable event dispatching
-        if (cc.eventManager)
-            cc.eventManager.setEnabled(false);
+        if (eventManager)
+            eventManager.setEnabled(false);
 
         // don't release the event handlers
         // They are needed in case the director is run again
 
         if (this._runningScene) {
-            this._runningScene._performRecursive(cc.Node._stateCallbackType.onExitTransitionDidStart);
-            this._runningScene._performRecursive(cc.Node._stateCallbackType.onExit);
-            this._runningScene._performRecursive(cc.Node._stateCallbackType.cleanup);
+            this._runningScene._performRecursive(Node._stateCallbackType.onExitTransitionDidStart);
+            this._runningScene._performRecursive(Node._stateCallbackType.onExit);
+            this._runningScene._performRecursive(Node._stateCallbackType.cleanup);
         }
 
         this._runningScene = null;
@@ -417,7 +437,7 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
         // Clear all caches
         this.purgeCachedData();
 
-        cc.checkGLErrorDebug();
+        checkGLErrorDebug();
     },
 
     /**
@@ -429,7 +449,7 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
      */
     pushScene: function (scene) {
 
-        cc.assert(scene, cc._LogInfos.Director_pushScene);
+        assert(scene, _LogInfos.Director_pushScene);
 
         this._sendCleanupToScene = false;
 
@@ -443,7 +463,7 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
      */
     runScene: function (scene) {
 
-        cc.assert(scene, cc._LogInfos.Director_pushScene);
+        assert(scene, _LogInfos.Director_pushScene);
 
         if (!this._runningScene) {
             //start scene
@@ -475,7 +495,7 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
         this.setAnimationInterval(this._oldAnimationInterval);
         this._lastUpdate = Date.now();
         if (!this._lastUpdate) {
-            cc.log(cc._LogInfos.Director_resume);
+            log(_LogInfos.Director_resume);
         }
 
         this._paused = false;
@@ -528,32 +548,32 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
      */
     setNextScene: function () {
         var runningIsTransition = false, newIsTransition = false;
-        if (cc.TransitionScene) {
-            runningIsTransition = this._runningScene ? this._runningScene instanceof cc.TransitionScene : false;
-            newIsTransition = this._nextScene ? this._nextScene instanceof cc.TransitionScene : false;
+        if (TransitionScene) {
+            runningIsTransition = this._runningScene ? this._runningScene instanceof TransitionScene : false;
+            newIsTransition = this._nextScene ? this._nextScene instanceof TransitionScene : false;
         }
 
         // If it is not a transition, call onExit/cleanup
         if (!newIsTransition) {
             var locRunningScene = this._runningScene;
             if (locRunningScene) {
-                locRunningScene._performRecursive(cc.Node._stateCallbackType.onExitTransitionDidStart);
-                locRunningScene._performRecursive(cc.Node._stateCallbackType.onExit);
+                locRunningScene._performRecursive(Node._stateCallbackType.onExitTransitionDidStart);
+                locRunningScene._performRecursive(Node._stateCallbackType.onExit);
             }
 
             // issue #709. the root node (scene) should receive the cleanup message too
             // otherwise it might be leaked.
             if (this._sendCleanupToScene && locRunningScene)
-                locRunningScene._performRecursive(cc.Node._stateCallbackType.cleanup);
+                locRunningScene._performRecursive(Node._stateCallbackType.cleanup);
         }
 
         this._runningScene = this._nextScene;
-        cc.renderer.childrenOrderDirty = true;
+        renderer.childrenOrderDirty = true;
 
         this._nextScene = null;
         if ((!runningIsTransition) && (this._runningScene !== null)) {
-            this._runningScene._performRecursive(cc.Node._stateCallbackType.onEnter);
-            this._runningScene._performRecursive(cc.Node._stateCallbackType.onEnterTransitionDidFinish);
+            this._runningScene._performRecursive(Node._stateCallbackType.onEnter);
+            this._runningScene._performRecursive(Node._stateCallbackType.onEnterTransitionDidFinish);
         }
     },
 
@@ -562,17 +582,17 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
      * @param {cc.Node} node
      */
     setNotificationNode: function (node) {
-        cc.renderer.childrenOrderDirty = true;
+        renderer.childrenOrderDirty = true;
         if (this._notificationNode) {
-            this._notificationNode._performRecursive(cc.Node._stateCallbackType.onExitTransitionDidStart);
-            this._notificationNode._performRecursive(cc.Node._stateCallbackType.onExit);
-            this._notificationNode._performRecursive(cc.Node._stateCallbackType.cleanup);
+            this._notificationNode._performRecursive(Node._stateCallbackType.onExitTransitionDidStart);
+            this._notificationNode._performRecursive(Node._stateCallbackType.onExit);
+            this._notificationNode._performRecursive(Node._stateCallbackType.cleanup);
         }
         this._notificationNode = node;
         if (!node)
             return;
-        this._notificationNode._performRecursive(cc.Node._stateCallbackType.onEnter);
-        this._notificationNode._performRecursive(cc.Node._stateCallbackType.onEnterTransitionDidFinish);
+        this._notificationNode._performRecursive(Node._stateCallbackType.onEnter);
+        this._notificationNode._performRecursive(Node._stateCallbackType.onEnterTransitionDidFinish);
     },
 
     /**
@@ -669,7 +689,7 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
      * @return {Boolean}
      */
     isDisplayStats: function () {
-        return cc.profiler ? cc.profiler.isShowingStats() : false;
+        return profiler ? profiler.isShowingStats() : false;
     },
 
     /**
@@ -677,8 +697,8 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
      * @param {Boolean} displayStats
      */
     setDisplayStats: function (displayStats) {
-        if (cc.profiler) {
-            displayStats ? cc.profiler.showStats() : cc.profiler.hideStats();
+        if (profiler) {
+            displayStats ? profiler.showStats() : profiler.hideStats();
         }
     },
 
@@ -731,7 +751,7 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
      * @param {Number} level
      */
     popToSceneStackLevel: function (level) {
-        cc.assert(this._runningScene, cc._LogInfos.Director_popToSceneStackLevel_2);
+        assert(this._runningScene, _LogInfos.Director_popToSceneStackLevel_2);
 
         var locScenesStack = this._scenesStack;
         var c = locScenesStack.length;
@@ -748,10 +768,10 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
         while (c > level) {
             var current = locScenesStack.pop();
             if (current.running) {
-                current._performRecursive(cc.Node._stateCallbackType.onExitTransitionDidStart);
-                current._performRecursive(cc.Node._stateCallbackType.onExit);
+                current._performRecursive(Node._stateCallbackType.onExitTransitionDidStart);
+                current._performRecursive(Node._stateCallbackType.onExit);
             }
-            current._performRecursive(cc.Node._stateCallbackType.cleanup);
+            current._performRecursive(Node._stateCallbackType.cleanup);
             c--;
         }
         this._nextScene = locScenesStack[locScenesStack.length - 1];
@@ -816,7 +836,7 @@ cc.Director = cc.Class.extend(/** @lends cc.Director# */{
  *           cc.log("Projection changed.");
  *       });
  */
-cc.Director.EVENT_PROJECTION_CHANGED = "director_projection_changed";
+Director.EVENT_PROJECTION_CHANGED = "director_projection_changed";
 
 /**
  * The event after update of cc.Director
@@ -827,7 +847,7 @@ cc.Director.EVENT_PROJECTION_CHANGED = "director_projection_changed";
  *           cc.log("after update event.");
  *       });
  */
-cc.Director.EVENT_AFTER_UPDATE = "director_after_update";
+Director.EVENT_AFTER_UPDATE = "director_after_update";
 
 /**
  * The event after visit of cc.Director
@@ -838,7 +858,7 @@ cc.Director.EVENT_AFTER_UPDATE = "director_after_update";
  *           cc.log("after visit event.");
  *       });
  */
-cc.Director.EVENT_AFTER_VISIT = "director_after_visit";
+Director.EVENT_AFTER_VISIT = "director_after_visit";
 
 /**
  * The event after draw of cc.Director
@@ -849,12 +869,12 @@ cc.Director.EVENT_AFTER_VISIT = "director_after_visit";
  *           cc.log("after draw event.");
  *       });
  */
-cc.Director.EVENT_AFTER_DRAW = "director_after_draw";
+Director.EVENT_AFTER_DRAW = "director_after_draw";
 
 /***************************************************
  * implementation of DisplayLinkDirector
  **************************************************/
-cc.DisplayLinkDirector = cc.Director.extend(/** @lends cc.Director# */{
+DisplayLinkDirector = Director.extend(/** @lends cc.Director# */{
     invalid: false,
 
     /**
@@ -898,23 +918,23 @@ cc.DisplayLinkDirector = cc.Director.extend(/** @lends cc.Director# */{
     }
 });
 
-cc.Director.sharedDirector = null;
-cc.Director.firstUseDirector = true;
+Director.sharedDirector = null;
+Director.firstUseDirector = true;
 
-cc.Director._getInstance = function () {
-    if (cc.Director.firstUseDirector) {
-        cc.Director.firstUseDirector = false;
-        cc.Director.sharedDirector = new cc.DisplayLinkDirector();
-        cc.Director.sharedDirector.init();
+Director._getInstance = function () {
+    if (Director.firstUseDirector) {
+        Director.firstUseDirector = false;
+        Director.sharedDirector = new DisplayLinkDirector();
+        Director.sharedDirector.init();
     }
-    return cc.Director.sharedDirector;
+    return Director.sharedDirector;
 };
 
 /**
  * Default fps is 60
  * @type {Number}
  */
-cc.defaultFPS = 60;
+defaultFPS = 60;
 
 //Possible OpenGL projections used by director
 /**
@@ -922,25 +942,31 @@ cc.defaultFPS = 60;
  * @constant
  * @type {Number}
  */
-cc.Director.PROJECTION_2D = 0;
+Director.PROJECTION_2D = 0;
 
 /**
  * Constant for 3D projection with a fovy=60, znear=0.5f and zfar=1500.
  * @constant
  * @type {Number}
  */
-cc.Director.PROJECTION_3D = 1;
+Director.PROJECTION_3D = 1;
 
 /**
  * Constant for custom projection, if cc.Director's projection set to it, it calls "updateProjection" on the projection delegate.
  * @constant
  * @type {Number}
  */
-cc.Director.PROJECTION_CUSTOM = 3;
+Director.PROJECTION_CUSTOM = 3;
 
 /**
  * Constant for default projection of cc.Director, default projection is 2D projection
  * @constant
  * @type {Number}
  */
-cc.Director.PROJECTION_DEFAULT = cc.Director.PROJECTION_3D;
+Director.PROJECTION_DEFAULT = Director.PROJECTION_3D;
+
+export function incGNumberOfDraws(step) {
+  const old = g_NumberOfDraws
+  g_NumberOfDraws += step === undefined ? 1 : step
+  return old
+}

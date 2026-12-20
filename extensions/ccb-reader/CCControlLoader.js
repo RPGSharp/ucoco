@@ -1,3 +1,18 @@
+import { onClassReady } from '../../src/runtime-state.js'
+import './CCNodeLoader.js'
+import { Node } from '../../cocos2d/core/base-nodes/CCNode.js'
+import { ControlButton } from '../gui/control-extension/CCControlButton.js'
+import { CONTROL_STATE_NORMAL } from '../gui/control-extension/CCControl.js'
+import { CONTROL_STATE_HIGHLIGHTED } from '../gui/control-extension/CCControl.js'
+import { CONTROL_STATE_DISABLED } from '../gui/control-extension/CCControl.js'
+import { ScrollView } from '../gui/scrollview/CCScrollView.js'
+import { Scale9Sprite } from '../ccui/base-classes/UIScale9Sprite.js'
+export let BuilderFileLoader
+export let ControlLoader
+export let ControlButtonLoader
+export let ScrollViewLoader
+export let Scale9SpriteLoader
+onClassReady('NodeLoader', function (NodeLoader) {
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -26,9 +41,9 @@
 
 var PROPERTY_CCBFILE = "ccbFile";
 
-cc.BuilderFileLoader = cc.NodeLoader.extend({
+BuilderFileLoader = NodeLoader.extend({
     _createCCNode: function (parent, ccbReader) {
-        var node = new cc.Node();
+        var node = new Node();
         node.ccbFileNode = null;
         return node;
     },
@@ -36,27 +51,27 @@ cc.BuilderFileLoader = cc.NodeLoader.extend({
         if (propertyName === PROPERTY_CCBFILE) {
             node.ccbFileNode = ccbFileNode;
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeCCBFile.call(this, node, parent, propertyName, ccbFileNode, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeCCBFile.call(this, node, parent, propertyName, ccbFileNode, ccbReader);
         }
     }
 });
 
-cc.BuilderFileLoader.loader = function () {
-    return new cc.BuilderFileLoader();
+BuilderFileLoader.loader = function () {
+    return new BuilderFileLoader();
 };
 
 var PROPERTY_ENABLED = "enabled";
 var PROPERTY_SELECTED = "selected";
 var PROPERTY_CCCONTROL = "ccControl";
 
-cc.ControlLoader = cc.NodeLoader.extend({
+ControlLoader = NodeLoader.extend({
     _createCCNode: function (parent, ccbReander) {
     },
     onHandlePropTypeBlockCCControl: function (node, parent, propertyName, blockCCControlData, ccbReader) {
         if (propertyName === PROPERTY_CCCONTROL) {
             node.addTargetWithActionForControlEvents(blockCCControlData.target, blockCCControlData.selCCControlHandler, blockCCControlData.controlEvents);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeBlockCCControl.call(this, node, parent, propertyName, blockCCControlData, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeBlockCCControl.call(this, node, parent, propertyName, blockCCControlData, ccbReader);
         }
     },
     onHandlePropTypeCheck: function (node, parent, propertyName, check, ccbReader) {
@@ -65,7 +80,7 @@ cc.ControlLoader = cc.NodeLoader.extend({
         } else if (propertyName === PROPERTY_SELECTED) {
             node.setSelected(check);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeCheck.call(this, node, parent, propertyName, check, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeCheck.call(this, node, parent, propertyName, check, ccbReader);
         }
     }
 });
@@ -89,97 +104,97 @@ var PROPERTY_BACKGROUNDSPRITEFRAME_NORMAL = "backgroundSpriteFrame|1";
 var PROPERTY_BACKGROUNDSPRITEFRAME_HIGHLIGHTED = "backgroundSpriteFrame|2";
 var PROPERTY_BACKGROUNDSPRITEFRAME_DISABLED = "backgroundSpriteFrame|3";
 
-cc.ControlButtonLoader = cc.ControlLoader.extend({
+ControlButtonLoader = ControlLoader.extend({
     _createCCNode: function (parent, ccbReader) {
-        return new cc.ControlButton();
+        return new ControlButton();
     },
 
     onHandlePropTypeCheck: function (node, parent, propertyName, check, ccbReader) {
         if (propertyName === PROPERTY_ZOOMONTOUCHDOWN) {
             node.zoomOnTouchDown = check;
         } else {
-            cc.ControlLoader.prototype.onHandlePropTypeCheck.call(this, node, parent, propertyName, check, ccbReader);
+            ControlLoader.prototype.onHandlePropTypeCheck.call(this, node, parent, propertyName, check, ccbReader);
         }
     },
     onHandlePropTypeString: function (node, parent, propertyName, stringValue, ccbReader) {
         if (propertyName === PROPERTY_TITLE_NORMAL) {
-            node.setTitleForState(stringValue, cc.CONTROL_STATE_NORMAL);
+            node.setTitleForState(stringValue, CONTROL_STATE_NORMAL);
         } else if (propertyName === PROPERTY_TITLE_HIGHLIGHTED) {
-            node.setTitleForState(stringValue, cc.CONTROL_STATE_HIGHLIGHTED);
+            node.setTitleForState(stringValue, CONTROL_STATE_HIGHLIGHTED);
         } else if (propertyName === PROPERTY_TITLE_DISABLED) {
-            node.setTitleForState(stringValue, cc.CONTROL_STATE_DISABLED);
+            node.setTitleForState(stringValue, CONTROL_STATE_DISABLED);
         } else {
-            cc.ControlLoader.prototype.onHandlePropTypeString.call(this, node, parent, propertyName, stringValue, ccbReader);
+            ControlLoader.prototype.onHandlePropTypeString.call(this, node, parent, propertyName, stringValue, ccbReader);
         }
     },
     onHandlePropTypeFontTTF: function (node, parent, propertyName, fontTTF, ccbReader) {
         if (propertyName === PROPERTY_TITLETTF_NORMAL) {
-            node.setTitleTTFForState(fontTTF, cc.CONTROL_STATE_NORMAL);
+            node.setTitleTTFForState(fontTTF, CONTROL_STATE_NORMAL);
         } else if (propertyName === PROPERTY_TITLETTF_HIGHLIGHTED) {
-            node.setTitleTTFForState(fontTTF, cc.CONTROL_STATE_HIGHLIGHTED);
+            node.setTitleTTFForState(fontTTF, CONTROL_STATE_HIGHLIGHTED);
         } else if (propertyName === PROPERTY_TITLETTF_DISABLED) {
-            node.setTitleTTFForState(fontTTF, cc.CONTROL_STATE_DISABLED);
+            node.setTitleTTFForState(fontTTF, CONTROL_STATE_DISABLED);
         } else {
-            cc.ControlLoader.prototype.onHandlePropTypeFontTTF.call(this, node, parent, propertyName, fontTTF, ccbReader);
+            ControlLoader.prototype.onHandlePropTypeFontTTF.call(this, node, parent, propertyName, fontTTF, ccbReader);
         }
     },
     onHandlePropTypeFloatScale: function (node, parent, propertyName, floatScale, ccbReader) {
         if (propertyName === PROPERTY_TITLETTFSIZE_NORMAL) {
-            node.setTitleTTFSizeForState(floatScale, cc.CONTROL_STATE_NORMAL);
+            node.setTitleTTFSizeForState(floatScale, CONTROL_STATE_NORMAL);
         } else if (propertyName === PROPERTY_TITLETTFSIZE_HIGHLIGHTED) {
-            node.setTitleTTFSizeForState(floatScale, cc.CONTROL_STATE_HIGHLIGHTED);
+            node.setTitleTTFSizeForState(floatScale, CONTROL_STATE_HIGHLIGHTED);
         } else if (propertyName === PROPERTY_TITLETTFSIZE_DISABLED) {
-            node.setTitleTTFSizeForState(floatScale, cc.CONTROL_STATE_DISABLED);
+            node.setTitleTTFSizeForState(floatScale, CONTROL_STATE_DISABLED);
         } else {
-            cc.ControlLoader.prototype.onHandlePropTypeFloatScale.call(this, node, parent, propertyName, floatScale, ccbReader);
+            ControlLoader.prototype.onHandlePropTypeFloatScale.call(this, node, parent, propertyName, floatScale, ccbReader);
         }
     },
     onHandlePropTypePoint: function (node, parent, propertyName, point, ccbReader) {
         if (propertyName === PROPERTY_LABELANCHORPOINT) {
             node.setLabelAnchorPoint(point);
         } else {
-            cc.ControlLoader.prototype.onHandlePropTypePoint.call(this, node, parent, propertyName, point, ccbReader);
+            ControlLoader.prototype.onHandlePropTypePoint.call(this, node, parent, propertyName, point, ccbReader);
         }
     },
     onHandlePropTypeSize: function (node, parent, propertyName, size, ccbReader) {
         if (propertyName === PROPERTY_PREFEREDSIZE) {
             node.setPreferredSize(size);
         } else {
-            cc.ControlLoader.prototype.onHandlePropTypeSize.call(this, node, parent, propertyName, size, ccbReader);
+            ControlLoader.prototype.onHandlePropTypeSize.call(this, node, parent, propertyName, size, ccbReader);
         }
     },
     onHandlePropTypeSpriteFrame: function (node, parent, propertyName, spriteFrame, ccbReader) {
         if (propertyName === PROPERTY_BACKGROUNDSPRITEFRAME_NORMAL) {
             if (spriteFrame != null) {
-                node.setBackgroundSpriteFrameForState(spriteFrame, cc.CONTROL_STATE_NORMAL);
+                node.setBackgroundSpriteFrameForState(spriteFrame, CONTROL_STATE_NORMAL);
             }
         } else if (propertyName === PROPERTY_BACKGROUNDSPRITEFRAME_HIGHLIGHTED) {
             if (spriteFrame != null) {
-                node.setBackgroundSpriteFrameForState(spriteFrame, cc.CONTROL_STATE_HIGHLIGHTED);
+                node.setBackgroundSpriteFrameForState(spriteFrame, CONTROL_STATE_HIGHLIGHTED);
             }
         } else if (propertyName === PROPERTY_BACKGROUNDSPRITEFRAME_DISABLED) {
             if (spriteFrame != null) {
-                node.setBackgroundSpriteFrameForState(spriteFrame, cc.CONTROL_STATE_DISABLED);
+                node.setBackgroundSpriteFrameForState(spriteFrame, CONTROL_STATE_DISABLED);
             }
         } else {
-            cc.ControlLoader.prototype.onHandlePropTypeSpriteFrame.call(this, node, parent, propertyName, spriteFrame, ccbReader);
+            ControlLoader.prototype.onHandlePropTypeSpriteFrame.call(this, node, parent, propertyName, spriteFrame, ccbReader);
         }
     },
     onHandlePropTypeColor3: function (node, parent, propertyName, ccColor3B, ccbReader) {
         if (propertyName === PROPERTY_TITLECOLOR_NORMAL) {
-            node.setTitleColorForState(ccColor3B, cc.CONTROL_STATE_NORMAL);
+            node.setTitleColorForState(ccColor3B, CONTROL_STATE_NORMAL);
         } else if (propertyName === PROPERTY_TITLECOLOR_HIGHLIGHTED) {
-            node.setTitleColorForState(ccColor3B, cc.CONTROL_STATE_HIGHLIGHTED);
+            node.setTitleColorForState(ccColor3B, CONTROL_STATE_HIGHLIGHTED);
         } else if (propertyName === PROPERTY_TITLECOLOR_DISABLED) {
-            node.setTitleColorForState(ccColor3B, cc.CONTROL_STATE_DISABLED);
+            node.setTitleColorForState(ccColor3B, CONTROL_STATE_DISABLED);
         } else {
-            cc.ControlLoader.prototype.onHandlePropTypeColor3.call(this, node, parent, propertyName, ccColor3B, ccbReader);
+            ControlLoader.prototype.onHandlePropTypeColor3.call(this, node, parent, propertyName, ccColor3B, ccbReader);
         }
     }
 });
 
-cc.ControlButtonLoader.loader = function () {
-    return new cc.ControlButtonLoader();
+ControlButtonLoader.loader = function () {
+    return new ControlButtonLoader();
 };
 
 var PROPERTY_CONTAINER = "container";
@@ -188,16 +203,16 @@ var PROPERTY_CLIPSTOBOUNDS = "clipsToBounds";
 var PROPERTY_BOUNCES = "bounces";
 var PROPERTY_SCALE = "scale";
 
-cc.ScrollViewLoader = cc.NodeLoader.extend({
+ScrollViewLoader = NodeLoader.extend({
     _createCCNode: function (parent, ccbReader) {
-        return new cc.ScrollView();
+        return new ScrollView();
     },
 
     onHandlePropTypeSize: function (node, parent, propertyName, size, ccbReader) {
         if (propertyName === PROPERTY_CONTENTSIZE) {
             node.setViewSize(size);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeSize.call(this, node, parent, propertyName, size, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeSize.call(this, node, parent, propertyName, size, ccbReader);
         }
     },
 
@@ -206,7 +221,7 @@ cc.ScrollViewLoader = cc.NodeLoader.extend({
             node.setContainer(ccbFileNode);
             node.updateInset();
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeCCBFile.call(this, node, parent, propertyName, ccbFileNode, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeCCBFile.call(this, node, parent, propertyName, ccbFileNode, ccbReader);
         }
     },
     onHandlePropTypeCheck: function (node, parent, propertyName, check, ccbReader) {
@@ -215,27 +230,27 @@ cc.ScrollViewLoader = cc.NodeLoader.extend({
         } else if (propertyName === PROPERTY_BOUNCES) {
             node.setBounceable(check);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeCheck.call(this, node, parent, propertyName, check, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeCheck.call(this, node, parent, propertyName, check, ccbReader);
         }
     },
     onHandlePropTypeFloat: function (node, parent, propertyName, floatValue, ccbReader) {
         if (propertyName === PROPERTY_SCALE) {
             node.setScale(floatValue);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeFloat.call(this, node, parent, propertyName, floatValue, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeFloat.call(this, node, parent, propertyName, floatValue, ccbReader);
         }
     },
     onHandlePropTypeIntegerLabeled: function (node, parent, propertyName, integerLabeled, ccbReader) {
         if (propertyName === PROPERTY_DIRECTION) {
             node.setDirection(integerLabeled);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeIntegerLabeled.call(this, node, parent, propertyName, integerLabeled, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeIntegerLabeled.call(this, node, parent, propertyName, integerLabeled, ccbReader);
         }
     }
 });
 
-cc.ScrollViewLoader.loader = function () {
-    return new cc.ScrollViewLoader();
+ScrollViewLoader.loader = function () {
+    return new ScrollViewLoader();
 };
 
 var PROPERTY_CONTENTSIZE = "contentSize";
@@ -248,9 +263,9 @@ var PROPERTY_INSETTOP = "insetTop";
 var PROPERTY_INSETRIGHT = "insetRight";
 var PROPERTY_INSETBOTTOM = "insetBottom";
 
-cc.Scale9SpriteLoader = cc.NodeLoader.extend({
+Scale9SpriteLoader = NodeLoader.extend({
     _createCCNode: function (parent, ccbReader) {
-        var sprite = new cc.Scale9Sprite();
+        var sprite = new Scale9Sprite();
 
         sprite.setAnchorPoint(0, 0);
 
@@ -263,14 +278,14 @@ cc.Scale9SpriteLoader = cc.NodeLoader.extend({
                 node.setColor(ccColor3B);
             }
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeColor3.call(this, node, parent, propertyName, ccColor3B, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeColor3.call(this, node, parent, propertyName, ccColor3B, ccbReader);
         }
     },
     onHandlePropTypeByte: function (node, parent, propertyName, byteValue, ccbReader) {
         if (propertyName === PROPERTY_OPACITY) {
             node.setOpacity(byteValue);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeByte.call(this, node, parent, propertyName, byteValue, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeByte.call(this, node, parent, propertyName, byteValue, ccbReader);
         }
     },
     onHandlePropTypeBlendFunc: function (node, parent, propertyName, ccBlendFunc, ccbReader) {
@@ -278,14 +293,14 @@ cc.Scale9SpriteLoader = cc.NodeLoader.extend({
             // TODO Not exported by CocosBuilder yet!
             // node.setBlendFunc(ccBlendFunc);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeBlendFunc.call(this, node, parent, propertyName, ccBlendFunc, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeBlendFunc.call(this, node, parent, propertyName, ccBlendFunc, ccbReader);
         }
     },
     onHandlePropTypeSpriteFrame: function (node, parent, propertyName, spriteFrame, ccbReader) {
         if (propertyName === PROPERTY_SPRITEFRAME) {
             node.setSpriteFrame(spriteFrame);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeSpriteFrame.call(this, node, parent, propertyName, spriteFrame, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeSpriteFrame.call(this, node, parent, propertyName, spriteFrame, ccbReader);
         }
     },
     onHandlePropTypeSize: function (node, parent, propertyName, size, ccbReader) {
@@ -294,7 +309,7 @@ cc.Scale9SpriteLoader = cc.NodeLoader.extend({
         } else if (propertyName === PROPERTY_PREFEREDSIZE) {
             node.setPreferredSize(size);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeSize.call(this, node, parent, propertyName, size, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeSize.call(this, node, parent, propertyName, size, ccbReader);
         }
     },
     onHandlePropTypeFloat: function (node, parent, propertyName, floatValue, ccbReader) {
@@ -307,14 +322,12 @@ cc.Scale9SpriteLoader = cc.NodeLoader.extend({
         } else if (propertyName === PROPERTY_INSETBOTTOM) {
             node.setInsetBottom(floatValue);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeFloat.call(this, node, parent, propertyName, floatValue, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeFloat.call(this, node, parent, propertyName, floatValue, ccbReader);
         }
     }
 });
 
-cc.Scale9SpriteLoader.loader = function () {
-    return new cc.Scale9SpriteLoader();
+Scale9SpriteLoader.loader = function () {
+    return new Scale9SpriteLoader();
 };
-
-
-
+})

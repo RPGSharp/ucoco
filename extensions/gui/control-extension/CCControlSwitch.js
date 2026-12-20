@@ -1,3 +1,14 @@
+export let ControlSwitch
+export let ControlSwitchSprite
+import { Control } from './CCControl.js'
+import { ActionTween } from '../../../cocos2d/actions/CCActionTween.js'
+import { CONTROL_EVENT_VALUECHANGED } from './CCControl.js'
+import { color } from '../../../cocos2d/core/platform/CCTypes.js'
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { Sprite } from '../../../cocos2d/core/sprites/CCSprite.js'
+import { size } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { ClippingNode } from '../../../cocos2d/clipping-nodes/CCClippingNode.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
 /**
  *
  * Copyright (c) 2008-2010 Ricardo Quesada
@@ -31,7 +42,7 @@
  * @class
  * @extends cc.Control
  */
-cc.ControlSwitch = cc.Control.extend(/** @lends cc.ControlSwitch# */{
+ControlSwitch = Control.extend(/** @lends cc.ControlSwitch# */{
     /** Sprite which represents the view. */
     _switchSprite:null,
     _initialTouchXPosition:0,
@@ -41,7 +52,7 @@ cc.ControlSwitch = cc.Control.extend(/** @lends cc.ControlSwitch# */{
     _on:false,
     _className:"ControlSwitch",
     ctor:function (maskSprite, onSprite, offSprite, thumbSprite, onLabel, offLabel) {
-        cc.Control.prototype.ctor.call(this);
+        Control.prototype.ctor.call(this);
 
         offLabel && this.initWithMaskSprite(maskSprite, onSprite, offSprite, thumbSprite, onLabel, offLabel);
     },
@@ -59,7 +70,7 @@ cc.ControlSwitch = cc.Control.extend(/** @lends cc.ControlSwitch# */{
         if (this.init()) {
             this._on = true;
 
-            this._switchSprite = new cc.ControlSwitchSprite();
+            this._switchSprite = new ControlSwitchSprite();
             this._switchSprite.initWithMaskSprite(maskSprite, onSprite, offSprite, thumbSprite, onLabel, offLabel);
             this._switchSprite.setPosition(this._switchSprite.getContentSize().width / 2, this._switchSprite.getContentSize().height / 2);
             this.addChild(this._switchSprite);
@@ -77,11 +88,11 @@ cc.ControlSwitch = cc.Control.extend(/** @lends cc.ControlSwitch# */{
         this._on = isOn;
         var xPosition = (this._on) ? this._switchSprite.getOnPosition() : this._switchSprite.getOffPosition();
         if(animated){
-            this._switchSprite.runAction(new cc.ActionTween(0.2, "sliderXPosition", this._switchSprite.getSliderXPosition(),xPosition));
+            this._switchSprite.runAction(new ActionTween(0.2, "sliderXPosition", this._switchSprite.getSliderXPosition(),xPosition));
         }else{
             this._switchSprite.setSliderXPosition(xPosition);
         }
-        this.sendActionsForControlEvents(cc.CONTROL_EVENT_VALUECHANGED);
+        this.sendActionsForControlEvents(CONTROL_EVENT_VALUECHANGED);
     },
 
     isOn:function () {
@@ -116,7 +127,7 @@ cc.ControlSwitch = cc.Control.extend(/** @lends cc.ControlSwitch# */{
 
         this._initialTouchXPosition = location.x - this._switchSprite.getSliderXPosition();
 
-        this._switchSprite.getThumbSprite().setColor(cc.color.GRAY);
+        this._switchSprite.getThumbSprite().setColor(color.GRAY);
         this._switchSprite.needsLayout();
 
         return true;
@@ -124,7 +135,7 @@ cc.ControlSwitch = cc.Control.extend(/** @lends cc.ControlSwitch# */{
 
     onTouchMoved:function (touch, event) {
         var location = this.locationFromTouch(touch);
-        location = cc.p(location.x - this._initialTouchXPosition, 0);
+        location = p(location.x - this._initialTouchXPosition, 0);
 
         this._moved = true;
 
@@ -134,7 +145,7 @@ cc.ControlSwitch = cc.Control.extend(/** @lends cc.ControlSwitch# */{
     onTouchEnded:function (touch, event) {
         var location = this.locationFromTouch(touch);
 
-        this._switchSprite.getThumbSprite().setColor(cc.color.WHITE);
+        this._switchSprite.getThumbSprite().setColor(color.WHITE);
 
         if (this.hasMoved()) {
             this.setOn(!(location.x < this._switchSprite.getContentSize().width / 2), true);
@@ -146,7 +157,7 @@ cc.ControlSwitch = cc.Control.extend(/** @lends cc.ControlSwitch# */{
     onTouchCancelled:function (touch, event) {
         var location = this.locationFromTouch(touch);
 
-        this._switchSprite.getThumbSprite().setColor(cc.color.WHITE);
+        this._switchSprite.getThumbSprite().setColor(color.WHITE);
 
         if (this.hasMoved()) {
             this.setOn(!(location.x < this._switchSprite.getContentSize().width / 2), true);
@@ -159,8 +170,8 @@ cc.ControlSwitch = cc.Control.extend(/** @lends cc.ControlSwitch# */{
 /** Creates a switch with a mask sprite, on/off sprites for on/off states and a thumb sprite.
  *  @deprecated
  */
-cc.ControlSwitch.create = function (maskSprite, onSprite, offSprite, thumbSprite, onLabel, offLabel) {
-    return new cc.ControlSwitch(maskSprite, onSprite, offSprite, thumbSprite, onLabel, offLabel);
+ControlSwitch.create = function (maskSprite, onSprite, offSprite, thumbSprite, onLabel, offLabel) {
+    return new ControlSwitch(maskSprite, onSprite, offSprite, thumbSprite, onLabel, offLabel);
 };
 
 /**
@@ -182,7 +193,7 @@ cc.ControlSwitch.create = function (maskSprite, onSprite, offSprite, thumbSprite
  * @property {Number}           onSideWidth     - <@readonly> The width of the on side of the switch control
  * @property {Number}           offSideWidth    - <@readonly> The width of the off side of the switch control
  */
-cc.ControlSwitchSprite = cc.Sprite.extend({
+ControlSwitchSprite = Sprite.extend({
     _sliderXPosition:0,
     _onPosition:0,
     _offPosition:0,
@@ -201,12 +212,12 @@ cc.ControlSwitchSprite = cc.Sprite.extend({
     _backRT:null,
 
     ctor:function () {
-        cc.Sprite.prototype.ctor.call(this);
+        Sprite.prototype.ctor.call(this);
         this._sliderXPosition = 0;
         this._onPosition = 0;
         this._offPosition = 0;
         this._maskLocation = 0;
-        this._maskSize = cc.size(0, 0);
+        this._maskSize = size(0, 0);
         this._onSprite = null;
         this._offSprite = null;
         this._thumbSprite = null;
@@ -215,7 +226,7 @@ cc.ControlSwitchSprite = cc.Sprite.extend({
     },
 
     initWithMaskSprite:function (maskSprite, onSprite, offSprite, thumbSprite, onLabel, offLabel) {
-        if (cc.Sprite.prototype.init.call(this)) {
+        if (Sprite.prototype.init.call(this)) {
             this.setSpriteFrame(maskSprite.displayFrame());
             // Sets the default values
             this._onPosition = 0;
@@ -234,7 +245,7 @@ cc.ControlSwitchSprite = cc.Sprite.extend({
             this._stencil.setPosition(0, 0);
 
             // Init clipper for mask
-            this._clipper = new cc.ClippingNode();
+            this._clipper = new ClippingNode();
             this._clipper.setAnchorPoint(0.5, 0.5);
             this._clipper.setPosition(maskSize.width / 2, maskSize.height / 2);
             this._clipper.setStencil(this._stencil);
@@ -383,43 +394,43 @@ cc.ControlSwitchSprite = cc.Sprite.extend({
     }
 });
 
-var _p = cc.ControlSwitchSprite.prototype;
+var _p = ControlSwitchSprite.prototype;
 
 /** @expose */
 _p.sliderX;
-cc.defineGetterSetter(_p, "sliderX", _p.getSliderXPosition, _p.setSliderXPosition);
+defineGetterSetter(_p, "sliderX", _p.getSliderXPosition, _p.setSliderXPosition);
 /** @expose */
 _p.onPos;
-cc.defineGetterSetter(_p, "onPos", _p.getOnPosition, _p.setOnPosition);
+defineGetterSetter(_p, "onPos", _p.getOnPosition, _p.setOnPosition);
 /** @expose */
 _p.offPos;
-cc.defineGetterSetter(_p, "offPos", _p.getOffPosition, _p.setOffPosition);
+defineGetterSetter(_p, "offPos", _p.getOffPosition, _p.setOffPosition);
 /** @expose */
 _p.maskTexture;
-cc.defineGetterSetter(_p, "maskTexture", _p.getMaskTexture, _p.setMaskTexture);
+defineGetterSetter(_p, "maskTexture", _p.getMaskTexture, _p.setMaskTexture);
 /** @expose */
 _p.maskPos;
-cc.defineGetterSetter(_p, "maskPos", _p.getMaskLocation, _p.setMaskLocation);
+defineGetterSetter(_p, "maskPos", _p.getMaskLocation, _p.setMaskLocation);
 /** @expose */
 _p.onSprite;
-cc.defineGetterSetter(_p, "onSprite", _p.getOnSprite, _p.setOnSprite);
+defineGetterSetter(_p, "onSprite", _p.getOnSprite, _p.setOnSprite);
 /** @expose */
 _p.offSprite;
-cc.defineGetterSetter(_p, "offSprite", _p.getOffSprite, _p.setOffSprite);
+defineGetterSetter(_p, "offSprite", _p.getOffSprite, _p.setOffSprite);
 /** @expose */
 _p.thumbSprite;
-cc.defineGetterSetter(_p, "thumbSprite", _p.getThumbSprite, _p.setThumbSprite);
+defineGetterSetter(_p, "thumbSprite", _p.getThumbSprite, _p.setThumbSprite);
 /** @expose */
 _p.onLabel;
-cc.defineGetterSetter(_p, "onLabel", _p.getOnLabel, _p.setOnLabel);
+defineGetterSetter(_p, "onLabel", _p.getOnLabel, _p.setOnLabel);
 /** @expose */
 _p.offLabel;
-cc.defineGetterSetter(_p, "offLabel", _p.getOffLabel, _p.setOffLabel);
+defineGetterSetter(_p, "offLabel", _p.getOffLabel, _p.setOffLabel);
 /** @expose */
 _p.onSideWidth;
-cc.defineGetterSetter(_p, "onSideWidth", _p._getOnSideWidth);
+defineGetterSetter(_p, "onSideWidth", _p._getOnSideWidth);
 /** @expose */
 _p.offSideWidth;
-cc.defineGetterSetter(_p, "offSideWidth", _p._getOffSideWidth);
+defineGetterSetter(_p, "offSideWidth", _p._getOffSideWidth);
 
 _p = null;

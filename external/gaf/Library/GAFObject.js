@@ -1,4 +1,10 @@
-var gaf = gaf || {};
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { color } from '../../../cocos2d/core/platform/CCTypes.js'
+import { affineTransformEqualToTransform } from '../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { clone } from '../../../cocos2d/core/platform/CCClass.js'
+import { renderer } from '../../../CCBoot.js'
+import { gaf } from '../GAFMacros.js'
+
 
 gaf._stateHasCtx = function(state)
 {
@@ -25,7 +31,7 @@ gaf._stateHasCtx = function(state)
     return false;
 };
 
-gaf.Object = cc.Node.extend
+gaf.Object = Node.extend
 ({
     _asset : null,
     _className : "GAFObject",
@@ -47,8 +53,8 @@ gaf.Object = cc.Node.extend
             this._usedAtlasScale = scale;
         }
         this._super();
-        this._cascadeColorMult = cc.color(255, 255, 255, 255);
-        this._cascadeColorOffset = cc.color(0, 0, 0, 0);
+        this._cascadeColorMult = color(255, 255, 255, 255);
+        this._cascadeColorOffset = color(0, 0, 0, 0);
         this._filterStack = [];
     },
 
@@ -266,7 +272,7 @@ gaf.Object = cc.Node.extend
 
     setExternalTransform : function(affineTransform)
     {
-        if(!cc.affineTransformEqualToTransform(this._additionalTransform, affineTransform))
+        if(!affineTransformEqualToTransform(this._additionalTransform, affineTransform))
         {
             this.setAdditionalTransform(affineTransform);
         }
@@ -326,7 +332,7 @@ gaf.Object = cc.Node.extend
         this._parentTimeLine = parent; // only gaf time line can call applyState. Assign it as parent
         if(this._usedAtlasScale != 1)
         {
-            var newMat = cc.clone(state.matrix);
+            var newMat = clone(state.matrix);
             newMat.tx *= this._usedAtlasScale;
             newMat.ty *= this._usedAtlasScale;
             this.setExternalTransform(newMat); // apply transformations of the state
@@ -389,7 +395,7 @@ gaf.Object = cc.Node.extend
 
     _initRendererCmd: function()
     {
-        this._renderCmd = cc.renderer.getRenderCmd(this);
+        this._renderCmd = renderer.getRenderCmd(this);
         this._renderCmd._visit = this._renderCmd.visit;
         var self = this;
         this._renderCmd.visit = function(parentCmd) {

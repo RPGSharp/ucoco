@@ -1,3 +1,15 @@
+export let TransitionPageTurn
+import { TransitionScene } from './CCTransition.js'
+import { NodeGrid } from '../node-grid/CCNodeGrid.js'
+import { reverseTime } from '../actions/CCActionInterval.js'
+import { pageTurn3D } from '../actions3d/CCActionPageTurn3D.js'
+import { director } from '../../CCBoot.js'
+import { size } from '../core/cocoa/CCGeometry.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { sequence } from '../actions/CCActionInterval.js'
+import { callFunc } from '../actions/CCActionInstant.js'
+import { stopGrid } from '../actions3d/CCActionGrid.js'
+import { show } from '../actions/CCActionInstant.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -40,7 +52,7 @@
  * @example
  * var trans = new cc.TransitionPageTurn(t, scene, backwards);
  */
-cc.TransitionPageTurn = cc.TransitionScene.extend(/** @lends cc.TransitionPageTurn# */{
+TransitionPageTurn = TransitionScene.extend(/** @lends cc.TransitionPageTurn# */{
 
     /**
      * @param {Number} t time in seconds
@@ -48,8 +60,8 @@ cc.TransitionPageTurn = cc.TransitionScene.extend(/** @lends cc.TransitionPageTu
      * @param {Boolean} backwards
      */
     ctor: function (t, scene, backwards) {
-        cc.TransitionScene.prototype.ctor.call(this);
-        this._gridProxy = new cc.NodeGrid();
+        TransitionScene.prototype.ctor.call(this);
+        this._gridProxy = new NodeGrid();
         this.initWithDuration(t, scene, backwards);
     },
 
@@ -73,7 +85,7 @@ cc.TransitionPageTurn = cc.TransitionScene.extend(/** @lends cc.TransitionPageTu
         // XXX: needed before [super init]
         this._back = backwards;
 
-        if (cc.TransitionScene.prototype.initWithDuration.call(this, t, scene)) {
+        if (TransitionScene.prototype.initWithDuration.call(this, t, scene)) {
             // do something
         }
         return true;
@@ -85,17 +97,17 @@ cc.TransitionPageTurn = cc.TransitionScene.extend(/** @lends cc.TransitionPageTu
      */
     actionWithSize: function (vector) {
         if (this._back)
-            return cc.reverseTime(cc.pageTurn3D(this._duration, vector));        // Get hold of the PageTurn3DAction
+            return reverseTime(pageTurn3D(this._duration, vector));        // Get hold of the PageTurn3DAction
         else
-            return cc.pageTurn3D(this._duration, vector);     // Get hold of the PageTurn3DAction
+            return pageTurn3D(this._duration, vector);     // Get hold of the PageTurn3DAction
     },
 
     /**
      * custom on enter
      */
     onEnter: function () {
-        cc.TransitionScene.prototype.onEnter.call(this);
-        var winSize = cc.director.getWinSize();
+        TransitionScene.prototype.onEnter.call(this);
+        var winSize = director.getWinSize();
         var x, y;
         if (winSize.width > winSize.height) {
             x = 16;
@@ -105,21 +117,21 @@ cc.TransitionPageTurn = cc.TransitionScene.extend(/** @lends cc.TransitionPageTu
             y = 16;
         }
 
-        var action = this.actionWithSize(cc.size(x, y)), gridProxy = this._gridProxy;
+        var action = this.actionWithSize(size(x, y)), gridProxy = this._gridProxy;
 
         if (!this._back) {
             gridProxy.setTarget(this._outScene);
-            gridProxy._performRecursive(cc.Node._stateCallbackType.onEnter);
-            gridProxy.runAction(cc.sequence(action, cc.callFunc(this.finish, this), cc.stopGrid()));
+            gridProxy._performRecursive(Node._stateCallbackType.onEnter);
+            gridProxy.runAction(sequence(action, callFunc(this.finish, this), stopGrid()));
         } else {
             gridProxy.setTarget(this._inScene);
-            gridProxy._performRecursive(cc.Node._stateCallbackType.onEnter);
+            gridProxy._performRecursive(Node._stateCallbackType.onEnter);
             // to prevent initial flicker
             this._inScene.visible = false;
             gridProxy.runAction(
-                cc.sequence(action, cc.callFunc(this.finish, this), cc.stopGrid())
+                sequence(action, callFunc(this.finish, this), stopGrid())
             );
-            this._inScene.runAction(cc.show());
+            this._inScene.runAction(show());
         }
     },
 
@@ -147,6 +159,6 @@ cc.TransitionPageTurn = cc.TransitionScene.extend(/** @lends cc.TransitionPageTu
  * @param {Boolean} backwards
  * @return {cc.TransitionPageTurn}
  */
-cc.TransitionPageTurn.create = function (t, scene, backwards) {
-    return new cc.TransitionPageTurn(t, scene, backwards);
+TransitionPageTurn.create = function (t, scene, backwards) {
+    return new TransitionPageTurn(t, scene, backwards);
 };

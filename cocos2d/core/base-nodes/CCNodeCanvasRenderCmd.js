@@ -1,3 +1,17 @@
+export let CustomRenderCmd
+import { Node } from './CCNode.js'
+import { color } from '../platform/CCTypes.js'
+import { p } from '../cocoa/CCGeometry.js'
+import { affineTransformInvertOut } from '../cocoa/CCAffineTransform.js'
+import { renderer } from '../../../CCBoot.js'
+import { affineTransformConcatIn } from '../cocoa/CCAffineTransform.js'
+import { Color } from '../platform/CCTypes.js'
+import { Region } from '../renderer/DirtyRegion.js'
+import { Rect } from '../cocoa/CCGeometry.js'
+import { SRC_ALPHA } from '../platform/CCMacro.js'
+import { ONE } from '../platform/CCMacro.js'
+import { ZERO } from '../platform/CCMacro.js'
+import { ONE_MINUS_SRC_ALPHA } from '../platform/CCMacro.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -23,21 +37,21 @@
  ****************************************************************************/
 
 //---------------------- Customer render cmd --------------------
-cc.CustomRenderCmd = function (target, func) {
+CustomRenderCmd = function (target, func) {
     this._needDraw = true;
     this._target = target;
     this._callback = func;
 };
-cc.CustomRenderCmd.prototype.rendering = function (ctx, scaleX, scaleY) {
+CustomRenderCmd.prototype.rendering = function (ctx, scaleX, scaleY) {
     if (!this._callback)
         return;
     this._callback.call(this._target, ctx, scaleX, scaleY);
 };
-cc.CustomRenderCmd.prototype.needDraw = function () {
+CustomRenderCmd.prototype.needDraw = function () {
     return this._needDraw;
 };
 
-var dirtyFlags = cc.Node._dirtyFlags = {
+var dirtyFlags = Node._dirtyFlags = {
     transformDirty: 1 << 0, visibleDirty: 1 << 1, colorDirty: 1 << 2, opacityDirty: 1 << 3, cacheDirty: 1 << 4,
     orderDirty: 1 << 5, textDirty: 1 << 6, gradientDirty: 1 << 7, textureDirty: 1 << 8,
     contentDirty: 1 << 9,
@@ -50,13 +64,13 @@ var ONE_DEGREE = Math.PI / 180;
 function transformChildTree(root) {
     var index = 1;
     var children, child, curr, parentCmd, i, len;
-    var stack = cc.Node._performStacks[cc.Node._performing];
+    var stack = Node._performStacks[Node._performing];
     if (!stack) {
         stack = [];
-        cc.Node._performStacks.push(stack);
+        Node._performStacks.push(stack);
     }
     stack.length = 0;
-    cc.Node._performing++;
+    Node._performing++;
     stack[0] = root;
     while (index) {
         index--;
@@ -85,18 +99,18 @@ function transformChildTree(root) {
             }
         }
     }
-    cc.Node._performing--;
+    Node._performing--;
 }
 
 //-------------------------Base -------------------------
-cc.Node.RenderCmd = function (renderable) {
+Node.RenderCmd = function (renderable) {
     this._node = renderable;
     this._anchorPointInPoints = {x: 0, y: 0};
-    this._displayedColor = cc.color(255, 255, 255, 255);
+    this._displayedColor = color(255, 255, 255, 255);
 };
 
-cc.Node.RenderCmd.prototype = {
-    constructor: cc.Node.RenderCmd,
+Node.RenderCmd.prototype = {
+    constructor: Node.RenderCmd,
 
     _needDraw: false,
     _dirtyFlag: 1,
@@ -115,12 +129,12 @@ cc.Node.RenderCmd.prototype = {
     },
 
     getAnchorPointInPoints: function () {
-        return cc.p(this._anchorPointInPoints);
+        return p(this._anchorPointInPoints);
     },
 
     getDisplayedColor: function () {
         var tmpColor = this._displayedColor;
-        return cc.color(tmpColor.r, tmpColor.g, tmpColor.b, tmpColor.a);
+        return color(tmpColor.r, tmpColor.g, tmpColor.b, tmpColor.a);
     },
 
     getDisplayedOpacity: function () {
@@ -129,20 +143,20 @@ cc.Node.RenderCmd.prototype = {
 
     setCascadeColorEnabledDirty: function () {
         this._cascadeColorEnabledDirty = true;
-        this.setDirtyFlag(cc.Node._dirtyFlags.colorDirty);
+        this.setDirtyFlag(Node._dirtyFlags.colorDirty);
     },
 
     setCascadeOpacityEnabledDirty: function () {
         this._cascadeOpacityEnabledDirty = true;
-        this.setDirtyFlag(cc.Node._dirtyFlags.opacityDirty);
+        this.setDirtyFlag(Node._dirtyFlags.opacityDirty);
     },
 
     getParentToNodeTransform: function () {
         if (!this._inverse) {
             this._inverse = {a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0};
         }
-        if (this._dirtyFlag & cc.Node._dirtyFlags.transformDirty) {
-            cc.affineTransformInvertOut(this.getNodeToParentTransform(), this._inverse);
+        if (this._dirtyFlag & Node._dirtyFlags.transformDirty) {
+            affineTransformInvertOut(this.getNodeToParentTransform(), this._inverse);
         }
         return this._inverse;
     },
@@ -154,12 +168,12 @@ cc.Node.RenderCmd.prototype = {
         var locAPP = this._anchorPointInPoints, locSize = this._node._contentSize, locAnchorPoint = this._node._anchorPoint;
         locAPP.x = locSize.width * locAnchorPoint.x;
         locAPP.y = locSize.height * locAnchorPoint.y;
-        this.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     setDirtyFlag: function (dirtyFlag) {
         if (this._dirtyFlag === 0 && dirtyFlag !== 0)
-            cc.renderer.pushDirtyNode(this);
+            renderer.pushDirtyNode(this);
         this._dirtyFlag |= dirtyFlag;
     },
 
@@ -244,7 +258,7 @@ cc.Node.RenderCmd.prototype = {
             }
 
             if (node._additionalTransformDirty) {
-                cc.affineTransformConcatIn(t, node._additionalTransform);
+                affineTransformConcatIn(t, node._additionalTransform);
             }
 
             if (pt) {
@@ -283,7 +297,7 @@ cc.Node.RenderCmd.prototype = {
             }
 
             if (node._additionalTransformDirty) {
-                cc.affineTransformConcatIn(t, node._additionalTransform);
+                affineTransformConcatIn(t, node._additionalTransform);
             }
 
             if (pt) {
@@ -305,7 +319,7 @@ cc.Node.RenderCmd.prototype = {
 
         if (this._updateCurrentRegions) {
             this._updateCurrentRegions();
-            this._notifyRegionStatus && this._notifyRegionStatus(cc.Node.CanvasRenderCmd.RegionStatus.DirtyDouble);
+            this._notifyRegionStatus && this._notifyRegionStatus(Node.CanvasRenderCmd.RegionStatus.DirtyDouble);
         }
 
         if (recursive) {
@@ -316,14 +330,14 @@ cc.Node.RenderCmd.prototype = {
     },
 
     getNodeToParentTransform: function () {
-        if (!this._transform || this._dirtyFlag & cc.Node._dirtyFlags.transformDirty) {
+        if (!this._transform || this._dirtyFlag & Node._dirtyFlags.transformDirty) {
             this.transform();
         }
         return this._transform;
     },
 
     visit: function (parentCmd) {
-        var node = this._node, renderer = cc.renderer;
+        var node = this._node;
 
         parentCmd = parentCmd || this.getParentRenderCmd();
         if (parentCmd)
@@ -341,12 +355,12 @@ cc.Node.RenderCmd.prototype = {
         var node = this._node;
         var locDispColor = this._displayedColor, locRealColor = node._realColor;
         var i, len, selChildren, item;
-        this._notifyRegionStatus && this._notifyRegionStatus(cc.Node.CanvasRenderCmd.RegionStatus.Dirty);
+        this._notifyRegionStatus && this._notifyRegionStatus(Node.CanvasRenderCmd.RegionStatus.Dirty);
         if (this._cascadeColorEnabledDirty && !node._cascadeColorEnabled) {
             locDispColor.r = locRealColor.r;
             locDispColor.g = locRealColor.g;
             locDispColor.b = locRealColor.b;
-            var whiteColor = new cc.Color(255, 255, 255, 255);
+            var whiteColor = new Color(255, 255, 255, 255);
             selChildren = node._children;
             for (i = 0, len = selChildren.length; i < len; i++) {
                 item = selChildren[i];
@@ -360,7 +374,7 @@ cc.Node.RenderCmd.prototype = {
                 if (locParent && locParent._cascadeColorEnabled)
                     parentColor = locParent.getDisplayedColor();
                 else
-                    parentColor = cc.color.WHITE;
+                    parentColor = color.WHITE;
             }
             locDispColor.r = 0 | (locRealColor.r * parentColor.r / 255.0);
             locDispColor.g = 0 | (locRealColor.g * parentColor.g / 255.0);
@@ -382,7 +396,7 @@ cc.Node.RenderCmd.prototype = {
     _updateDisplayOpacity: function (parentOpacity) {
         var node = this._node;
         var i, len, selChildren, item;
-        this._notifyRegionStatus && this._notifyRegionStatus(cc.Node.CanvasRenderCmd.RegionStatus.Dirty);
+        this._notifyRegionStatus && this._notifyRegionStatus(Node.CanvasRenderCmd.RegionStatus.Dirty);
         if (this._cascadeOpacityEnabledDirty && !node._cascadeOpacityEnabled) {
             this._displayedOpacity = node._realOpacity;
             selChildren = node._children;
@@ -421,7 +435,7 @@ cc.Node.RenderCmd.prototype = {
             if (locParent && locParent._cascadeColorEnabled)
                 parentColor = locParent.getDisplayedColor();
             else
-                parentColor = cc.color.WHITE;
+                parentColor = color.WHITE;
         }
         locDispColor.r = 0 | (locRealColor.r * parentColor.r / 255.0);
         locDispColor.g = 0 | (locRealColor.g * parentColor.g / 255.0);
@@ -464,7 +478,7 @@ cc.Node.RenderCmd.prototype = {
             opacityDirty = locFlag & dirtyFlags.opacityDirty;
 
         if (locFlag & dirtyFlags.contentDirty) {
-            this._notifyRegionStatus && this._notifyRegionStatus(cc.Node.CanvasRenderCmd.RegionStatus.Dirty);
+            this._notifyRegionStatus && this._notifyRegionStatus(Node.CanvasRenderCmd.RegionStatus.Dirty);
             this._dirtyFlag &= ~dirtyFlags.contentDirty;
         }
 
@@ -548,35 +562,35 @@ cc.Node.RenderCmd.prototype = {
     },
 };
 
-cc.Node.RenderCmd.prototype.originTransform = cc.Node.RenderCmd.prototype.transform;
-cc.Node.RenderCmd.prototype.originUpdateStatus = cc.Node.RenderCmd.prototype.updateStatus;
-cc.Node.RenderCmd.prototype._originSyncStatus = cc.Node.RenderCmd.prototype._syncStatus;
+Node.RenderCmd.prototype.originTransform = Node.RenderCmd.prototype.transform;
+Node.RenderCmd.prototype.originUpdateStatus = Node.RenderCmd.prototype.updateStatus;
+Node.RenderCmd.prototype._originSyncStatus = Node.RenderCmd.prototype._syncStatus;
 
 //-----------------------Canvas ---------------------------
 
 (function () {
 //The cc.Node's render command for Canvas
-    cc.Node.CanvasRenderCmd = function (renderable) {
+    Node.CanvasRenderCmd = function (renderable) {
         this._node = renderable;
         this._anchorPointInPoints = {x: 0, y: 0};
-        this._displayedColor = cc.color(255, 255, 255, 255);
+        this._displayedColor = color(255, 255, 255, 255);
         this._cachedParent = null;
         this._cacheDirty = false;
-        this._currentRegion = new cc.Region();
-        this._oldRegion = new cc.Region();
+        this._currentRegion = new Region();
+        this._oldRegion = new Region();
         this._regionFlag = 0;
         this._canUseDirtyRegion = false;
     };
 
-    cc.Node.CanvasRenderCmd.RegionStatus = {
+    Node.CanvasRenderCmd.RegionStatus = {
         NotDirty: 0,    //the region is not dirty
         Dirty: 1,       //the region is dirty, because of color, opacity or context
         DirtyDouble: 2  //the region is moved, the old and the new one need considered when rendering
     };
 
-    var proto = cc.Node.CanvasRenderCmd.prototype = Object.create(cc.Node.RenderCmd.prototype);
-    proto.constructor = cc.Node.CanvasRenderCmd;
-    proto._rootCtor = cc.Node.CanvasRenderCmd;
+    var proto = Node.CanvasRenderCmd.prototype = Object.create(Node.RenderCmd.prototype);
+    proto.constructor = Node.CanvasRenderCmd;
+    proto._rootCtor = Node.CanvasRenderCmd;
 
     proto._notifyRegionStatus = function (status) {
         if (this._needDraw && this._regionFlag < status) {
@@ -584,7 +598,7 @@ cc.Node.RenderCmd.prototype._originSyncStatus = cc.Node.RenderCmd.prototype._syn
         }
     };
 
-    var localBB = new cc.Rect();
+    var localBB = new Rect();
     proto.getLocalBB = function () {
         var node = this._node;
         localBB.x = localBB.y = 0;
@@ -598,14 +612,14 @@ cc.Node.RenderCmd.prototype._originSyncStatus = cc.Node.RenderCmd.prototype._syn
         this._currentRegion = this._oldRegion;
         this._oldRegion = temp;
         //hittest will call the transform, and set region flag to DirtyDouble, and the changes need to be considered for rendering
-        if (cc.Node.CanvasRenderCmd.RegionStatus.DirtyDouble === this._regionFlag && (!this._currentRegion.isEmpty())) {
+        if (Node.CanvasRenderCmd.RegionStatus.DirtyDouble === this._regionFlag && (!this._currentRegion.isEmpty())) {
             this._oldRegion.union(this._currentRegion);
         }
         this._currentRegion.updateRegion(this.getLocalBB(), this._worldTransform);
     };
 
     proto.setDirtyFlag = function (dirtyFlag, child) {
-        cc.Node.RenderCmd.prototype.setDirtyFlag.call(this, dirtyFlag, child);
+        Node.RenderCmd.prototype.setDirtyFlag.call(this, dirtyFlag, child);
         this._setCacheDirty(child);                  //TODO it should remove from here.
         if (this._cachedParent)
             this._cachedParent.setDirtyFlag(dirtyFlag, true);
@@ -640,15 +654,15 @@ cc.Node.RenderCmd.prototype._originSyncStatus = cc.Node.RenderCmd.prototype._syn
     };
 
     //util functions
-    cc.Node.CanvasRenderCmd._getCompositeOperationByBlendFunc = function (blendFunc) {
+    Node.CanvasRenderCmd._getCompositeOperationByBlendFunc = function (blendFunc) {
         if (!blendFunc)
             return "source-over";
         else {
-            if (( blendFunc.src === cc.SRC_ALPHA && blendFunc.dst === cc.ONE) || (blendFunc.src === cc.ONE && blendFunc.dst === cc.ONE))
+            if (( blendFunc.src === SRC_ALPHA && blendFunc.dst === ONE) || (blendFunc.src === ONE && blendFunc.dst === ONE))
                 return "lighter";
-            else if (blendFunc.src === cc.ZERO && blendFunc.dst === cc.SRC_ALPHA)
+            else if (blendFunc.src === ZERO && blendFunc.dst === SRC_ALPHA)
                 return "destination-in";
-            else if (blendFunc.src === cc.ZERO && blendFunc.dst === cc.ONE_MINUS_SRC_ALPHA)
+            else if (blendFunc.src === ZERO && blendFunc.dst === ONE_MINUS_SRC_ALPHA)
                 return "destination-out";
             else
                 return "source-over";

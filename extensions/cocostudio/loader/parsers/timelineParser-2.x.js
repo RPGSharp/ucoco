@@ -1,3 +1,15 @@
+import { loader } from '../../../../CCBoot.js'
+import { p } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { Node } from '../../../../cocos2d/core/base-nodes/CCNode.js'
+import { Sprite } from '../../../../cocos2d/core/sprites/CCSprite.js'
+import { spriteFrameCache } from '../../../../cocos2d/core/sprites/CCSpriteFrameCache.js'
+import { BlendFunc } from '../../../../cocos2d/core/platform/CCTypes.js'
+import { log } from '../../../../CCDebugger.js'
+import { ParticleSystem } from '../../../../cocos2d/particle/CCParticleSystem.js'
+import { rect } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { TMXTiledMap } from '../../../../cocos2d/tilemap/CCTMXTiledMap.js'
+import { ccui } from '../../../ccui/system/CocosGUI.js'
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -73,7 +85,7 @@
 
         var position = json["Position"];
         if (position != null && (position["X"] != null || position["Y"] != null))
-            node.setPosition(cc.p(position["X"] || 0, position["Y"] || 0));
+            node.setPosition(p(position["X"] || 0, position["Y"] || 0));
 
         var scale = json["Scale"];
         if (scale != null) {
@@ -99,7 +111,7 @@
             if (anchor["ScaleY"] == null)
                 anchor["ScaleY"] = 0;
             if (anchor["ScaleX"] != 0.5 || anchor["ScaleY"] != 0.5)
-                node.setAnchorPoint(cc.p(anchor["ScaleX"], anchor["ScaleY"]));
+                node.setAnchorPoint(p(anchor["ScaleX"], anchor["ScaleY"]));
         }
 
         if (json["ZOrder"] != null)
@@ -150,7 +162,7 @@
                             if (child.getPositionType() === ccui.Widget.POSITION_PERCENT) {
                                 var position = child.getPositionPercent();
                                 var anchor = node.getAnchorPoint();
-                                child.setPositionPercent(cc.p(position.x + anchor.x, position.y + anchor.y));
+                                child.setPositionPercent(p(position.x + anchor.x, position.y + anchor.y));
                             }
                         }
                         node.addChild(child);
@@ -166,7 +178,7 @@
      * @returns {cc.Node}
      */
     parser.initSingleNode = function (json) {
-        var node = new cc.Node();
+        var node = new Node();
 
         this.generalAttributes(node, json);
         var color = json["CColor"];
@@ -183,13 +195,13 @@
      * @returns {cc.Sprite}
      */
     parser.initSprite = function (json, resourcePath) {
-        var node = new cc.Sprite();
+        var node = new Sprite();
 
         loadTexture(json["FileData"], resourcePath, function (path, type) {
             if (type === 0)
                 node.setTexture(path);
             else if (type === 1) {
-                var spriteFrame = cc.spriteFrameCache.getSpriteFrame(path);
+                var spriteFrame = spriteFrameCache.getSpriteFrame(path);
                 if (spriteFrame)
                     node.setSpriteFrame(spriteFrame);
             }
@@ -197,7 +209,7 @@
 
         var blendData = json["BlendFunc"];
         if (json["BlendFunc"]) {
-            var blendFunc = cc.BlendFunc.ALPHA_PREMULTIPLIED;
+            var blendFunc = BlendFunc.ALPHA_PREMULTIPLIED;
             if (blendData["Src"] !== undefined)
                 blendFunc.src = blendData["Src"];
             if (blendData["Dst"] !== undefined)
@@ -228,16 +240,16 @@
         var node,
             self = this;
         loadTexture(json["FileData"], resourcePath, function (path, type) {
-            if (!cc.loader.getRes(path))
-                cc.log("%s need to be preloaded", path);
-            node = new cc.ParticleSystem(path);
+            if (!loader.getRes(path))
+                log("%s need to be preloaded", path);
+            node = new ParticleSystem(path);
             self.generalAttributes(node, json);
-            node.setPositionType(cc.ParticleSystem.TYPE_GROUPED);
-            node.setDrawMode(cc.ParticleSystem.TEXTURE_MODE);
+            node.setPositionType(ParticleSystem.TYPE_GROUPED);
+            node.setDrawMode(ParticleSystem.TEXTURE_MODE);
 
             var blendData = json["BlendFunc"];
             if (json["BlendFunc"]) {
-                var blendFunc = cc.BlendFunc.ALPHA_PREMULTIPLIED;
+                var blendFunc = BlendFunc.ALPHA_PREMULTIPLIED;
                 if (blendData["Src"] !== undefined)
                     blendFunc.src = blendData["Src"];
                 if (blendData["Dst"] !== undefined)
@@ -455,7 +467,7 @@
     var setLayoutBackgroundVector = function (widget, vector) {
         var x = vector["ScaleX"] || 0;
         var y = vector["ScaleY"] || 0;
-        widget.setBackGroundColorVector(cc.p(x, y));
+        widget.setBackGroundColorVector(p(x, y));
     };
 
     /**
@@ -498,7 +510,7 @@
             var scale9Width = json["Scale9Width"] || 0;
             var scale9Height = json["Scale9Height"] || 0;
 
-            widget.setBackGroundImageCapInsets(cc.rect(
+            widget.setBackGroundImageCapInsets(rect(
                 scale9OriginX, scale9OriginY, scale9Width, scale9Height
             ));
 
@@ -544,7 +556,7 @@
         var areaWidth = json["AreaWidth"];
         var areaHeight = json["areaHeight"];
         if (areaWidth && areaHeight)
-            widget.setTextAreaSize(cc.size(areaWidth, areaHeight));
+            widget.setTextAreaSize(size(areaWidth, areaHeight));
 
         var h_alignment = json["HorizontalAlignmentType"] || "HT_Left";
         switch (h_alignment) {
@@ -591,7 +603,7 @@
         if (json["ShadowEnabled"] && json["ShadowColor"] && widget.enableShadow)
             widget.enableShadow(
                 getColor(json["ShadowColor"]),
-                cc.size(getParam(json["ShadowOffsetX"], 2), getParam(json["ShadowOffsetY"], -2)),
+                size(getParam(json["ShadowOffsetX"], 2), getParam(json["ShadowOffsetY"], -2)),
                 json["ShadowBlurRadius"] || 0
             );
 
@@ -669,7 +681,7 @@
         if (label && json["ShadowEnabled"] && json["ShadowColor"] && label.enableShadow) {
             label.enableShadow(
                 getColor(json["ShadowColor"]),
-                cc.size(getParam(json["ShadowOffsetX"], 2), getParam(json["ShadowOffsetY"], -2)),
+                size(getParam(json["ShadowOffsetX"], 2), getParam(json["ShadowOffsetY"], -2)),
                 json["ShadowBlurRadius"] || 0
             );
         }
@@ -681,7 +693,7 @@
         if (scale9Enabled) {
             widget.setUnifySizeEnabled(false);
             widget.ignoreContentAdaptWithSize(false);
-            var capInsets = cc.rect(
+            var capInsets = rect(
                 json["Scale9OriginX"] || 0,
                 json["Scale9OriginY"] || 0,
                 json["Scale9Width"] || 0,
@@ -765,7 +777,7 @@
             var scale9OriginY = json["Scale9OriginY"] || 0;
             var scale9Width = json["Scale9Width"] || 0;
             var scale9Height = json["Scale9Height"] || 0;
-            widget.setBackGroundImageCapInsets(cc.rect(
+            widget.setBackGroundImageCapInsets(rect(
                 scale9OriginX, scale9OriginY, scale9Width, scale9Height
             ));
             setContentSize(widget, json["Size"]);
@@ -777,7 +789,7 @@
         setLayoutBackgroundVector(widget, json["ColorVector"]);
 
         var innerNodeSize = json["InnerNodeSize"];
-        var innerSize = cc.size(
+        var innerSize = size(
             innerNodeSize["Width"] || 0,
             innerNodeSize["Height"] || 0
         );
@@ -821,7 +833,7 @@
             var scale9OriginY = json["Scale9OriginY"] || 0;
             var scale9Width = json["Scale9Width"] || 0;
             var scale9Height = json["Scale9Height"] || 0;
-            widget.setCapInsets(cc.rect(
+            widget.setCapInsets(rect(
                 scale9OriginX,
                 scale9OriginY,
                 scale9Width,
@@ -870,9 +882,7 @@
     parser.initSlider = function (json, resourcePath) {
 
         var widget = new ccui.Slider();
-        var loader = cc.loader;
-
-        this.widgetAttributes(widget, json);
+this.widgetAttributes(widget, json);
 
         var textureList = [
             {name: "BackGroundData", handle: widget.loadBarTexture},
@@ -884,7 +894,7 @@
         textureList.forEach(function (item) {
             loadTexture(json[item.name], resourcePath, function (path, type) {
                 if (type === 0 && !loader.getRes(path))
-                    cc.log("%s need to be preloaded", path);
+                    log("%s need to be preloaded", path);
                 item.handle.call(widget, path, type);
             });
         });
@@ -925,7 +935,7 @@
             var scale9OriginY = json["Scale9OriginY"] || 0;
             var scale9Width = json["Scale9Width"] || 0;
             var scale9Height = json["Scale9Height"] || 0;
-            widget.setBackGroundImageCapInsets(cc.rect(
+            widget.setBackGroundImageCapInsets(rect(
                 scale9OriginX,
                 scale9OriginY,
                 scale9Width,
@@ -980,7 +990,7 @@
             var scale9OriginY = json["Scale9OriginY"] || 0;
             var scale9Width = json["Scale9Width"] || 0;
             var scale9Height = json["Scale9Height"] || 0;
-            widget.setBackGroundImageCapInsets(cc.rect(
+            widget.setBackGroundImageCapInsets(rect(
                 scale9OriginX,
                 scale9OriginY,
                 scale9Width,
@@ -1019,7 +1029,7 @@
         var innerSize = json["InnerNodeSize"];
         //Width
         if (innerSize != null)
-            widget.setInnerContainerSize(cc.size(innerSize["Widget"] || 0, innerSize["Height"] || 0));
+            widget.setInnerContainerSize(size(innerSize["Widget"] || 0, innerSize["Height"] || 0));
 
         setLayoutBackground(widget, json["SingleColor"], json["FirstColor"], json["EndColor"]);
         setLayoutBackgroundVector(widget, json["ColorVector"]);
@@ -1049,8 +1059,8 @@
         var startCharMap = json["StartChar"];
 
         loadTexture(json["LabelAtlasFileImage_CNB"], resourcePath, function (path, type) {
-            if (!cc.loader.getRes(path))
-                cc.log("%s need to be preloaded", path);
+            if (!loader.getRes(path))
+                log("%s need to be preloaded", path);
             if (type === 0) {
                 widget.setProperty(stringValue, path, itemWidth, itemHeight, startCharMap);
             }
@@ -1074,8 +1084,8 @@
         this.widgetAttributes(widget, json);
 
         loadTexture(json["LabelBMFontFile_CNB"], resourcePath, function (path, type) {
-            if (!cc.loader.getRes(path))
-                cc.log("%s need to be pre loaded", path);
+            if (!loader.getRes(path))
+                log("%s need to be pre loaded", path);
             widget.setFntFile(path);
         });
 
@@ -1185,7 +1195,7 @@
 
         loadTexture(json["FileData"], resourcePath, function (path, type) {
             if (type === 0)
-                node = new cc.TMXTiledMap(path);
+                node = new TMXTiledMap(path);
 
             parser.generalAttributes(node, json);
         });
@@ -1203,7 +1213,7 @@
         var projectFile = json["FileData"];
         if (projectFile != null && projectFile["Path"]) {
             var file = resourcePath + projectFile["Path"];
-            if (cc.loader.getRes(file)) {
+            if (loader.getRes(file)) {
                 var obj = ccs.load(file, resourcePath);
                 parser.generalAttributes(obj.node, json);
                 if (obj.action && obj.node) {
@@ -1216,7 +1226,7 @@
                 }
                 return obj.node;
             } else
-                cc.log("%s need to be preloaded", file);
+                log("%s need to be preloaded", file);
         }
     };
 
@@ -1246,15 +1256,15 @@
 
         loadTexture(json["FileData"], resourcePath, function (path, type) {
             var plists, pngs;
-            var armJson = cc.loader.getRes(path);
+            var armJson = loader.getRes(path);
             if (!armJson)
-                cc.log("%s need to be preloaded", path);
+                log("%s need to be preloaded", path);
             else {
                 plists = armJson["config_file_path"];
                 pngs = armJson["config_png_path"];
                 plists.forEach(function (plist, index) {
                     if (pngs[index])
-                        cc.spriteFrameCache.addSpriteFrames(plist, pngs[index]);
+                        spriteFrameCache.addSpriteFrames(plist, pngs[index]);
                 });
             }
             ccs.armatureDataManager.addArmatureFileInfo(path);
@@ -1286,7 +1296,7 @@
 
         var blendFunc = json["BlendFunc"];
         if (blendFunc && blendFunc["Src"] !== undefined && blendFunc["Dst"] !== undefined)
-            node.setBlendFunc(new cc.BlendFunc(blendFunc["Src"], blendFunc["Dst"]));
+            node.setBlendFunc(new BlendFunc(blendFunc["Src"], blendFunc["Dst"]));
 
         parser.generalAttributes(node, json);
         var color = json["CColor"];
@@ -1315,19 +1325,19 @@
                 type = 1;
             var plist = json["Plist"];
             if (plist) {
-                if (cc.loader.getRes(resourcePath + plist)) {
+                if (loader.getRes(resourcePath + plist)) {
                     loadedPlist[resourcePath + plist] = true;
-                    cc.spriteFrameCache.addSpriteFrames(resourcePath + plist);
+                    spriteFrameCache.addSpriteFrames(resourcePath + plist);
                 } else {
-                    if (!loadedPlist[resourcePath + plist] && !cc.spriteFrameCache.getSpriteFrame(path))
-                        cc.log("%s need to be preloaded", resourcePath + plist);
+                    if (!loadedPlist[resourcePath + plist] && !spriteFrameCache.getSpriteFrame(path))
+                        log("%s need to be preloaded", resourcePath + plist);
                 }
             }
             if (type !== 0) {
-                if (cc.spriteFrameCache.getSpriteFrame(path))
+                if (spriteFrameCache.getSpriteFrame(path))
                     cb(path, type);
                 else
-                    cc.log("failed to get spriteFrame: %s", path);
+                    log("failed to get spriteFrame: %s", path);
             } else
                 cb(resourcePath + path, type);
         }
@@ -1339,14 +1349,14 @@
         var g = json["G"] != null ? json["G"] : 255;
         var b = json["B"] != null ? json["B"] : 255;
         var a = json["A"] != null ? json["A"] : 255;
-        return cc.color(r, g, b, a);
+        return color(r, g, b, a);
     };
 
     var setContentSize = function (node, size) {
         var x = size["X"] || 0;
         var y = size["Y"] || 0;
         if (size)
-            node.setContentSize(cc.size(x, y));
+            node.setContentSize(size(x, y));
     };
 
     var register = [

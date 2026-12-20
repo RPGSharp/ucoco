@@ -1,3 +1,18 @@
+import { TMXLayer } from './CCTMXLayer.js'
+import { shaderCache } from '../shaders/CCShaderCache.js'
+import { SHADER_SPRITE_POSITION_TEXTURECOLORALPHATEST } from '../core/platform/CCMacro.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { view } from '../../CCBoot.js'
+import { director } from '../../CCBoot.js'
+import { winSize } from '../../CCBoot.js'
+import { TMX_ORIENTATION_ORTHO } from './CCTMXTiledMap.js'
+import { TMX_TILE_FLIPPED_MASK } from './CCTMXXMLParser.js'
+import { renderer } from '../../CCBoot.js'
+import { TMX_ORIENTATION_ISO } from './CCTMXTiledMap.js'
+import { TMX_ORIENTATION_HEX } from './CCTMXTiledMap.js'
+import { TMX_TILE_DIAGONAL_FLAG } from './CCTMXXMLParser.js'
+import { TMX_TILE_HORIZONTAL_FLAG } from './CCTMXXMLParser.js'
+import { TMX_TILE_VERTICAL_FLAG } from './CCTMXXMLParser.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -23,7 +38,7 @@
  ****************************************************************************/
 
 (function () {
-    cc.TMXLayer.WebGLRenderCmd = function (renderableObject) {
+    TMXLayer.WebGLRenderCmd = function (renderableObject) {
         this._rootCtor(renderableObject);
         this._needDraw = true;
         this._vertices = [
@@ -33,7 +48,7 @@
             {x: 0, y: 0}
         ];
         this._color = new Uint32Array(1);
-        this._shaderProgram = cc.shaderCache.programForKey(cc.SHADER_SPRITE_POSITION_TEXTURECOLORALPHATEST);
+        this._shaderProgram = shaderCache.programForKey(SHADER_SPRITE_POSITION_TEXTURECOLORALPHATEST);
 
         var radian = Math.PI * 90 / 180;
         this._sin90 = Math.sin(radian);
@@ -43,8 +58,8 @@
         this._cos270 = Math.cos(radian);
     };
 
-    var proto = cc.TMXLayer.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
-    proto.constructor = cc.TMXLayer.WebGLRenderCmd;
+    var proto = TMXLayer.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
+    proto.constructor = TMXLayer.WebGLRenderCmd;
 
     proto.uploadData = function (f32buffer, ui32buffer, vertexDataOffset) {
         var node = this._node, hasRotation = (node._rotationX || node._rotationY),
@@ -55,16 +70,16 @@
             return 0;
         }
 
-        var scalex = cc.view._scaleX,
-            scaley = cc.view._scaleY,
+        var scalex = view._scaleX,
+            scaley = view._scaleY,
             maptw = node._mapTileSize.width,
             mapth = node._mapTileSize.height,
-            tilew = node.tileset._tileSize.width / cc.director._contentScaleFactor,
-            tileh = node.tileset._tileSize.height / cc.director._contentScaleFactor,
+            tilew = node.tileset._tileSize.width / director._contentScaleFactor,
+            tileh = node.tileset._tileSize.height / director._contentScaleFactor,
             extw = tilew - maptw,
             exth = tileh - mapth,
-            winw = cc.winSize.width,
-            winh = cc.winSize.height,
+            winw = winSize.width,
+            winh = winSize.height,
             rows = node._layerSize.height,
             cols = node._layerSize.width,
             grids = node._texGrids,
@@ -91,7 +106,7 @@
         // Culling
         var startCol = 0, startRow = 0,
             maxCol = cols, maxRow = rows;
-        if (!hasRotation && layerOrientation === cc.TMX_ORIENTATION_ORTHO) {
+        if (!hasRotation && layerOrientation === TMX_ORIENTATION_ORTHO) {
             startCol = Math.floor(-(mapx - extw * a) / (maptw * a));
             startRow = Math.floor((mapy - exth * d + mapth * rows * d - winh) / (mapth * d));
             maxCol = Math.ceil((winw - mapx + extw * a) / (maptw * a));
@@ -106,7 +121,7 @@
         var row, col,
             offset = vertexDataOffset,
             colOffset = startRow * cols, z, gid, grid,
-            mask = cc.TMX_TILE_FLIPPED_MASK,
+            mask = TMX_TILE_FLIPPED_MASK,
             i, top, left, bottom, right,
             w = tilew * a, h = tileh * d, gt, gl, gb, gr,
             wa = a, wb = b, wc = c, wd = d, wtx = tx, wty = ty, // world
@@ -116,8 +131,8 @@
             for (col = startCol; col < maxCol; ++col) {
                 // No more buffer
                 if (offset + 24 > f32buffer.length) {
-                    cc.renderer._increaseBatchingSize((offset - vertexDataOffset) / 6);
-                    cc.renderer._batchRendering();
+                    renderer._increaseBatchingSize((offset - vertexDataOffset) / 6);
+                    renderer._batchRendering();
                     vertexDataOffset = 0;
                     offset = 0;
                 }
@@ -136,26 +151,26 @@
 
                 // Vertices
                 switch (layerOrientation) {
-                case cc.TMX_ORIENTATION_ORTHO:
+                case TMX_ORIENTATION_ORTHO:
                     left = col * maptw;
                     bottom = (rows - row - 1) * mapth;
-                    z = node._vertexZ + cc.renderer.assignedZStep * z / tiles.length;
+                    z = node._vertexZ + renderer.assignedZStep * z / tiles.length;
                     break;
-                case cc.TMX_ORIENTATION_ISO:
+                case TMX_ORIENTATION_ISO:
                     left = maptw / 2 * ( cols + col - row - 1);
                     bottom = mapth / 2 * ( rows * 2 - col - row - 2);
-                    z = node._vertexZ + cc.renderer.assignedZStep * (node.height - bottom) / node.height;
+                    z = node._vertexZ + renderer.assignedZStep * (node.height - bottom) / node.height;
                     break;
-                case cc.TMX_ORIENTATION_HEX:
+                case TMX_ORIENTATION_HEX:
                     left = col * maptw * 3 / 4;
                     bottom = (rows - row - 1) * mapth + ((col % 2 === 1) ? (-mapth / 2) : 0);
-                    z = node._vertexZ + cc.renderer.assignedZStep * (node.height - bottom) / node.height;
+                    z = node._vertexZ + renderer.assignedZStep * (node.height - bottom) / node.height;
                     break;
                 }
                 right = left + tilew;
                 top = bottom + tileh;
                 // TMX_ORIENTATION_ISO trim
-                if (!hasRotation && layerOrientation === cc.TMX_ORIENTATION_ISO) {
+                if (!hasRotation && layerOrientation === TMX_ORIENTATION_ISO) {
                     gb = mapy + bottom * d;
                     if (gb > winh + h) {
                         col += Math.floor((gb - winh) * 2 / h) - 1;
@@ -174,10 +189,10 @@
                     }
                 }
                 // Rotation and Flip
-                if (gid > cc.TMX_TILE_DIAGONAL_FLAG) {
+                if (gid > TMX_TILE_DIAGONAL_FLAG) {
                     flagged = true;
-                    flippedX = (gid & cc.TMX_TILE_HORIZONTAL_FLAG) >>> 0;
-                    flippedY = (gid & cc.TMX_TILE_VERTICAL_FLAG) >>> 0;
+                    flippedX = (gid & TMX_TILE_HORIZONTAL_FLAG) >>> 0;
+                    flippedY = (gid & TMX_TILE_VERTICAL_FLAG) >>> 0;
                     // if ((gid & cc.TMX_TILE_DIAGONAL_FLAG) >>> 0) {
                     //     var flag = (gid & (cc.TMX_TILE_HORIZONTAL_FLAG | cc.TMX_TILE_VERTICAL_FLAG) >>> 0) >>> 0;
                     //     // handle the 4 diagonally flipped states.

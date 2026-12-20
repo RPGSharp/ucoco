@@ -1,3 +1,12 @@
+import { onGameReady } from '../../src/runtime-state.js'
+import { _renderType } from '../../CCBoot.js'
+import { Director } from './CCDirector.js'
+import { eventManager } from './event-manager/CCEventManager.js'
+import { renderer } from '../../CCBoot.js'
+import { _canvas } from '../../CCBoot.js'
+import { view } from '../../CCBoot.js'
+import { p } from './cocoa/CCGeometry.js'
+import { _fpsImage } from '../../Base64Images.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -24,10 +33,11 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
+onGameReady(function (game) {
+game.addEventListener(game.EVENT_RENDERER_INITED, function () {
 
-    if (cc._renderType === cc.game.RENDER_TYPE_CANVAS) {
-        var _p = cc.Director.prototype;
+    if (_renderType === game.RENDER_TYPE_CANVAS) {
+        var _p = Director.prototype;
 
         _p.getProjection = function (projection) {
             return this._projection;
@@ -35,24 +45,24 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
 
         _p.setProjection = function (projection) {
             this._projection = projection;
-            cc.eventManager.dispatchEvent(this._eventProjectionChanged);
+            eventManager.dispatchEvent(this._eventProjectionChanged);
         };
 
         _p.setDepthTest = function () {
         };
 
         _p.setClearColor = function (clearColor) {
-            cc.renderer._clearColor = clearColor;
-            cc.renderer._clearFillStyle = 'rgb(' + clearColor.r + ',' + clearColor.g + ',' + clearColor.b +')' ;
+            renderer._clearColor = clearColor;
+            renderer._clearFillStyle = 'rgb(' + clearColor.r + ',' + clearColor.g + ',' + clearColor.b +')' ;
         };
 
         _p.setOpenGLView = function (openGLView) {
             // set size
-            this._winSizeInPoints.width = cc._canvas.width;      //this._openGLView.getDesignResolutionSize();
-            this._winSizeInPoints.height = cc._canvas.height;
-            this._openGLView = openGLView || cc.view;
-            if (cc.eventManager)
-                cc.eventManager.setEnabled(true);
+            this._winSizeInPoints.width = _canvas.width;      //this._openGLView.getDesignResolutionSize();
+            this._winSizeInPoints.height = _canvas.height;
+            this._openGLView = openGLView || view;
+            if (eventManager)
+                eventManager.setEnabled(true);
         };
 
         _p.getVisibleSize = function () {
@@ -67,16 +77,17 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
             //if (this._openGLView) {
             //return this._openGLView.getVisibleOrigin();
             //} else {
-            return cc.p(0, 0);
+            return p(0, 0);
             //}
         };
     } else {
-        cc.Director._fpsImage = new Image();
-        cc.Director._fpsImage.addEventListener("load", function () {
-            cc.Director._fpsImageLoaded = true;
+        Director._fpsImage = new Image();
+        Director._fpsImage.addEventListener("load", function () {
+            Director._fpsImageLoaded = true;
         });
-        if (cc._fpsImage) {
-            cc.Director._fpsImage.src = cc._fpsImage;
+        if (_fpsImage) {
+            Director._fpsImage.src = _fpsImage;
         }
     }
 });
+})

@@ -1,3 +1,8 @@
+export let SortableObject
+export let SortedObject
+export let ArrayForObjectSorting
+import { Class } from '../../../cocos2d/core/platform/CCClass.js'
+import { INVALID_INDEX } from '../../../cocos2d/core/platform/CCMacro.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -30,7 +35,7 @@
  * @class
  * @extends cc.Class
  */
-cc.SortableObject = cc.Class.extend(/** @lends cc.SortableObject */{
+SortableObject = Class.extend(/** @lends cc.SortableObject */{
     setObjectID:function (objectId) {
     },
     getObjectID:function () {
@@ -43,7 +48,7 @@ cc.SortableObject = cc.Class.extend(/** @lends cc.SortableObject */{
  * @class
  * @extends cc.SortableObject
  */
-cc.SortedObject = cc.SortableObject.extend(/** @lends cc.SortedObject */{
+SortedObject = SortableObject.extend(/** @lends cc.SortedObject */{
     _objectID:0,
 
     ctor:function () {
@@ -68,7 +73,7 @@ var _compareObject = function (val1, val2) {
  * @class
  * @extend cc.Class
  */
-cc.ArrayForObjectSorting = cc.Class.extend(/** @lends cc.ArrayForObjectSorting# */{
+ArrayForObjectSorting = Class.extend(/** @lends cc.ArrayForObjectSorting# */{
     _saveObjectArr:null,
 
     ctor:function () {
@@ -108,7 +113,7 @@ cc.ArrayForObjectSorting = cc.Class.extend(/** @lends cc.ArrayForObjectSorting# 
         }
 
         var idx = this.indexOfSortedObject(delObject);
-        if (idx < this.count() && idx !== cc.INVALID_INDEX) {
+        if (idx < this.count() && idx !== INVALID_INDEX) {
             var foundObj = this.objectAtIndex(idx);
             if (foundObj.getObjectID() === delObject.getObjectID()) {
                 this.removeObjectAtIndex(idx);
@@ -129,7 +134,7 @@ cc.ArrayForObjectSorting = cc.Class.extend(/** @lends cc.ArrayForObjectSorting# 
      */
     setObjectID_ofSortedObject:function (tag, setObject) {
         var idx = this.indexOfSortedObject(setObject);
-        if (idx < this.count() && idx !== cc.INVALID_INDEX) {
+        if (idx < this.count() && idx !== INVALID_INDEX) {
             var foundObj = this.objectAtIndex(idx);
             if (foundObj.getObjectID() === setObject.getObjectID()) {
                 this.removeObjectAtIndex(idx);
@@ -143,11 +148,11 @@ cc.ArrayForObjectSorting = cc.Class.extend(/** @lends cc.ArrayForObjectSorting# 
         if (this.count() === 0) {
             return null;
         }
-        var foundObj = new cc.SortedObject();
+        var foundObj = new SortedObject();
         foundObj.setObjectID(tag);
 
         var idx = this.indexOfSortedObject(foundObj);
-        if (idx < this.count() && idx !== cc.INVALID_INDEX) {
+        if (idx < this.count() && idx !== INVALID_INDEX) {
             foundObj = this.objectAtIndex(idx);
             if (foundObj.getObjectID() !== tag)
                 foundObj = null;
@@ -201,7 +206,7 @@ cc.ArrayForObjectSorting = cc.Class.extend(/** @lends cc.ArrayForObjectSorting# 
                 idx++;
             }
         } else {
-            idx = cc.INVALID_INDEX;
+            idx = INVALID_INDEX;
         }
         return idx;
     },

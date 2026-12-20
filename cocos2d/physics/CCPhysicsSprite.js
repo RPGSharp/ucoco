@@ -1,3 +1,17 @@
+import { p } from '../core/cocoa/CCGeometry.js'
+export let PhysicsSprite
+import { Sprite } from '../core/sprites/CCSprite.js'
+import { isString } from '../../CCBoot.js'
+import { spriteFrameCache } from '../core/sprites/CCSpriteFrameCache.js'
+import { isObject } from '../../CCBoot.js'
+import { Texture2D } from '../core/textures/CCTexture2D.js'
+import { SpriteFrame } from '../core/sprites/CCSpriteFrame.js'
+import { radiansToDegrees } from '../core/platform/CCMacro.js'
+import { degreesToRadians } from '../core/platform/CCMacro.js'
+import { renderer } from '../../CCBoot.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
+import { defineGetterSetter } from '../core/platform/CCClass.js'
 /**
  * Copyright (c) 2012 Scott Lembcke and Howling Moon Software
  * Copyright (c) 2008-2010 Ricardo Quesada
@@ -67,25 +81,25 @@
          *
          */
         ctor: function (fileName, rect) {
-            cc.Sprite.prototype.ctor.call(this);
+            Sprite.prototype.ctor.call(this);
 
             if (fileName === undefined) {
-                cc.PhysicsSprite.prototype.init.call(this);
-            } else if (cc.isString(fileName)) {
+                PhysicsSprite.prototype.init.call(this);
+            } else if (isString(fileName)) {
                 if (fileName[0] === "#") {
                     //init with a sprite frame name
                     var frameName = fileName.substr(1, fileName.length - 1);
-                    var spriteFrame = cc.spriteFrameCache.getSpriteFrame(frameName);
+                    var spriteFrame = spriteFrameCache.getSpriteFrame(frameName);
                     this.initWithSpriteFrame(spriteFrame);
                 } else {
                     //init  with filename and rect
                     this.init(fileName, rect);
                 }
-            } else if (cc.isObject(fileName)) {
-                if (fileName instanceof cc.Texture2D) {
+            } else if (isObject(fileName)) {
+                if (fileName instanceof Texture2D) {
                     //init  with texture and rect
                     this.initWithTexture(fileName, rect);
-                } else if (fileName instanceof cc.SpriteFrame) {
+                } else if (fileName instanceof SpriteFrame) {
                     //init with a sprite frame
                     this.initWithSpriteFrame(fileName);
                 }
@@ -138,7 +152,7 @@
         getPosition: function () {
             var pos = this._body.GetPosition();
             var locPTMRatio = this._PTMRatio;
-            return cc.p(pos.x * locPTMRatio, pos.y * locPTMRatio);
+            return p(pos.x * locPTMRatio, pos.y * locPTMRatio);
         },
 
         /**
@@ -157,7 +171,7 @@
          * @return {Number}
          */
         getRotation: function () {
-            return (this._ignoreBodyRotation ? cc.radiansToDegrees(this._rotationRadians) : cc.radiansToDegrees(this._body.GetAngle()));
+            return (this._ignoreBodyRotation ? radiansToDegrees(this._rotationRadians) : radiansToDegrees(this._body.GetAngle()));
         },
 
         /**
@@ -170,7 +184,7 @@
             } else {
                 var locBody = this._body;
                 var p = locBody.GetPosition();
-                locBody.SetTransform(p, cc.degreesToRadians(r));
+                locBody.SetTransform(p, degreesToRadians(r));
             }
             this.setNodeDirty();
         },
@@ -181,14 +195,14 @@
                 x = pos.x * this._PTMRatio,
                 y = pos.y * this._PTMRatio;
             if (locPosition.x !== pos.x || locPosition.y !== pos.y) {
-                cc.Sprite.prototype.setPosition.call(this, x, y);
+                Sprite.prototype.setPosition.call(this, x, y);
             }
         },
         _syncRotation: function () {
             this._rotationRadians = this._body.GetAngle();
-            var a = cc.radiansToDegrees(this._rotationRadians);
+            var a = radiansToDegrees(this._rotationRadians);
             if (this._rotationX !== a) {
-                cc.Sprite.prototype.setRotation.call(this, a);
+                Sprite.prototype.setRotation.call(this, a);
             }
         },
 
@@ -232,36 +246,36 @@
          *
          */
         ctor: function (fileName, rect) {
-            cc.Sprite.prototype.ctor.call(this);
+            Sprite.prototype.ctor.call(this);
 
             if (fileName === undefined) {
-                cc.PhysicsSprite.prototype.init.call(this);
-            } else if (cc.isString(fileName)) {
+                PhysicsSprite.prototype.init.call(this);
+            } else if (isString(fileName)) {
                 if (fileName[0] === "#") {
                     //init with a sprite frame name
                     var frameName = fileName.substr(1, fileName.length - 1);
-                    var spriteFrame = cc.spriteFrameCache.getSpriteFrame(frameName);
+                    var spriteFrame = spriteFrameCache.getSpriteFrame(frameName);
                     this.initWithSpriteFrame(spriteFrame);
                 } else {
                     //init  with filename and rect
                     this.init(fileName, rect);
                 }
-            } else if (cc.isObject(fileName)) {
-                if (fileName instanceof cc.Texture2D) {
+            } else if (isObject(fileName)) {
+                if (fileName instanceof Texture2D) {
                     //init  with texture and rect
                     this.initWithTexture(fileName, rect);
-                } else if (fileName instanceof cc.SpriteFrame) {
+                } else if (fileName instanceof SpriteFrame) {
                     //init with a sprite frame
                     this.initWithSpriteFrame(fileName);
                 }
             }
 
-            cc.renderer.pushRenderCommand(this._renderCmd);
+            renderer.pushRenderCommand(this._renderCmd);
         },
 
         visit: function () {
-            cc.renderer.pushRenderCommand(this._renderCmd);
-            cc.Sprite.prototype.visit.call(this);
+            renderer.pushRenderCommand(this._renderCmd);
+            Sprite.prototype.visit.call(this);
         },
 
         /**
@@ -339,7 +353,7 @@
         _syncPosition: function () {
             var locPosition = this._position, locBody = this._body;
             if (locPosition.x !== locBody.p.x || locPosition.y !== locBody.p.y) {
-                cc.Sprite.prototype.setPosition.call(this, locBody.p.x, locBody.p.y);
+                Sprite.prototype.setPosition.call(this, locBody.p.x, locBody.p.y);
             }
         },
 
@@ -348,7 +362,7 @@
          * @return {Number}
          */
         getRotation: function () {
-            return this._ignoreBodyRotation ? this._rotationX : -cc.radiansToDegrees(this._body.a);
+            return this._ignoreBodyRotation ? this._rotationX : -radiansToDegrees(this._body.a);
         },
 
         /**
@@ -357,15 +371,15 @@
          */
         setRotation: function (r) {
             if (this._ignoreBodyRotation) {
-                cc.Sprite.prototype.setRotation.call(this, r);
+                Sprite.prototype.setRotation.call(this, r);
             } else {
-                this._body.a = -cc.degreesToRadians(r);
+                this._body.a = -degreesToRadians(r);
             }
         },
         _syncRotation: function () {
-            var a = -cc.radiansToDegrees(this._body.a);
+            var a = -radiansToDegrees(this._body.a);
             if (this._rotationX !== a) {
-                cc.Sprite.prototype.setRotation.call(this, a);
+                Sprite.prototype.setRotation.call(this, a);
             }
         },
 
@@ -396,25 +410,25 @@
         },
 
         _createRenderCmd: function () {
-            if (cc._renderType === cc.game.RENDER_TYPE_CANVAS)
-                return new cc.PhysicsSprite.CanvasRenderCmd(this);
+            if (_renderType === game.RENDER_TYPE_CANVAS)
+                return new PhysicsSprite.CanvasRenderCmd(this);
             else
-                return new cc.PhysicsSprite.WebGLRenderCmd(this);
+                return new PhysicsSprite.WebGLRenderCmd(this);
         }
     };
     /**
      * @class
      */
-    cc.PhysicsSprite = cc.Sprite.extend(chipmunkAPI);
-    cc.PhysicsSprite._className = "PhysicsSprite";
-    var _p = cc.PhysicsSprite.prototype;
+    PhysicsSprite = Sprite.extend(chipmunkAPI);
+    PhysicsSprite._className = "PhysicsSprite";
+    var _p = PhysicsSprite.prototype;
     // Extended properties
     /** @expose */
     _p.body;
-    cc.defineGetterSetter(_p, "body", _p.getBody, _p.setBody);
+    defineGetterSetter(_p, "body", _p.getBody, _p.setBody);
     /** @expose */
     _p.dirty;
-    cc.defineGetterSetter(_p, "dirty", _p.isDirty, _p.setDirty);
+    defineGetterSetter(_p, "dirty", _p.isDirty, _p.setDirty);
 
 
     /**
@@ -424,19 +438,19 @@
      * @param {cc.Rect} rect
      * @return {cc.PhysicsSprite}
      */
-    cc.PhysicsSprite.create = function (fileName, rect) {
-        return new cc.PhysicsSprite(fileName, rect);
+    PhysicsSprite.create = function (fileName, rect) {
+        return new PhysicsSprite(fileName, rect);
     };
 
     /**
      * @deprecated since v3.0, please use new cc.PhysicsSprite(spriteFrameName) instead
      * @type {Function}
      */
-    cc.PhysicsSprite.createWithSpriteFrameName = cc.PhysicsSprite.create;
+    PhysicsSprite.createWithSpriteFrameName = PhysicsSprite.create;
 
     /**
      * @deprecated since v3.0, please use new cc.PhysicsSprite(spriteFrame) instead
      * @type {Function}
      */
-    cc.PhysicsSprite.createWithSpriteFrame = cc.PhysicsSprite.create;
+    PhysicsSprite.createWithSpriteFrame = PhysicsSprite.create;
 })();

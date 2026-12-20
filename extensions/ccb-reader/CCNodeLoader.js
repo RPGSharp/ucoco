@@ -1,3 +1,20 @@
+import { color as color$cc } from '../../cocos2d/core/platform/CCTypes.js'
+import { animationCache } from '../../cocos2d/core/sprites/CCAnimationCache.js'
+import { setClass } from '../../src/runtime-state.js'
+export let NodeLoader
+import { log } from '../../CCDebugger.js'
+import { Class } from '../../cocos2d/core/platform/CCClass.js'
+import { _Dictionary } from '../../cocos2d/core/platform/CCTypes.js'
+import { p } from '../../cocos2d/core/cocoa/CCGeometry.js'
+import { Node } from '../../cocos2d/core/base-nodes/CCNode.js'
+import { getAbsolutePosition } from './CCBRelativePositioning.js'
+import { BuilderReader } from './CCBReader.js'
+import { textureCache } from '../../cocos2d/core/textures/CCTextureCache.js'
+import { rect } from '../../cocos2d/core/cocoa/CCGeometry.js'
+import { SpriteFrame } from '../../cocos2d/core/sprites/CCSpriteFrame.js'
+import { spriteFrameCache } from '../../cocos2d/core/sprites/CCSpriteFrameCache.js'
+import { BlendFunc } from '../../cocos2d/core/platform/CCTypes.js'
+import { loader } from '../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -35,11 +52,11 @@ var PROPERTY_IGNOREANCHORPOINTFORPOSITION = "ignoreAnchorPointForPosition";
 var PROPERTY_VISIBLE = "visible";
 
 var ASSERT_FAIL_UNEXPECTED_PROPERTY = function (propertyName) {
-    cc.log("Unexpected property: '" + propertyName + "'!");
+    log("Unexpected property: '" + propertyName + "'!");
 };
 
 var ASSERT_FAIL_UNEXPECTED_PROPERTYTYPE = function (propertyName) {
-    cc.log("Unexpected property type: '" + propertyName + "'!");
+    log("Unexpected property type: '" + propertyName + "'!");
 };
 
 function BlockData(selMenuHander, target) {
@@ -53,16 +70,16 @@ function BlockCCControlData(selCCControlHandler, target, controlEvents) {
     this.controlEvents = controlEvents;
 }
 
-cc.NodeLoader = cc.Class.extend({
+NodeLoader = Class.extend({
     _customProperties: null,
     _pt: null,
     _size: null,
     _arr2: null,
 
     ctor: function () {
-        this._customProperties = new cc._Dictionary();
-        this._pt = cc.p();
-        this._size = cc.size();
+        this._customProperties = new _Dictionary();
+        this._pt = p();
+        this._size = size();
         this._arr2 = new Array(2);
         this._blockControlData = {
             selCCControlHandler: null,
@@ -343,7 +360,7 @@ cc.NodeLoader = cc.Class.extend({
     },
 
     _createCCNode: function (parent, ccbReader) {
-        return new cc.Node();
+        return new Node();
     },
 
     parsePropTypePosition: function (node, parent, ccbReader, propertyName) {
@@ -354,7 +371,7 @@ cc.NodeLoader = cc.Class.extend({
 
         // var containerSize = ccbReader._animationManager.getContainerSize(parent);
         var containerSize = parent ? parent._contentSize : ccbReader._animationManager._rootContainerSize;
-        cc.getAbsolutePosition(x, y, type, containerSize, propertyName, this._pt);
+        getAbsolutePosition(x, y, type, containerSize, propertyName, this._pt);
         node.setPosition(this._pt);
 
         if (ccbReader._animatedProps.indexOf(propertyName) > -1) {
@@ -404,12 +421,12 @@ cc.NodeLoader = cc.Class.extend({
                 height = (containerSize.height * height / 100.0);
                 break;
             case CCB_SIZETYPE_MULTIPLY_RESOLUTION:
-                var resolutionScale = cc.BuilderReader.getResolutionScale();
+                var resolutionScale = BuilderReader.getResolutionScale();
                 width *= resolutionScale;
                 height *= resolutionScale;
                 break;
             default:
-                cc.log("Unknown CCB type.");
+                log("Unknown CCB type.");
                 break;
         }
         this._size.width = width;
@@ -430,7 +447,7 @@ cc.NodeLoader = cc.Class.extend({
         }
 
         if (type === CCB_SCALETYPE_MULTIPLY_RESOLUTION) {
-            var resolutionScale = cc.BuilderReader.getResolutionScale();
+            var resolutionScale = BuilderReader.getResolutionScale();
             x *= resolutionScale;
             y *= resolutionScale;
         }
@@ -457,7 +474,7 @@ cc.NodeLoader = cc.Class.extend({
         var type = ccbReader.readInt(false);
 
         if (type === CCB_SCALETYPE_MULTIPLY_RESOLUTION) {
-            f *= cc.BuilderReader.getResolutionScale();
+            f *= BuilderReader.getResolutionScale();
         }
 
         return f;
@@ -493,13 +510,13 @@ cc.NodeLoader = cc.Class.extend({
         if (spriteFile) {
             if (spriteSheet.length === 0) {
                 spriteFile = ccbReader._ccbRootPath + spriteFile;
-                var texture = cc.textureCache.addImage(spriteFile);
+                var texture = textureCache.addImage(spriteFile);
 
                 var locContentSize = texture.getContentSize();
-                var bounds = cc.rect(0, 0, locContentSize.width, locContentSize.height);
-                spriteFrame = new cc.SpriteFrame(texture, bounds);
+                var bounds = rect(0, 0, locContentSize.width, locContentSize.height);
+                spriteFrame = new SpriteFrame(texture, bounds);
             } else {
-                var frameCache = cc.spriteFrameCache;
+                var frameCache = spriteFrameCache;
                 spriteSheet = ccbReader._ccbRootPath + spriteSheet;
                 //load the sprite sheet only if it is not loaded
                 if (ccbReader._loadedSpriteSheets.indexOf(spriteSheet) === -1) {
@@ -527,12 +544,11 @@ cc.NodeLoader = cc.Class.extend({
         // Eventually this should be handled by a client side asset manager
         // interface which figured out what resources to load.
         // TODO Does this problem exist in C++?
-        animation = cc.BuilderReader.lastPathComponent(animation);
-        animationFile = cc.BuilderReader.lastPathComponent(animationFile);
+        animation = BuilderReader.lastPathComponent(animation);
+        animationFile = BuilderReader.lastPathComponent(animationFile);
 
         if (animation) {
-            var animationCache = cc.animationCache;
-            animationCache.addAnimations(animationFile);
+animationCache.addAnimations(animationFile);
 
             ccAnimation = animationCache.getAnimation(animation);
         }
@@ -543,7 +559,7 @@ cc.NodeLoader = cc.Class.extend({
         var spriteFile = ccbReader._ccbRootPath + ccbReader.readCachedString();
 
         if (spriteFile)
-            return cc.textureCache.addImage(spriteFile);
+            return textureCache.addImage(spriteFile);
         return null;
     },
 
@@ -559,7 +575,7 @@ cc.NodeLoader = cc.Class.extend({
         var red = ccbReader._data[ccbReader._currentByte++];
         var green = ccbReader._data[ccbReader._currentByte++];
         var blue = ccbReader._data[ccbReader._currentByte++];
-        var color = cc.color(red, green, blue);
+        var color = color$cc(red, green, blue);
         if (ccbReader._animatedProps.indexOf(propertyName) > -1) {
             ccbReader._animationManager.setBaseValue(color, node, propertyName);
         }
@@ -596,7 +612,7 @@ cc.NodeLoader = cc.Class.extend({
         var source = ccbReader.readInt(false);
         var destination = ccbReader.readInt(false);
 
-        return new cc.BlendFunc(source, destination);
+        return new BlendFunc(source, destination);
     },
 
     parsePropTypeFntFile: function (node, parent, ccbReader) {
@@ -651,15 +667,15 @@ cc.NodeLoader = cc.Class.extend({
                         }
 
                         if (selMenuHandler === 0) {
-                            cc.log("Skipping selector '" + selectorName + "' since no CCBSelectorResolver is present.");
+                            log("Skipping selector '" + selectorName + "' since no CCBSelectorResolver is present.");
                         } else {
                             return new BlockData(selMenuHandler, target);
                         }
                     } else {
-                        cc.log("Unexpected empty selector.");
+                        log("Unexpected empty selector.");
                     }
                 } else {
-                    cc.log("Unexpected NULL target for selector.");
+                    log("Unexpected NULL target for selector.");
                 }
             } else {
                 if (selectorTarget === CCB_TARGETTYPE_DOCUMENTROOT) {
@@ -705,7 +721,7 @@ cc.NodeLoader = cc.Class.extend({
                         }
 
                         if (selCCControlHandler === 0) {
-                            cc.log("Skipping selector '" + selectorName + "' since no CCBSelectorResolver is present.");
+                            log("Skipping selector '" + selectorName + "' since no CCBSelectorResolver is present.");
                         } else {
                             this._blockControlData.selCCControlHandler = selCCControlHandler;
                             this._blockControlData.target = target;
@@ -713,10 +729,10 @@ cc.NodeLoader = cc.Class.extend({
                             return this._blockControlData;
                         }
                     } else {
-                        cc.log("Unexpected empty selector.");
+                        log("Unexpected empty selector.");
                     }
                 } else {
-                    cc.log("Unexpected NULL target for selector.");
+                    log("Unexpected NULL target for selector.");
                 }
             } else {
                 if (selectorTarget === CCB_TARGETTYPE_DOCUMENTROOT) {
@@ -737,17 +753,17 @@ cc.NodeLoader = cc.Class.extend({
         var ccbFileName = ccbReader._ccbRootPath + ccbReader.readCachedString();
 
         /* Change path extension to .ccbi. */
-        var ccbFileWithoutPathExtension = cc.BuilderReader.deletePathExtension(ccbFileName);
+        var ccbFileWithoutPathExtension = BuilderReader.deletePathExtension(ccbFileName);
         ccbFileName = ccbFileWithoutPathExtension + ".ccbi";
 
-        var myCCBReader = new cc.BuilderReader(ccbReader);
+        var myCCBReader = new BuilderReader(ccbReader);
 
-        var bytes = cc.loader.getRes(ccbFileName);
+        var bytes = loader.getRes(ccbFileName);
         if (!bytes) {
-            var realUrl = cc.loader.getUrl(ccbFileName);
+            var realUrl = loader.getUrl(ccbFileName);
             realUrl = hlddz.convertToDownloadURL(realUrl);
-            bytes = cc.loader.loadBinarySync(realUrl);
-            cc.loader.cache[ccbFileName] = bytes;
+            bytes = loader.loadBinarySync(realUrl);
+            loader.cache[ccbFileName] = bytes;
         }
 
         myCCBReader.initWithData(bytes, ccbReader._owner);
@@ -914,6 +930,8 @@ cc.NodeLoader = cc.Class.extend({
     }
 });
 
-cc.NodeLoader.loader = function () {
-    return new cc.NodeLoader();
+setClass('NodeLoader', NodeLoader)
+
+NodeLoader.loader = function () {
+    return new NodeLoader();
 };

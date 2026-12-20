@@ -1,3 +1,15 @@
+import { Node } from '../../cocos2d/core/base-nodes/CCNode.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
+import { OPTIMIZE_BLEND_FUNC_FOR_PREMULTIPLIED_ALPHA } from '../../cocos2d/core/platform/CCConfig.js'
+import { isString } from '../../CCBoot.js'
+import { loader } from '../../CCBoot.js'
+import { director } from '../../CCBoot.js'
+import { FLT_MAX } from '../../cocos2d/core/platform/CCMacro.js'
+import { FLT_MIN } from '../../cocos2d/core/platform/CCMacro.js'
+import { rect } from '../../cocos2d/core/cocoa/CCGeometry.js'
+import { defineGetterSetter } from '../../cocos2d/core/platform/CCClass.js'
+import { sp } from './Spine.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -29,7 +41,7 @@
  * @namespace
  * @name sp
  */
-var sp = sp || {};
+
 
 var spine = sp.spine;
 
@@ -43,7 +55,7 @@ var spine = sp.spine;
  * @class
  * @extends cc.Node
  */
-sp.Skeleton = cc.Node.extend(/** @lends sp.Skeleton# */{
+sp.Skeleton = Node.extend(/** @lends sp.Skeleton# */{
     _skeleton: null,
     _rootBone: null,
     _timeScale: 1,
@@ -57,7 +69,7 @@ sp.Skeleton = cc.Node.extend(/** @lends sp.Skeleton# */{
      * The constructor of sp.Skeleton. override it to extend the construction behavior, remember to call "this._super()" in the extended "ctor" function.
      */
     ctor:function(skeletonDataFile, atlasFile, scale){
-        cc.Node.prototype.ctor.call(this);
+        Node.prototype.ctor.call(this);
 
         if(arguments.length === 0)
             this.init();
@@ -66,7 +78,7 @@ sp.Skeleton = cc.Node.extend(/** @lends sp.Skeleton# */{
     },
 
     _createRenderCmd:function () {
-        if(cc._renderType === cc.game.RENDER_TYPE_CANVAS)
+        if(_renderType === game.RENDER_TYPE_CANVAS)
             return new sp.Skeleton.CanvasRenderCmd(this);
         else
             return new sp.Skeleton.WebGLRenderCmd(this);
@@ -76,18 +88,18 @@ sp.Skeleton = cc.Node.extend(/** @lends sp.Skeleton# */{
      * Initializes a sp.Skeleton. please do not call this function by yourself, you should pass the parameters to constructor to initialize it.
      */
     init: function () {
-        cc.Node.prototype.init.call(this);
-        this._premultipliedAlpha = (cc._renderType === cc.game.RENDER_TYPE_WEBGL && cc.OPTIMIZE_BLEND_FUNC_FOR_PREMULTIPLIED_ALPHA);
+        Node.prototype.init.call(this);
+        this._premultipliedAlpha = (_renderType === game.RENDER_TYPE_WEBGL && OPTIMIZE_BLEND_FUNC_FOR_PREMULTIPLIED_ALPHA);
     },
 
     onEnter: function () {
-        cc.Node.prototype.onEnter.call(this);
+        Node.prototype.onEnter.call(this);
         this.scheduleUpdate();
     },
 
     onExit: function () {
         this.unscheduleUpdate();
-        cc.Node.prototype.onExit.call(this);
+        Node.prototype.onExit.call(this);
     },
 
     /**
@@ -160,21 +172,21 @@ sp.Skeleton = cc.Node.extend(/** @lends sp.Skeleton# */{
         var argSkeletonFile = skeletonDataFile, argAtlasFile = atlasFile,
             skeletonData, atlas, ownsSkeletonData;
 
-        if (cc.isString(argSkeletonFile)) {
-            if (cc.isString(argAtlasFile)) {
-                var data = cc.loader.getRes(argAtlasFile);
+        if (isString(argSkeletonFile)) {
+            if (isString(argAtlasFile)) {
+                var data = loader.getRes(argAtlasFile);
                 sp._atlasLoader.setAtlasFile(argAtlasFile);
                 atlas = new spine.TextureAtlas(data, sp._atlasLoader.load.bind(sp._atlasLoader));
             } else {
                 atlas = atlasFile;
             }
-            scale = scale || 1 / cc.director.getContentScaleFactor();
+            scale = scale || 1 / director.getContentScaleFactor();
 
             var attachmentLoader = new spine.AtlasAttachmentLoader(atlas);
             var skeletonJsonReader = new spine.SkeletonJson(attachmentLoader);
             skeletonJsonReader.scale = scale;
 
-            var skeletonJson = cc.loader.getRes(argSkeletonFile);
+            var skeletonJson = loader.getRes(argSkeletonFile);
             skeletonData = skeletonJsonReader.readSkeletonData(skeletonJson);
             atlas.dispose(skeletonJsonReader);
             ownsSkeletonData = true;
@@ -191,7 +203,7 @@ sp.Skeleton = cc.Node.extend(/** @lends sp.Skeleton# */{
      * @returns {cc.Rect}
      */
     getBoundingBox: function () {
-        var minX = cc.FLT_MAX, minY = cc.FLT_MAX, maxX = cc.FLT_MIN, maxY = cc.FLT_MIN;
+        var minX = FLT_MAX, minY = FLT_MAX, maxX = FLT_MIN, maxY = FLT_MIN;
         var scaleX = this.getScaleX(), scaleY = this.getScaleY(), vertices,
             slots = this._skeleton.slots, VERTEX = spine.RegionAttachment;
 
@@ -208,7 +220,7 @@ sp.Skeleton = cc.Node.extend(/** @lends sp.Skeleton# */{
             maxY = Math.max(maxY, vertices[VERTEX.OY1] * scaleY, vertices[VERTEX.OY4] * scaleY, vertices[VERTEX.OY2] * scaleY, vertices[VERTEX.OY3] * scaleY);
         }
         var position = this.getPosition();
-        return cc.rect(position.x + minX, position.y + minY, maxX - minX, maxY - minY);
+        return rect(position.x + minX, position.y + minY, maxX - minX, maxY - minY);
     },
 
     /**
@@ -308,7 +320,7 @@ sp.Skeleton = cc.Node.extend(/** @lends sp.Skeleton# */{
      */
     setSkeletonData: function (skeletonData, ownsSkeletonData) {
         if(skeletonData.width != null && skeletonData.height != null)
-            this.setContentSize(skeletonData.width / cc.director.getContentScaleFactor(), skeletonData.height / cc.director.getContentScaleFactor());
+            this.setContentSize(skeletonData.width / director.getContentScaleFactor(), skeletonData.height / director.getContentScaleFactor());
 
         this._skeleton = new spine.Skeleton(skeletonData);
         this._skeleton.updateWorldTransform();
@@ -360,11 +372,11 @@ sp.Skeleton = cc.Node.extend(/** @lends sp.Skeleton# */{
     }
 });
 
-cc.defineGetterSetter(sp.Skeleton.prototype, "opacityModifyRGB", sp.Skeleton.prototype.isOpacityModifyRGB);
+defineGetterSetter(sp.Skeleton.prototype, "opacityModifyRGB", sp.Skeleton.prototype.isOpacityModifyRGB);
 
 // For renderer webgl to identify skeleton's default texture and blend function
-cc.defineGetterSetter(sp.Skeleton.prototype, "_blendFunc", sp.Skeleton.prototype.getBlendFunc);
-cc.defineGetterSetter(sp.Skeleton.prototype, '_texture', function () {
+defineGetterSetter(sp.Skeleton.prototype, "_blendFunc", sp.Skeleton.prototype.getBlendFunc);
+defineGetterSetter(sp.Skeleton.prototype, '_texture', function () {
     return this._renderCmd._currTexture;
 });
 

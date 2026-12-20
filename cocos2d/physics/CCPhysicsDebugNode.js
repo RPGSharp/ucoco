@@ -1,3 +1,15 @@
+export let __convertVerts
+export let ColorForBody
+export let DrawShape
+export let DrawConstraint
+export let CONSTRAINT_COLOR
+export let PhysicsDebugNode
+import { lerp } from '../core/platform/CCMacro.js'
+import { log } from '../../CCDebugger.js'
+import { DrawNode } from '../shape-nodes/CCDrawNode.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
+import { color } from '../core/platform/CCTypes.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -40,7 +52,7 @@
  *  @param {Array} verts
  *  @return {Array}
  */
-cc.__convertVerts = function (verts) {
+__convertVerts = function (verts) {
     var ret = [];
     for (var i = 0; i < verts.length / 2; i++) {
         ret[i] = {x:verts[i * 2], y:verts[i * 2 + 1]};
@@ -54,13 +66,13 @@ cc.__convertVerts = function (verts) {
  * @param {cp.Body} body
  * @return {cc.color}
  */
-cc.ColorForBody = function (body) {
+ColorForBody = function (body) {
     if (body.isRogue() || body.isSleeping()) {
-        return cc.color(128, 128, 128, 128);
+        return color(128, 128, 128, 128);
     } else if (body.nodeIdleTime > body.space.sleepTimeThreshold) {
-        return cc.color(84, 84, 84, 128);
+        return color(84, 84, 84, 128);
     } else {
-        return cc.color(255, 0, 0, 128);
+        return color(255, 0, 0, 128);
     }
 };
 
@@ -69,9 +81,9 @@ cc.ColorForBody = function (body) {
  * @param {cp.Shape} shape
  * @param renderer
  */
-cc.DrawShape = function (shape, renderer) {
+DrawShape = function (shape, renderer) {
     var body = shape.body;
-    var color = cc.ColorForBody(body);
+    var color = ColorForBody(body);
     switch (shape.collisionCode) {
         case cp.CircleShape.prototype.collisionCode:
             this.drawDot(shape.tc, Math.max(shape.r, 1.0), color);
@@ -81,11 +93,11 @@ cc.DrawShape = function (shape, renderer) {
             this.drawSegment(shape.ta, shape.tb, Math.max(shape.r, 2.0), color);
             break;
         case cp.PolyShape.prototype.collisionCode:
-            var line = cc.color(color.r, color.g, color.b, cc.lerp(color.a, 255, 0.5));
-            this.drawPoly(cc.__convertVerts(shape.tVerts), color, 1.0, line);
+            var line = color(color.r, color.g, color.b, lerp(color.a, 255, 0.5));
+            this.drawPoly(__convertVerts(shape.tVerts), color, 1.0, line);
             break;
         default:
-            cc.log("cc.DrawShape(): Bad assertion in DrawShape()");
+            log("cc.DrawShape(): Bad assertion in DrawShape()");
             break;
     }
 };
@@ -95,7 +107,7 @@ cc.DrawShape = function (shape, renderer) {
  * @param {cp.Constraint} constraint
  * @param renderer
  */
-cc.DrawConstraint = function (constraint, renderer) {
+DrawConstraint = function (constraint, renderer) {
     var body_a = constraint.a;
     var body_b = constraint.b;
     var a, b;
@@ -103,28 +115,28 @@ cc.DrawConstraint = function (constraint, renderer) {
     if (constraint instanceof cp.PinJoint) {
         a = body_a.local2World(constraint.anchr1);
         b = body_b.local2World(constraint.anchr2);
-        this.drawDot(a, 3.0, cc.CONSTRAINT_COLOR);
-        this.drawDot(b, 3.0, cc.CONSTRAINT_COLOR);
-        this.drawSegment(a, b, 1.0, cc.CONSTRAINT_COLOR);
+        this.drawDot(a, 3.0, CONSTRAINT_COLOR);
+        this.drawDot(b, 3.0, CONSTRAINT_COLOR);
+        this.drawSegment(a, b, 1.0, CONSTRAINT_COLOR);
     } else if (constraint instanceof cp.SlideJoint) {
         a = body_a.local2World(constraint.anchr1);
         b = body_b.local2World(constraint.anchr2);
 
-        this.drawDot(a, 3.0, cc.CONSTRAINT_COLOR);
-        this.drawDot(b, 3.0, cc.CONSTRAINT_COLOR);
-        this.drawSegment(a, b, 1.0, cc.CONSTRAINT_COLOR);
+        this.drawDot(a, 3.0, CONSTRAINT_COLOR);
+        this.drawDot(b, 3.0, CONSTRAINT_COLOR);
+        this.drawSegment(a, b, 1.0, CONSTRAINT_COLOR);
     } else if (constraint instanceof cp.PivotJoint) {
         a = body_a.local2World(constraint.anchr1);
         b = body_b.local2World(constraint.anchr2);
-        this.drawDot(a, 3.0, cc.CONSTRAINT_COLOR);
-        this.drawDot(b, 3.0, cc.CONSTRAINT_COLOR);
+        this.drawDot(a, 3.0, CONSTRAINT_COLOR);
+        this.drawDot(b, 3.0, CONSTRAINT_COLOR);
     } else if (constraint instanceof cp.GrooveJoint) {
         a = body_a.local2World(constraint.grv_a);
         b = body_a.local2World(constraint.grv_b);
         var c = body_b.local2World(constraint.anchr2);
 
-        this.drawDot(c, 3.0, cc.CONSTRAINT_COLOR);
-        this.drawSegment(a, b, 1.0, cc.CONSTRAINT_COLOR);
+        this.drawDot(c, 3.0, CONSTRAINT_COLOR);
+        this.drawSegment(a, b, 1.0, CONSTRAINT_COLOR);
     } else if (constraint instanceof cp.DampedSpring) {
         // TODO
     } else {
@@ -136,7 +148,7 @@ cc.DrawConstraint = function (constraint, renderer) {
  * @constant
  * @type {cc.color}
  */
-cc.CONSTRAINT_COLOR = cc.color(0, 255, 0, 128);
+CONSTRAINT_COLOR = color(0, 255, 0, 128);
 
 
 /**
@@ -150,7 +162,7 @@ cc.CONSTRAINT_COLOR = cc.color(0, 255, 0, 128);
  *
  * @property {cp.Space} space     Physic world space
  */
-cc.PhysicsDebugNode = cc.DrawNode.extend({
+PhysicsDebugNode = DrawNode.extend({
     _space:null,
     _className:"PhysicsDebugNode",
 
@@ -159,7 +171,7 @@ cc.PhysicsDebugNode = cc.DrawNode.extend({
      * @param {cp.Space} space
      */
     ctor: function (space) {
-        cc.DrawNode.prototype.ctor.call(this);
+        DrawNode.prototype.ctor.call(this);
         this._space = space;
     },
 
@@ -187,17 +199,17 @@ cc.PhysicsDebugNode = cc.DrawNode.extend({
         if (!this._space)
             return;
 
-        this._space.eachShape(cc.DrawShape.bind(this));
-        this._space.eachConstraint(cc.DrawConstraint.bind(this));
-        cc.DrawNode.prototype.draw.call(this);
+        this._space.eachShape(DrawShape.bind(this));
+        this._space.eachConstraint(DrawConstraint.bind(this));
+        DrawNode.prototype.draw.call(this);
         this.clear();
     },
 
     _createRenderCmd: function(){
-        if(cc._renderType === cc.game.RENDER_TYPE_CANVAS)
-            return new cc.PhysicsDebugNode.CanvasRenderCmd(this);
+        if(_renderType === game.RENDER_TYPE_CANVAS)
+            return new PhysicsDebugNode.CanvasRenderCmd(this);
         else
-            return new cc.PhysicsDebugNode.WebGLRenderCmd(this);
+            return new PhysicsDebugNode.WebGLRenderCmd(this);
     }
 });
 
@@ -207,6 +219,6 @@ cc.PhysicsDebugNode = cc.DrawNode.extend({
  * @param {cp.Space} space
  * @return {cc.PhysicsDebugNode}
  */
-cc.PhysicsDebugNode.create = function (space) {
-    return new cc.PhysicsDebugNode(space);
+PhysicsDebugNode.create = function (space) {
+    return new PhysicsDebugNode(space);
 };

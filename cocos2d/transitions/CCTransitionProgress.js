@@ -1,3 +1,22 @@
+export let SCENE_RADIAL
+export let TransitionProgress
+export let TransitionProgressRadialCCW
+export let TransitionProgressRadialCW
+export let TransitionProgressHorizontal
+export let TransitionProgressVertical
+export let TransitionProgressInOut
+export let TransitionProgressOutIn
+import { TransitionScene } from './CCTransition.js'
+import { director } from '../../CCBoot.js'
+import { RenderTexture } from '../render-texture/CCRenderTexture.js'
+import { sequence } from '../actions/CCActionInterval.js'
+import { progressFromTo } from '../progress-timer/CCActionProgressTimer.js'
+import { callFunc } from '../actions/CCActionInstant.js'
+import { log } from '../../CCDebugger.js'
+import { ProgressTimer } from '../progress-timer/CCProgressTimer.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
+import { p } from '../core/cocoa/CCGeometry.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -29,7 +48,7 @@
  * @constant
  * @type Number
  */
-cc.SCENE_RADIAL = 0xc001;
+SCENE_RADIAL = 0xc001;
 
 /**
  * cc.TransitionProgress transition.
@@ -40,7 +59,7 @@ cc.SCENE_RADIAL = 0xc001;
  * @example
  * var trans = new cc.TransitionProgress(time,scene);
  */
-cc.TransitionProgress = cc.TransitionScene.extend(/** @lends cc.TransitionProgress# */{
+TransitionProgress = TransitionScene.extend(/** @lends cc.TransitionProgress# */{
     _to:0,
     _from:0,
     _sceneToBeModified:null,
@@ -51,7 +70,7 @@ cc.TransitionProgress = cc.TransitionScene.extend(/** @lends cc.TransitionProgre
      * @param {cc.Scene} scene
      */
     ctor:function (t, scene) {
-        cc.TransitionScene.prototype.ctor.call(this);
+        TransitionScene.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
 
@@ -69,15 +88,15 @@ cc.TransitionProgress = cc.TransitionScene.extend(/** @lends cc.TransitionProgre
      * @override
      */
     onEnter:function () {
-        cc.TransitionScene.prototype.onEnter.call(this);
+        TransitionScene.prototype.onEnter.call(this);
         this._setupTransition();
 
         // create a transparent color layer
         // in which we are going to add our rendertextures
-        var winSize = cc.director.getWinSize();
+        var winSize = director.getWinSize();
 
         // create the second render texture for outScene
-        var texture = new cc.RenderTexture(winSize.width, winSize.height);
+        var texture = new RenderTexture(winSize.width, winSize.height);
         texture.sprite.anchorX = 0.5;
 	    texture.sprite.anchorY = 0.5;
         this._setAttrs(texture, winSize.width / 2, winSize.height / 2);
@@ -96,14 +115,14 @@ cc.TransitionProgress = cc.TransitionScene.extend(/** @lends cc.TransitionProgre
         var pNode = this._progressTimerNodeWithRenderTexture(texture);
 
         // create the blend action
-        var layerAction = cc.sequence(
-            cc.progressFromTo(this._duration, this._from, this._to),
-            cc.callFunc(this.finish, this));
+        var layerAction = sequence(
+            progressFromTo(this._duration, this._from, this._to),
+            callFunc(this.finish, this));
         // run the blend action
         pNode.runAction(layerAction);
 
         // add the layer (which contains our two rendertextures) to the scene
-        this.addChild(pNode, 2, cc.SCENE_RADIAL);
+        this.addChild(pNode, 2, SCENE_RADIAL);
     },
 
     /**
@@ -112,8 +131,8 @@ cc.TransitionProgress = cc.TransitionScene.extend(/** @lends cc.TransitionProgre
      */
     onExit:function () {
         // remove our layer and release all containing objects
-        this.removeChildByTag(cc.SCENE_RADIAL, true);
-        cc.TransitionScene.prototype.onExit.call(this);
+        this.removeChildByTag(SCENE_RADIAL, true);
+        TransitionScene.prototype.onExit.call(this);
     },
 
     _setupTransition:function () {
@@ -123,7 +142,7 @@ cc.TransitionProgress = cc.TransitionScene.extend(/** @lends cc.TransitionProgre
     },
 
     _progressTimerNodeWithRenderTexture:function (texture) {
-        cc.log("cc.TransitionProgress._progressTimerNodeWithRenderTexture(): should be overridden in subclass");
+        log("cc.TransitionProgress._progressTimerNodeWithRenderTexture(): should be overridden in subclass");
         return null;
     },
 
@@ -140,8 +159,8 @@ cc.TransitionProgress = cc.TransitionScene.extend(/** @lends cc.TransitionProgre
  * @param {cc.Scene} scene
  * @return {cc.TransitionProgress}
  */
-cc.TransitionProgress.create = function (t, scene) {
-    return new cc.TransitionProgress(t, scene);
+TransitionProgress.create = function (t, scene) {
+    return new TransitionProgress(t, scene);
 };
 
 /**
@@ -154,25 +173,25 @@ cc.TransitionProgress.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionProgressRadialCCW(t, scene);
  */
-cc.TransitionProgressRadialCCW = cc.TransitionProgress.extend(/** @lends cc.TransitionProgressRadialCCW# */{
+TransitionProgressRadialCCW = TransitionProgress.extend(/** @lends cc.TransitionProgressRadialCCW# */{
 
     /**
      * @param {Number} t time
      * @param {cc.Scene} scene
      */
     ctor:function (t, scene) {
-        cc.TransitionProgress.prototype.ctor.call(this);
+        TransitionProgress.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
 
     _progressTimerNodeWithRenderTexture:function (texture) {
-        var size = cc.director.getWinSize();
+        var size = director.getWinSize();
 
-        var pNode = new cc.ProgressTimer(texture.sprite);
+        var pNode = new ProgressTimer(texture.sprite);
         // but it is flipped upside down so we flip the sprite
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL)
+        if (_renderType === game.RENDER_TYPE_WEBGL)
             pNode.sprite.flippedY = true;
-        pNode.type = cc.ProgressTimer.TYPE_RADIAL;
+        pNode.type = ProgressTimer.TYPE_RADIAL;
 
         //    Return the radial type that we want to use
         pNode.reverseDir = false;
@@ -192,8 +211,8 @@ cc.TransitionProgressRadialCCW = cc.TransitionProgress.extend(/** @lends cc.Tran
  * @example
  * var trans = new cc.TransitionProgressRadialCCW(time,scene);
  */
-cc.TransitionProgressRadialCCW.create = function (t, scene) {
-    return new cc.TransitionProgressRadialCCW(t, scene);
+TransitionProgressRadialCCW.create = function (t, scene) {
+    return new TransitionProgressRadialCCW(t, scene);
 };
 
 /**
@@ -206,24 +225,24 @@ cc.TransitionProgressRadialCCW.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionProgressRadialCW(t, scene);
  */
-cc.TransitionProgressRadialCW = cc.TransitionProgress.extend(/** @lends cc.TransitionProgressRadialCW# */{
+TransitionProgressRadialCW = TransitionProgress.extend(/** @lends cc.TransitionProgressRadialCW# */{
     /**
      * @param {Number} t time
      * @param {cc.Scene} scene
      */
     ctor:function (t, scene) {
-        cc.TransitionProgress.prototype.ctor.call(this);
+        TransitionProgress.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
 
     _progressTimerNodeWithRenderTexture:function (texture) {
-        var size = cc.director.getWinSize();
+        var size = director.getWinSize();
 
-        var pNode = new cc.ProgressTimer(texture.sprite);
+        var pNode = new ProgressTimer(texture.sprite);
         // but it is flipped upside down so we flip the sprite
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL)
+        if (_renderType === game.RENDER_TYPE_WEBGL)
             pNode.sprite.flippedY = true;
-        pNode.type = cc.ProgressTimer.TYPE_RADIAL;
+        pNode.type = ProgressTimer.TYPE_RADIAL;
 
         //    Return the radial type that we want to use
         pNode.reverseDir = true;
@@ -241,12 +260,12 @@ cc.TransitionProgressRadialCW = cc.TransitionProgress.extend(/** @lends cc.Trans
  * @param {cc.Scene} scene
  * @return {cc.TransitionProgressRadialCW}
  */
-cc.TransitionProgressRadialCW.create = function (t, scene) {
-    var tempScene = new cc.TransitionProgressRadialCW();
+TransitionProgressRadialCW.create = function (t, scene) {
+    var tempScene = new TransitionProgressRadialCW();
     if ((tempScene !== null) && (tempScene.initWithDuration(t, scene))) {
         return tempScene;
     }
-    return new cc.TransitionProgressRadialCW(t, scene);
+    return new TransitionProgressRadialCW(t, scene);
 };
 
 /**
@@ -259,27 +278,27 @@ cc.TransitionProgressRadialCW.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionProgressHorizontal(t, scene);
  */
-cc.TransitionProgressHorizontal = cc.TransitionProgress.extend(/** @lends cc.TransitionProgressHorizontal# */{
+TransitionProgressHorizontal = TransitionProgress.extend(/** @lends cc.TransitionProgressHorizontal# */{
     /**
      * @param {Number} t time
      * @param {cc.Scene} scene
      */
     ctor:function (t, scene) {
-        cc.TransitionProgress.prototype.ctor.call(this);
+        TransitionProgress.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
 
     _progressTimerNodeWithRenderTexture:function (texture) {
-        var size = cc.director.getWinSize();
+        var size = director.getWinSize();
 
-        var pNode = new cc.ProgressTimer(texture.sprite);
+        var pNode = new ProgressTimer(texture.sprite);
         // but it is flipped upside down so we flip the sprite
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL)
+        if (_renderType === game.RENDER_TYPE_WEBGL)
             pNode.sprite.flippedY = true;
-        pNode.type = cc.ProgressTimer.TYPE_BAR;
+        pNode.type = ProgressTimer.TYPE_BAR;
 
-        pNode.midPoint = cc.p(1, 0);
-        pNode.barChangeRate = cc.p(1, 0);
+        pNode.midPoint = p(1, 0);
+        pNode.barChangeRate = p(1, 0);
 
         pNode.percentage = 100;
         this._setAttrs(pNode, size.width / 2, size.height / 2);
@@ -295,8 +314,8 @@ cc.TransitionProgressHorizontal = cc.TransitionProgress.extend(/** @lends cc.Tra
  * @param {cc.Scene} scene
  * @return {cc.TransitionProgressHorizontal}
  */
-cc.TransitionProgressHorizontal.create = function (t, scene) {
-    return new cc.TransitionProgressHorizontal(t, scene);
+TransitionProgressHorizontal.create = function (t, scene) {
+    return new TransitionProgressHorizontal(t, scene);
 };
 
 /**
@@ -308,28 +327,28 @@ cc.TransitionProgressHorizontal.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionProgressVertical(t, scene);
  */
-cc.TransitionProgressVertical = cc.TransitionProgress.extend(/** @lends cc.TransitionProgressVertical# */{
+TransitionProgressVertical = TransitionProgress.extend(/** @lends cc.TransitionProgressVertical# */{
 
     /**
      * @param {Number} t time
      * @param {cc.Scene} scene
      */
     ctor:function (t, scene) {
-        cc.TransitionProgress.prototype.ctor.call(this);
+        TransitionProgress.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
 
     _progressTimerNodeWithRenderTexture:function (texture) {
-        var size = cc.director.getWinSize();
+        var size = director.getWinSize();
 
-        var pNode = new cc.ProgressTimer(texture.sprite);
+        var pNode = new ProgressTimer(texture.sprite);
         // but it is flipped upside down so we flip the sprite
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL)
+        if (_renderType === game.RENDER_TYPE_WEBGL)
             pNode.sprite.flippedY = true;
-        pNode.type = cc.ProgressTimer.TYPE_BAR;
+        pNode.type = ProgressTimer.TYPE_BAR;
 
-        pNode.midPoint = cc.p(0, 0);
-        pNode.barChangeRate = cc.p(0, 1);
+        pNode.midPoint = p(0, 0);
+        pNode.barChangeRate = p(0, 1);
 
         pNode.percentage = 100;
         this._setAttrs(pNode, size.width / 2, size.height / 2);
@@ -345,8 +364,8 @@ cc.TransitionProgressVertical = cc.TransitionProgress.extend(/** @lends cc.Trans
  * @param {cc.Scene} scene
  * @return {cc.TransitionProgressVertical}
  */
-cc.TransitionProgressVertical.create = function (t, scene) {
-    return new cc.TransitionProgressVertical(t, scene);
+TransitionProgressVertical.create = function (t, scene) {
+    return new TransitionProgressVertical(t, scene);
 };
 
 /**
@@ -354,7 +373,7 @@ cc.TransitionProgressVertical.create = function (t, scene) {
  * @class
  * @extends cc.TransitionProgress
  */
-cc.TransitionProgressInOut = cc.TransitionProgress.extend(/** @lends cc.TransitionProgressInOut# */{
+TransitionProgressInOut = TransitionProgress.extend(/** @lends cc.TransitionProgressInOut# */{
 
     /**
      * The constructor of cc.TransitionProgressInOut. override it to extend the construction behavior, remember to call "this._super()" in the extended "ctor" function.
@@ -362,20 +381,20 @@ cc.TransitionProgressInOut = cc.TransitionProgress.extend(/** @lends cc.Transiti
      * @param {cc.Scene} scene
      */
     ctor:function (t, scene) {
-        cc.TransitionProgress.prototype.ctor.call(this);
+        TransitionProgress.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
 
     _progressTimerNodeWithRenderTexture:function (texture) {
-        var size = cc.director.getWinSize();
-        var pNode = new cc.ProgressTimer(texture.sprite);
+        var size = director.getWinSize();
+        var pNode = new ProgressTimer(texture.sprite);
         // but it is flipped upside down so we flip the sprite
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL)
+        if (_renderType === game.RENDER_TYPE_WEBGL)
             pNode.sprite.flippedY = true;
-        pNode.type = cc.ProgressTimer.TYPE_BAR;
+        pNode.type = ProgressTimer.TYPE_BAR;
 
-        pNode.midPoint = cc.p(0.5, 0.5);
-        pNode.barChangeRate = cc.p(1, 1);
+        pNode.midPoint = p(0.5, 0.5);
+        pNode.barChangeRate = p(1, 1);
 
         pNode.percentage = 0;
         this._setAttrs(pNode, size.width / 2, size.height / 2);
@@ -400,8 +419,8 @@ cc.TransitionProgressInOut = cc.TransitionProgress.extend(/** @lends cc.Transiti
  * @param {cc.Scene} scene
  * @return {cc.TransitionProgressInOut}
  */
-cc.TransitionProgressInOut.create = function (t, scene) {
-    return new cc.TransitionProgressInOut(t, scene);
+TransitionProgressInOut.create = function (t, scene) {
+    return new TransitionProgressInOut(t, scene);
 };
 
 /**
@@ -409,7 +428,7 @@ cc.TransitionProgressInOut.create = function (t, scene) {
  * @class
  * @extends cc.TransitionProgress
  */
-cc.TransitionProgressOutIn = cc.TransitionProgress.extend(/** @lends cc.TransitionProgressOutIn# */{
+TransitionProgressOutIn = TransitionProgress.extend(/** @lends cc.TransitionProgressOutIn# */{
 
     /**
      * The constructor of cc.TransitionProgressOutIn. override it to extend the construction behavior, remember to call "this._super()" in the extended "ctor" function.
@@ -417,20 +436,20 @@ cc.TransitionProgressOutIn = cc.TransitionProgress.extend(/** @lends cc.Transiti
      * @param {cc.Scene} scene
      */
     ctor:function (t, scene) {
-        cc.TransitionProgress.prototype.ctor.call(this);
+        TransitionProgress.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
 
     _progressTimerNodeWithRenderTexture:function (texture) {
-        var size = cc.director.getWinSize();
-        var pNode = new cc.ProgressTimer(texture.sprite);
+        var size = director.getWinSize();
+        var pNode = new ProgressTimer(texture.sprite);
         // but it is flipped upside down so we flip the sprite
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL)
+        if (_renderType === game.RENDER_TYPE_WEBGL)
             pNode.sprite.flippedY = true;
-        pNode.type = cc.ProgressTimer.TYPE_BAR;
+        pNode.type = ProgressTimer.TYPE_BAR;
 
-        pNode.midPoint = cc.p(0.5, 0.5);
-        pNode.barChangeRate = cc.p(1, 1);
+        pNode.midPoint = p(0.5, 0.5);
+        pNode.barChangeRate = p(1, 1);
 
         pNode.percentage = 100;
         this._setAttrs(pNode, size.width / 2, size.height / 2);
@@ -447,6 +466,6 @@ cc.TransitionProgressOutIn = cc.TransitionProgress.extend(/** @lends cc.Transiti
  * @param {cc.Scene} scene
  * @return {cc.TransitionProgressOutIn}
  */
-cc.TransitionProgressOutIn.create = function (t, scene) {
-    return new cc.TransitionProgressOutIn(t, scene);
+TransitionProgressOutIn.create = function (t, scene) {
+    return new TransitionProgressOutIn(t, scene);
 };

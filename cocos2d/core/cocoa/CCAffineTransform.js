@@ -1,3 +1,25 @@
+export let AffineTransform
+export let affineTransformMake
+export let pointApplyAffineTransform
+export let _pointApplyAffineTransform
+export let sizeApplyAffineTransform
+export let affineTransformMakeIdentity
+export let affineTransformIdentity
+export let rectApplyAffineTransform
+export let _rectApplyAffineTransformIn
+export let affineTransformTranslate
+export let affineTransformScale
+export let affineTransformRotate
+export let affineTransformConcat
+export let affineTransformConcatIn
+export let affineTransformEqualToTransform
+export let affineTransformInvert
+export let affineTransformInvertOut
+import { rectGetMinY } from './CCGeometry.js'
+import { rectGetMinX } from './CCGeometry.js'
+import { rectGetMaxX } from './CCGeometry.js'
+import { rectGetMaxY } from './CCGeometry.js'
+import { rect } from './CCGeometry.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -37,7 +59,7 @@
  * @param {Number} ty
  * @see cc.affineTransformMake
  */
-cc.AffineTransform = function (a, b, c, d, tx, ty) {
+AffineTransform = function (a, b, c, d, tx, ty) {
     this.a = a;
     this.b = b;
     this.c = c;
@@ -58,7 +80,7 @@ cc.AffineTransform = function (a, b, c, d, tx, ty) {
  * @param {Number} ty
  * @return {cc.AffineTransform}
  */
-cc.affineTransformMake = function (a, b, c, d, tx, ty) {
+affineTransformMake = function (a, b, c, d, tx, ty) {
     return {a: a, b: b, c: c, d: d, tx: tx, ty: ty};
 };
 
@@ -71,7 +93,7 @@ cc.affineTransformMake = function (a, b, c, d, tx, ty) {
  * @param {cc.AffineTransform} t transform matrix or y
  * @return {cc.Point}
  */
-cc.pointApplyAffineTransform = function (point, transOrY, t) {
+pointApplyAffineTransform = function (point, transOrY, t) {
     var x, y;
     if (t === undefined) {
         t = transOrY;
@@ -84,8 +106,8 @@ cc.pointApplyAffineTransform = function (point, transOrY, t) {
     return {x: t.a * x + t.c * y + t.tx, y: t.b * x + t.d * y + t.ty};
 };
 
-cc._pointApplyAffineTransform = function (x, y, t) {   //it will remove.
-    return cc.pointApplyAffineTransform(x, y, t);
+_pointApplyAffineTransform = function (x, y, t) {   //it will remove.
+    return pointApplyAffineTransform(x, y, t);
 };
 
 /**
@@ -96,7 +118,7 @@ cc._pointApplyAffineTransform = function (x, y, t) {   //it will remove.
  * @param {cc.AffineTransform} t
  * @return {cc.Size}
  */
-cc.sizeApplyAffineTransform = function (size, t) {
+sizeApplyAffineTransform = function (size, t) {
     return {width: t.a * size.width + t.c * size.height, height: t.b * size.width + t.d * size.height};
 };
 
@@ -108,7 +130,7 @@ cc.sizeApplyAffineTransform = function (size, t) {
  *
  * @return {cc.AffineTransform}
  */
-cc.affineTransformMakeIdentity = function () {
+affineTransformMakeIdentity = function () {
     return {a: 1.0, b: 0.0, c: 0.0, d: 1.0, tx: 0.0, ty: 0.0};
 };
 
@@ -122,7 +144,7 @@ cc.affineTransformMakeIdentity = function () {
  * @deprecated since v3.0, please use cc.affineTransformMakeIdentity() instead
  * @see cc.affineTransformMakeIdentity
  */
-cc.affineTransformIdentity = function () {
+affineTransformIdentity = function () {
     return {a: 1.0, b: 0.0, c: 0.0, d: 1.0, tx: 0.0, ty: 0.0};
 };
 
@@ -134,35 +156,35 @@ cc.affineTransformIdentity = function () {
  * @param {cc.AffineTransform} anAffineTransform
  * @return {cc.Rect}
  */
-cc.rectApplyAffineTransform = function (rect, anAffineTransform) {
-    var top = cc.rectGetMinY(rect);
-    var left = cc.rectGetMinX(rect);
-    var right = cc.rectGetMaxX(rect);
-    var bottom = cc.rectGetMaxY(rect);
+rectApplyAffineTransform = function (rect, anAffineTransform) {
+    var top = rectGetMinY(rect);
+    var left = rectGetMinX(rect);
+    var right = rectGetMaxX(rect);
+    var bottom = rectGetMaxY(rect);
 
-    var topLeft = cc.pointApplyAffineTransform(left, top, anAffineTransform);
-    var topRight = cc.pointApplyAffineTransform(right, top, anAffineTransform);
-    var bottomLeft = cc.pointApplyAffineTransform(left, bottom, anAffineTransform);
-    var bottomRight = cc.pointApplyAffineTransform(right, bottom, anAffineTransform);
+    var topLeft = pointApplyAffineTransform(left, top, anAffineTransform);
+    var topRight = pointApplyAffineTransform(right, top, anAffineTransform);
+    var bottomLeft = pointApplyAffineTransform(left, bottom, anAffineTransform);
+    var bottomRight = pointApplyAffineTransform(right, bottom, anAffineTransform);
 
     var minX = Math.min(topLeft.x, topRight.x, bottomLeft.x, bottomRight.x);
     var maxX = Math.max(topLeft.x, topRight.x, bottomLeft.x, bottomRight.x);
     var minY = Math.min(topLeft.y, topRight.y, bottomLeft.y, bottomRight.y);
     var maxY = Math.max(topLeft.y, topRight.y, bottomLeft.y, bottomRight.y);
 
-    return cc.rect(minX, minY, (maxX - minX), (maxY - minY));
+    return rect(minX, minY, (maxX - minX), (maxY - minY));
 };
 
-cc._rectApplyAffineTransformIn = function (rect, anAffineTransform) {
-    var top = cc.rectGetMinY(rect);
-    var left = cc.rectGetMinX(rect);
-    var right = cc.rectGetMaxX(rect);
-    var bottom = cc.rectGetMaxY(rect);
+_rectApplyAffineTransformIn = function (rect, anAffineTransform) {
+    var top = rectGetMinY(rect);
+    var left = rectGetMinX(rect);
+    var right = rectGetMaxX(rect);
+    var bottom = rectGetMaxY(rect);
 
-    var topLeft = cc.pointApplyAffineTransform(left, top, anAffineTransform);
-    var topRight = cc.pointApplyAffineTransform(right, top, anAffineTransform);
-    var bottomLeft = cc.pointApplyAffineTransform(left, bottom, anAffineTransform);
-    var bottomRight = cc.pointApplyAffineTransform(right, bottom, anAffineTransform);
+    var topLeft = pointApplyAffineTransform(left, top, anAffineTransform);
+    var topRight = pointApplyAffineTransform(right, top, anAffineTransform);
+    var bottomLeft = pointApplyAffineTransform(left, bottom, anAffineTransform);
+    var bottomRight = pointApplyAffineTransform(right, bottom, anAffineTransform);
 
     var minX = Math.min(topLeft.x, topRight.x, bottomLeft.x, bottomRight.x);
     var maxX = Math.max(topLeft.x, topRight.x, bottomLeft.x, bottomRight.x);
@@ -185,7 +207,7 @@ cc._rectApplyAffineTransformIn = function (rect, anAffineTransform) {
  * @param {Number} ty The translation on y axis
  * @return {cc.AffineTransform}
  */
-cc.affineTransformTranslate = function (t, tx, ty) {
+affineTransformTranslate = function (t, tx, ty) {
     return {
         a: t.a,
         b: t.b,
@@ -204,7 +226,7 @@ cc.affineTransformTranslate = function (t, tx, ty) {
  * @param {Number} sy The scale on y axis
  * @return {cc.AffineTransform}
  */
-cc.affineTransformScale = function (t, sx, sy) {
+affineTransformScale = function (t, sx, sy) {
     return {a: t.a * sx, b: t.b * sx, c: t.c * sy, d: t.d * sy, tx: t.tx, ty: t.ty};
 };
 
@@ -215,7 +237,7 @@ cc.affineTransformScale = function (t, sx, sy) {
  * @param {Number} anAngle  The angle to rotate
  * @return {cc.AffineTransform}
  */
-cc.affineTransformRotate = function (aTransform, anAngle) {
+affineTransformRotate = function (aTransform, anAngle) {
     var fSin = Math.sin(anAngle);
     var fCos = Math.cos(anAngle);
 
@@ -237,7 +259,7 @@ cc.affineTransformRotate = function (aTransform, anAngle) {
  * @param {cc.AffineTransform} t2 The transform object to concatenate
  * @return {cc.AffineTransform} The result of concatenation
  */
-cc.affineTransformConcat = function (t1, t2) {
+affineTransformConcat = function (t1, t2) {
     return {
         a: t1.a * t2.a + t1.b * t2.c,                          //a
         b: t1.a * t2.b + t1.b * t2.d,                               //b
@@ -257,7 +279,7 @@ cc.affineTransformConcat = function (t1, t2) {
  * @param {cc.AffineTransform} t2 The transform object to concatenate
  * @return {cc.AffineTransform} The result of concatenation
  */
-cc.affineTransformConcatIn = function (t1, t2) {
+affineTransformConcatIn = function (t1, t2) {
     var a = t1.a, b = t1.b, c = t1.c, d = t1.d, tx = t1.tx, ty = t1.ty;
     t1.a = a * t2.a + b * t2.c;
     t1.b = a * t2.b + b * t2.d;
@@ -275,7 +297,7 @@ cc.affineTransformConcatIn = function (t1, t2) {
  * @param {cc.AffineTransform} t2
  * @return {Boolean}
  */
-cc.affineTransformEqualToTransform = function (t1, t2) {
+affineTransformEqualToTransform = function (t1, t2) {
     return ((t1.a === t2.a) && (t1.b === t2.b) && (t1.c === t2.c) && (t1.d === t2.d) && (t1.tx === t2.tx) && (t1.ty === t2.ty));
 };
 
@@ -285,7 +307,7 @@ cc.affineTransformEqualToTransform = function (t1, t2) {
  * @param {cc.AffineTransform} t
  * @return {cc.AffineTransform} The inverted transform object
  */
-cc.affineTransformInvert = function (t) {
+affineTransformInvert = function (t) {
     var determinant = 1 / (t.a * t.d - t.b * t.c);
     return {
         a: determinant * t.d, b: -determinant * t.b, c: -determinant * t.c, d: determinant * t.a,
@@ -293,7 +315,7 @@ cc.affineTransformInvert = function (t) {
     };
 };
 
-cc.affineTransformInvertOut = function (t, out) {
+affineTransformInvertOut = function (t, out) {
     var a = t.a, b = t.b, c = t.c, d = t.d;
     var determinant = 1 / (a * d - b * c);
     out.a = determinant * d;

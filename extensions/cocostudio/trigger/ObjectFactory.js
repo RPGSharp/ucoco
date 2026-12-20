@@ -1,3 +1,5 @@
+import { isFunction } from '../../../src/runtime-state.js'
+import { ccs } from '../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -40,7 +42,7 @@ ccs.objectFactory = /** @lends ccs.objectFactory# */{
         var o = null;
         var t = this._typeMap[className];
         if (t) {
-            if(cc.isFunction(t._fun))
+            if(isFunction(t._fun))
                 o = new t._fun();
             else
                 o = t._fun;

@@ -1,3 +1,8 @@
+import { log } from '../../../../CCDebugger.js'
+import { p } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { color } from '../../../../cocos2d/core/platform/CCTypes.js'
+import { spriteFrameCache } from '../../../../cocos2d/core/sprites/CCSpriteFrameCache.js'
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -47,7 +52,7 @@
                 if(parser)
                     frame = parser.call(self, timeline, resourcePath);
                 else
-                    cc.log("parser does not exist : %s", timeline["frameType"]);
+                    log("parser does not exist : %s", timeline["frameType"]);
                 if(frame)
                     action.addTimeline(frame);
 
@@ -72,7 +77,7 @@
                 var frame = new ccs.PositionFrame();
                 var x = options["x"];
                 var y = options["y"];
-                frame.setPosition(cc.p(x,y));
+                frame.setPosition(p(x,y));
                 return frame;
             }
         },
@@ -133,7 +138,7 @@
                 var frame = new ccs.AnchorPointFrame();
                 var anchorx = options["x"];
                 var anchory = options["y"];
-                frame.setAnchorPoint(cc.p(anchorx, anchory));
+                frame.setAnchorPoint(p(anchorx, anchory));
                 return frame;
             }
         },
@@ -155,7 +160,7 @@
                 var red   = options["red"];
                 var green = options["green"];
                 var blue  = options["blue"];
-                frame.setColor(cc.color(red, green, blue));
+                frame.setColor(color(red, green, blue));
                 var alphaFrame = new ccs.AlphaFrame();
                 var alpha = options["alpha"];
                 alphaFrame.setAlpha(alpha);
@@ -178,7 +183,7 @@
                 var texture = options["value"];
                 if(texture != null) {
                     var path = texture;
-                    var spriteFrame = cc.spriteFrameCache.getSpriteFrame(path);
+                    var spriteFrame = spriteFrameCache.getSpriteFrame(path);
                     if(spriteFrame == null){
                         var jsonPath = ccs.csLoader.getJsonPath();
                         path = jsonPath + texture;

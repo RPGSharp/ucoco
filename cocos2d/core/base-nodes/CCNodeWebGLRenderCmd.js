@@ -1,3 +1,6 @@
+import { Node } from './CCNode.js'
+import { color } from '../platform/CCTypes.js'
+import { GLProgramState } from '../../shaders/CCGLProgramState.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -23,22 +26,22 @@
  ****************************************************************************/
 // ------------------------------ The cc.Node's render command for WebGL ----------------------------------
 (function () {
-    cc.Node.WebGLRenderCmd = function (renderable) {
+    Node.WebGLRenderCmd = function (renderable) {
         this._node = renderable;
         this._anchorPointInPoints = {x: 0, y: 0};
-        this._displayedColor = cc.color(255, 255, 255, 255);
+        this._displayedColor = color(255, 255, 255, 255);
         this._glProgramState = null;
     };
 
-    var proto = cc.Node.WebGLRenderCmd.prototype = Object.create(cc.Node.RenderCmd.prototype);
-    proto.constructor = cc.Node.WebGLRenderCmd;
-    proto._rootCtor = cc.Node.WebGLRenderCmd;
+    var proto = Node.WebGLRenderCmd.prototype = Object.create(Node.RenderCmd.prototype);
+    proto.constructor = Node.WebGLRenderCmd;
+    proto._rootCtor = Node.WebGLRenderCmd;
 
     proto._updateColor = function () {
     };
 
     proto.setShaderProgram = function (shaderProgram) {
-        this._glProgramState = cc.GLProgramState.getOrCreateWithGLProgram(shaderProgram);
+        this._glProgramState = GLProgramState.getOrCreateWithGLProgram(shaderProgram);
     };
 
     proto.getShaderProgram = function () {

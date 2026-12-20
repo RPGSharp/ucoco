@@ -1,3 +1,5 @@
+import { ParticleBatchNode } from './CCParticleBatchNode.js'
+import { Node } from '../core/base-nodes/CCNode.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -26,13 +28,13 @@
     /**
      * cc.ParticleBatchNode's rendering objects of Canvas
      */
-    cc.ParticleBatchNode.CanvasRenderCmd = function (renderable) {
+    ParticleBatchNode.CanvasRenderCmd = function (renderable) {
         this._rootCtor(renderable);
         this._needDraw = false;
     };
 
-    var proto = cc.ParticleBatchNode.CanvasRenderCmd.prototype = Object.create(cc.Node.CanvasRenderCmd.prototype);
-    proto.constructor = cc.ParticleBatchNode.CanvasRenderCmd;
+    var proto = ParticleBatchNode.CanvasRenderCmd.prototype = Object.create(Node.CanvasRenderCmd.prototype);
+    proto.constructor = ParticleBatchNode.CanvasRenderCmd;
 
     proto._initWithTexture = function () {
     };

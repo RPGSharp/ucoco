@@ -1,3 +1,25 @@
+import { setClass } from '../../../src/runtime-state.js'
+import './LabelTTFPropertyDefine.js'
+export let LabelTTF
+import { Sprite } from '../sprites/CCSprite.js'
+import { TEXT_ALIGNMENT_CENTER } from '../platform/CCTypes.js'
+import { VERTICAL_TEXT_ALIGNMENT_TOP } from '../platform/CCTypes.js'
+import { size } from '../cocoa/CCGeometry.js'
+import { TEXT_ALIGNMENT_LEFT } from '../platform/CCTypes.js'
+import { view } from '../../../CCBoot.js'
+import { Node } from '../base-nodes/CCNode.js'
+import { p } from '../cocoa/CCGeometry.js'
+import { color } from '../platform/CCTypes.js'
+import { FontDefinition } from '../platform/CCTypes.js'
+import { contentScaleFactor } from '../platform/CCMacro.js'
+import { log } from '../../../CCDebugger.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { renderer } from '../../../CCBoot.js'
+import { _renderType } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
+import { assert } from '../../../src/runtime-state.js'
+import { isFunction } from '../../../src/runtime-state.js'
+import { _tmp } from '../platform/CCCommon.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -25,27 +47,27 @@
  ****************************************************************************/
 
 /**
- * <p>cc.LabelTTF is a subclass of cc.TextureNode that knows how to render text labels with system font or a ttf font file<br/>
- * All features from cc.Sprite are valid in cc.LabelTTF<br/>
- * cc.LabelTTF objects are slow for js-binding on mobile devices.<br/>
+ * <p>LabelTTF is a subclass of cc.TextureNode that knows how to render text labels with system font or a ttf font file<br/>
+ * All features from cc.Sprite are valid in LabelTTF<br/>
+ * LabelTTF objects are slow for js-binding on mobile devices.<br/>
  * Consider using cc.LabelAtlas or cc.LabelBMFont instead.<br/>
- * You can create a cc.LabelTTF from a font name, alignment, dimension and font size or a cc.FontDefinition object.</p>
+ * You can create a LabelTTF from a font name, alignment, dimension and font size or a FontDefinition object.</p>
  * @class
  * @extends cc.Sprite
  *
  * @param {String} text
- * @param {String|cc.FontDefinition} [fontName="Arial"]
+ * @param {String|FontDefinition} [fontName="Arial"]
  * @param {Number} [fontSize=16]
  * @param {cc.Size} [dimensions=cc.size(0,0)]
  * @param {Number} [hAlignment=cc.TEXT_ALIGNMENT_LEFT]
  * @param {Number} [vAlignment=cc.VERTICAL_TEXT_ALIGNMENT_TOP]
  * @example
- * var myLabel = new cc.LabelTTF('label text',  'Times New Roman', 32, cc.size(320,32), cc.TEXT_ALIGNMENT_LEFT);
+ * var myLabel = new LabelTTF('label text',  'Times New Roman', 32, cc.size(320,32), cc.TEXT_ALIGNMENT_LEFT);
  *
- * var fontDef = new cc.FontDefinition();
+ * var fontDef = new FontDefinition();
  * fontDef.fontName = "Arial";
  * fontDef.fontSize = "32";
- * var myLabel = new cc.LabelTTF('label text',  fontDef);
+ * var myLabel = new LabelTTF('label text',  fontDef);
  *
  * @property {String}       string          - Content string of label
  * @property {Number}       textAlign       - Horizontal Alignment of label: cc.TEXT_ALIGNMENT_LEFT|cc.TEXT_ALIGNMENT_CENTER|cc.TEXT_ALIGNMENT_RIGHT
@@ -63,10 +85,10 @@
  * @property {Number}       shadowOpacity   - The opacity of shadow
  * @property {Number}       shadowBlur      - The blur size of shadow
  */
-cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
+LabelTTF = Sprite.extend(/** @lends LabelTTF# */{
     _dimensions: null,
-    _hAlignment: cc.TEXT_ALIGNMENT_CENTER,
-    _vAlignment: cc.VERTICAL_TEXT_ALIGNMENT_TOP,
+    _hAlignment: TEXT_ALIGNMENT_CENTER,
+    _vAlignment: VERTICAL_TEXT_ALIGNMENT_TOP,
     _fontName: null,
     _fontSize: 0.0,
     _string: "",
@@ -101,7 +123,7 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
     _lineHeight: "normal",
 
     /**
-     * Initializes the cc.LabelTTF with a font name, alignment, dimension and font size, do not call it by yourself,
+     * Initializes the LabelTTF with a font name, alignment, dimension and font size, do not call it by yourself,
      * you should pass the correct arguments in constructor to initialize the label.
      * @param {String} label string
      * @param {String} fontName
@@ -119,12 +141,12 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
             strInfo = "";
 
         fontSize = fontSize || 16;
-        dimensions = dimensions || cc.size(0, 0/*fontSize*/);
-        hAlignment = hAlignment || cc.TEXT_ALIGNMENT_LEFT;
-        vAlignment = vAlignment || cc.VERTICAL_TEXT_ALIGNMENT_TOP;
+        dimensions = dimensions || size(0, 0/*fontSize*/);
+        hAlignment = hAlignment || TEXT_ALIGNMENT_LEFT;
+        vAlignment = vAlignment || VERTICAL_TEXT_ALIGNMENT_TOP;
 
         this._opacityModifyRGB = false;
-        this._dimensions = cc.size(dimensions.width, dimensions.height);
+        this._dimensions = size(dimensions.width, dimensions.height);
         this._fontName = fontName || "Arial";
         this._hAlignment = hAlignment;
         this._vAlignment = vAlignment;
@@ -139,34 +161,34 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
         // Needed for high dpi text.
         // In order to render it crisp, we request devicePixelRatio times the
         // font size and scale it down 1/devicePixelRatio.
-        this._scaleX = this._scaleY = 1 / cc.view.getDevicePixelRatio();
+        this._scaleX = this._scaleY = 1 / view.getDevicePixelRatio();
         return true;
     },
 
     _setUpdateTextureDirty: function () {
         this._needUpdateTexture = true;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.textDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.textDirty);
     },
 
     ctor: function (text, fontName, fontSize, dimensions, hAlignment, vAlignment) {
-        cc.Sprite.prototype.ctor.call(this);
+        Sprite.prototype.ctor.call(this);
 
-        this._dimensions = cc.size(0, 0);
-        this._hAlignment = cc.TEXT_ALIGNMENT_LEFT;
-        this._vAlignment = cc.VERTICAL_TEXT_ALIGNMENT_TOP;
+        this._dimensions = size(0, 0);
+        this._hAlignment = TEXT_ALIGNMENT_LEFT;
+        this._vAlignment = VERTICAL_TEXT_ALIGNMENT_TOP;
         this._opacityModifyRGB = false;
         this._fontName = "Arial";
 
         this._shadowEnabled = false;
-        this._shadowOffset = cc.p(0, 0);
+        this._shadowOffset = p(0, 0);
         this._shadowOpacity = 0;
         this._shadowBlur = 0;
 
         this._strokeEnabled = false;
-        this._strokeColor = cc.color(255, 255, 255, 255);
+        this._strokeColor = color(255, 255, 255, 255);
         this._strokeSize = 0;
 
-        this._textFillColor = cc.color(255, 255, 255, 255);
+        this._textFillColor = color(255, 255, 255, 255);
         this._strokeShadowOffsetX = 0;
         this._strokeShadowOffsetY = 0;
         this._needUpdateTexture = false;
@@ -175,10 +197,10 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
         this._renderCmd._setColorsString();
         this._textureLoaded = true;
 
-        if (fontName && fontName instanceof cc.FontDefinition) {
+        if (fontName && fontName instanceof FontDefinition) {
             this.initWithStringAndTextDefinition(text, fontName);
         } else {
-            cc.LabelTTF.prototype.initWithString.call(this, text, fontName, fontSize, dimensions, hAlignment, vAlignment);
+            LabelTTF.prototype.initWithString.call(this, text, fontName, fontSize, dimensions, hAlignment, vAlignment);
         }
     },
 
@@ -187,7 +209,7 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
     },
 
     description: function () {
-        return "<cc.LabelTTF | FontName =" + this._fontName + " FontSize = " + this._fontSize.toFixed(1) + ">";
+        return "<LabelTTF | FontName =" + this._fontName + " FontSize = " + this._fontSize.toFixed(1) + ">";
     },
 
     getLineHeight: function () {
@@ -209,7 +231,7 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
     },
 
     /**
-     * Returns Horizontal Alignment of cc.LabelTTF
+     * Returns Horizontal Alignment of LabelTTF
      * @return {cc.TEXT_ALIGNMENT_LEFT|cc.TEXT_ALIGNMENT_CENTER|cc.TEXT_ALIGNMENT_RIGHT}
      */
     getHorizontalAlignment: function () {
@@ -217,7 +239,7 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
     },
 
     /**
-     * Returns Vertical Alignment of cc.LabelTTF
+     * Returns Vertical Alignment of LabelTTF
      * @return {cc.VERTICAL_TEXT_ALIGNMENT_TOP|cc.VERTICAL_TEXT_ALIGNMENT_CENTER|cc.VERTICAL_TEXT_ALIGNMENT_BOTTOM}
      */
     getVerticalAlignment: function () {
@@ -225,16 +247,16 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
     },
 
     /**
-     * Returns the dimensions of cc.LabelTTF, the dimension is the maximum size of the label, set it so that label will automatically change lines when necessary.
-     * @see cc.LabelTTF#setDimensions, cc.LabelTTF#boundingWidth and cc.LabelTTF#boundingHeight
+     * Returns the dimensions of LabelTTF, the dimension is the maximum size of the label, set it so that label will automatically change lines when necessary.
+     * @see LabelTTF#setDimensions, LabelTTF#boundingWidth and LabelTTF#boundingHeight
      * @return {cc.Size}
      */
     getDimensions: function () {
-        return cc.size(this._dimensions);
+        return size(this._dimensions);
     },
 
     /**
-     * Returns font size of cc.LabelTTF
+     * Returns font size of LabelTTF
      * @return {Number}
      */
     getFontSize: function () {
@@ -242,7 +264,7 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
     },
 
     /**
-     * Returns font name of cc.LabelTTF
+     * Returns font name of LabelTTF
      * @return {String}
      */
     getFontName: function () {
@@ -252,7 +274,7 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
     /**
      * Initializes the CCLabelTTF with a font name, alignment, dimension and font size, do not call it by yourself, you should pass the correct arguments in constructor to initialize the label.
      * @param {String} text
-     * @param {cc.FontDefinition} textDefinition
+     * @param {FontDefinition} textDefinition
      * @return {Boolean}
      */
     initWithStringAndTextDefinition: function (text, textDefinition) {
@@ -265,7 +287,7 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
 
     /**
      * Sets the text definition used by this label
-     * @param {cc.FontDefinition} theDefinition
+     * @param {FontDefinition} theDefinition
      */
     setTextDefinition: function (theDefinition) {
         if (theDefinition)
@@ -274,7 +296,7 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
 
     /**
      * Extract the text definition used by this label
-     * @return {cc.FontDefinition}
+     * @return {FontDefinition}
      */
     getTextDefinition: function () {
         return this._prepareTextDefinition(false);
@@ -323,7 +345,7 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
 
     _enableShadow: function (shadowColor, offset, blurRadius) {
         if (!this._shadowColor) {
-            this._shadowColor = cc.color(255, 255, 255, 128);
+            this._shadowColor = color(255, 255, 255, 128);
         }
         this._shadowColor.r = shadowColor.r;
         this._shadowColor.g = shadowColor.g;
@@ -365,7 +387,7 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
     },
 
     _getShadowOffset: function () {
-        return cc.p(this._shadowOffset.x, this._shadowOffset.y);
+        return p(this._shadowOffset.x, this._shadowOffset.y);
     },
     _setShadowOffset: function (offset) {
         if (false === this._shadowEnabled)
@@ -536,17 +558,17 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
 
         if (mustUpdateTexture)
             this._renderCmd._updateTexture();
-        var flags = cc.Node._dirtyFlags;
+        var flags = Node._dirtyFlags;
         this._renderCmd.setDirtyFlag(flags.colorDirty | flags.opacityDirty | flags.textDirty);
     },
 
     _prepareTextDefinition: function (adjustForResolution) {
-        var texDef = new cc.FontDefinition();
+        var texDef = new FontDefinition();
 
         if (adjustForResolution) {
             texDef.fontSize = this._fontSize;
-            texDef.boundingWidth = cc.contentScaleFactor() * this._dimensions.width;
-            texDef.boundingHeight = cc.contentScaleFactor() * this._dimensions.height;
+            texDef.boundingWidth = contentScaleFactor() * this._dimensions.width;
+            texDef.boundingHeight = contentScaleFactor() * this._dimensions.height;
         } else {
             texDef.fontSize = this._fontSize;
             texDef.boundingWidth = this._dimensions.width;
@@ -561,7 +583,7 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
         if (this._strokeEnabled) {
             texDef.strokeEnabled = true;
             var locStrokeColor = this._strokeColor;
-            texDef.strokeStyle = cc.color(locStrokeColor.r, locStrokeColor.g, locStrokeColor.b);
+            texDef.strokeStyle = color(locStrokeColor.r, locStrokeColor.g, locStrokeColor.b);
             texDef.lineWidth = this._strokeSize;
         } else
             texDef.strokeEnabled = false;
@@ -572,14 +594,14 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
             texDef.shadowBlur = this._shadowBlur;
             texDef.shadowOpacity = this._shadowOpacity;
 
-            texDef.shadowOffsetX = (adjustForResolution ? cc.contentScaleFactor() : 1) * this._shadowOffset.x;
-            texDef.shadowOffsetY = (adjustForResolution ? cc.contentScaleFactor() : 1) * this._shadowOffset.y;
+            texDef.shadowOffsetX = (adjustForResolution ? contentScaleFactor() : 1) * this._shadowOffset.x;
+            texDef.shadowOffsetY = (adjustForResolution ? contentScaleFactor() : 1) * this._shadowOffset.y;
         } else
             texDef._shadowEnabled = false;
 
         // text tint
         var locTextFillColor = this._textFillColor;
-        texDef.fillStyle = cc.color(locTextFillColor.r, locTextFillColor.g, locTextFillColor.b);
+        texDef.fillStyle = color(locTextFillColor.r, locTextFillColor.g, locTextFillColor.b);
         return texDef;
     },
 
@@ -599,8 +621,8 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
      */
     getScale: function () {
         if (this._scaleX !== this._scaleY)
-            cc.log(cc._LogInfos.Node_getScale);
-        return this._scaleX * cc.view.getDevicePixelRatio();
+            log(_LogInfos.Node_getScale);
+        return this._scaleX * view.getDevicePixelRatio();
     },
 
     /**
@@ -610,10 +632,10 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
      * @param {Number} [scaleY=]
      */
     setScale: function (scale, scaleY) {
-        var ratio = cc.view.getDevicePixelRatio();
+        var ratio = view.getDevicePixelRatio();
         this._scaleX = scale / ratio;
         this._scaleY = ((scaleY || scaleY === 0) ? scaleY : scale) / ratio;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     /**
@@ -622,7 +644,7 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
      * @return {Number} The scale factor on X axis.
      */
     getScaleX: function () {
-        return this._scaleX * cc.view.getDevicePixelRatio();
+        return this._scaleX * view.getDevicePixelRatio();
     },
 
     /**
@@ -634,8 +656,8 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
      * @param {Number} newScaleX The scale factor on X axis.
      */
     setScaleX: function (newScaleX) {
-        this._scaleX = newScaleX / cc.view.getDevicePixelRatio();
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._scaleX = newScaleX / view.getDevicePixelRatio();
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     /**
@@ -644,7 +666,7 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
      * @return {Number} The scale factor on Y axis.
      */
     getScaleY: function () {
-        return this._scaleY * cc.view.getDevicePixelRatio();
+        return this._scaleY * view.getDevicePixelRatio();
     },
 
     /**
@@ -656,8 +678,8 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
      * @param {Number} newScaleY The scale factor on Y axis.
      */
     setScaleY: function (newScaleY) {
-        this._scaleY = newScaleY / cc.view.getDevicePixelRatio();
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._scaleY = newScaleY / view.getDevicePixelRatio();
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     /*
@@ -666,7 +688,7 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
 
     /**
      * Changes the text content of the label
-     * @warning Changing the string is as expensive as creating a new cc.LabelTTF. To obtain better performance use cc.LabelAtlas
+     * @warning Changing the string is as expensive as creating a new LabelTTF. To obtain better performance use cc.LabelAtlas
      * @param {String} text Text content for the label
      */
     setString: function (text) {
@@ -678,17 +700,17 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
 
             // Force update
             this._setUpdateTextureDirty();
-            this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+            this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
         }
     },
     _updateString: function () {
         if ((!this._string || this._string === "") && this._string !== this._originalText)
-            cc.renderer.childrenOrderDirty = true;
+            renderer.childrenOrderDirty = true;
         this._string = this._originalText;
     },
 
     /**
-     * Sets Horizontal Alignment of cc.LabelTTF
+     * Sets Horizontal Alignment of LabelTTF
      * @param {cc.TEXT_ALIGNMENT_LEFT|cc.TEXT_ALIGNMENT_CENTER|cc.TEXT_ALIGNMENT_RIGHT} alignment Horizontal Alignment
      */
     setHorizontalAlignment: function (alignment) {
@@ -700,7 +722,7 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
     },
 
     /**
-     * Sets Vertical Alignment of cc.LabelTTF
+     * Sets Vertical Alignment of LabelTTF
      * @param {cc.VERTICAL_TEXT_ALIGNMENT_TOP|cc.VERTICAL_TEXT_ALIGNMENT_CENTER|cc.VERTICAL_TEXT_ALIGNMENT_BOTTOM} verticalAlignment
      */
     setVerticalAlignment: function (verticalAlignment) {
@@ -713,7 +735,7 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
     },
 
     /**
-     * Set Dimensions of cc.LabelTTF, the dimension is the maximum size of the label, set it so that label will automatically change lines when necessary.
+     * Set Dimensions of LabelTTF, the dimension is the maximum size of the label, set it so that label will automatically change lines when necessary.
      * @param {cc.Size|Number} dim dimensions or width of dimensions
      * @param {Number} [height] height of dimensions
      */
@@ -759,7 +781,7 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
     },
 
     /**
-     * Sets font size of cc.LabelTTF
+     * Sets font size of LabelTTF
      * @param {Number} fontSize
      */
     setFontSize: function (fontSize) {
@@ -772,7 +794,7 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
     },
 
     /**
-     * Sets font name of cc.LabelTTF
+     * Sets font name of LabelTTF
      * @param {String} fontName
      */
     setFontName: function (fontName) {
@@ -788,7 +810,7 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
         return this._renderCmd._getFontStyle();
     },
     _setFont: function (fontStyle) {
-        var res = cc.LabelTTF._fontStyleRE.exec(fontStyle);
+        var res = LabelTTF._fontStyleRE.exec(fontStyle);
         if (res) {
             this._fontSize = parseInt(res[1]);
             this._fontName = res[2];
@@ -806,19 +828,19 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
     getContentSize: function () {
         if (this._needUpdateTexture)
             this._renderCmd._updateTTF();
-        var ratio = cc.view.getDevicePixelRatio();
-        return cc.size( this._contentSize.width / ratio, this._contentSize.height / ratio );
+        var ratio = view.getDevicePixelRatio();
+        return size( this._contentSize.width / ratio, this._contentSize.height / ratio );
     },
 
     _getWidth: function () {
         if (this._needUpdateTexture)
             this._renderCmd._updateTTF();
-        return this._contentSize.width / cc.view.getDevicePixelRatio();
+        return this._contentSize.width / view.getDevicePixelRatio();
     },
     _getHeight: function () {
         if (this._needUpdateTexture)
             this._renderCmd._updateTTF();
-        return this._contentSize.height / cc.view.getDevicePixelRatio();
+        return this._contentSize.height / view.getDevicePixelRatio();
     },
 
     setTextureRect: function (rect, rotated, untrimmedSize) {
@@ -851,12 +873,12 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL)
-            return new cc.LabelTTF.WebGLRenderCmd(this);
+        if (_renderType === game.RENDER_TYPE_WEBGL)
+            return new LabelTTF.WebGLRenderCmd(this);
         else if (this._onCacheCanvasMode)
-            return new cc.LabelTTF.CacheCanvasRenderCmd(this);
+            return new LabelTTF.CacheCanvasRenderCmd(this);
         else
-            return new cc.LabelTTF.CanvasRenderCmd(this);
+            return new LabelTTF.CanvasRenderCmd(this);
     },
 
     //For web only
@@ -885,28 +907,30 @@ cc.LabelTTF = cc.Sprite.extend(/** @lends cc.LabelTTF# */{
     }
 });
 
-cc.assert(cc.isFunction(cc._tmp.PrototypeLabelTTF), cc._LogInfos.MissingFile, "LabelTTFPropertyDefine.js");
-cc._tmp.PrototypeLabelTTF();
-delete cc._tmp.PrototypeLabelTTF;
+setClass('LabelTTF', LabelTTF)
+
+assert(isFunction(_tmp.PrototypeLabelTTF), _LogInfos.MissingFile, "LabelTTFPropertyDefine.js");
+_tmp.PrototypeLabelTTF();
+delete _tmp.PrototypeLabelTTF;
 
 // Only support style in this format: "18px Verdana" or "18px 'Helvetica Neue'"
-cc.LabelTTF._fontStyleRE = /^(\d+)px\s+['"]?([\w\s\d]+)['"]?$/;
+LabelTTF._fontStyleRE = /^(\d+)px\s+['"]?([\w\s\d]+)['"]?$/;
 
 /**
- * creates a cc.LabelTTF from a font name, alignment, dimension and font size
+ * creates a LabelTTF from a font name, alignment, dimension and font size
  * @deprecated since v3.0, please use the new construction instead
- * @see cc.LabelTTF
+ * @see LabelTTF
  * @static
  * @param {String} text
- * @param {String|cc.FontDefinition} [fontName="Arial"]
+ * @param {String|FontDefinition} [fontName="Arial"]
  * @param {Number} [fontSize=16]
  * @param {cc.Size} [dimensions=cc.size(0,0)]
  * @param {Number} [hAlignment=cc.TEXT_ALIGNMENT_LEFT]
  * @param {Number} [vAlignment=cc.VERTICAL_TEXT_ALIGNMENT_TOP]
- * @return {cc.LabelTTF|Null}
+ * @return {LabelTTF|Null}
  */
-cc.LabelTTF.create = function (text, fontName, fontSize, dimensions, hAlignment, vAlignment) {
-    return new cc.LabelTTF(text, fontName, fontSize, dimensions, hAlignment, vAlignment);
+LabelTTF.create = function (text, fontName, fontSize, dimensions, hAlignment, vAlignment) {
+    return new LabelTTF(text, fontName, fontSize, dimensions, hAlignment, vAlignment);
 };
 
 /**
@@ -914,37 +938,37 @@ cc.LabelTTF.create = function (text, fontName, fontSize, dimensions, hAlignment,
  * @function
  * @static
  */
-cc.LabelTTF.createWithFontDefinition = cc.LabelTTF.create;
+LabelTTF.createWithFontDefinition = LabelTTF.create;
 
-cc.LabelTTF.__labelHeightDiv = document.createElement("div");
-cc.LabelTTF.__labelHeightDiv.style.fontFamily = "Arial";
-cc.LabelTTF.__labelHeightDiv.style.position = "absolute";
-cc.LabelTTF.__labelHeightDiv.style.left = "-100px";
-cc.LabelTTF.__labelHeightDiv.style.top = "-100px";
-cc.LabelTTF.__labelHeightDiv.style.lineHeight = "normal";
+LabelTTF.__labelHeightDiv = document.createElement("div");
+LabelTTF.__labelHeightDiv.style.fontFamily = "Arial";
+LabelTTF.__labelHeightDiv.style.position = "absolute";
+LabelTTF.__labelHeightDiv.style.left = "-100px";
+LabelTTF.__labelHeightDiv.style.top = "-100px";
+LabelTTF.__labelHeightDiv.style.lineHeight = "normal";
 
 document.body ?
-    document.body.appendChild(cc.LabelTTF.__labelHeightDiv) :
+    document.body.appendChild(LabelTTF.__labelHeightDiv) :
     window.addEventListener('load', function () {
         this.removeEventListener('load', arguments.callee, false);
-        document.body.appendChild(cc.LabelTTF.__labelHeightDiv);
+        document.body.appendChild(LabelTTF.__labelHeightDiv);
     }, false);
 
 /**
  * Returns the height of text with an specified font family and font size, in
  * device independent pixels.
  *
- * @param {string|cc.FontDefinition} fontName
+ * @param {string|FontDefinition} fontName
  * @param {number} fontSize
  * @returns {number}
  * @private
  */
-cc.LabelTTF.__getFontHeightByDiv = function (fontName, fontSize) {
-    var clientHeight, labelDiv = cc.LabelTTF.__labelHeightDiv;
-    if(fontName instanceof cc.FontDefinition){
-        /** @type cc.FontDefinition */
+LabelTTF.__getFontHeightByDiv = function (fontName, fontSize) {
+    var clientHeight, labelDiv = LabelTTF.__labelHeightDiv;
+    if(fontName instanceof FontDefinition){
+        /** @type FontDefinition */
         var fontDef = fontName;
-        clientHeight = cc.LabelTTF.__fontHeightCache[fontDef._getCanvasFontStr()];
+        clientHeight = LabelTTF.__fontHeightCache[fontDef._getCanvasFontStr()];
         if (clientHeight > 0) return clientHeight;
         labelDiv.innerHTML = "ajghl~!";
         labelDiv.style.fontFamily = fontDef.fontName;
@@ -953,22 +977,22 @@ cc.LabelTTF.__getFontHeightByDiv = function (fontName, fontSize) {
         labelDiv.style.fontWeight = fontDef.fontWeight;
 
         clientHeight = labelDiv.clientHeight;
-        cc.LabelTTF.__fontHeightCache[fontDef._getCanvasFontStr()] = clientHeight;
+        LabelTTF.__fontHeightCache[fontDef._getCanvasFontStr()] = clientHeight;
         labelDiv.innerHTML = "";
     }
     else {
         //Default
-        clientHeight = cc.LabelTTF.__fontHeightCache[fontName + "." + fontSize];
+        clientHeight = LabelTTF.__fontHeightCache[fontName + "." + fontSize];
         if (clientHeight > 0) return clientHeight;
         labelDiv.innerHTML = "ajghl~!";
         labelDiv.style.fontFamily = fontName;
         labelDiv.style.fontSize = fontSize + "px";
         clientHeight = labelDiv.clientHeight;
-        cc.LabelTTF.__fontHeightCache[fontName + "." + fontSize] = clientHeight;
+        LabelTTF.__fontHeightCache[fontName + "." + fontSize] = clientHeight;
         labelDiv.innerHTML = "";
     }
     return clientHeight;
 
 };
 
-cc.LabelTTF.__fontHeightCache = {};
+LabelTTF.__fontHeightCache = {};

@@ -1,3 +1,5 @@
+export let visibleRect
+import { p } from '../cocoa/CCGeometry.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -43,16 +45,16 @@
  * @class
  * @name cc.visibleRect
  */
-cc.visibleRect = {
-    topLeft:cc.p(0,0),
-    topRight:cc.p(0,0),
-    top:cc.p(0,0),
-    bottomLeft:cc.p(0,0),
-    bottomRight:cc.p(0,0),
-    bottom:cc.p(0,0),
-    center:cc.p(0,0),
-    left:cc.p(0,0),
-    right:cc.p(0,0),
+visibleRect = {
+    topLeft:p(0,0),
+    topRight:p(0,0),
+    top:p(0,0),
+    bottomLeft:p(0,0),
+    bottomRight:p(0,0),
+    bottom:p(0,0),
+    center:p(0,0),
+    left:p(0,0),
+    right:p(0,0),
     width:0,
     height:0,
 

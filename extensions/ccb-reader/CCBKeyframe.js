@@ -1,3 +1,5 @@
+export let BuilderKeyframe
+import { Class } from '../../cocos2d/core/platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -24,7 +26,7 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc.BuilderKeyframe = cc.Class.extend({
+BuilderKeyframe = Class.extend({
     _value:null,
     _time:0,
     _easingType:0,

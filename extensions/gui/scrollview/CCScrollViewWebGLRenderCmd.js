@@ -1,3 +1,9 @@
+import { ScrollView } from './CCScrollView.js'
+import { CustomRenderCmd } from '../../../cocos2d/core/base-nodes/CCNodeCanvasRenderCmd.js'
+import { Layer } from '../../../cocos2d/core/layers/CCLayer.js'
+import { view } from '../../../CCBoot.js'
+import { rectIntersection } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { _renderContext } from '../../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -23,26 +29,26 @@
  ****************************************************************************/
 
 (function () {
-    cc.ScrollView.WebGLRenderCmd = function (renderable) {
+    ScrollView.WebGLRenderCmd = function (renderable) {
         this._layerCmdCtor(renderable);
         this._needDraw = false;
 
-        this.startCmd = new cc.CustomRenderCmd(this, this._startCmd);
-        this.endCmd = new cc.CustomRenderCmd(this, this._endCmd);
+        this.startCmd = new CustomRenderCmd(this, this._startCmd);
+        this.endCmd = new CustomRenderCmd(this, this._endCmd);
     };
 
-    var proto = cc.ScrollView.WebGLRenderCmd.prototype = Object.create(cc.Layer.WebGLRenderCmd.prototype);
-    proto.constructor = cc.ScrollView.WebGLRenderCmd;
+    var proto = ScrollView.WebGLRenderCmd.prototype = Object.create(Layer.WebGLRenderCmd.prototype);
+    proto.constructor = ScrollView.WebGLRenderCmd;
 
     proto._startCmd = function () {
         var node = this._node;
-        var EGLViewer = cc.view;
+        var EGLViewer = view;
         var frame = node._getViewRect();
         if (EGLViewer.isScissorEnabled()) {
             node._scissorRestored = true;
             node._parentScissorRect = EGLViewer.getScissorRect();
             //set the intersection of m_tParentScissorRect and frame as the new scissor rect
-            if (cc.rectIntersection(frame, node._parentScissorRect)) {
+            if (rectIntersection(frame, node._parentScissorRect)) {
                 var locPSRect = node._parentScissorRect;
                 var x = Math.max(frame.x, locPSRect.x);
                 var y = Math.max(frame.y, locPSRect.y);
@@ -51,7 +57,7 @@
                 EGLViewer.setScissorInPoints(x, y, xx - x, yy - y);
             }
         } else {
-            var ctx = cc._renderContext;
+            var ctx = _renderContext;
             ctx.enable(ctx.SCISSOR_TEST);
             //clip
             EGLViewer.setScissorInPoints(frame.x, frame.y, frame.width, frame.height);
@@ -62,9 +68,9 @@
         var node = this._node;
         if (node._scissorRestored) {  //restore the parent's scissor rect
             var rect = node._parentScissorRect;
-            cc.view.setScissorInPoints(rect.x, rect.y, rect.width, rect.height);
+            view.setScissorInPoints(rect.x, rect.y, rect.width, rect.height);
         } else {
-            var ctx = cc._renderContext;
+            var ctx = _renderContext;
             ctx.disable(ctx.SCISSOR_TEST);
         }
     };

@@ -1,3 +1,31 @@
+import { rect as rect$cc } from '../core/cocoa/CCGeometry.js'
+import { p } from '../core/cocoa/CCGeometry.js'
+import { onLoaderReady } from '../../src/runtime-state.js'
+export let LabelBMFont
+export let FntFrameCache
+import { SpriteBatchNode } from '../core/sprites/CCSpriteBatchNode.js'
+import { TEXT_ALIGNMENT_CENTER } from '../core/platform/CCTypes.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
+import { log } from '../../CCDebugger.js'
+import { path } from '../../CCBoot.js'
+import { spriteFrameCache } from '../core/sprites/CCSpriteFrameCache.js'
+import { textureCache } from '../core/textures/CCTextureCache.js'
+import { Texture2D } from '../core/textures/CCTexture2D.js'
+import { TEXT_ALIGNMENT_LEFT } from '../core/platform/CCTypes.js'
+import { color } from '../core/platform/CCTypes.js'
+import { size } from '../core/cocoa/CCGeometry.js'
+import { rectPixelsToPoints } from '../core/platform/CCMacro.js'
+import { Sprite } from '../core/sprites/CCSprite.js'
+import { contentScaleFactor } from '../core/platform/CCMacro.js'
+import { pointPixelsToPoints } from '../core/platform/CCMacro.js'
+import { sizePixelsToPoints } from '../core/platform/CCMacro.js'
+import { LabelTTF } from '../core/labelttf/CCLabelTTF.js'
+import { TEXT_ALIGNMENT_RIGHT } from '../core/platform/CCTypes.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { EventHelper } from '../core/event-manager/CCEventHelper.js'
+import { defineGetterSetter } from '../core/platform/CCClass.js'
+import { configuration } from '../core/CCConfiguration.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -80,7 +108,7 @@
  * // Example 03
  * var label3 = new cc.LabelBMFont("This is a \n test case", "test.fnt", 200, cc.TEXT_ALIGNMENT_LEFT, cc.p(0,0));
  */
-cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
+LabelBMFont = SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
     //property string is Getter and Setter.
     //property textAlign is Getter and Setter.
     //property boundingWidth is Getter and Setter.
@@ -96,7 +124,7 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
     _initialString: "",
 
     // alignment of all lines
-    _alignment: cc.TEXT_ALIGNMENT_CENTER,
+    _alignment: TEXT_ALIGNMENT_CENTER,
 
     // max width until a line break is added
     _width: -1,
@@ -107,10 +135,10 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
     _className: "LabelBMFont",
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL)
-            return new cc.LabelBMFont.WebGLRenderCmd(this);
+        if (_renderType === game.RENDER_TYPE_WEBGL)
+            return new LabelBMFont.WebGLRenderCmd(this);
         else
-            return new cc.LabelBMFont.CanvasRenderCmd(this);
+            return new LabelBMFont.CanvasRenderCmd(this);
     },
 
     _setString: function (newString, needUpdateLabel) {
@@ -147,8 +175,8 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
      * @param {cc.Point} [imageOffset=cc.p(0,0)]
      */
     ctor: function (str, fntFile, width, alignment, imageOffset) {
-        cc.SpriteBatchNode.prototype.ctor.call(this);
-        this._imageOffset = cc.p(0, 0);
+        SpriteBatchNode.prototype.ctor.call(this);
+        this._imageOffset = p(0, 0);
         this._cascadeColorEnabled = true;
         this._cascadeOpacityEnabled = true;
         this.initWithString(str, fntFile, width, alignment, imageOffset);
@@ -221,15 +249,15 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
         var self = this, theString = str || "";
 
         if (self._config)
-            cc.log("cc.LabelBMFont.initWithString(): re-init is no longer supported");
+            log("cc.LabelBMFont.initWithString(): re-init is no longer supported");
 
         var texture;
         if (fntFile) {
-            var newConf = cc.loader.getRes(fntFile);
+            var newConf = loader.getRes(fntFile);
             if (!newConf) {
-                newConf = cc.FntFrameCache[fntFile] || cc.FntFrameCache[cc.path.basename(fntFile)];
+                newConf = FntFrameCache[fntFile] || FntFrameCache[path.basename(fntFile)];
                 if(!newConf) {
-                    cc.log("cc.LabelBMFont.initWithString(): Impossible to create font. Please check file");
+                    log("cc.LabelBMFont.initWithString(): Impossible to create font. Please check file");
                     return false;
                 }
             }
@@ -237,12 +265,12 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
             self._config = newConf;
             self._fntFile = fntFile;
             var spriteFrameBaseName = newConf.atlasName;
-            var spriteFrame = cc.spriteFrameCache.getSpriteFrame(spriteFrameBaseName) || cc.spriteFrameCache.getSpriteFrame(cc.path.basename(spriteFrameBaseName));
+            var spriteFrame = spriteFrameCache.getSpriteFrame(spriteFrameBaseName) || spriteFrameCache.getSpriteFrame(path.basename(spriteFrameBaseName));
             if(spriteFrame) {
                 texture = spriteFrame.getTexture();
                 this._spriteFrame = spriteFrame;
             } else {
-                texture = cc.textureCache.addImage(newConf.atlasName);
+                texture = textureCache.addImage(newConf.atlasName);
             }
             var locIsLoaded = texture.isLoaded();
             self._textureLoaded = locIsLoaded;
@@ -257,19 +285,19 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
                 }, self);
             }
         } else {
-            texture = new cc.Texture2D();
+            texture = new Texture2D();
             var image = new Image();
             texture.initWithElement(image);
             self._textureLoaded = false;
         }
 
         if (self.initWithTexture(texture, theString.length)) {
-            self._alignment = alignment || cc.TEXT_ALIGNMENT_LEFT;
-            self._imageOffset = imageOffset || cc.p(0, 0);
+            self._alignment = alignment || TEXT_ALIGNMENT_LEFT;
+            self._imageOffset = imageOffset || p(0, 0);
             self._width = (width === undefined) ? -1 : width;
 
             self._realOpacity = 255;
-            self._realColor = cc.color(255, 255, 255, 255);
+            self._realColor = color(255, 255, 255, 255);
 
             self._contentSize.width = 0;
             self._contentSize.height = 0;
@@ -296,7 +324,7 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
 
         var nextFontPositionX = 0;
 
-        var tmpSize = cc.size(0, 0);
+        var tmpSize = size(0, 0);
 
         var longestLine = 0;
 
@@ -328,7 +356,7 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
             var kerningAmount = locKerningDict[(prev << 16) | (key & 0xffff)] || 0;
             fontDef = locFontDict[key];
             if (!fontDef) {
-                cc.log("cocos2d: LabelBMFont: character not found " + locStr[i]);
+                log("cocos2d: LabelBMFont: character not found " + locStr[i]);
 
                 fontDef = {
                     rect: {
@@ -343,8 +371,8 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
                 };
             }
 
-            var rect = cc.rect(fontDef.rect.x, fontDef.rect.y, fontDef.rect.width, fontDef.rect.height);
-            rect = cc.rectPixelsToPoints(rect);
+            var rect = rect$cc(fontDef.rect.x, fontDef.rect.y, fontDef.rect.width, fontDef.rect.height);
+            rect = rectPixelsToPoints(rect);
             rect.x += self._imageOffset.x;
             rect.y += self._imageOffset.y;
 
@@ -366,7 +394,7 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
             var fontChar = self.getChildByTag(i);
 
             if (!fontChar) {
-                fontChar = new cc.Sprite();
+                fontChar = new Sprite();
                 fontChar.initWithTexture(locTexture, rect, isRotated);
                 fontChar._newTextureWhenChangeColor = true;
                 this.addChild(fontChar, 0, i);
@@ -379,9 +407,9 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
             cmd._updateCharColorAndOpacity(fontChar);
 
             var yOffset = locCfg.commonHeight - fontDef.yOffset;
-            var fontPos = cc.p(nextFontPositionX + fontDef.xOffset + fontDef.rect.width * 0.5 + kerningAmount,
-                nextFontPositionY + yOffset - rect.height * 0.5 * cc.contentScaleFactor());
-            fontChar.setPosition(cc.pointPixelsToPoints(fontPos));
+            var fontPos = p(nextFontPositionX + fontDef.xOffset + fontDef.rect.width * 0.5 + kerningAmount,
+                nextFontPositionY + yOffset - rect.height * 0.5 * contentScaleFactor());
+            fontChar.setPosition(pointPixelsToPoints(fontPos));
 
             // update kerning
             nextFontPositionX += fontDef.xAdvance + kerningAmount;
@@ -398,7 +426,7 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
         else
             tmpSize.width = longestLine;
         tmpSize.height = totalHeight;
-        self.setContentSize(cc.sizePixelsToPoints(tmpSize));
+        self.setContentSize(sizePixelsToPoints(tmpSize));
     },
 
     /**
@@ -509,7 +537,7 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
             //Find the truncation point
             while (width < maxWidth && checkWhile++ < 100) {
                 if (tmpText) {
-                    var exec = cc.LabelTTF._wordRex.exec(tmpText);
+                    var exec = LabelTTF._wordRex.exec(tmpText);
                     pushNum = exec ? exec[0].length : 1;
                     sLine = tmpText;
                 }
@@ -530,9 +558,9 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
             var sText = text.substr(0, fuzzyLen), result;
 
             //symbol in the first
-            if (cc.LabelTTF.wrapInspection) {
-                if (cc.LabelTTF._symbolRex.test(sLine || tmpText)) {
-                    result = cc.LabelTTF._lastWordRex.exec(sText);
+            if (LabelTTF.wrapInspection) {
+                if (LabelTTF._symbolRex.test(sLine || tmpText)) {
+                    result = LabelTTF._lastWordRex.exec(sText);
                     pushNum = result ? result[0].length : 0;
                     if (self._lineBreakWithoutSpaces) {
                         pushNum = 0;
@@ -545,8 +573,8 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
             }
 
             //To judge whether a English words are truncated
-            if (cc.LabelTTF._firsrEnglish.test(sLine)) {
-                result = cc.LabelTTF._lastEnglish.exec(sText);
+            if (LabelTTF._firsrEnglish.test(sLine)) {
+                result = LabelTTF._lastEnglish.exec(sText);
                 if (result && sText !== result[0]) {
                     pushNum = result[0].length;
                     if (self._lineBreakWithoutSpaces) {
@@ -593,7 +621,7 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
             self._setString(wrapString, false);
         }
         // Step 2: Make alignment
-        if (self._alignment !== cc.TEXT_ALIGNMENT_LEFT) {
+        if (self._alignment !== TEXT_ALIGNMENT_LEFT) {
             i = 0;
 
             var lineNumber = 0;
@@ -619,10 +647,10 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
 
                     var shift = 0;
                     switch (self._alignment) {
-                        case cc.TEXT_ALIGNMENT_CENTER:
+                        case TEXT_ALIGNMENT_CENTER:
                             shift = self.width / 2 - lineWidth / 2;
                             break;
-                        case cc.TEXT_ALIGNMENT_RIGHT:
+                        case TEXT_ALIGNMENT_RIGHT:
                             shift = self.width - lineWidth;
                             break;
                         default:
@@ -694,7 +722,7 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
      * @param {Number} [scaleY=null] default is scale
      */
     setScale: function (scale, scaleY) {
-        cc.Node.prototype.setScale.call(this, scale, scaleY);
+        Node.prototype.setScale.call(this, scale, scaleY);
         this.updateLabel();
     },
 
@@ -705,7 +733,7 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
      * @param {Number} scaleX
      */
     setScaleX: function (scaleX) {
-        cc.Node.prototype.setScaleX.call(this, scaleX);
+        Node.prototype.setScaleX.call(this, scaleX);
         this.updateLabel();
     },
 
@@ -716,7 +744,7 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
      * @param {Number} scaleY
      */
     setScaleY: function (scaleY) {
-        cc.Node.prototype.setScaleY.call(this, scaleY);
+        Node.prototype.setScaleY.call(this, scaleY);
         this.updateLabel();
     },
 
@@ -728,17 +756,17 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
     setFntFile: function (fntFile) {
         var self = this;
         if (fntFile != null && fntFile !== self._fntFile) {
-            var newConf = cc.loader.getRes(fntFile);
+            var newConf = loader.getRes(fntFile);
 
             if (!newConf) {
-                cc.log("cc.LabelBMFont.setFntFile() : Impossible to create font. Please check file");
+                log("cc.LabelBMFont.setFntFile() : Impossible to create font. Please check file");
                 return;
             }
 
             self._fntFile = fntFile;
             self._config = newConf;
 
-            var texture = cc.textureCache.addImage(newConf.atlasName);
+            var texture = textureCache.addImage(newConf.atlasName);
             var locIsLoaded = texture.isLoaded();
             self._textureLoaded = locIsLoaded;
             if (!locIsLoaded) {
@@ -785,17 +813,17 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
      * @param {Number} [y] The anchor point.y of labelBMFont.
      */
     setAnchorPoint: function (point, y) {
-        cc.Node.prototype.setAnchorPoint.call(this, point, y);
+        Node.prototype.setAnchorPoint.call(this, point, y);
         this.updateLabel();
     },
 
     _setAnchorX: function (x) {
-        cc.Node.prototype._setAnchorX.call(this, x);
+        Node.prototype._setAnchorX.call(this, x);
         this.updateLabel();
     },
 
     _setAnchorY: function (y) {
-        cc.Node.prototype._setAnchorY.call(this, y);
+        Node.prototype._setAnchorY.call(this, y);
         this.updateLabel();
     },
 
@@ -862,21 +890,21 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
 });
 
 (function () {
-    var p = cc.LabelBMFont.prototype;
-    cc.EventHelper.prototype.apply(p);
+    var p = LabelBMFont.prototype;
+    EventHelper.prototype.apply(p);
 
     /** @expose */
     p.string;
-    cc.defineGetterSetter(p, "string", p.getString, p._setStringForSetter);
+    defineGetterSetter(p, "string", p.getString, p._setStringForSetter);
     /** @expose */
     p.boundingWidth;
-    cc.defineGetterSetter(p, "boundingWidth", p._getBoundingWidth, p.setBoundingWidth);
+    defineGetterSetter(p, "boundingWidth", p._getBoundingWidth, p.setBoundingWidth);
     /** @expose */
     p.textAlign;
-    cc.defineGetterSetter(p, "textAlign", p._getAlignment, p.setAlignment);
+    defineGetterSetter(p, "textAlign", p._getAlignment, p.setAlignment);
 
     // Override properties
-    cc.defineGetterSetter(p, "texture", p.getTexture, p.setTexture);
+    defineGetterSetter(p, "texture", p.getTexture, p.setTexture);
 })();
 
 /**
@@ -889,11 +917,11 @@ cc.LabelBMFont = cc.SpriteBatchNode.extend(/** @lends cc.LabelBMFont# */{
  * @param {cc.Point} [imageOffset=cc.p(0,0)]
  * @return {cc.LabelBMFont|Null}
  */
-cc.LabelBMFont.create = function (str, fntFile, width, alignment, imageOffset) {
-    return new cc.LabelBMFont(str, fntFile, width, alignment, imageOffset);
+LabelBMFont.create = function (str, fntFile, width, alignment, imageOffset) {
+    return new LabelBMFont(str, fntFile, width, alignment, imageOffset);
 };
 
-cc.FntFrameCache = {};
+FntFrameCache = {};
 
 var _fntLoader = {
     FNT_HEAD: /fntframes [^\n]*(\n|$)/gi,
@@ -928,20 +956,20 @@ var _fntLoader = {
         //common
         var commonObj = self._parseStrToObj(fntStr.match(self.COMMON_EXP)[0]);
         fnt.commonHeight = commonObj["lineHeight"];
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
-            var texSize = cc.configuration.getMaxTextureSize();
+        if (_renderType === game.RENDER_TYPE_WEBGL) {
+            var texSize = configuration.getMaxTextureSize();
             if (commonObj["scaleW"] > texSize.width || commonObj["scaleH"] > texSize.height)
-                cc.log("cc.LabelBMFont._parseCommonArguments(): page can't be larger than supported");
+                log("cc.LabelBMFont._parseCommonArguments(): page can't be larger than supported");
         }
-        if (commonObj["pages"] !== 1) cc.log("cc.LabelBMFont._parseCommonArguments(): only supports 1 page");
+        if (commonObj["pages"] !== 1) log("cc.LabelBMFont._parseCommonArguments(): only supports 1 page");
 
         //page
         var pageObj = self._parseStrToObj(fntStr.match(self.PAGE_EXP)[0]);
-        if (pageObj["id"] !== 0) cc.log("cc.LabelBMFont._parseImageFileName() : file could not be found");
+        if (pageObj["id"] !== 0) log("cc.LabelBMFont._parseImageFileName() : file could not be found");
         if(!useAtlas) {
-            fnt.atlasName = cc.path.changeBasename(url, pageObj["file"]);
+            fnt.atlasName = path.changeBasename(url, pageObj["file"]);
         } else {
-            fnt.atlasName = cc.path.join(cc.path.dirname(useAtlas.path) + pageObj["file"]);
+            fnt.atlasName = path.join(path.dirname(useAtlas.path) + pageObj["file"]);
         }
 
         //char
@@ -992,8 +1020,8 @@ var _fntLoader = {
                         var frameName = self._parseStrToObj(frameNameStr[0]);
                         if(frameName && frameName.name) {
                             fnt = {};
-                            var realFntPathKey = cc.path.join(cc.path.dirname(url), frameName.name);
-                            cc.FntFrameCache[realFntPathKey] = this._parseFntContent(fnt, contentString.substr(frameNameStr[0].length), url, {path: frameName.name});
+                            var realFntPathKey = path.join(path.dirname(url), frameName.name);
+                            FntFrameCache[realFntPathKey] = this._parseFntContent(fnt, contentString.substr(frameNameStr[0].length), url, {path: frameName.name});
                         }
                     }
                 }
@@ -1013,10 +1041,12 @@ var _fntLoader = {
      */
     load: function (realUrl, url, res, cb) {
         var self = this;
-        cc.loader.loadTxt(realUrl, function (err, txt) {
+        loader.loadTxt(realUrl, function (err, txt) {
             if (err) return cb(err);
             cb(null, self.parseFnt(txt, url));
         });
     }
 };
-cc.loader.register(["fnt"], _fntLoader);
+onLoaderReady(function (loader) {
+loader.register(["fnt"], _fntLoader);
+})

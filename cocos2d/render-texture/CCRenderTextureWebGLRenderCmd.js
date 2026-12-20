@@ -1,3 +1,22 @@
+import { director } from '../../CCBoot.js'
+import { RenderTexture } from './CCRenderTexture.js'
+import { Rect } from '../core/cocoa/CCGeometry.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { _renderContext } from '../../CCBoot.js'
+import { Texture2D } from '../core/textures/CCTexture2D.js'
+import { log } from '../../CCDebugger.js'
+import { contentScaleFactor } from '../core/platform/CCMacro.js'
+import { configuration } from '../core/CCConfiguration.js'
+import { NextPOT } from './CCRenderTexture.js'
+import { Sprite } from '../core/sprites/CCSprite.js'
+import { kmGLMatrixMode } from '../kazmath/gl/matrix.js'
+import { KM_GL_PROJECTION } from '../kazmath/gl/matrix.js'
+import { kmGLPushMatrix } from '../kazmath/gl/matrix.js'
+import { KM_GL_MODELVIEW } from '../kazmath/gl/matrix.js'
+import { math } from '../kazmath/utility.js'
+import { kmGLMultMatrix } from '../kazmath/gl/matrix.js'
+import { renderer } from '../../CCBoot.js'
+import { kmGLPopMatrix } from '../kazmath/gl/matrix.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -23,7 +42,7 @@
  ****************************************************************************/
 
 (function () {
-    cc.RenderTexture.WebGLRenderCmd = function (renderableObject) {
+    RenderTexture.WebGLRenderCmd = function (renderableObject) {
         this._rootCtor(renderableObject);
         this._needDraw = true;
 
@@ -32,13 +51,13 @@
         this._textureCopy = null;
         this._depthRenderBuffer = null;
 
-        this._rtTextureRect = new cc.Rect();
-        this._fullRect = new cc.Rect();
-        this._fullViewport = new cc.Rect();
+        this._rtTextureRect = new Rect();
+        this._fullRect = new Rect();
+        this._fullViewport = new Rect();
     };
 
-    var proto = cc.RenderTexture.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
-    proto.constructor = cc.RenderTexture.WebGLRenderCmd;
+    var proto = RenderTexture.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
+    proto.constructor = RenderTexture.WebGLRenderCmd;
 
     proto.setVirtualViewport = function (rtBegin, fullRect, fullViewport) {
         this._rtTextureRect.x = rtBegin.x;
@@ -53,7 +72,7 @@
     };
 
     proto.rendering = function (ctx) {
-        var gl = ctx || cc._renderContext;
+        var gl = ctx || _renderContext;
         var node = this._node;
         if (node.autoDraw) {
             node.begin();
@@ -108,7 +127,7 @@
     };
 
     proto.clearStencil = function (stencilValue) {
-        var gl = cc._renderContext;
+        var gl = _renderContext;
         // save old stencil value
         var stencilClearValue = gl.getParameter(gl.STENCIL_CLEAR_VALUE);
 
@@ -124,7 +143,7 @@
         //node.sprite = null;
         this._textureCopy = null;
 
-        var gl = cc._renderContext;
+        var gl = _renderContext;
         gl.deleteFramebuffer(this._fBO);
         if (this._depthRenderBuffer)
             gl.deleteRenderbuffer(this._depthRenderBuffer);
@@ -135,12 +154,12 @@
 
     proto.initWithWidthAndHeight = function (width, height, format, depthStencilFormat) {
         var node = this._node;
-        if (format === cc.Texture2D.PIXEL_FORMAT_A8)
-            cc.log("cc.RenderTexture._initWithWidthAndHeightForWebGL() : only RGB and RGBA formats are valid for a render texture;");
+        if (format === Texture2D.PIXEL_FORMAT_A8)
+            log("cc.RenderTexture._initWithWidthAndHeightForWebGL() : only RGB and RGBA formats are valid for a render texture;");
 
-        var gl = cc._renderContext, locScaleFactor = cc.contentScaleFactor();
-        this._fullRect = new cc.Rect(0, 0, width, height);
-        this._fullViewport = new cc.Rect(0, 0, width, height);
+        var gl = _renderContext, locScaleFactor = contentScaleFactor();
+        this._fullRect = new Rect(0, 0, width, height);
+        this._fullViewport = new Rect(0, 0, width, height);
 
         width = 0 | (width * locScaleFactor);
         height = 0 | (height * locScaleFactor);
@@ -150,12 +169,12 @@
         // textures must be power of two squared
         var powW, powH;
 
-        if (cc.configuration.supportsNPOT()) {
+        if (configuration.supportsNPOT()) {
             powW = width;
             powH = height;
         } else {
-            powW = cc.NextPOT(width);
-            powH = cc.NextPOT(height);
+            powW = NextPOT(width);
+            powH = NextPOT(height);
         }
 
         //void *data = malloc(powW * powH * 4);
@@ -167,20 +186,20 @@
 
         this._pixelFormat = format;
 
-        var locTexture = node._texture = new cc.Texture2D();
+        var locTexture = node._texture = new Texture2D();
         if (!node._texture)
             return false;
 
-        locTexture.initWithData(data, node._pixelFormat, powW, powH, cc.size(width, height));
+        locTexture.initWithData(data, node._pixelFormat, powW, powH, size(width, height));
         //free( data );
 
         var oldRBO = gl.getParameter(gl.RENDERBUFFER_BINDING);
 
-        if (cc.configuration.checkForGLExtension("GL_QCOM")) {
-            this._textureCopy = new cc.Texture2D();
+        if (configuration.checkForGLExtension("GL_QCOM")) {
+            this._textureCopy = new Texture2D();
             if (!this._textureCopy)
                 return false;
-            this._textureCopy.initWithData(data, node._pixelFormat, powW, powH, cc.size(width, height));
+            this._textureCopy.initWithData(data, node._pixelFormat, powW, powH, size(width, height));
         }
 
         // generate FBO
@@ -205,11 +224,11 @@
 
         // check if it worked (probably worth doing :) )
         if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
-            cc.log("Could not attach texture to the framebuffer");
+            log("Could not attach texture to the framebuffer");
 
         locTexture.setAliasTexParameters();
 
-        var locSprite = node.sprite = new cc.Sprite(locTexture);
+        var locSprite = node.sprite = new Sprite(locTexture);
         locSprite.scaleY = -1;
         locSprite.setBlendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
@@ -227,29 +246,27 @@
     proto.begin = function () {
         var node = this._node;
         // Save the current matrix
-        cc.kmGLMatrixMode(cc.KM_GL_PROJECTION);
-        cc.kmGLPushMatrix();
-        cc.kmGLMatrixMode(cc.KM_GL_MODELVIEW);
-        cc.kmGLPushMatrix();
+        kmGLMatrixMode(KM_GL_PROJECTION);
+        kmGLPushMatrix();
+        kmGLMatrixMode(KM_GL_MODELVIEW);
+        kmGLPushMatrix();
 
-        var gl = cc._renderContext;
-
-        var director = cc.director;
-        director.setProjection(director.getProjection());
+        var gl = _renderContext;
+director.setProjection(director.getProjection());
 
         var texSize = node._texture.getContentSizeInPixels();
 
         // Calculate the adjustment ratios based on the old and new projections
-        var size = cc.director.getWinSizeInPixels();
+        var size = director.getWinSizeInPixels();
         var widthRatio = size.width / texSize.width;
         var heightRatio = size.height / texSize.height;
 
-        var orthoMatrix = cc.math.Matrix4.createOrthographicProjection(-1.0 / widthRatio, 1.0 / widthRatio,
+        var orthoMatrix = math.Matrix4.createOrthographicProjection(-1.0 / widthRatio, 1.0 / widthRatio,
             -1.0 / heightRatio, 1.0 / heightRatio, -1, 1);
-        cc.kmGLMultMatrix(orthoMatrix);
+        kmGLMultMatrix(orthoMatrix);
 
         //calculate viewport
-        var viewport = new cc.Rect(0, 0, 0, 0);
+        var viewport = new Rect(0, 0, 0, 0);
         viewport.width = this._fullViewport.width;
         viewport.height = this._fullViewport.height;
         var viewPortRectWidthRatio = viewport.width / this._fullRect.width;
@@ -266,7 +283,7 @@
          *   Create a temporary texture to overcome this. At the end of CCRenderTexture::begin(), switch the attached texture to the second one, call glClear,
          *   and then switch back to the original texture. This solution is unnecessary for other devices as they don't have the same issue with switching frame buffers.
          */
-        if (cc.configuration.checkForGLExtension("GL_QCOM")) {
+        if (configuration.checkForGLExtension("GL_QCOM")) {
             // -- bind a temporary texture so we can clear the render buffer without losing our texture
             gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this._textureCopy._webTextureObj, 0);
             //cc.checkGLErrorDebug();
@@ -281,7 +298,7 @@
         b = b / 255;
         a = a / 255;
 
-        var gl = cc._renderContext;
+        var gl = _renderContext;
 
         // save clear color
         var clearColor = [0.0, 0.0, 0.0, 0.0];
@@ -318,18 +335,17 @@
 
     proto.end = function () {
         var node = this._node;
-        cc.renderer._renderingToBuffer(node.__instanceId);
+        renderer._renderingToBuffer(node.__instanceId);
 
-        var gl = cc._renderContext;
-        var director = cc.director;
-        gl.bindFramebuffer(gl.FRAMEBUFFER, this._oldFBO);
+        var gl = _renderContext;
+gl.bindFramebuffer(gl.FRAMEBUFFER, this._oldFBO);
 
         //restore viewport
         director.setViewport();
-        cc.kmGLMatrixMode(cc.KM_GL_PROJECTION);
-        cc.kmGLPopMatrix();
-        cc.kmGLMatrixMode(cc.KM_GL_MODELVIEW);
-        cc.kmGLPopMatrix();
+        kmGLMatrixMode(KM_GL_PROJECTION);
+        kmGLPopMatrix();
+        kmGLMatrixMode(KM_GL_MODELVIEW);
+        kmGLPopMatrix();
 
         /* var size = director.getWinSizeInPixels();
 
@@ -352,7 +368,7 @@
         var node = this._node;
         node.begin();
 
-        var gl = cc._renderContext;
+        var gl = _renderContext;
         //! save old depth value
         var depthClearValue = gl.getParameter(gl.DEPTH_CLEAR_VALUE);
 

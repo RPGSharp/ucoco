@@ -1,3 +1,7 @@
+import { getClass } from '../../../src/runtime-state.js'
+export let PVRHaveAlphaPremultiplied_
+import { _tmp } from '../platform/CCCommon.js'
+import { defineGetterSetter } from '../platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -24,9 +28,9 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc._tmp.PrototypeTexture2D = function () {
+_tmp.PrototypeTexture2D = function () {
 
-    var _c = cc.Texture2D;
+    var _c = getClass('Texture2D');
 
     /**
      * <p>
@@ -39,7 +43,7 @@ cc._tmp.PrototypeTexture2D = function () {
      * @param haveAlphaPremultiplied
      */
     _c.PVRImagesHavePremultipliedAlpha = function (haveAlphaPremultiplied) {
-        cc.PVRHaveAlphaPremultiplied_ = haveAlphaPremultiplied;
+        PVRHaveAlphaPremultiplied_ = haveAlphaPremultiplied;
     };
 
     /**
@@ -161,7 +165,7 @@ cc._tmp.PrototypeTexture2D = function () {
      */
     _c.defaultPixelFormat = _c.PIXEL_FORMAT_DEFAULT;
 
-    var _M = cc.Texture2D._M = {};
+    var _M = getClass('Texture2D')._M = {};
     _M[_c.PIXEL_FORMAT_RGBA8888] = "RGBA8888";
     _M[_c.PIXEL_FORMAT_RGB888] = "RGB888";
     _M[_c.PIXEL_FORMAT_RGB565] = "RGB565";
@@ -173,7 +177,7 @@ cc._tmp.PrototypeTexture2D = function () {
     _M[_c.PIXEL_FORMAT_PVRTC4] = "PVRTC4";
     _M[_c.PIXEL_FORMAT_PVRTC2] = "PVRTC2";
 
-    var _B = cc.Texture2D._B = {};
+    var _B = getClass('Texture2D')._B = {};
     _B[_c.PIXEL_FORMAT_RGBA8888] = 32;
     _B[_c.PIXEL_FORMAT_RGB888] = 24;
     _B[_c.PIXEL_FORMAT_RGB565] = 16;
@@ -185,44 +189,44 @@ cc._tmp.PrototypeTexture2D = function () {
     _B[_c.PIXEL_FORMAT_PVRTC4] = 4;
     _B[_c.PIXEL_FORMAT_PVRTC2] = 3;
 
-    var _p = cc.Texture2D.prototype;
+    var _p = getClass('Texture2D').prototype;
 
     // Extended properties
     /** @expose */
     _p.name;
-    cc.defineGetterSetter(_p, "name", _p.getName);
+    defineGetterSetter(_p, "name", _p.getName);
     /** @expose */
     _p.pixelFormat;
-    cc.defineGetterSetter(_p, "pixelFormat", _p.getPixelFormat);
+    defineGetterSetter(_p, "pixelFormat", _p.getPixelFormat);
     /** @expose */
     _p.pixelsWidth;
-    cc.defineGetterSetter(_p, "pixelsWidth", _p.getPixelsWide);
+    defineGetterSetter(_p, "pixelsWidth", _p.getPixelsWide);
     /** @expose */
     _p.pixelsHeight;
-    cc.defineGetterSetter(_p, "pixelsHeight", _p.getPixelsHigh);
+    defineGetterSetter(_p, "pixelsHeight", _p.getPixelsHigh);
     //cc.defineGetterSetter(_p, "size", _p.getContentSize, _p.setContentSize);
     /** @expose */
     _p.width;
-    cc.defineGetterSetter(_p, "width", _p._getWidth);
+    defineGetterSetter(_p, "width", _p._getWidth);
     /** @expose */
     _p.height;
-    cc.defineGetterSetter(_p, "height", _p._getHeight);
+    defineGetterSetter(_p, "height", _p._getHeight);
 };
 
-cc._tmp.PrototypeTextureAtlas = function () {
+_tmp.PrototypeTextureAtlas = function () {
 
-    var _p = cc.TextureAtlas.prototype;
+    var _p = getClass('TextureAtlas').prototype;
 
     // Extended properties
     /** @expose */
     _p.totalQuads;
-    cc.defineGetterSetter(_p, "totalQuads", _p.getTotalQuads);
+    defineGetterSetter(_p, "totalQuads", _p.getTotalQuads);
     /** @expose */
     _p.capacity;
-    cc.defineGetterSetter(_p, "capacity", _p.getCapacity);
+    defineGetterSetter(_p, "capacity", _p.getCapacity);
     /** @expose */
     _p.quads;
-    cc.defineGetterSetter(_p, "quads", _p.getQuads, _p.setQuads);
+    defineGetterSetter(_p, "quads", _p.getQuads, _p.setQuads);
 
 };
 

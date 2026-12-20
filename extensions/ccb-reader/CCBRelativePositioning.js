@@ -1,3 +1,7 @@
+export let getAbsolutePosition
+export let setRelativeScale
+import { p } from '../../cocos2d/core/cocoa/CCGeometry.js'
+import { BuilderReader } from './CCBReader.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -24,8 +28,8 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc.getAbsolutePosition = function (x, y, type, containerSize, propName, out) {
-    var absPt = out || cc.p(0, 0);
+getAbsolutePosition = function (x, y, type, containerSize, propName, out) {
+    var absPt = out || p(0, 0);
     if (type === CCB_POSITIONTYPE_RELATIVE_BOTTOM_LEFT) {
         absPt.x = x;
         absPt.y = y;
@@ -42,19 +46,19 @@ cc.getAbsolutePosition = function (x, y, type, containerSize, propName, out) {
         absPt.x = (containerSize.width * x / 100.0);
         absPt.y = (containerSize.height * y / 100.0);
     } else if (type === CCB_POSITIONTYPE_MULTIPLY_RESOLUTION) {
-        var resolutionScale = cc.BuilderReader.getResolutionScale();
+        var resolutionScale = BuilderReader.getResolutionScale();
         absPt.x = x * resolutionScale;
         absPt.y = y * resolutionScale;
     }
     return absPt;
 };
 
-cc.setRelativeScale = function (node, scaleX, scaleY, type, propName) {
+setRelativeScale = function (node, scaleX, scaleY, type, propName) {
     if (!node)
         throw new Error("cc.setRelativeScale(): node should be non-null");
 
     if (type === CCB_POSITIONTYPE_MULTIPLY_RESOLUTION) {
-        var resolutionScale = cc.BuilderReader.getResolutionScale();
+        var resolutionScale = BuilderReader.getResolutionScale();
 
         scaleX *= resolutionScale;
         scaleY *= resolutionScale;

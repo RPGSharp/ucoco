@@ -1,3 +1,25 @@
+import { rect as rect$cc } from '../cocoa/CCGeometry.js'
+import { Layer } from './CCLayer.js'
+import { Node } from '../base-nodes/CCNode.js'
+import { LayerColor } from './CCLayer.js'
+import { shaderCache } from '../../shaders/CCShaderCache.js'
+import { SHADER_POSITION_COLOR } from '../platform/CCMacro.js'
+import { _renderContext } from '../../../CCBoot.js'
+import { math } from '../../kazmath/utility.js'
+import { glBlendFunc } from '../../shaders/CCGLStateCache.js'
+import { VERTEX_ATTRIB_POSITION } from '../platform/CCMacro.js'
+import { VERTEX_ATTRIB_COLOR } from '../platform/CCMacro.js'
+import { LayerGradient } from './CCLayer.js'
+import { Rect } from '../cocoa/CCGeometry.js'
+import { pAngleSigned } from '../support/CCPointExtension.js'
+import { p } from '../cocoa/CCGeometry.js'
+import { radiansToDegrees } from '../platform/CCMacro.js'
+import { affineTransformMake } from '../cocoa/CCAffineTransform.js'
+import { affineTransformRotate } from '../cocoa/CCAffineTransform.js'
+import { affineTransformScale } from '../cocoa/CCAffineTransform.js'
+import { pointApplyAffineTransform } from '../cocoa/CCAffineTransform.js'
+import { view } from '../../../CCBoot.js'
+import { _rectApplyAffineTransformIn } from '../cocoa/CCAffineTransform.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -32,14 +54,14 @@
  * cc.Layer's rendering objects of WebGL
  */
 (function () {
-    cc.Layer.WebGLRenderCmd = function (renderable) {
+    Layer.WebGLRenderCmd = function (renderable) {
         this._rootCtor(renderable);
         this._isBaked = false;
     };
 
-    var proto = cc.Layer.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
-    proto.constructor = cc.Layer.WebGLRenderCmd;
-    proto._layerCmdCtor = cc.Layer.WebGLRenderCmd;
+    var proto = Layer.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
+    proto.constructor = Layer.WebGLRenderCmd;
+    proto._layerCmdCtor = Layer.WebGLRenderCmd;
 
     proto.bake = function () {
     };
@@ -57,7 +79,7 @@
 (function () {
     var FLOAT_PER_VERTEX = 4;
 
-    cc.LayerColor.WebGLRenderCmd = function (renderable) {
+    LayerColor.WebGLRenderCmd = function (renderable) {
         this._layerCmdCtor(renderable);
         this._needDraw = true;
 
@@ -67,10 +89,10 @@
         this._color = new Uint32Array(1);
         this._vertexBuffer = null;
 
-        this._shaderProgram = cc.shaderCache.programForKey(cc.SHADER_POSITION_COLOR);
+        this._shaderProgram = shaderCache.programForKey(SHADER_POSITION_COLOR);
     };
-    var proto = cc.LayerColor.WebGLRenderCmd.prototype = Object.create(cc.Layer.WebGLRenderCmd.prototype);
-    proto.constructor = cc.LayerColor.WebGLRenderCmd;
+    var proto = LayerColor.WebGLRenderCmd.prototype = Object.create(Layer.WebGLRenderCmd.prototype);
+    proto.constructor = LayerColor.WebGLRenderCmd;
 
     proto.initData = function (vertexCount) {
         this._data = new ArrayBuffer(16 * vertexCount);
@@ -91,8 +113,7 @@
         pos[FLOAT_PER_VERTEX * 2 + 1] = height; // tl.y
         pos[FLOAT_PER_VERTEX * 3] = width;      // tr.x
         pos[FLOAT_PER_VERTEX * 3 + 1] = height; // tr.y
-        pos[2].z = 
-        pos[FLOAT_PER_VERTEX + 2] = 
+        pos[FLOAT_PER_VERTEX + 2] =
         pos[FLOAT_PER_VERTEX * 2 + 2] = 
         pos[FLOAT_PER_VERTEX * 3 + 2] = node._vertexZ;
 
@@ -111,11 +132,11 @@
     };
 
     proto.rendering = function (ctx) {
-        var gl = ctx || cc._renderContext;
+        var gl = ctx || _renderContext;
         var node = this._node;
 
         if (!this._matrix) {
-            this._matrix = new cc.math.Matrix4();
+            this._matrix = new math.Matrix4();
             this._matrix.identity();
         }
 
@@ -137,14 +158,14 @@
         }
 
 	this._glProgramState.apply(this._matrix);
-        cc.glBlendFunc(node._blendFunc.src, node._blendFunc.dst);
+        glBlendFunc(node._blendFunc.src, node._blendFunc.dst);
 
         gl.bindBuffer(gl.ARRAY_BUFFER, this._vertexBuffer);
-        gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
-        gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_COLOR);
+        gl.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
+        gl.enableVertexAttribArray(VERTEX_ATTRIB_COLOR);
 
-        gl.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 3, gl.FLOAT, false, 16, 0);
-        gl.vertexAttribPointer(cc.VERTEX_ATTRIB_COLOR, 4, gl.UNSIGNED_BYTE, true, 16, 12);
+        gl.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 3, gl.FLOAT, false, 16, 0);
+        gl.vertexAttribPointer(VERTEX_ATTRIB_COLOR, 4, gl.UNSIGNED_BYTE, true, 16, 12);
 
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
@@ -159,17 +180,17 @@
 (function () {
     var FLOAT_PER_VERTEX = 4;
 
-    cc.LayerGradient.WebGLRenderCmd = function (renderable) {
-        cc.LayerColor.WebGLRenderCmd.call(this, renderable);
+    LayerGradient.WebGLRenderCmd = function (renderable) {
+        LayerColor.WebGLRenderCmd.call(this, renderable);
         this._needDraw = true;
-        this._clipRect = new cc.Rect();
+        this._clipRect = new Rect();
         this._clippingRectDirty = false;
     };
-    var proto = cc.LayerGradient.WebGLRenderCmd.prototype = Object.create(cc.LayerColor.WebGLRenderCmd.prototype);
-    proto.constructor = cc.LayerGradient.WebGLRenderCmd;
+    var proto = LayerGradient.WebGLRenderCmd.prototype = Object.create(LayerColor.WebGLRenderCmd.prototype);
+    proto.constructor = LayerGradient.WebGLRenderCmd;
 
     proto.updateStatus = function () {
-        var flags = cc.Node._dirtyFlags, locFlag = this._dirtyFlag;
+        var flags = Node._dirtyFlags, locFlag = this._dirtyFlag;
         if (locFlag & flags.gradientDirty) {
             this._dirtyFlag |= flags.colorDirty;
             this._updateVertex();
@@ -180,7 +201,7 @@
     };
 
     proto._syncStatus = function (parentCmd) {
-        var flags = cc.Node._dirtyFlags, locFlag = this._dirtyFlag;
+        var flags = Node._dirtyFlags, locFlag = this._dirtyFlag;
         if (locFlag & flags.gradientDirty) {
             this._dirtyFlag |= flags.colorDirty;
             this._updateVertex();
@@ -207,37 +228,37 @@
         }
 
         //init vertex
-        var angle = Math.PI + cc.pAngleSigned(cc.p(0, -1), node._alongVector), locAnchor = cc.p(contentSize.width / 2, contentSize.height / 2);
-        var degrees = Math.round(cc.radiansToDegrees(angle));
-        var transMat = cc.affineTransformMake(1, 0, 0, 1, locAnchor.x, locAnchor.y);
-        transMat = cc.affineTransformRotate(transMat, angle);
+        var angle = Math.PI + pAngleSigned(p(0, -1), node._alongVector), locAnchor = p(contentSize.width / 2, contentSize.height / 2);
+        var degrees = Math.round(radiansToDegrees(angle));
+        var transMat = affineTransformMake(1, 0, 0, 1, locAnchor.x, locAnchor.y);
+        transMat = affineTransformRotate(transMat, angle);
         var a, b;
         if (degrees < 90) {
-            a = cc.p(-locAnchor.x, locAnchor.y);
-            b = cc.p(locAnchor.x, locAnchor.y);
+            a = p(-locAnchor.x, locAnchor.y);
+            b = p(locAnchor.x, locAnchor.y);
         } else if (degrees < 180) {
-            a = cc.p(locAnchor.x, locAnchor.y);
-            b = cc.p(locAnchor.x, -locAnchor.y);
+            a = p(locAnchor.x, locAnchor.y);
+            b = p(locAnchor.x, -locAnchor.y);
         } else if (degrees < 270) {
-            a = cc.p(locAnchor.x, -locAnchor.y);
-            b = cc.p(-locAnchor.x, -locAnchor.y);
+            a = p(locAnchor.x, -locAnchor.y);
+            b = p(-locAnchor.x, -locAnchor.y);
         } else {
-            a = cc.p(-locAnchor.x, -locAnchor.y);
-            b = cc.p(-locAnchor.x, locAnchor.y);
+            a = p(-locAnchor.x, -locAnchor.y);
+            b = p(-locAnchor.x, locAnchor.y);
         }
 
         var sin = Math.sin(angle), cos = Math.cos(angle);
         var tx = Math.abs((a.x * cos - a.y * sin) / locAnchor.x), ty = Math.abs((b.x * sin + b.y * cos) / locAnchor.y);
-        transMat = cc.affineTransformScale(transMat, tx, ty);
+        transMat = affineTransformScale(transMat, tx, ty);
         var pos = this._positionView;
         for (i = 0; i < stopsLen; i++) {
             var stop = stops[i], y = stop.p * contentSize.height;
-            var p0 = cc.pointApplyAffineTransform(-locAnchor.x, y - locAnchor.y, transMat);
+            var p0 = pointApplyAffineTransform(-locAnchor.x, y - locAnchor.y, transMat);
             var offset = i * 2 * FLOAT_PER_VERTEX;
             pos[offset] = p0.x;
             pos[offset + 1] = p0.y;
             pos[offset + 2] = node._vertexZ;
-            var p1 = cc.pointApplyAffineTransform(contentSize.width - locAnchor.x, y - locAnchor.y, transMat);
+            var p1 = pointApplyAffineTransform(contentSize.width - locAnchor.x, y - locAnchor.y, transMat);
             offset += FLOAT_PER_VERTEX;
             pos[offset] = p1.x;
             pos[offset + 1] = p1.y;
@@ -270,10 +291,10 @@
     };
 
     proto.rendering = function (ctx) {
-        var context = ctx || cc._renderContext, node = this._node;
+        var context = ctx || _renderContext, node = this._node;
 
         if (!this._matrix) {
-            this._matrix = new cc.math.Matrix4();
+            this._matrix = new math.Matrix4();
             this._matrix.identity();
         }
 
@@ -281,7 +302,7 @@
         //but it has a bug when layer rotated and layer's content size less than canvas's size.
         var clippingRect = this._getClippingRect();
         context.enable(context.SCISSOR_TEST);
-        cc.view.setScissorInPoints(clippingRect.x, clippingRect.y, clippingRect.width, clippingRect.height);
+        view.setScissorInPoints(clippingRect.x, clippingRect.y, clippingRect.width, clippingRect.height);
 
         var wt = this._worldTransform;
         this._matrix.mat[0] = wt.a;
@@ -302,14 +323,14 @@
 
         //draw gradient layer
         this._glProgramState.apply(this._matrix);
-        cc.glBlendFunc(node._blendFunc.src, node._blendFunc.dst);
+        glBlendFunc(node._blendFunc.src, node._blendFunc.dst);
 
         gl.bindBuffer(gl.ARRAY_BUFFER, this._vertexBuffer);
-        gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
-        gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_COLOR);
+        gl.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
+        gl.enableVertexAttribArray(VERTEX_ATTRIB_COLOR);
 
-        gl.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 3, gl.FLOAT, false, 16, 0);
-        gl.vertexAttribPointer(cc.VERTEX_ATTRIB_COLOR, 4, gl.UNSIGNED_BYTE, true, 16, 12);
+        gl.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 3, gl.FLOAT, false, 16, 0);
+        gl.vertexAttribPointer(VERTEX_ATTRIB_COLOR, 4, gl.UNSIGNED_BYTE, true, 16, 12);
 
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
@@ -319,9 +340,9 @@
     proto._getClippingRect = function () {
         if (this._clippingRectDirty) {
             var node = this._node;
-            var rect = cc.rect(0, 0, node._contentSize.width, node._contentSize.height);
+            var rect = rect$cc(0, 0, node._contentSize.width, node._contentSize.height);
             var trans = node.getNodeToWorldTransform();
-            this._clipRect = cc._rectApplyAffineTransformIn(rect, trans);
+            this._clipRect = _rectApplyAffineTransformIn(rect, trans);
         }
         return this._clipRect;
     };

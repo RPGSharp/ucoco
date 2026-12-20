@@ -7,25 +7,21 @@ It currently supports canvas and WebGL renderer.
 
 Build
 ------------------
-This repository is organized as a standalone JavaScript library, built with [tsdown](https://tsdown.dev/) and bun. The legacy `template/` game project has been removed; the build produces library files only.
+This repository is organized as an ESM-first standalone JavaScript library, built with [tsdown](https://tsdown.dev/) and bun. The legacy `template/` game project has been removed; the build produces library files only.
 
 ```bash
 bun install
-bun run build      # generate src/.generated/legacy-all.js and dist/ artifacts
-bun test           # manifest and artifact checks
-bun run smoke      # headless Chrome smoke test for both artifacts
+bun run build      # generate dist/ucoco.js
+bun test           # artifact and source checks
+bun run smoke      # headless Chrome smoke test for Canvas and WebGL
 bun run dev        # watch build
-bun run check:manifest
 ```
 
 Artifacts:
 
-- `dist/ucoco.js` — ESM library entry (primary target).
-- `dist/ucoco.iife.js` — IIFE compatibility build that exposes the global `cc`.
+- `dist/ucoco.js` — ESM library entry.
 
-`tools/generate-tsdown-entry.js` concatenates the legacy files in `moduleConfig.json` dependency order and applies a small set of strict-mode compatibility rewrites (legacy `delete _p`, top-level `this` IIFEs, implicit globals). Source files under `cocos2d/`, `extensions/` and `external/` are not modified.
-
-The old Ant + Closure Compiler scripts under `tools/` are kept for historical reference but are deprecated and no longer part of the supported build.
+Source files under `cocos2d/`, `extensions/` and `external/` are ESM modules with named exports. `src/cc.js` imports the full module graph, binds the legacy namespace onto `cc.xxx`, and is the single compatibility layer: after loading the ESM entry, `window.cc`, `globalThis.cc` and bare `cc` all refer to the same object. The recommended ESM usage is `import cc, { game, director } from 'ucoco'`.
 
 -------------
 
@@ -57,7 +53,6 @@ Contact us
 [5]: http://forum.cocos2d-x.org "http://forum.cocos2d-x.org"
 [6]: http://www.twitter.com/cocos2dhtml5 "http://www.twitter.com/cocos2dhtml5"
 [7]: http://t.sina.com.cn/cocos2dhtml5 "http://t.sina.com.cn/cocos2dhtml5"
-[8]: http://bower.io "http://bower.io"
 [9]: https://github.com/cocos-creator/engine
 [10]: http://cocos2d-x.org/download
 [11]: https://www.cocos.com/en/products#CocosCreator "https://www.cocos.com"

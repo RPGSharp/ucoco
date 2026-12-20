@@ -1,3 +1,6 @@
+import { Zlib } from '../compression/zlib.min.js'
+export let PNGReader
+import { Class } from '../core/platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2011 Devon Govett
  Copyright (c) 2008-2010 Ricardo Quesada
@@ -30,7 +33,7 @@
  * A png file reader
  * @name cc.tiffReader
  */
-cc.PNGReader = cc.Class.extend({
+PNGReader = Class.extend({
     ctor:function(data){
         var chunkSize, colors, delayDen, delayNum, frame, i, index, key, section, ccshort, text, _i, _j, _ref;
         this.data = data;

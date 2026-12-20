@@ -1,3 +1,8 @@
+import { onGameReady } from '../../../src/runtime-state.js'
+import { _renderType } from '../../../CCBoot.js'
+import { ProtectedNode } from './CCProtectedNode.js'
+import { renderer } from '../../../CCBoot.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -22,18 +27,19 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
-    if (cc._renderType === cc.game.RENDER_TYPE_CANVAS) {
+onGameReady(function (game) {
+game.addEventListener(game.EVENT_RENDERER_INITED, function () {
+    if (_renderType === game.RENDER_TYPE_CANVAS) {
         ccui.Widget.CanvasRenderCmd = function (renderable) {
             this._pNodeCmdCtor(renderable);
             this._needDraw = false;
         };
 
-        var proto = ccui.Widget.CanvasRenderCmd.prototype = Object.create(cc.ProtectedNode.CanvasRenderCmd.prototype);
+        var proto = ccui.Widget.CanvasRenderCmd.prototype = Object.create(ProtectedNode.CanvasRenderCmd.prototype);
         proto.constructor = ccui.Widget.CanvasRenderCmd;
 
         proto.visit = function (parentCmd) {
-            var node = this._node, renderer = cc.renderer;
+            var node = this._node;
 
             parentCmd = parentCmd || this.getParentRenderCmd();
             if (parentCmd)
@@ -78,11 +84,11 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
             this._needDraw = false;
         };
 
-        var proto = ccui.Widget.WebGLRenderCmd.prototype = Object.create(cc.ProtectedNode.WebGLRenderCmd.prototype);
+        var proto = ccui.Widget.WebGLRenderCmd.prototype = Object.create(ProtectedNode.WebGLRenderCmd.prototype);
         proto.constructor = ccui.Widget.WebGLRenderCmd;
 
         proto.visit = function (parentCmd) {
-            var node = this._node, renderer = cc.renderer;
+            var node = this._node;
 
             parentCmd = parentCmd || this.getParentRenderCmd();
             if (parentCmd)
@@ -124,3 +130,4 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
         proto.widgetTransform = proto.transform;
     }
 });
+})

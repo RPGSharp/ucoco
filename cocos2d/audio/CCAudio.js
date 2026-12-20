@@ -1,3 +1,10 @@
+export let Audio
+export let audioEngine
+import { log } from '../../CCDebugger.js'
+import { Class } from '../core/platform/CCClass.js'
+import { game } from '../../CCBoot.js'
+import { path } from '../../CCBoot.js'
+import { onLoaderReady, onSysReady } from '../../src/runtime-state.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -37,11 +44,10 @@
  *
  * May be modifications for a few browser version
  */
-(function () {
+onSysReady(function (sys) {
 
     var DEBUG = false;
 
-    var sys = cc.sys;
     var version = sys.browserVersion;
 
     // check if browser supports Web Audio
@@ -69,20 +75,20 @@
 
     if (DEBUG) {
         setTimeout(function () {
-            cc.log("browse type: " + sys.browserType);
-            cc.log("browse version: " + version);
-            cc.log("MULTI_CHANNEL: " + window.__audioSupport.MULTI_CHANNEL);
-            cc.log("WEB_AUDIO: " + window.__audioSupport.WEB_AUDIO);
-            cc.log("AUTOPLAY: " + window.__audioSupport.AUTOPLAY);
+            log("browse type: " + sys.browserType);
+            log("browse version: " + version);
+            log("MULTI_CHANNEL: " + window.__audioSupport.MULTI_CHANNEL);
+            log("WEB_AUDIO: " + window.__audioSupport.WEB_AUDIO);
+            log("AUTOPLAY: " + window.__audioSupport.AUTOPLAY);
         }, 0);
     }
 
-})();
+})
 
 /**
  * Encapsulate DOM and webAudio
  */
-cc.Audio = cc.Class.extend({
+Audio = Class.extend({
     interruptPlay: false,
     src: null,
     _element: null,
@@ -94,7 +100,7 @@ cc.Audio = cc.Class.extend({
 
     setBuffer: function (buffer) {
         this._AUDIO_TYPE = "WEBAUDIO";
-        this._element = new cc.Audio.WebAudio(buffer);
+        this._element = new Audio.WebAudio(buffer);
     },
 
     setElement: function (element) {
@@ -119,13 +125,13 @@ cc.Audio = cc.Class.extend({
         this._element.play();
         if (this._AUDIO_TYPE === 'AUDIO' && this._element.paused) {
             this.stop();
-            cc.Audio.touchPlayList.push({ loop: loop, offset: offset, audio: this._element });
+            Audio.touchPlayList.push({ loop: loop, offset: offset, audio: this._element });
         }
 
-        if (cc.Audio.bindTouch === false) {
-            cc.Audio.bindTouch = true;
+        if (Audio.bindTouch === false) {
+            Audio.bindTouch = true;
             // Listen to the touchstart body event and play the audio when necessary.
-            cc.game.canvas.addEventListener('touchstart', cc.Audio.touchStart);
+            game.canvas.addEventListener('touchstart', Audio.touchStart);
         }
     },
 
@@ -173,7 +179,7 @@ cc.Audio = cc.Class.extend({
     },
 
     cloneNode: function () {
-        var audio = new cc.Audio(this.src);
+        var audio = new Audio(this.src);
         if (this._AUDIO_TYPE === "AUDIO") {
             var elem = document.createElement("audio");
             var sources = elem.getElementsByTagName('source');
@@ -189,13 +195,13 @@ cc.Audio = cc.Class.extend({
     }
 });
 
-cc.Audio.touchPlayList = [
+Audio.touchPlayList = [
     //{ offset: 0, audio: audio }
 ];
 
-cc.Audio.bindTouch = false;
-cc.Audio.touchStart = function () {
-    var list = cc.Audio.touchPlayList;
+Audio.bindTouch = false;
+Audio.touchStart = function () {
+    var list = Audio.touchPlayList;
     var item = null;
     while (item = list.pop()) {
         item.audio.loop = !!item.loop;
@@ -203,9 +209,9 @@ cc.Audio.touchStart = function () {
     }
 };
 
-cc.Audio.WebAudio = function (buffer) {
+Audio.WebAudio = function (buffer) {
     this.buffer = buffer;
-    this.context = cc.Audio._context;
+    this.context = Audio._context;
 
     var volume = this.context['createGain']();
     volume['gain'].value = 1;
@@ -224,8 +230,8 @@ cc.Audio.WebAudio = function (buffer) {
     this._currextTimer = null;
 };
 
-cc.Audio.WebAudio.prototype = {
-    constructor: cc.Audio.WebAudio,
+Audio.WebAudio.prototype = {
+    constructor: Audio.WebAudio,
 
     get paused() {
         // If the current audio is a loop, then paused is false
@@ -306,7 +312,7 @@ cc.Audio.WebAudio.prototype = {
             clearTimeout(this._currextTimer);
             this._currextTimer = setTimeout(function () {
                 if (self.context.currentTime === 0) {
-                    cc.Audio.touchPlayList.push({
+                    Audio.touchPlayList.push({
                         offset: offset,
                         audio: self
                     });
@@ -327,6 +333,7 @@ cc.Audio.WebAudio.prototype = {
     }
 };
 
+onSysReady(function () {
 (function (polyfill) {
 
     var SWA = polyfill.WEB_AUDIO, SWB = polyfill.ONLY_ONE;
@@ -351,7 +358,7 @@ cc.Audio.WebAudio.prototype = {
     try {
         if (SWA) {
             var context = new (window.AudioContext || window.webkitAudioContext || window.mozAudioContext)();
-            cc.Audio._context = context;
+            Audio._context = context;
             // check context integrity
             if (
                 !context["createBufferSource"] ||
@@ -364,12 +371,12 @@ cc.Audio.WebAudio.prototype = {
             if (polyfill.DELAY_CREATE_CTX)
                 setTimeout(function () {
                     context = new (window.AudioContext || window.webkitAudioContext || window.mozAudioContext)();
-                    cc.Audio._context = context;
+                    Audio._context = context;
                 }, 0);
         }
     } catch (error) {
         SWA = false;
-        cc.log("browser don't support web audio");
+        log("browser don't support web audio");
     }
 
     var loader = {
@@ -381,7 +388,7 @@ cc.Audio.WebAudio.prototype = {
         loadBuffer: function (url, cb) {
             if (!SWA) return; // WebAudio Buffer
 
-            var request = cc.loader.getXMLHttpRequest();
+            var request = loader.getXMLHttpRequest();
             request.open("GET", url, true);
             request.responseType = "arraybuffer";
 
@@ -420,14 +427,14 @@ cc.Audio.WebAudio.prototype = {
             if (support.length === 0)
                 return cb("can not support audio!");
 
-            var audio = cc.loader.getRes(url);
+            var audio = loader.getRes(url);
             if (audio)
                 return cb(null, audio);
 
-            if (cc.loader.audioPath)
-                realUrl = cc.path.join(cc.loader.audioPath, realUrl);
+            if (loader.audioPath)
+                realUrl = path.join(loader.audioPath, realUrl);
 
-            var extname = cc.path.extname(realUrl);
+            var extname = path.extname(realUrl);
 
             var typeList = [extname];
             for (var i = 0; i < support.length; i++) {
@@ -436,8 +443,8 @@ cc.Audio.WebAudio.prototype = {
                 }
             }
 
-            audio = new cc.Audio(realUrl);
-            cc.loader.cache[url] = audio;
+            audio = new Audio(realUrl);
+            loader.cache[url] = audio;
             this.loadAudioFromExtList(realUrl, typeList, audio, cb);
             return audio;
         },
@@ -456,7 +463,7 @@ cc.Audio.WebAudio.prototype = {
             if (SWA && this.useWebAudio) {
                 this.loadBuffer(realUrl, function (error, buffer) {
                     if (error)
-                        cc.log(error);
+                        log(error);
 
                     if (buffer)
                         audio.setBuffer(buffer);
@@ -472,7 +479,7 @@ cc.Audio.WebAudio.prototype = {
             var dom = document.createElement('audio');
             for (var i = 0; i < num; i++) {
                 var source = document.createElement('source');
-                source.src = cc.path.changeExtname(realUrl, typeList[i]);
+                source.src = path.changeExtname(realUrl, typeList[i]);
                 dom.appendChild(source);
             }
 
@@ -496,7 +503,7 @@ cc.Audio.WebAudio.prototype = {
                 cb(null, audio);
             };
             var failure = function () {
-                cc.log('load audio failure - ' + realUrl);
+                log('load audio failure - ' + realUrl);
                 success();
             };
             dom.addEventListener("canplaythrough", success, false);
@@ -505,13 +512,15 @@ cc.Audio.WebAudio.prototype = {
                 dom.addEventListener(polyfill.USE_LOADER_EVENT, success, false);
         }
     };
-    cc.loader.register(["mp3", "ogg", "wav", "mp4", "m4a"], loader);
+    onLoaderReady(function (ccLoader) {
+        ccLoader.register(["mp3", "ogg", "wav", "mp4", "m4a"], loader);
+    });
 
     /**
      * cc.audioEngine is the singleton object, it provide simple audio APIs.
      * @namespace
      */
-    cc.audioEngine = {
+    audioEngine = {
         _currMusic: null,
         _musicVolume: 1,
 
@@ -539,15 +548,15 @@ cc.Audio.WebAudio.prototype = {
                 bgMusic.stop();
             }
             var musicVolume = this._musicVolume;
-            var audio = cc.loader.getRes(url);
+            var audio = loader.getRes(url);
             if (!audio) {
-                cc.loader.load(url, function () {
+                loader.load(url, function () {
                     if (!audio.getPlaying() && !audio.interruptPlay) {
                         audio.setVolume(musicVolume);
                         audio.play(0, loop || false);
                     }
                 });
-                audio = cc.loader.getRes(url);
+                audio = loader.getRes(url);
             }
             audio.setVolume(musicVolume);
             audio.play(0, loop || false);
@@ -565,7 +574,7 @@ cc.Audio.WebAudio.prototype = {
         stopMusic: function(releaseData){
             var audio = this._currMusic;
             if (audio) {
-                var list = cc.Audio.touchPlayList;
+                var list = Audio.touchPlayList;
                 for (var i=list.length-1; i>=0; --i) {
                     if (this[i] && this[i].audio === audio._element)
                         list.splice(i, 1);
@@ -574,7 +583,7 @@ cc.Audio.WebAudio.prototype = {
                 audio.stop();
                 this._currMusic = null;
                 if (releaseData)
-                    cc.loader.release(audio.src);
+                    loader.release(audio.src);
             }
         },
 
@@ -683,7 +692,7 @@ cc.Audio.WebAudio.prototype = {
         playEffect: function (url, loop) {
 
             if (SWB && this._currMusic && this._currMusic.getPlaying()) {
-                cc.log('Browser is only allowed to play one audio');
+                log('Browser is only allowed to play one audio');
                 return null;
             }
 
@@ -714,10 +723,10 @@ cc.Audio.WebAudio.prototype = {
                 return audio;
             }
 
-            audio = cc.loader.getRes(url);
+            audio = loader.getRes(url);
 
             if (audio && SWA && audio._AUDIO_TYPE === 'AUDIO') {
-                cc.loader.release(url);
+                loader.release(url);
                 audio = null;
             }
 
@@ -726,7 +735,7 @@ cc.Audio.WebAudio.prototype = {
                 if (SWA && audio._AUDIO_TYPE === 'AUDIO') {
                     loader.loadBuffer(url, function (error, buffer) {
                         audio.setBuffer(buffer);
-                        audio.setVolume(cc.audioEngine._effectVolume);
+                        audio.setVolume(audioEngine._effectVolume);
                         if (!audio.getPlaying())
                             audio.play(0, loop || false);
                     });
@@ -742,10 +751,10 @@ cc.Audio.WebAudio.prototype = {
 
             var cache = loader.useWebAudio;
             loader.useWebAudio = true;
-            cc.loader.load(url, function (audio) {
-                audio = cc.loader.getRes(url);
+            loader.load(url, function (audio) {
+                audio = loader.getRes(url);
                 audio = audio.cloneNode();
-                audio.setVolume(cc.audioEngine._effectVolume);
+                audio.setVolume(audioEngine._effectVolume);
                 audio.play(0, loop || false);
                 effectList.push(audio);
             });
@@ -891,7 +900,7 @@ cc.Audio.WebAudio.prototype = {
                 return;
             }
 
-            cc.loader.release(url);
+            loader.release(url);
             var pool = this._audioPool[url];
             if (pool) {
                 for (var i = 0; i < pool.length; i++) {
@@ -938,4 +947,5 @@ cc.Audio.WebAudio.prototype = {
         }
     };
 
-})(window.__audioSupport);
+})(window.__audioSupport)
+})

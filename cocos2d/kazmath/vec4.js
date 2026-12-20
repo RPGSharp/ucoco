@@ -1,3 +1,5 @@
+export let kmVec4
+import { math } from './utility.js'
 /**
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -26,8 +28,8 @@
  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-(function(cc) {
-    cc.math.Vec4 = function (x, y, z, w) {
+(function() {
+    math.Vec4 = function (x, y, z, w) {
         if (x && y === undefined) {
             this.x = x.x;
             this.y = x.y;
@@ -40,8 +42,8 @@
             this.w = w || 0;
         }
     };
-    cc.kmVec4 = cc.math.Vec4;
-    var proto = cc.math.Vec4.prototype;
+    kmVec4 = math.Vec4;
+    var proto = math.Vec4.prototype;
 
     proto.fill = function (x, y, z, w) {     //=cc.kmVec4Fill
         if (x && y === undefined) {
@@ -72,11 +74,11 @@
     };
 
     proto.length = function(){    //=cc.kmVec4Length
-        return Math.sqrt(cc.math.square(this.x) + cc.math.square(this.y) + cc.math.square(this.z) + cc.math.square(this.w));
+        return Math.sqrt(math.square(this.x) + math.square(this.y) + math.square(this.z) + math.square(this.w));
     };
 
     proto.lengthSq = function(){     //=cc.kmVec4LengthSq
-        return cc.math.square(this.x) + cc.math.square(this.y) + cc.math.square(this.z) + cc.math.square(this.w);
+        return math.square(this.x) + math.square(this.y) + math.square(this.z) + math.square(this.w);
     };
 
     proto.lerp = function(vec, t){    //= cc.kmVec4Lerp
@@ -119,10 +121,10 @@
         return this;
     };
 
-    cc.math.Vec4.transformArray = function(vecArray, mat4){
+    math.Vec4.transformArray = function(vecArray, mat4){
         var retArray = [];
         for (var i = 0; i < vecArray.length; i++) {
-            var selVec = new cc.math.Vec4(vecArray[i]);
+            var selVec = new math.Vec4(vecArray[i]);
             selVec.transform(mat4);
             retArray.push(selVec);
         }
@@ -130,7 +132,7 @@
     };
 
     proto.equals = function(vec){              //=cc.kmVec4AreEqual
-       var EPSILON = cc.math.EPSILON;
+       var EPSILON = math.EPSILON;
         return (this.x < vec.x + EPSILON && this.x > vec.x - EPSILON) &&
             (this.y < vec.y + EPSILON && this.y > vec.y - EPSILON) &&
             (this.z < vec.z + EPSILON && this.z > vec.z - EPSILON) &&
@@ -153,6 +155,6 @@
         tyArr[3] = this.w;
         return tyArr;
     };
-})(cc);
+})();
 
 

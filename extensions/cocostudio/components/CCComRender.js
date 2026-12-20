@@ -1,3 +1,5 @@
+import { Component } from './CCComponent.js'
+import { ccs } from '../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -36,7 +38,7 @@ ccs.ComRender = ccs.Component.extend(/** @lends ccs.ComRender# */{
      * @param {String} comName
      */
     ctor: function (node, comName) {
-        cc.Component.prototype.ctor.call(this);
+        Component.prototype.ctor.call(this);
         this._render = node;
         this._name = comName;
         this.isRenderer = true;

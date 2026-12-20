@@ -1,3 +1,46 @@
+import { view } from '../../CCBoot.js'
+export let KEYBOARD_RETURNTYPE_DEFAULT
+export let KEYBOARD_RETURNTYPE_DONE
+export let KEYBOARD_RETURNTYPE_SEND
+export let KEYBOARD_RETURNTYPE_SEARCH
+export let KEYBOARD_RETURNTYPE_GO
+export let EDITBOX_INPUT_MODE_ANY
+export let EDITBOX_INPUT_MODE_EMAILADDR
+export let EDITBOX_INPUT_MODE_NUMERIC
+export let EDITBOX_INPUT_MODE_PHONENUMBER
+export let EDITBOX_INPUT_MODE_URL
+export let EDITBOX_INPUT_MODE_DECIMAL
+export let EDITBOX_INPUT_MODE_SINGLELINE
+export let EDITBOX_INPUT_FLAG_PASSWORD
+export let EDITBOX_INPUT_FLAG_SENSITIVE
+export let EDITBOX_INPUT_FLAG_INITIAL_CAPS_WORD
+export let EDITBOX_INPUT_FLAG_INITIAL_CAPS_SENTENCE
+export let EDITBOX_INPUT_FLAG_INITIAL_CAPS_ALL_CHARACTERS
+export let EditBoxDelegate
+export let EditBox
+import { Class } from '../../cocos2d/core/platform/CCClass.js'
+import { Node } from '../../cocos2d/core/base-nodes/CCNode.js'
+import { p } from '../../cocos2d/core/cocoa/CCGeometry.js'
+import { color } from '../../cocos2d/core/platform/CCTypes.js'
+import { EventListener } from '../../cocos2d/core/event-manager/CCEventListener.js'
+import { eventManager } from '../../cocos2d/core/event-manager/CCEventManager.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
+import { warn } from '../../CCDebugger.js'
+import { rect } from '../../cocos2d/core/cocoa/CCGeometry.js'
+import { rectContainsPoint } from '../../cocos2d/core/cocoa/CCGeometry.js'
+import { LabelTTF } from '../../cocos2d/core/labelttf/CCLabelTTF.js'
+import { colorToHex } from '../../cocos2d/core/platform/CCTypes.js'
+import { defineGetterSetter } from '../../cocos2d/core/platform/CCClass.js'
+import { sys } from '../../CCBoot.js'
+import { visibleRect } from '../../cocos2d/core/platform/CCVisibleRect.js'
+import { screen } from '../../cocos2d/core/platform/CCScreen.js'
+import { KEY } from '../../cocos2d/core/platform/CCCommon.js'
+import { _canvas } from '../../CCBoot.js'
+import { size } from '../../cocos2d/core/cocoa/CCGeometry.js'
+import { VERTICAL_TEXT_ALIGNMENT_TOP } from '../../cocos2d/core/platform/CCTypes.js'
+import { VERTICAL_TEXT_ALIGNMENT_CENTER } from '../../cocos2d/core/platform/CCTypes.js'
+import { inject } from '../../cocos2d/core/platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2013-2016 Chukong Technologies Inc.
  Copyright (c) 2012 James Chen
@@ -28,66 +71,66 @@
  * @constant
  * @type Number
  */
-cc.KEYBOARD_RETURNTYPE_DEFAULT = 0;
+KEYBOARD_RETURNTYPE_DEFAULT = 0;
 
 /**
  * @constant
  * @type Number
  */
-cc.KEYBOARD_RETURNTYPE_DONE = 1;
+KEYBOARD_RETURNTYPE_DONE = 1;
 
 /**
  * @constant
  * @type Number
  */
-cc.KEYBOARD_RETURNTYPE_SEND = 2;
+KEYBOARD_RETURNTYPE_SEND = 2;
 
 /**
  * @constant
  * @type Number
  */
-cc.KEYBOARD_RETURNTYPE_SEARCH = 3;
+KEYBOARD_RETURNTYPE_SEARCH = 3;
 
 /**
  * @constant
  * @type Number
  */
-cc.KEYBOARD_RETURNTYPE_GO = 4;
+KEYBOARD_RETURNTYPE_GO = 4;
 
 /**
  * The EditBoxInputMode defines the type of text that the user is allowed * to enter.
  * @constant
  * @type Number
  */
-cc.EDITBOX_INPUT_MODE_ANY = 0;
+EDITBOX_INPUT_MODE_ANY = 0;
 
 /**
  * The user is allowed to enter an e-mail address.
  * @constant
  * @type Number
  */
-cc.EDITBOX_INPUT_MODE_EMAILADDR = 1;
+EDITBOX_INPUT_MODE_EMAILADDR = 1;
 
 /**
  * The user is allowed to enter an integer value.
  * @constant
  * @type Number
  */
-cc.EDITBOX_INPUT_MODE_NUMERIC = 2;
+EDITBOX_INPUT_MODE_NUMERIC = 2;
 
 /**
  * The user is allowed to enter a phone number.
  * @constant
  * @type Number
  */
-cc.EDITBOX_INPUT_MODE_PHONENUMBER = 3;
+EDITBOX_INPUT_MODE_PHONENUMBER = 3;
 
 /**
  * The user is allowed to enter a URL.
  * @constant
  * @type Number
  */
-cc.EDITBOX_INPUT_MODE_URL = 4;
+EDITBOX_INPUT_MODE_URL = 4;
 
 /**
  * The user is allowed to enter a real number value.
@@ -95,14 +138,14 @@ cc.EDITBOX_INPUT_MODE_URL = 4;
  * @constant
  * @type Number
  */
-cc.EDITBOX_INPUT_MODE_DECIMAL = 5;
+EDITBOX_INPUT_MODE_DECIMAL = 5;
 
 /**
  * The user is allowed to enter any text, except for line breaks.
  * @constant
  * @type Number
  */
-cc.EDITBOX_INPUT_MODE_SINGLELINE = 6;
+EDITBOX_INPUT_MODE_SINGLELINE = 6;
 
 /**
  * Indicates that the text entered is confidential data that should be
@@ -110,7 +153,7 @@ cc.EDITBOX_INPUT_MODE_SINGLELINE = 6;
  * @constant
  * @type Number
  */
-cc.EDITBOX_INPUT_FLAG_PASSWORD = 0;
+EDITBOX_INPUT_FLAG_PASSWORD = 0;
 
 /**
  * Indicates that the text entered is sensitive data that the
@@ -120,7 +163,7 @@ cc.EDITBOX_INPUT_FLAG_PASSWORD = 0;
  * @constant
  * @type Number
  */
-cc.EDITBOX_INPUT_FLAG_SENSITIVE = 1;
+EDITBOX_INPUT_FLAG_SENSITIVE = 1;
 
 /**
  * This flag is a hint to the implementation that during text editing,
@@ -128,7 +171,7 @@ cc.EDITBOX_INPUT_FLAG_SENSITIVE = 1;
  * @constant
  * @type Number
  */
-cc.EDITBOX_INPUT_FLAG_INITIAL_CAPS_WORD = 2;
+EDITBOX_INPUT_FLAG_INITIAL_CAPS_WORD = 2;
 
 /**
  * This flag is a hint to the implementation that during text editing,
@@ -136,20 +179,20 @@ cc.EDITBOX_INPUT_FLAG_INITIAL_CAPS_WORD = 2;
  * @constant
  * @type Number
  */
-cc.EDITBOX_INPUT_FLAG_INITIAL_CAPS_SENTENCE = 3;
+EDITBOX_INPUT_FLAG_INITIAL_CAPS_SENTENCE = 3;
 
 /**
  * Capitalize all characters automatically.
  * @constant
  * @type Number
  */
-cc.EDITBOX_INPUT_FLAG_INITIAL_CAPS_ALL_CHARACTERS = 4;
+EDITBOX_INPUT_FLAG_INITIAL_CAPS_ALL_CHARACTERS = 4;
 
 /**
  * @class
  * @extends cc.Class
  */
-cc.EditBoxDelegate = cc.Class.extend({
+EditBoxDelegate = Class.extend({
     /**
      * This method is called when an edit box gains focus after keyboard is shown.
      * @param {cc.EditBox} sender
@@ -205,12 +248,12 @@ cc.EditBoxDelegate = cc.Class.extend({
  * @property {Number}   returnType              - <@writeonly> Return type of edit box, value should be one of the KeyboardReturnType constants.
  *
  */
-cc.EditBox = cc.Node.extend({
+EditBox = Node.extend({
     _backgroundSprite: null,
     _delegate: null,
-    _editBoxInputMode: cc.EDITBOX_INPUT_MODE_ANY,
-    _editBoxInputFlag: cc.EDITBOX_INPUT_FLAG_SENSITIVE,
-    _keyboardReturnType: cc.KEYBOARD_RETURNTYPE_DEFAULT,
+    _editBoxInputMode: EDITBOX_INPUT_MODE_ANY,
+    _editBoxInputFlag: EDITBOX_INPUT_FLAG_SENSITIVE,
+    _keyboardReturnType: KEYBOARD_RETURNTYPE_DEFAULT,
     _maxLength: 50,
     _text: '',
     _textColor: null,
@@ -230,23 +273,23 @@ cc.EditBox = cc.Node.extend({
      * @param {cc.Scale9Sprite} disabled9SpriteBg
      */
     ctor: function (size, normal9SpriteBg) {
-        cc.Node.prototype.ctor.call(this);
+        Node.prototype.ctor.call(this);
 
-        this._anchorPoint = cc.p(0.5, 0.5);
-        this._textColor = cc.color.WHITE;
-        this._placeholderColor = cc.color.GRAY;
+        this._anchorPoint = p(0.5, 0.5);
+        this._textColor = color.WHITE;
+        this._placeholderColor = color.GRAY;
 
         this._renderCmd._createLabels();
         this.createDomElementIfNeeded();
         this.initWithSizeAndBackgroundSprite(size, normal9SpriteBg);
 
-        this._touchListener = cc.EventListener.create({
-            event: cc.EventListener.TOUCH_ONE_BY_ONE,
+        this._touchListener = EventListener.create({
+            event: EventListener.TOUCH_ONE_BY_ONE,
             swallowTouches: true,
             onTouchBegan: this._onTouchBegan.bind(this),
             onTouchEnded: this._onTouchEnded.bind(this)
         });
-        cc.eventManager.addListener(this._touchListener, this);
+        eventManager.addListener(this._touchListener, this);
 
         this.setInputFlag(this._editBoxInputFlag);
     },
@@ -257,17 +300,17 @@ cc.EditBox = cc.Node.extend({
         }
         this._touchEnabled = enable;
         if (this._touchEnabled) {
-            cc.eventManager.addListener(this._touchListener, this);
+            eventManager.addListener(this._touchListener, this);
         } else {
-            cc.eventManager.removeListener(this._touchListener);
+            eventManager.removeListener(this._touchListener);
         }
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_CANVAS) {
-            return new cc.EditBox.CanvasRenderCmd(this);
+        if (_renderType === game.RENDER_TYPE_CANVAS) {
+            return new EditBox.CanvasRenderCmd(this);
         } else {
-            return new cc.EditBox.WebGLRenderCmd(this);
+            return new EditBox.WebGLRenderCmd(this);
         }
     },
 
@@ -276,12 +319,12 @@ cc.EditBox = cc.Node.extend({
             height = width.height;
             width = width.width;
         }
-        cc.Node.prototype.setContentSize.call(this, width, height);
+        Node.prototype.setContentSize.call(this, width, height);
         this._updateEditBoxSize(width, height);
     },
 
     setVisible: function (visible) {
-        cc.Node.prototype.setVisible.call(this, visible);
+        Node.prototype.setVisible.call(this, visible);
         this._renderCmd.updateVisibility();
     },
 
@@ -301,7 +344,7 @@ cc.EditBox = cc.Node.extend({
         if (this._renderCmd._edTxt) {
             return this._renderCmd._edTxt.tabIndex;
         }
-        cc.warn('The dom control is not created!');
+        warn('The dom control is not created!');
         return -1;
     },
 
@@ -315,7 +358,7 @@ cc.EditBox = cc.Node.extend({
         if (this._renderCmd._edTxt) {
             return document.activeElement === this._renderCmd._edTxt;
         }
-        cc.warn('The dom control is not created!');
+        warn('The dom control is not created!');
         return false;
     },
 
@@ -348,8 +391,8 @@ cc.EditBox = cc.Node.extend({
             return;
         }
         var touchPoint = touch.getLocation();
-        var bb = cc.rect(0, 0, this._contentSize.width, this._contentSize.height);
-        var hitted = cc.rectContainsPoint(bb, this.convertToNodeSpace(touchPoint));
+        var bb = rect(0, 0, this._contentSize.width, this._contentSize.height);
+        var hitted = rectContainsPoint(bb, this.convertToNodeSpace(touchPoint));
         if (hitted) {
             return true;
         }
@@ -486,7 +529,7 @@ cc.EditBox = cc.Node.extend({
     },
 
     _setPlaceholderFont: function (fontStyle) {
-        var res = cc.LabelTTF._fontStyleRE.exec(fontStyle);
+        var res = LabelTTF._fontStyleRE.exec(fontStyle);
         if (res) {
             this._placeholderFontName = res[2];
             this._placeholderFontSize = parseInt(res[1]);
@@ -552,7 +595,7 @@ cc.EditBox = cc.Node.extend({
         this.setContentSize(size);
 
         if (this._backgroundSprite && !this._backgroundSprite.parent) {
-            this._backgroundSprite.setAnchorPoint(cc.p(0, 0));
+            this._backgroundSprite.setAnchorPoint(p(0, 0));
             this.addChild(this._backgroundSprite);
 
             this._updateBackgroundSpriteSize(size.width, size.height);
@@ -616,58 +659,58 @@ cc.EditBox = cc.Node.extend({
         this.dom.style.width = this._edWidth.toString() + 'px';
         this._edHeight = size.height;
         this.dom.style.height = this._edHeight.toString() + 'px';
-        this.dom.style.backgroundColor = cc.colorToHex(bgColor);
+        this.dom.style.backgroundColor = colorToHex(bgColor);
     }
 });
 
-var _p = cc.EditBox.prototype;
+var _p = EditBox.prototype;
 
 // Extended properties
 /** @expose */
 _p.font;
-cc.defineGetterSetter(_p, 'font', null, _p._setFont);
+defineGetterSetter(_p, 'font', null, _p._setFont);
 /** @expose */
 _p.fontName;
-cc.defineGetterSetter(_p, 'fontName', null, _p.setFontName);
+defineGetterSetter(_p, 'fontName', null, _p.setFontName);
 /** @expose */
 _p.fontSize;
-cc.defineGetterSetter(_p, 'fontSize', null, _p.setFontSize);
+defineGetterSetter(_p, 'fontSize', null, _p.setFontSize);
 /** @expose */
 _p.fontColor;
-cc.defineGetterSetter(_p, 'fontColor', null, _p.setFontColor);
+defineGetterSetter(_p, 'fontColor', null, _p.setFontColor);
 /** @expose */
 _p.string;
-cc.defineGetterSetter(_p, 'string', _p.getString, _p.setString);
+defineGetterSetter(_p, 'string', _p.getString, _p.setString);
 /** @expose */
 _p.maxLength;
-cc.defineGetterSetter(_p, 'maxLength', _p.getMaxLength, _p.setMaxLength);
+defineGetterSetter(_p, 'maxLength', _p.getMaxLength, _p.setMaxLength);
 /** @expose */
 _p.placeHolder;
-cc.defineGetterSetter(_p, 'placeholder', _p.getPlaceHolder, _p.setPlaceHolder);
+defineGetterSetter(_p, 'placeholder', _p.getPlaceHolder, _p.setPlaceHolder);
 /** @expose */
 _p.placeHolderFont;
-cc.defineGetterSetter(_p, 'placeholderFont', null, _p._setPlaceholderFont);
+defineGetterSetter(_p, 'placeholderFont', null, _p._setPlaceholderFont);
 /** @expose */
 _p.placeHolderFontName;
-cc.defineGetterSetter(_p, 'placeholderFontName', null, _p.setPlaceholderFontName);
+defineGetterSetter(_p, 'placeholderFontName', null, _p.setPlaceholderFontName);
 /** @expose */
 _p.placeHolderFontSize;
-cc.defineGetterSetter(_p, 'placeholderFontSize', null, _p.setPlaceholderFontSize);
+defineGetterSetter(_p, 'placeholderFontSize', null, _p.setPlaceholderFontSize);
 /** @expose */
 _p.placeHolderFontColor;
-cc.defineGetterSetter(_p, 'placeholderFontColor', null, _p.setPlaceholderFontColor);
+defineGetterSetter(_p, 'placeholderFontColor', null, _p.setPlaceholderFontColor);
 /** @expose */
 _p.inputFlag;
-cc.defineGetterSetter(_p, 'inputFlag', null, _p.setInputFlag);
+defineGetterSetter(_p, 'inputFlag', null, _p.setInputFlag);
 /** @expose */
 _p.delegate;
-cc.defineGetterSetter(_p, 'delegate', null, _p.setDelegate);
+defineGetterSetter(_p, 'delegate', null, _p.setDelegate);
 /** @expose */
 _p.inputMode;
-cc.defineGetterSetter(_p, 'inputMode', null, _p.setInputMode);
+defineGetterSetter(_p, 'inputMode', null, _p.setInputMode);
 /** @expose */
 _p.returnType;
-cc.defineGetterSetter(_p, 'returnType', null, _p.setReturnType);
+defineGetterSetter(_p, 'returnType', null, _p.setReturnType);
 
 _p = null;
 
@@ -680,8 +723,8 @@ _p = null;
  * @param {cc.Scale9Sprite } [disabled9SpriteBg]
  * @return {cc.EditBox}
  */
-cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9SpriteBg) {
-    return new cc.EditBox(size, normal9SpriteBg, press9SpriteBg, disabled9SpriteBg);
+EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9SpriteBg) {
+    return new EditBox(size, normal9SpriteBg, press9SpriteBg, disabled9SpriteBg);
 };
 
 
@@ -690,12 +733,12 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
         zoomInvalid: false
     };
 
-    if (cc.sys.OS_ANDROID === cc.sys.os
-        && (cc.sys.browserType === cc.sys.BROWSER_TYPE_SOUGOU
-        || cc.sys.browserType === cc.sys.BROWSER_TYPE_360)) {
+    if (sys.OS_ANDROID === sys.os
+        && (sys.browserType === sys.BROWSER_TYPE_SOUGOU
+        || sys.browserType === sys.BROWSER_TYPE_360)) {
         editbox._polyfill.zoomInvalid = true;
     }
-})(cc.EditBox);
+})(EditBox);
 
 (function (polyfill) {
     // https://segmentfault.com/q/1010000002914610
@@ -704,9 +747,9 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
     var LEFT_PADDING = 2;
 
     function adjustEditBoxPosition (editBox) {
-        var worldPos = editBox.convertToWorldSpace(cc.p(0,0));
-        var windowHeight = cc.visibleRect.height;
-        var windowWidth = cc.visibleRect.width;
+        var worldPos = editBox.convertToWorldSpace(p(0,0));
+        var windowHeight = visibleRect.height;
+        var windowWidth = visibleRect.width;
         var factor = 0.5;
         if(windowWidth > windowHeight) {
             factor = 0.7;
@@ -736,14 +779,14 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
     proto.updateMatrix = function () {
         if (!this._edTxt) return;
 
-        var node = this._node, scaleX = cc.view._scaleX, scaleY = cc.view._scaleY;
-        var dpr = cc.view._devicePixelRatio;
+        var node = this._node, scaleX = view._scaleX, scaleY = view._scaleY;
+        var dpr = view._devicePixelRatio;
         var t = this._worldTransform;
 
         scaleX /= dpr;
         scaleY /= dpr;
 
-        var container = cc.game.container;
+        var container = game.container;
         var a = t.a * scaleX, b = t.b, c = t.c, d = t.d * scaleY;
 
         var offsetX = container && container.style.paddingLeft && parseInt(container.style.paddingLeft);
@@ -792,25 +835,23 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
 
         window.addEventListener('orientationchange', this.__orientationChanged);
 
-        if (cc.view.isAutoFullScreenEnabled()) {
+        if (view.isAutoFullScreenEnabled()) {
             this.__fullscreen = true;
-            cc.view.enableAutoFullScreen(false);
-            cc.screen.exitFullScreen();
+            view.enableAutoFullScreen(false);
+            screen.exitFullScreen();
         } else {
             this.__fullscreen = false;
         }
-        this.__autoResize = cc.view.__resizeWithBrowserSize;
-        cc.view.resizeWithBrowserSize(false);
+        this.__autoResize = view.__resizeWithBrowserSize;
+        view.resizeWithBrowserSize(false);
     };
     // Called after keyboard disappeared to readapte the game view
     proto._endEditingOnMobile = function () {
         if (this.__rotateScreen) {
-            var containerStyle = cc.game.container.style;
+            var containerStyle = game.container.style;
             containerStyle['-webkit-transform'] = 'rotate(90deg)';
             containerStyle.transform = 'rotate(90deg)';
-
-            var view = cc.view;
-            var width = view._originalDesignResolutionSize.width;
+var width = view._originalDesignResolutionSize.width;
             var height = view._originalDesignResolutionSize.height;
             if (width > 0) {
                 view.setDesignResolutionSize(width, height, view._resolutionPolicy);
@@ -822,16 +863,16 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
 
         window.scrollTo(0, 0);
         if (this.__fullscreen) {
-            cc.view.enableAutoFullScreen(true);
+            view.enableAutoFullScreen(true);
         }
         if (this.__autoResize) {
-            cc.view.resizeWithBrowserSize(true);
+            view.resizeWithBrowserSize(true);
         }
     };
     // Called after editbox focus to readapte the game view
     proto._onFocusOnMobile = function (editBox) {
-        if (cc.view._isRotated) {
-            var containerStyle = cc.game.container.style;
+        if (view._isRotated) {
+            var containerStyle = game.container.style;
             containerStyle['-webkit-transform'] = 'rotate(0deg)';
             containerStyle.transform = 'rotate(0deg)';
             containerStyle.margin = '0px';
@@ -892,12 +933,12 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
         tmpEdTxt.addEventListener('keypress', function (e) {
             var editBox = thisPointer._editBox;
 
-            if (e.keyCode === cc.KEY.enter) {
+            if (e.keyCode === KEY.enter) {
                 e.stopPropagation();
                 e.preventDefault();
                 if (this.value === '') {
                     this.style.fontSize = editBox._placeholderFontSize + 'px';
-                    this.style.color = cc.colorToHex(editBox._placeholderColor);
+                    this.style.color = colorToHex(editBox._placeholderColor);
                 }
 
                 editBox._text = this.value;
@@ -907,17 +948,17 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
                 if (editBox._delegate && editBox._delegate.editBoxReturn) {
                     editBox._delegate.editBoxReturn(editBox);
                 }
-                cc._canvas.focus();
+                _canvas.focus();
             }
         });
 
         tmpEdTxt.addEventListener('focus', function () {
             var editBox = thisPointer._editBox;
             this.style.fontSize = thisPointer._edFontSize + 'px';
-            this.style.color = cc.colorToHex(editBox._textColor);
+            this.style.color = colorToHex(editBox._textColor);
             thisPointer._hiddenLabels();
 
-            if (cc.sys.isMobile) {
+            if (sys.isMobile) {
                 thisPointer._onFocusOnMobile(editBox);
             }
 
@@ -936,7 +977,7 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
 
             if (this.value === '') {
                 this.style.fontSize = editBox._placeholderFontSize + 'px';
-                this.style.color = cc.colorToHex(editBox._placeholderColor);
+                this.style.color = colorToHex(editBox._placeholderColor);
             }
             thisPointer._endEditing();
         });
@@ -990,9 +1031,9 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
             thisPointer._hiddenLabels();
 
             this.style.fontSize = thisPointer._edFontSize + 'px';
-            this.style.color = cc.colorToHex(editBox._textColor);
+            this.style.color = colorToHex(editBox._textColor);
 
-            if (cc.sys.isMobile) {
+            if (sys.isMobile) {
                 thisPointer._onFocusOnMobile(editBox);
             }
 
@@ -1004,7 +1045,7 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
         tmpEdTxt.addEventListener('keypress', function (e) {
             var editBox = thisPointer._editBox;
 
-            if (e.keyCode === cc.KEY.enter) {
+            if (e.keyCode === KEY.enter) {
                 e.stopPropagation();
 
                 if (editBox._delegate && editBox._delegate.editBoxReturn) {
@@ -1023,7 +1064,7 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
 
             if (this.value === '') {
                 this.style.fontSize = editBox._placeholderFontSize + 'px';
-                this.style.color = cc.colorToHex(editBox._placeholderColor);
+                this.style.color = colorToHex(editBox._placeholderColor);
             }
 
             thisPointer._endEditing();
@@ -1036,15 +1077,15 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
     proto._createLabels = function () {
         var editBoxSize = this._editBox.getContentSize();
         if (!this._textLabel) {
-            this._textLabel = new cc.LabelTTF();
-            this._textLabel.setAnchorPoint(cc.p(0, 1));
+            this._textLabel = new LabelTTF();
+            this._textLabel.setAnchorPoint(p(0, 1));
             this._editBox.addChild(this._textLabel, 100);
         }
 
         if (!this._placeholderLabel) {
-            this._placeholderLabel = new cc.LabelTTF();
-            this._placeholderLabel.setAnchorPoint(cc.p(0, 1));
-            this._placeholderLabel.setColor(cc.color.GRAY);
+            this._placeholderLabel = new LabelTTF();
+            this._placeholderLabel.setAnchorPoint(p(0, 1));
+            this._placeholderLabel.setColor(color.GRAY);
             this._editBox.addChild(this._placeholderLabel, 100);
         }
 
@@ -1061,25 +1102,25 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
     proto._updateLabelPosition = function (editBoxSize) {
         if (!this._textLabel || !this._placeholderLabel) return;
 
-        var labelContentSize = cc.size(editBoxSize.width - LEFT_PADDING, editBoxSize.height);
+        var labelContentSize = size(editBoxSize.width - LEFT_PADDING, editBoxSize.height);
         this._textLabel.setContentSize(labelContentSize);
         this._textLabel.setDimensions(labelContentSize);
         this._placeholderLabel.setLineHeight(editBoxSize.height);
         var placeholderLabelSize = this._placeholderLabel.getContentSize();
 
-        if (this._editBox._editBoxInputMode === cc.EDITBOX_INPUT_MODE_ANY) {
+        if (this._editBox._editBoxInputMode === EDITBOX_INPUT_MODE_ANY) {
             this._textLabel.setPosition(LEFT_PADDING, editBoxSize.height);
             this._placeholderLabel.setPosition(LEFT_PADDING, editBoxSize.height);
-            this._placeholderLabel.setVerticalAlignment(cc.VERTICAL_TEXT_ALIGNMENT_TOP);
-            this._textLabel.setVerticalAlignment(cc.VERTICAL_TEXT_ALIGNMENT_TOP);
+            this._placeholderLabel.setVerticalAlignment(VERTICAL_TEXT_ALIGNMENT_TOP);
+            this._textLabel.setVerticalAlignment(VERTICAL_TEXT_ALIGNMENT_TOP);
             // this._textLabel.enableWrapText(true);
         }
         else {
             // this._textLabel.enableWrapText(false);
             this._textLabel.setPosition(LEFT_PADDING, editBoxSize.height);
             this._placeholderLabel.setPosition(LEFT_PADDING, (editBoxSize.height + placeholderLabelSize.height) / 2);
-            this._placeholderLabel.setVerticalAlignment(cc.VERTICAL_TEXT_ALIGNMENT_CENTER);
-            this._textLabel.setVerticalAlignment(cc.VERTICAL_TEXT_ALIGNMENT_CENTER);
+            this._placeholderLabel.setVerticalAlignment(VERTICAL_TEXT_ALIGNMENT_CENTER);
+            this._textLabel.setVerticalAlignment(VERTICAL_TEXT_ALIGNMENT_CENTER);
         }
 
     };
@@ -1102,13 +1143,13 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
 
     proto._updateDomTextCases = function () {
         var inputFlag = this._editBox._editBoxInputFlag;
-        if (inputFlag === cc.EDITBOX_INPUT_FLAG_INITIAL_CAPS_ALL_CHARACTERS) {
+        if (inputFlag === EDITBOX_INPUT_FLAG_INITIAL_CAPS_ALL_CHARACTERS) {
             this._editBox._text = this._editBox._text.toUpperCase();
         }
-        else if (inputFlag === cc.EDITBOX_INPUT_FLAG_INITIAL_CAPS_WORD) {
+        else if (inputFlag === EDITBOX_INPUT_FLAG_INITIAL_CAPS_WORD) {
             this._editBox._text = capitalize(this._editBox._text);
         }
-        else if (inputFlag === cc.EDITBOX_INPUT_FLAG_INITIAL_CAPS_SENTENCE) {
+        else if (inputFlag === EDITBOX_INPUT_FLAG_INITIAL_CAPS_SENTENCE) {
             this._editBox._text = capitalizeFirstLetter(this._editBox._text);
         }
     };
@@ -1156,7 +1197,7 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
             }
         }
 
-        if (cc.sys.isMobile && !this._editingMode) {
+        if (sys.isMobile && !this._editingMode) {
             // Pre adaptation and 
             this._beginEditingOnMobile(this._editBox);
         }
@@ -1168,7 +1209,7 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
             this._edTxt.style.display = 'none';
         }
         this._showLabels();
-        if (cc.sys.isMobile && this._editingMode) {
+        if (sys.isMobile && this._editingMode) {
             var self = this;
             // Delay end editing adaptation to ensure virtual keyboard is disapeared
             setTimeout(function () {
@@ -1179,7 +1220,7 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
     };
 
     proto._setFont = function (fontStyle) {
-        var res = cc.LabelTTF._fontStyleRE.exec(fontStyle);
+        var res = LabelTTF._fontStyleRE.exec(fontStyle);
         var textFontName = res[2];
         var textFontSize = parseInt(res[1]);
         if (res) {
@@ -1207,7 +1248,7 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
         if (!this._edTxt) return;
 
         if (this._edTxt.value !== this._editBox._placeholderText) {
-            this._edTxt.style.color = cc.colorToHex(color);
+            this._edTxt.style.color = colorToHex(color);
         }
         if (this._textLabel) {
             this._textLabel.setColor(color);
@@ -1234,25 +1275,25 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
 
     proto._updateDomInputType = function () {
         var inputMode = this._editBox._editBoxInputMode;
-        if (inputMode === cc.EDITBOX_INPUT_MODE_EMAILADDR) {
+        if (inputMode === EDITBOX_INPUT_MODE_EMAILADDR) {
             this._edTxt.type = 'email';
-        } else if (inputMode === cc.EDITBOX_INPUT_MODE_DECIMAL ||
-            inputMode === cc.EDITBOX_INPUT_MODE_NUMERIC) {
+        } else if (inputMode === EDITBOX_INPUT_MODE_DECIMAL ||
+            inputMode === EDITBOX_INPUT_MODE_NUMERIC) {
             this._edTxt.type = 'number';
-        } else if (inputMode === cc.EDITBOX_INPUT_MODE_PHONENUMBER) {
+        } else if (inputMode === EDITBOX_INPUT_MODE_PHONENUMBER) {
             this._edTxt.type = 'number';
             this._edTxt.pattern = '[0-9]*';
-        } else if (inputMode === cc.EDITBOX_INPUT_MODE_URL) {
+        } else if (inputMode === EDITBOX_INPUT_MODE_URL) {
             this._edTxt.type = 'url';
         } else {
             this._edTxt.type = 'text';
 
-            if (this._editBox._keyboardReturnType === cc.KEYBOARD_RETURNTYPE_SEARCH) {
+            if (this._editBox._keyboardReturnType === KEYBOARD_RETURNTYPE_SEARCH) {
                 this._edTxt.type = 'search';
             }
         }
 
-        if (this._editBox._editBoxInputFlag === cc.EDITBOX_INPUT_FLAG_PASSWORD) {
+        if (this._editBox._editBoxInputFlag === EDITBOX_INPUT_FLAG_PASSWORD) {
             this._edTxt.type = 'password';
         }
     };
@@ -1264,17 +1305,17 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
 
         this._edTxt.style.textTransform = 'none';
 
-        if (inputFlag === cc.EDITBOX_INPUT_FLAG_INITIAL_CAPS_ALL_CHARACTERS) {
+        if (inputFlag === EDITBOX_INPUT_FLAG_INITIAL_CAPS_ALL_CHARACTERS) {
             this._edTxt.style.textTransform = 'uppercase';
         }
-        else if (inputFlag === cc.EDITBOX_INPUT_FLAG_INITIAL_CAPS_WORD) {
+        else if (inputFlag === EDITBOX_INPUT_FLAG_INITIAL_CAPS_WORD) {
             this._edTxt.style.textTransform = 'capitalize';
         }
         this._updateLabelStringStyle();
     };
 
     proto.setInputMode = function (inputMode) {
-        if (inputMode === cc.EDITBOX_INPUT_MODE_ANY) {
+        if (inputMode === EDITBOX_INPUT_MODE_ANY) {
             this._createDomTextArea();
         }
         else {
@@ -1308,7 +1349,7 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
                 }
             }
             else {
-                this._edTxt.style.color = cc.colorToHex(this._editBox._textColor);
+                this._edTxt.style.color = colorToHex(this._editBox._textColor);
                 if (this._textLabel) {
                     this._textLabel.setColor(this._editBox._textColor);
                 }
@@ -1347,24 +1388,24 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
         editboxDomNode.style['width'] = newWidth + 'px';
         editboxDomNode.style['height'] = newHeight + 'px';
 
-        this._updateLabelPosition(cc.size(newWidth, newHeight));
+        this._updateLabelPosition(size(newWidth, newHeight));
     };
 
     proto._addDomToGameContainer = function () {
-        cc.game.container.appendChild(this._edTxt);
+        game.container.appendChild(this._edTxt);
     };
 
     proto._removeDomFromGameContainer = function () {
         var editBox = this._edTxt;
         if (editBox) {
             var hasChild = false;
-            if ('contains' in cc.game.container) {
-                hasChild = cc.game.container.contains(editBox);
+            if ('contains' in game.container) {
+                hasChild = game.container.contains(editBox);
             } else {
-                hasChild = cc.game.container.compareDocumentPosition(editBox) % 16;
+                hasChild = game.container.compareDocumentPosition(editBox) % 16;
             }
             if (hasChild)
-                cc.game.container.removeChild(editBox);
+                game.container.removeChild(editBox);
         }
         this._edTxt = null;
     };
@@ -1386,15 +1427,15 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
     };
 
     //define the canvas render command
-    cc.EditBox.CanvasRenderCmd = function (node) {
+    EditBox.CanvasRenderCmd = function (node) {
         this._rootCtor(node);
         this.initializeRenderCmd(node);
     };
 
-    var canvasRenderCmdProto = cc.EditBox.CanvasRenderCmd.prototype = Object.create(cc.Node.CanvasRenderCmd.prototype);
+    var canvasRenderCmdProto = EditBox.CanvasRenderCmd.prototype = Object.create(Node.CanvasRenderCmd.prototype);
 
-    cc.inject(proto, canvasRenderCmdProto);
-    canvasRenderCmdProto.constructor = cc.EditBox.CanvasRenderCmd;
+    inject(proto, canvasRenderCmdProto);
+    canvasRenderCmdProto.constructor = EditBox.CanvasRenderCmd;
 
     canvasRenderCmdProto.transform = function (parentCmd, recursive) {
         this.originTransform(parentCmd, recursive);
@@ -1403,18 +1444,18 @@ cc.EditBox.create = function (size, normal9SpriteBg, press9SpriteBg, disabled9Sp
 
 
     //define the webgl render command
-    cc.EditBox.WebGLRenderCmd = function (node) {
+    EditBox.WebGLRenderCmd = function (node) {
         this._rootCtor(node);
         this.initializeRenderCmd(node);
     };
 
-    var webGLRenderCmdProto = cc.EditBox.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
-    cc.inject(proto, webGLRenderCmdProto);
-    webGLRenderCmdProto.constructor = cc.EditBox.WebGLRenderCmd;
+    var webGLRenderCmdProto = EditBox.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
+    inject(proto, webGLRenderCmdProto);
+    webGLRenderCmdProto.constructor = EditBox.WebGLRenderCmd;
 
     webGLRenderCmdProto.transform = function (parentCmd, recursive) {
         this.originTransform(parentCmd, recursive);
         this.updateMatrix();
     };
 
-}(cc.EditBox._polyfill));
+}(EditBox._polyfill));

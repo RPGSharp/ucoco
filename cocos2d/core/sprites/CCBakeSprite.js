@@ -1,3 +1,8 @@
+export let BakeSprite
+import { Sprite } from './CCSprite.js'
+import { CanvasContextWrapper } from '../renderer/RendererCanvas.js'
+import { Texture2D } from '../textures/CCTexture2D.js'
+import { rect } from '../cocoa/CCGeometry.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -27,18 +32,18 @@
  * @class
  * @extend cc.Sprite
  */
-cc.BakeSprite = cc.Sprite.extend(/** @lends cc.BakeSprite# */{
+BakeSprite = Sprite.extend(/** @lends cc.BakeSprite# */{
     _cacheCanvas: null,
     _cacheContext: null,
 
     ctor: function(){
-        cc.Sprite.prototype.ctor.call(this);
+        Sprite.prototype.ctor.call(this);
         var canvasElement = document.createElement("canvas");
         canvasElement.width = canvasElement.height = 10;
         this._cacheCanvas = canvasElement;
-        this._cacheContext = new cc.CanvasContextWrapper(canvasElement.getContext("2d"));
+        this._cacheContext = new CanvasContextWrapper(canvasElement.getContext("2d"));
 
-        var texture = new cc.Texture2D();
+        var texture = new Texture2D();
         texture.initWithElement(canvasElement);
         texture.handleLoadedTexture();
         this.setTexture(texture);
@@ -73,6 +78,6 @@ cc.BakeSprite = cc.Sprite.extend(/** @lends cc.BakeSprite# */{
         if(fillStyle !== locContext._context.fillStyle)
             locContext._context.fillStyle = fillStyle;
         this.getTexture().handleLoadedTexture();
-        this.setTextureRect(cc.rect(0,0, sizeOrWidth, height), false, null, false);
+        this.setTextureRect(rect(0,0, sizeOrWidth, height), false, null, false);
     }
 });

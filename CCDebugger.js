@@ -1,3 +1,16 @@
+export let _LogInfos
+export let _logToWebPage
+export let _logList
+export let _formatString
+export let _initDebugSetting
+export let error
+export let assert
+export let warn
+export let log
+import { _canvas } from './CCBoot.js'
+import { isObject } from './CCBoot.js'
+import { game } from './CCBoot.js'
+import { formatStr } from './CCBoot.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -23,7 +36,7 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc._LogInfos = {
+_LogInfos = {
     ActionManager_addAction: "cc.ActionManager.addAction(): action must be non-null",
     ActionManager_removeAction: "cocos2d: removeAction: Target not found",
     ActionManager_removeActionByTag: "cc.ActionManager.removeActionByTag(): an invalid tag",
@@ -221,26 +234,26 @@ cc._LogInfos = {
 };
 
 //+++++++++++++++++++++++++something about log start++++++++++++++++++++++++++++
-cc._logToWebPage = function (msg) {
-    if (!cc._canvas)
+_logToWebPage = function (msg) {
+    if (!_canvas)
         return;
 
-    var logList = cc._logList;
+    var logList = _logList;
     var doc = document;
     if (!logList) {
         var logDiv = doc.createElement("Div");
         var logDivStyle = logDiv.style;
 
         logDiv.setAttribute("id", "logInfoDiv");
-        cc._canvas.parentNode.appendChild(logDiv);
+        _canvas.parentNode.appendChild(logDiv);
         logDiv.setAttribute("width", "200");
-        logDiv.setAttribute("height", cc._canvas.height);
+        logDiv.setAttribute("height", _canvas.height);
         logDivStyle.zIndex = "99999";
         logDivStyle.position = "absolute";
         logDivStyle.top = "0";
         logDivStyle.left = "0";
 
-        logList = cc._logList = doc.createElement("textarea");
+        logList = _logList = doc.createElement("textarea");
         var logListStyle = logList.style;
 
         logList.setAttribute("rows", "20");
@@ -264,8 +277,8 @@ cc._logToWebPage = function (msg) {
 };
 
 //to make sure the cc.log, cc.warn, cc.error and cc.assert would not throw error before init by debugger mode.
-cc._formatString = function (arg) {
-    if (cc.isObject(arg)) {
+_formatString = function (arg) {
+    if (isObject(arg)) {
         try {
             return JSON.stringify(arg);
         } catch (err) {
@@ -279,55 +292,55 @@ cc._formatString = function (arg) {
  * @function
  * @param {Number} mode
  */
-cc._initDebugSetting = function (mode) {
-    var ccGame = cc.game;
+_initDebugSetting = function (mode) {
+    var ccGame = game;
     if(mode === ccGame.DEBUG_MODE_NONE)
         return;
 
     var locLog;
     if(mode > ccGame.DEBUG_MODE_ERROR){
         //log to web page
-        locLog = cc._logToWebPage.bind(cc);
-        cc.error = function(){
-            locLog("ERROR :  " + cc.formatStr.apply(cc, arguments));
+        locLog = _logToWebPage.bind(cc);
+        error = function(){
+            locLog("ERROR :  " + formatStr.apply(cc, arguments));
         };
-        cc.assert = function(cond, msg) {
+        assert = function(cond, msg) {
             if (!cond && msg) {
                 for (var i = 2; i < arguments.length; i++)
-                    msg = msg.replace(/(%s)|(%d)/, cc._formatString(arguments[i]));
+                    msg = msg.replace(/(%s)|(%d)/, _formatString(arguments[i]));
                 locLog("Assert: " + msg);
             }
         };
         if(mode !== ccGame.DEBUG_MODE_ERROR_FOR_WEB_PAGE){
-            cc.warn = function(){
-                locLog("WARN :  " + cc.formatStr.apply(cc, arguments));
+            warn = function(){
+                locLog("WARN :  " + formatStr.apply(cc, arguments));
             };
         }
         if(mode === ccGame.DEBUG_MODE_INFO_FOR_WEB_PAGE){
-            cc.log = function(){
-                locLog(cc.formatStr.apply(cc, arguments));
+            log = function(){
+                locLog(formatStr.apply(cc, arguments));
             };
         }
     } else if(console && console.log.apply){//console is null when user doesn't open dev tool on IE9
         //log to console
 
-        cc.error = Function.prototype.bind.call(console.error, console);
+        error = Function.prototype.bind.call(console.error, console);
         //If console.assert is not support user throw Error msg on wrong condition
         if (console.assert) {
-            cc.assert = Function.prototype.bind.call(console.assert, console);
+            assert = Function.prototype.bind.call(console.assert, console);
         } else {
-            cc.assert = function (cond, msg) {
+            assert = function (cond, msg) {
                 if (!cond && msg) {
                     for (var i = 2; i < arguments.length; i++)
-                        msg = msg.replace(/(%s)|(%d)/, cc._formatString(arguments[i]));
+                        msg = msg.replace(/(%s)|(%d)/, _formatString(arguments[i]));
                     throw new Error(msg);
                 }
             };
         }
         if (mode !== ccGame.DEBUG_MODE_ERROR)
-            cc.warn = Function.prototype.bind.call(console.warn, console);
+            warn = Function.prototype.bind.call(console.warn, console);
         if (mode === ccGame.DEBUG_MODE_INFO)
-            cc.log = Function.prototype.bind.call(console.log, console);
+            log = Function.prototype.bind.call(console.log, console);
     }
 };
 //+++++++++++++++++++++++++something about log end+++++++++++++++++++++++++++++

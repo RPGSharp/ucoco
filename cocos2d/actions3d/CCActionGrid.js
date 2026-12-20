@@ -1,3 +1,22 @@
+export let GridAction
+export let gridAction
+export let Grid3DAction
+export let grid3DAction
+export let TiledGrid3DAction
+export let tiledGrid3DAction
+export let StopGrid
+export let stopGrid
+export let ReuseGrid
+export let reuseGrid
+import { ActionInterval } from '../actions/CCActionInterval.js'
+import { sys } from '../../CCBoot.js'
+import { size } from '../core/cocoa/CCGeometry.js'
+import { renderer } from '../../CCBoot.js'
+import { ReverseTime } from '../actions/CCActionInterval.js'
+import { log } from '../../CCDebugger.js'
+import { Grid3D } from '../effects/CCGrid.js'
+import { TiledGrid3D } from '../effects/CCGrid.js'
+import { ActionInstant } from '../actions/CCActionInstant.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -31,7 +50,7 @@
  * @param {Number} duration
  * @param {cc.Size} gridSize
  */
-cc.GridAction = cc.ActionInterval.extend(/** @lends cc.GridAction# */{
+GridAction = ActionInterval.extend(/** @lends cc.GridAction# */{
     _gridSize:null,
     _gridNodeTarget:null,
 
@@ -41,9 +60,9 @@ cc.GridAction = cc.ActionInterval.extend(/** @lends cc.GridAction# */{
 	 * @param {cc.Size} gridSize
 	 */
     ctor:function(duration, gridSize){
-        cc.sys._checkWebGLRenderMode();
-        cc.ActionInterval.prototype.ctor.call(this);
-        this._gridSize = cc.size(0,0);
+        sys._checkWebGLRenderMode();
+        ActionInterval.prototype.ctor.call(this);
+        this._gridSize = size(0,0);
 
         gridSize && this.initWithDuration(duration, gridSize);
     },
@@ -59,9 +78,9 @@ cc.GridAction = cc.ActionInterval.extend(/** @lends cc.GridAction# */{
      * @return {cc.ActionInterval}
      */
     clone:function(){
-        var action = new cc.GridAction();
+        var action = new GridAction();
         var locGridSize = this._gridSize;
-        action.initWithDuration(this._duration, cc.size(locGridSize.width, locGridSize.height));
+        action.initWithDuration(this._duration, size(locGridSize.width, locGridSize.height));
         return action;
     },
 
@@ -71,8 +90,8 @@ cc.GridAction = cc.ActionInterval.extend(/** @lends cc.GridAction# */{
      * @param {cc.Node} target
      */
     startWithTarget:function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
-        cc.renderer.childrenOrderDirty = true;
+        ActionInterval.prototype.startWithTarget.call(this, target);
+        renderer.childrenOrderDirty = true;
         this._cacheTargetAsGridNode(target);
 
         var newGrid = this.getGrid();
@@ -95,7 +114,7 @@ cc.GridAction = cc.ActionInterval.extend(/** @lends cc.GridAction# */{
      * @return {cc.ReverseTime}
      */
     reverse:function () {
-        return new cc.ReverseTime(this);
+        return new ReverseTime(this);
     },
 
     /**
@@ -105,7 +124,7 @@ cc.GridAction = cc.ActionInterval.extend(/** @lends cc.GridAction# */{
      * @return {Boolean}
      */
     initWithDuration:function (duration, gridSize) {
-        if (cc.ActionInterval.prototype.initWithDuration.call(this, duration)) {
+        if (ActionInterval.prototype.initWithDuration.call(this, duration)) {
             this._gridSize.width = gridSize.width;
             this._gridSize.height = gridSize.height;
             return true;
@@ -119,7 +138,7 @@ cc.GridAction = cc.ActionInterval.extend(/** @lends cc.GridAction# */{
      */
     getGrid:function () {
         // Abstract class needs implementation
-        cc.log("cc.GridAction.getGrid(): it should be overridden in subclass.");
+        log("cc.GridAction.getGrid(): it should be overridden in subclass.");
     }
 });
 
@@ -130,8 +149,8 @@ cc.GridAction = cc.ActionInterval.extend(/** @lends cc.GridAction# */{
  * @param {cc.Size} gridSize
  * @return {cc.GridAction}
  */
-cc.gridAction = function (duration, gridSize) {
-    return new cc.GridAction(duration, gridSize);
+gridAction = function (duration, gridSize) {
+    return new GridAction(duration, gridSize);
 };
 
 /**
@@ -143,7 +162,7 @@ cc.gridAction = function (duration, gridSize) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.gridAction instead.
  */
-cc.GridAction.create = cc.gridAction;
+GridAction.create = gridAction;
 
 /**
  * Base class for cc.Grid3D actions. <br/>
@@ -151,14 +170,14 @@ cc.GridAction.create = cc.gridAction;
  * @class
  * @extends cc.GridAction
  */
-cc.Grid3DAction = cc.GridAction.extend(/** @lends cc.Grid3DAction# */{
+Grid3DAction = GridAction.extend(/** @lends cc.Grid3DAction# */{
 
     /**
      * returns the grid
      * @return {cc.Grid3D}
      */
     getGrid:function () {
-        return new cc.Grid3D(this._gridSize, undefined, undefined, this._gridNodeTarget.getGridRect());
+        return new Grid3D(this._gridSize, undefined, undefined, this._gridNodeTarget.getGridRect());
     },
 
     /**
@@ -224,8 +243,8 @@ cc.Grid3DAction = cc.GridAction.extend(/** @lends cc.Grid3DAction# */{
  * @param {cc.Size} gridSize
  * @return {cc.Grid3DAction}
  */
-cc.grid3DAction = function (duration, gridSize) {
-    return new cc.Grid3DAction(duration, gridSize);
+grid3DAction = function (duration, gridSize) {
+    return new Grid3DAction(duration, gridSize);
 };
 /**
  * Please use cc.grid3DAction instead. <br />
@@ -236,14 +255,14 @@ cc.grid3DAction = function (duration, gridSize) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.grid3DAction instead.
  */
-cc.Grid3DAction.create = cc.grid3DAction;
+Grid3DAction.create = grid3DAction;
 
 /**
  * Base class for cc.TiledGrid3D actions.
  * @class
  * @extends cc.GridAction
  */
-cc.TiledGrid3DAction = cc.GridAction.extend(/** @lends cc.TiledGrid3DAction# */{
+TiledGrid3DAction = GridAction.extend(/** @lends cc.TiledGrid3DAction# */{
 
     /**
      * returns the tile that belongs to a certain position of the grid        <br/>
@@ -297,7 +316,7 @@ cc.TiledGrid3DAction = cc.GridAction.extend(/** @lends cc.TiledGrid3DAction# */{
      * @return {cc.TiledGrid3D}
      */
     getGrid:function () {
-        return new cc.TiledGrid3D(this._gridSize, undefined, undefined, this._gridNodeTarget.getGridRect());
+        return new TiledGrid3D(this._gridSize, undefined, undefined, this._gridNodeTarget.getGridRect());
     }
 });
 
@@ -308,8 +327,8 @@ cc.TiledGrid3DAction = cc.GridAction.extend(/** @lends cc.TiledGrid3DAction# */{
  * @param {cc.Size} gridSize
  * @return {cc.TiledGrid3DAction}
  */
-cc.tiledGrid3DAction = function (duration, gridSize) {
-    return new cc.TiledGrid3DAction(duration, gridSize);
+tiledGrid3DAction = function (duration, gridSize) {
+    return new TiledGrid3DAction(duration, gridSize);
 };
 
 /**
@@ -321,7 +340,7 @@ cc.tiledGrid3DAction = function (duration, gridSize) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.tiledGrid3DAction instead.
  */
-cc.TiledGrid3DAction.create = cc.tiledGrid3DAction;
+TiledGrid3DAction.create = tiledGrid3DAction;
 
 /**
  * <p>
@@ -333,7 +352,7 @@ cc.TiledGrid3DAction.create = cc.tiledGrid3DAction;
  * @class
  * @extends cc.ActionInstant
  */
-cc.StopGrid = cc.ActionInstant.extend(/** @lends cc.StopGrid# */{
+StopGrid = ActionInstant.extend(/** @lends cc.StopGrid# */{
 
     /**
      * called before the action start. It will also set the target.
@@ -341,8 +360,8 @@ cc.StopGrid = cc.ActionInstant.extend(/** @lends cc.StopGrid# */{
      * @param {cc.Node} target
      */
     startWithTarget:function (target) {
-        cc.ActionInstant.prototype.startWithTarget.call(this, target);
-        cc.renderer.childrenOrderDirty = true;
+        ActionInstant.prototype.startWithTarget.call(this, target);
+        renderer.childrenOrderDirty = true;
         var grid = this.target.grid;
         if (grid && grid.isActive())
             grid.setActive(false);
@@ -354,8 +373,8 @@ cc.StopGrid = cc.ActionInstant.extend(/** @lends cc.StopGrid# */{
  * @function
  * @return {cc.StopGrid}
  */
-cc.stopGrid = function () {
-    return new cc.StopGrid();
+stopGrid = function () {
+    return new StopGrid();
 };
 /**
  * Please use cc.stopGrid instead
@@ -364,7 +383,7 @@ cc.stopGrid = function () {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.stopGrid instead.
  */
-cc.StopGrid.create = cc.stopGrid;
+StopGrid.create = stopGrid;
 
 /**
  * cc.ReuseGrid action
@@ -372,7 +391,7 @@ cc.StopGrid.create = cc.stopGrid;
  * @extends cc.ActionInstant
  * @param {Number} times
  */
-cc.ReuseGrid = cc.ActionInstant.extend(/** @lends cc.ReuseGrid# */{
+ReuseGrid = ActionInstant.extend(/** @lends cc.ReuseGrid# */{
     _times:null,
 
 	/**
@@ -380,7 +399,7 @@ cc.ReuseGrid = cc.ActionInstant.extend(/** @lends cc.ReuseGrid# */{
 	 * @param {Number} times
 	 */
 	ctor: function(times) {
-		cc.ActionInstant.prototype.ctor.call(this);
+		ActionInstant.prototype.ctor.call(this);
 		times !== undefined && this.initWithTimes(times);
 	},
 
@@ -400,8 +419,8 @@ cc.ReuseGrid = cc.ActionInstant.extend(/** @lends cc.ReuseGrid# */{
      * @param {cc.Node} target
      */
     startWithTarget:function (target) {
-        cc.ActionInstant.prototype.startWithTarget.call(this, target);
-        cc.renderer.childrenOrderDirty = true;
+        ActionInstant.prototype.startWithTarget.call(this, target);
+        renderer.childrenOrderDirty = true;
         if (this.target.grid && this.target.grid.isActive())
             this.target.grid.setReuseGrid(this.target.grid.getReuseGrid() + this._times);
     }
@@ -413,8 +432,8 @@ cc.ReuseGrid = cc.ActionInstant.extend(/** @lends cc.ReuseGrid# */{
  * @param {Number} times
  * @return {cc.ReuseGrid}
  */
-cc.reuseGrid = function (times) {
-    return new cc.ReuseGrid(times);
+reuseGrid = function (times) {
+    return new ReuseGrid(times);
 };
 /**
  * Please use cc.reuseGrid instead
@@ -424,4 +443,4 @@ cc.reuseGrid = function (times) {
  * @static
  * @deprecated since v3.0 <br /> Please use cc.reuseGrid instead.
  */
-cc.ReuseGrid.create = cc.reuseGrid;
+ReuseGrid.create = reuseGrid;

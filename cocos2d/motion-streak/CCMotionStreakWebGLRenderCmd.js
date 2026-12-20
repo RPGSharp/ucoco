@@ -1,3 +1,16 @@
+import { MotionStreak } from './CCMotionStreak.js'
+import { math } from '../kazmath/utility.js'
+import { shaderCache } from '../shaders/CCShaderCache.js'
+import { SHADER_POSITION_TEXTURECOLOR } from '../core/platform/CCMacro.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { Sprite } from '../core/sprites/CCSprite.js'
+import { _renderContext } from '../../CCBoot.js'
+import { glBlendFunc } from '../shaders/CCGLStateCache.js'
+import { glBindTexture2D } from '../shaders/CCGLStateCache.js'
+import { VERTEX_ATTRIB_POSITION } from '../core/platform/CCMacro.js'
+import { VERTEX_ATTRIB_COLOR } from '../core/platform/CCMacro.js'
+import { VERTEX_ATTRIB_TEX_COORDS } from '../core/platform/CCMacro.js'
+import { g_NumberOfDraws, incGNumberOfDraws } from '../core/CCDirector.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -22,24 +35,24 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc.MotionStreak.WebGLRenderCmd = function (renderableObject) {
+MotionStreak.WebGLRenderCmd = function (renderableObject) {
     this._rootCtor(renderableObject);
     this._needDraw = true;
-    this._matrix = new cc.math.Matrix4();
+    this._matrix = new math.Matrix4();
     this._matrix.identity();
-    this._shaderProgram = cc.shaderCache.programForKey(cc.SHADER_POSITION_TEXTURECOLOR);
+    this._shaderProgram = shaderCache.programForKey(SHADER_POSITION_TEXTURECOLOR);
 };
 
-cc.MotionStreak.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
-cc.MotionStreak.WebGLRenderCmd.prototype.constructor = cc.Sprite.WebGLRenderCmd;
+MotionStreak.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
+MotionStreak.WebGLRenderCmd.prototype.constructor = Sprite.WebGLRenderCmd;
 
-cc.MotionStreak.WebGLRenderCmd.prototype.rendering = function (ctx) {
+MotionStreak.WebGLRenderCmd.prototype.rendering = function (ctx) {
     var node = this._node;
     if (node._nuPoints <= 1)
         return;
 
     if (node.texture && node.texture.isLoaded()) {
-        ctx = ctx || cc._renderContext;
+        ctx = ctx || _renderContext;
 
         var wt = this._worldTransform;
         this._matrix.mat[0] = wt.a;
@@ -50,30 +63,30 @@ cc.MotionStreak.WebGLRenderCmd.prototype.rendering = function (ctx) {
         this._matrix.mat[13] = wt.ty;
 
         this._glProgramState.apply(this._matrix);
-        cc.glBlendFunc(node._blendFunc.src, node._blendFunc.dst);
+        glBlendFunc(node._blendFunc.src, node._blendFunc.dst);
 
-        cc.glBindTexture2D(node.texture);
+        glBindTexture2D(node.texture);
 
-        ctx.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
-        ctx.enableVertexAttribArray(cc.VERTEX_ATTRIB_COLOR);
-        ctx.enableVertexAttribArray(cc.VERTEX_ATTRIB_TEX_COORDS);
+        ctx.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
+        ctx.enableVertexAttribArray(VERTEX_ATTRIB_COLOR);
+        ctx.enableVertexAttribArray(VERTEX_ATTRIB_TEX_COORDS);
 
         //position
         ctx.bindBuffer(ctx.ARRAY_BUFFER, node._verticesBuffer);
         ctx.bufferData(ctx.ARRAY_BUFFER, node._vertices, ctx.DYNAMIC_DRAW);
-        ctx.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 2, ctx.FLOAT, false, 0, 0);
+        ctx.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 2, ctx.FLOAT, false, 0, 0);
 
         //texcoords
         ctx.bindBuffer(ctx.ARRAY_BUFFER, node._texCoordsBuffer);
         ctx.bufferData(ctx.ARRAY_BUFFER, node._texCoords, ctx.DYNAMIC_DRAW);
-        ctx.vertexAttribPointer(cc.VERTEX_ATTRIB_TEX_COORDS, 2, ctx.FLOAT, false, 0, 0);
+        ctx.vertexAttribPointer(VERTEX_ATTRIB_TEX_COORDS, 2, ctx.FLOAT, false, 0, 0);
 
         //colors
         ctx.bindBuffer(ctx.ARRAY_BUFFER, node._colorPointerBuffer);
         ctx.bufferData(ctx.ARRAY_BUFFER, node._colorPointer, ctx.DYNAMIC_DRAW);
-        ctx.vertexAttribPointer(cc.VERTEX_ATTRIB_COLOR, 4, ctx.UNSIGNED_BYTE, true, 0, 0);
+        ctx.vertexAttribPointer(VERTEX_ATTRIB_COLOR, 4, ctx.UNSIGNED_BYTE, true, 0, 0);
 
         ctx.drawArrays(ctx.TRIANGLE_STRIP, 0, node._nuPoints * 2);
-        cc.g_NumberOfDraws++;
+        incGNumberOfDraws();
     }
 };

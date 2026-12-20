@@ -1,3 +1,10 @@
+import { renderer } from '../../CCBoot.js'
+export let stencilBits
+export let ClippingNode
+import { Node } from '../core/base-nodes/CCNode.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
+import { defineGetterSetter } from '../core/platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -29,7 +36,7 @@
  * the value of stencil bits.
  * @type Number
  */
-cc.stencilBits = -1;
+stencilBits = -1;
 
 /**
  * <p>
@@ -46,7 +53,7 @@ cc.stencilBits = -1;
  * @property {Boolean}  inverted        - Indicate whether in inverted mode.
  * @property {cc.Node}  stencil         - he cc.Node to use as a stencil to do the clipping.
  */
-cc.ClippingNode = cc.Node.extend(/** @lends cc.ClippingNode# */{
+ClippingNode = Node.extend(/** @lends cc.ClippingNode# */{
     inverted: false,
     _alphaThreshold: 0,
 
@@ -61,7 +68,7 @@ cc.ClippingNode = cc.Node.extend(/** @lends cc.ClippingNode# */{
      */
     ctor: function (stencil) {
         stencil = stencil || null;
-        cc.Node.prototype.ctor.call(this);
+        Node.prototype.ctor.call(this);
         this._stencil = stencil;
         if (stencil) {
             this._originStencilProgram = stencil.getShaderProgram();
@@ -81,9 +88,9 @@ cc.ClippingNode = cc.Node.extend(/** @lends cc.ClippingNode# */{
      * @function
      */
     onEnter: function () {
-        cc.Node.prototype.onEnter.call(this);
+        Node.prototype.onEnter.call(this);
         if (this._stencil)
-            this._stencil._performRecursive(cc.Node._stateCallbackType.onEnter);
+            this._stencil._performRecursive(Node._stateCallbackType.onEnter);
     },
 
     /**
@@ -95,9 +102,9 @@ cc.ClippingNode = cc.Node.extend(/** @lends cc.ClippingNode# */{
      * @function
      */
     onEnterTransitionDidFinish: function () {
-        cc.Node.prototype.onEnterTransitionDidFinish.call(this);
+        Node.prototype.onEnterTransitionDidFinish.call(this);
         if (this._stencil)
-            this._stencil._performRecursive(cc.Node._stateCallbackType.onEnterTransitionDidFinish);
+            this._stencil._performRecursive(Node._stateCallbackType.onEnterTransitionDidFinish);
     },
 
     /**
@@ -109,8 +116,8 @@ cc.ClippingNode = cc.Node.extend(/** @lends cc.ClippingNode# */{
      * @function
      */
     onExitTransitionDidStart: function () {
-        this._stencil._performRecursive(cc.Node._stateCallbackType.onExitTransitionDidStart);
-        cc.Node.prototype.onExitTransitionDidStart.call(this);
+        this._stencil._performRecursive(Node._stateCallbackType.onExitTransitionDidStart);
+        Node.prototype.onExitTransitionDidStart.call(this);
     },
 
     /**
@@ -123,8 +130,8 @@ cc.ClippingNode = cc.Node.extend(/** @lends cc.ClippingNode# */{
      * @function
      */
     onExit: function () {
-        this._stencil._performRecursive(cc.Node._stateCallbackType.onExit);
-        cc.Node.prototype.onExit.call(this);
+        this._stencil._performRecursive(Node._stateCallbackType.onExit);
+        Node.prototype.onExit.call(this);
     },
 
     visit: function (parent) {
@@ -132,8 +139,7 @@ cc.ClippingNode = cc.Node.extend(/** @lends cc.ClippingNode# */{
     },
 
     _visitChildren: function () {
-        var renderer = cc.renderer;
-        if (this._reorderChildDirty) {
+if (this._reorderChildDirty) {
             this.sortAllChildren();
         }
         var children = this._children, child;
@@ -214,22 +220,22 @@ cc.ClippingNode = cc.Node.extend(/** @lends cc.ClippingNode# */{
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_CANVAS)
-            return new cc.ClippingNode.CanvasRenderCmd(this);
+        if (_renderType === game.RENDER_TYPE_CANVAS)
+            return new ClippingNode.CanvasRenderCmd(this);
         else
-            return new cc.ClippingNode.WebGLRenderCmd(this);
+            return new ClippingNode.WebGLRenderCmd(this);
     }
 });
 
-var _p = cc.ClippingNode.prototype;
+var _p = ClippingNode.prototype;
 
 // Extended properties
 /** @expose */
 _p.stencil;
-cc.defineGetterSetter(_p, "stencil", _p.getStencil, _p.setStencil);
+defineGetterSetter(_p, "stencil", _p.getStencil, _p.setStencil);
 /** @expose */
 _p.alphaThreshold;
-cc.defineGetterSetter(_p, "alphaThreshold", _p.getAlphaThreshold, _p.setAlphaThreshold);
+defineGetterSetter(_p, "alphaThreshold", _p.getAlphaThreshold, _p.setAlphaThreshold);
 
 
 /**
@@ -242,6 +248,6 @@ cc.defineGetterSetter(_p, "alphaThreshold", _p.getAlphaThreshold, _p.setAlphaThr
  * //example
  * new cc.ClippingNode(stencil);
  */
-cc.ClippingNode.create = function (stencil) {
-    return new cc.ClippingNode(stencil);
+ClippingNode.create = function (stencil) {
+    return new ClippingNode(stencil);
 };

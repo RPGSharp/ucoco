@@ -1,3 +1,25 @@
+export let _EventListenerVector
+export let eventManager
+import { Class } from '../platform/CCClass.js'
+import { Event } from './CCEvent.js'
+import { _EventListenerAcceleration } from './CCEventExtension.js'
+import { _EventListenerKeyboard } from './CCEventExtension.js'
+import { _EventListenerMouse } from './CCEventListener.js'
+import { _EventListenerFocus } from './CCEventListener.js'
+import { log } from '../../../CCDebugger.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { arrayRemoveObject } from '../platform/CCMacro.js'
+import { director } from '../../../CCBoot.js'
+import { assert, onGameReady } from '../../../src/runtime-state.js'
+import { _EventListenerTouchOneByOne } from './CCEventListener.js'
+import { _EventListenerTouchAllAtOnce } from './CCEventListener.js'
+import { EventTouch } from './CCEvent.js'
+import { copyArray } from '../platform/CCMacro.js'
+import { EventListener } from './CCEventListener.js'
+import { isNumber } from '../../../CCBoot.js'
+import { _EventListenerCustom } from './CCEventListener.js'
+import { Node } from '../base-nodes/CCNode.js'
+import { EventCustom } from './CCEvent.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2015 Chukong Technologies Inc.
@@ -28,7 +50,7 @@
 /**
  * @ignore
  */
-cc._EventListenerVector = cc.Class.extend({
+_EventListenerVector = Class.extend({
     _fixedListeners: null,
     _sceneGraphListeners: null,
     gt0Index: 0,
@@ -76,21 +98,21 @@ cc._EventListenerVector = cc.Class.extend({
 });
 
 function __getListenerID (event) {
-    var eventType = cc.Event, getType = event._type;
+    var eventType = Event, getType = event._type;
     if (getType === eventType.ACCELERATION)
-        return cc._EventListenerAcceleration.LISTENER_ID;
+        return _EventListenerAcceleration.LISTENER_ID;
     if (getType === eventType.CUSTOM)
         return event._eventName;
     if (getType === eventType.KEYBOARD)
-        return cc._EventListenerKeyboard.LISTENER_ID;
+        return _EventListenerKeyboard.LISTENER_ID;
     if (getType === eventType.MOUSE)
-        return cc._EventListenerMouse.LISTENER_ID;
+        return _EventListenerMouse.LISTENER_ID;
     if (getType === eventType.FOCUS)
-        return cc._EventListenerFocus.LISTENER_ID;
+        return _EventListenerFocus.LISTENER_ID;
     if (getType === eventType.TOUCH) {
         // Touch listener is very special, it contains two kinds of listeners, EventListenerTouchOneByOne and EventListenerTouchAllAtOnce.
         // return UNKNOWN instead.
-        cc.log(cc._LogInfos.__getListenerID);
+        log(_LogInfos.__getListenerID);
     }
     return "";
 }
@@ -105,7 +127,7 @@ function __getListenerID (event) {
  * @class
  * @name cc.eventManager
  */
-cc.eventManager = /** @lends cc.eventManager# */{
+eventManager = /** @lends cc.eventManager# */{
     //Priority dirty flag
     DIRTY_NONE: 0,
     DIRTY_FIXED_PRIORITY: 1 << 0,
@@ -124,7 +146,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
     _isEnabled: false,
     _nodePriorityIndex: 0,
 
-    _internalCustomListenerIDs: [cc.game.EVENT_HIDE, cc.game.EVENT_SHOW],
+    _internalCustomListenerIDs: [],
 
     _setDirtyForNode: function (node) {
         // Mark the node dirty only when there is an event listener associated with it.
@@ -183,7 +205,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
         var listenerID = listener._getListenerID();
         var listeners = this._listenersMap[listenerID];
         if (!listeners) {
-            listeners = new cc._EventListenerVector();
+            listeners = new _EventListenerVector();
             this._listenersMap[listenerID] = listeners;
         }
         listeners.push(listener);
@@ -193,7 +215,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
 
             var node = listener._getSceneGraphPriority();
             if (node === null)
-                cc.log(cc._LogInfos.eventManager__forceAddEventListener);
+                log(_LogInfos.eventManager__forceAddEventListener);
 
             this._associateNodeAndEventListener(node, listener);
             if (node.isRunning())
@@ -237,7 +259,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
             }
 
             if (this._inDispatch === 0)
-                cc.arrayRemoveObject(listenerVector, selListener);
+                arrayRemoveObject(listenerVector, selListener);
             else
                 ++i;
         }
@@ -266,7 +288,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
         for (i = 0; i < locToAddedListeners.length;) {
             listener = locToAddedListeners[i];
             if (listener && listener._getListenerID() === listenerID)
-                cc.arrayRemoveObject(locToAddedListeners, listener);
+                arrayRemoveObject(locToAddedListeners, listener);
             else
                 ++i;
         }
@@ -285,7 +307,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
                 this._sortListenersOfFixedPriority(listenerID);
 
             if (dirtyFlag & this.DIRTY_SCENE_GRAPH_PRIORITY) {
-                var rootNode = cc.director.getRunningScene();
+                var rootNode = director.getRunningScene();
                 if (rootNode)
                     this._sortListenersOfSceneGraphPriority(listenerID, rootNode);
                 else
@@ -314,7 +336,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
     },
 
     _sortEventListenersOfSceneGraphPriorityDes: function (l1, l2) {
-        var locNodePriorityMap = cc.eventManager._nodePriorityMap, node1 = l1._getSceneGraphPriority(),
+        var locNodePriorityMap = eventManager._nodePriorityMap, node1 = l1._getSceneGraphPriority(),
             node2 = l2._getSceneGraphPriority();
         if (!l2 || !node2 || !locNodePriorityMap[node2.__instanceId])
             return -1;
@@ -357,7 +379,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
             for (i = 0; i < sceneGraphPriorityListeners.length;) {
                 selListener = sceneGraphPriorityListeners[i];
                 if (!selListener._isRegistered()) {
-                    cc.arrayRemoveObject(sceneGraphPriorityListeners, selListener);
+                    arrayRemoveObject(sceneGraphPriorityListeners, selListener);
                     // if item in toRemove list, remove it from the list
                     idx = toRemovedListeners.indexOf(selListener);
                     if(idx !== -1)
@@ -371,7 +393,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
             for (i = 0; i < fixedPriorityListeners.length;) {
                 selListener = fixedPriorityListeners[i];
                 if (!selListener._isRegistered()) {
-                    cc.arrayRemoveObject(fixedPriorityListeners, selListener);
+                    arrayRemoveObject(fixedPriorityListeners, selListener);
                     // if item in toRemove list, remove it from the list
                     idx = toRemovedListeners.indexOf(selListener);
                     if(idx !== -1)
@@ -410,22 +432,22 @@ cc.eventManager = /** @lends cc.eventManager# */{
 
     _updateTouchListeners: function (event) {
         var locInDispatch = this._inDispatch;
-        cc.assert(locInDispatch > 0, cc._LogInfos.EventManager__updateListeners);
+        assert(locInDispatch > 0, _LogInfos.EventManager__updateListeners);
 
         if (locInDispatch > 1)
             return;
 
         var listeners;
-        listeners = this._listenersMap[cc._EventListenerTouchOneByOne.LISTENER_ID];
+        listeners = this._listenersMap[_EventListenerTouchOneByOne.LISTENER_ID];
         if (listeners) {
             this._onUpdateListeners(listeners);
         }
-        listeners = this._listenersMap[cc._EventListenerTouchAllAtOnce.LISTENER_ID];
+        listeners = this._listenersMap[_EventListenerTouchAllAtOnce.LISTENER_ID];
         if (listeners) {
             this._onUpdateListeners(listeners);
         }
 
-        cc.assert(locInDispatch === 1, cc._LogInfos.EventManager__updateListeners_2);
+        assert(locInDispatch === 1, _LogInfos.EventManager__updateListeners_2);
 
         var locToAddedListeners = this._toAddedListeners;
         if (locToAddedListeners.length !== 0) {
@@ -475,7 +497,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
         event._setCurrentTarget(listener._node);
 
         var isClaimed = false, removedIdx;
-        var getCode = event.getEventCode(), eventCode = cc.EventTouch.EventCode;
+        var getCode = event.getEventCode(), eventCode = EventTouch.EventCode;
         if (getCode === eventCode.BEGAN) {
             if (listener.onTouchBegan) {
                 isClaimed = listener.onTouchBegan(selTouch, event);
@@ -502,7 +524,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
 
         // If the event was stopped, return directly.
         if (event.isStopped()) {
-            cc.eventManager._updateTouchListeners(event);
+            eventManager._updateTouchListeners(event);
             return true;
         }
 
@@ -515,17 +537,17 @@ cc.eventManager = /** @lends cc.eventManager# */{
     },
 
     _dispatchTouchEvent: function (event) {
-        this._sortEventListeners(cc._EventListenerTouchOneByOne.LISTENER_ID);
-        this._sortEventListeners(cc._EventListenerTouchAllAtOnce.LISTENER_ID);
+        this._sortEventListeners(_EventListenerTouchOneByOne.LISTENER_ID);
+        this._sortEventListeners(_EventListenerTouchAllAtOnce.LISTENER_ID);
 
-        var oneByOneListeners = this._getListeners(cc._EventListenerTouchOneByOne.LISTENER_ID);
-        var allAtOnceListeners = this._getListeners(cc._EventListenerTouchAllAtOnce.LISTENER_ID);
+        var oneByOneListeners = this._getListeners(_EventListenerTouchOneByOne.LISTENER_ID);
+        var allAtOnceListeners = this._getListeners(_EventListenerTouchAllAtOnce.LISTENER_ID);
 
         // If there aren't any touch listeners, return directly.
         if (null === oneByOneListeners && null === allAtOnceListeners)
             return;
 
-        var originalTouches = event.getTouches(), mutableTouches = cc.copyArray(originalTouches);
+        var originalTouches = event.getTouches(), mutableTouches = copyArray(originalTouches);
         var oneByOneArgsObj = {event: event, needsMutableSet: (oneByOneListeners && allAtOnceListeners), touches: mutableTouches, selTouch: null};
 
         //
@@ -556,7 +578,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
         if (!listener._registered)
             return false;
 
-        var eventCode = cc.EventTouch.EventCode, event = callbackParams.event, touches = callbackParams.touches, getCode = event.getEventCode();
+        var eventCode = EventTouch.EventCode, event = callbackParams.event, touches = callbackParams.touches, getCode = event.getEventCode();
         event._setCurrentTarget(listener._node);
         if (getCode === eventCode.BEGAN && listener.onTouchesBegan)
             listener.onTouchesBegan(touches, event);
@@ -569,7 +591,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
 
         // If the event was stopped, return directly.
         if (event.isStopped()) {
-            cc.eventManager._updateTouchListeners(event);
+            eventManager._updateTouchListeners(event);
             return true;
         }
         return false;
@@ -587,7 +609,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
     _dissociateNodeAndEventListener: function (node, listener) {
         var listeners = this._nodeListenersMap[node.__instanceId];
         if (listeners) {
-            cc.arrayRemoveObject(listeners, listener);
+            arrayRemoveObject(listeners, listener);
             if (listeners.length === 0)
                 delete this._nodeListenersMap[node.__instanceId];
         }
@@ -710,13 +732,13 @@ cc.eventManager = /** @lends cc.eventManager# */{
      * @return {cc.EventListener} Return the listener. Needed in order to remove the event from the dispatcher.
      */
     addListener: function (listener, nodeOrPriority) {
-        cc.assert(listener && nodeOrPriority, cc._LogInfos.eventManager_addListener_2);
-        if (!(listener instanceof cc.EventListener)) {
-            cc.assert(!cc.isNumber(nodeOrPriority), cc._LogInfos.eventManager_addListener_3);
-            listener = cc.EventListener.create(listener);
+        assert(listener && nodeOrPriority, _LogInfos.eventManager_addListener_2);
+        if (!(listener instanceof EventListener)) {
+            assert(!isNumber(nodeOrPriority), _LogInfos.eventManager_addListener_3);
+            listener = EventListener.create(listener);
         } else {
             if (listener._isRegistered()) {
-                cc.log(cc._LogInfos.eventManager_addListener_4);
+                log(_LogInfos.eventManager_addListener_4);
                 return;
             }
         }
@@ -724,9 +746,9 @@ cc.eventManager = /** @lends cc.eventManager# */{
         if (!listener.checkAvailable())
             return;
 
-        if (cc.isNumber(nodeOrPriority)) {
+        if (isNumber(nodeOrPriority)) {
             if (nodeOrPriority === 0) {
-                cc.log(cc._LogInfos.eventManager_addListener);
+                log(_LogInfos.eventManager_addListener);
                 return;
             }
 
@@ -752,7 +774,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
      * @return {cc.EventListener} the generated event. Needed in order to remove the event from the dispatcher
      */
     addCustomListener: function (eventName, callback, target) {
-        var listener = new cc._EventListenerCustom(eventName, callback, target);
+        var listener = new _EventListenerCustom(eventName, callback, target);
         this.addListener(listener, 1);
         return listener;
     },
@@ -794,7 +816,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
             for (var i = 0, len = locToAddedListeners.length; i < len; i++) {
                 var selListener = locToAddedListeners[i];
                 if (selListener === listener) {
-                    cc.arrayRemoveObject(locToAddedListeners, selListener);
+                    arrayRemoveObject(locToAddedListeners, selListener);
                     selListener._setRegistered(false);
                     break;
                 }
@@ -816,7 +838,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
                 }
 
                 if (this._inDispatch === 0)
-                    cc.arrayRemoveObject(listeners, selListener);
+                    arrayRemoveObject(listeners, selListener);
                 return true;
             }
         }
@@ -837,7 +859,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
                 }
 
                 if (this._inDispatch === 0)
-                    cc.arrayRemoveObject(listeners, selListener);
+                    arrayRemoveObject(listeners, selListener);
                 else
                     this._toRemovedListeners.push(selListener);
                 return true;
@@ -853,14 +875,14 @@ cc.eventManager = /** @lends cc.eventManager# */{
      */
     removeListeners: function (listenerType, recursive) {
         var _t = this;
-        if (listenerType instanceof cc.Node) {
+        if (listenerType instanceof Node) {
             // Ensure the node is removed from these immediately also.
             // Don't want any dangling pointers or the possibility of dealing with deleted objects..
             delete _t._nodePriorityMap[listenerType.__instanceId];
-            cc.arrayRemoveObject(_t._dirtyNodes, listenerType);
+            arrayRemoveObject(_t._dirtyNodes, listenerType);
             var listeners = _t._nodeListenersMap[listenerType.__instanceId], i;
             if (listeners) {
-                var listenersCopy = cc.copyArray(listeners);
+                var listenersCopy = copyArray(listeners);
                 for (i = 0; i < listenersCopy.length; i++)
                     _t.removeListener(listenersCopy[i]);
                 listenersCopy.length = 0;
@@ -888,18 +910,18 @@ cc.eventManager = /** @lends cc.eventManager# */{
                     _t.removeListeners(locChildren[i], true);
             }
         } else {
-            if (listenerType === cc.EventListener.TOUCH_ONE_BY_ONE)
-                _t._removeListenersForListenerID(cc._EventListenerTouchOneByOne.LISTENER_ID);
-            else if (listenerType === cc.EventListener.TOUCH_ALL_AT_ONCE)
-                _t._removeListenersForListenerID(cc._EventListenerTouchAllAtOnce.LISTENER_ID);
-            else if (listenerType === cc.EventListener.MOUSE)
-                _t._removeListenersForListenerID(cc._EventListenerMouse.LISTENER_ID);
-            else if (listenerType === cc.EventListener.ACCELERATION)
-                _t._removeListenersForListenerID(cc._EventListenerAcceleration.LISTENER_ID);
-            else if (listenerType === cc.EventListener.KEYBOARD)
-                _t._removeListenersForListenerID(cc._EventListenerKeyboard.LISTENER_ID);
+            if (listenerType === EventListener.TOUCH_ONE_BY_ONE)
+                _t._removeListenersForListenerID(_EventListenerTouchOneByOne.LISTENER_ID);
+            else if (listenerType === EventListener.TOUCH_ALL_AT_ONCE)
+                _t._removeListenersForListenerID(_EventListenerTouchAllAtOnce.LISTENER_ID);
+            else if (listenerType === EventListener.MOUSE)
+                _t._removeListenersForListenerID(_EventListenerMouse.LISTENER_ID);
+            else if (listenerType === EventListener.ACCELERATION)
+                _t._removeListenersForListenerID(_EventListenerAcceleration.LISTENER_ID);
+            else if (listenerType === EventListener.KEYBOARD)
+                _t._removeListenersForListenerID(_EventListenerKeyboard.LISTENER_ID);
             else
-                cc.log(cc._LogInfos.eventManager_removeListeners);
+                log(_LogInfos.eventManager_removeListeners);
         }
     },
 
@@ -939,7 +961,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
                 var found = fixedPriorityListeners.indexOf(listener);
                 if (found !== -1) {
                     if (listener._getSceneGraphPriority() != null)
-                        cc.log(cc._LogInfos.eventManager_setPriority);
+                        log(_LogInfos.eventManager_setPriority);
                     if (listener._getFixedPriority() !== fixedPriority) {
                         listener._setFixedPriority(fixedPriority);
                         this._setDirty(listener._getListenerID(), this.DIRTY_FIXED_PRIORITY);
@@ -978,7 +1000,7 @@ cc.eventManager = /** @lends cc.eventManager# */{
         this._inDispatch++;
         if (!event || !event.getType)
             throw new Error("event is undefined");
-        if (event._type === cc.Event.TOUCH) {
+        if (event._type === Event.TOUCH) {
             this._dispatchTouchEvent(event);
             this._inDispatch--;
             return;
@@ -1007,10 +1029,14 @@ cc.eventManager = /** @lends cc.eventManager# */{
      * @param {*} optionalUserData
      */
     dispatchCustomEvent: function (eventName, optionalUserData) {
-        var ev = new cc.EventCustom(eventName);
+        var ev = new EventCustom(eventName);
         ev.setUserData(optionalUserData);
         this.dispatchEvent(ev);
     }
 };
+
+onGameReady(function (game) {
+    eventManager._internalCustomListenerIDs = [game.EVENT_HIDE, game.EVENT_SHOW];
+});
 
 })();

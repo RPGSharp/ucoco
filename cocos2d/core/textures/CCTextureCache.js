@@ -1,3 +1,15 @@
+import './TexturesWebGL.js'
+import { onGameReady } from '../../../src/runtime-state.js'
+export let textureCache
+import { log } from '../../../CCDebugger.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { loader } from '../../../CCBoot.js'
+import { Texture2D } from './CCTexture2D.js'
+import { assert } from '../../../src/runtime-state.js'
+import { _renderType } from '../../../CCBoot.js'
+import { path } from '../../../CCBoot.js'
+import { isFunction } from '../../../src/runtime-state.js'
+import { _tmp } from '../platform/CCCommon.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -29,7 +41,7 @@
  * @class
  * @name cc.textureCache
  */
-cc.textureCache = /** @lends cc.textureCache# */{
+textureCache = /** @lends cc.textureCache# */{
     _textures: {},
     _textureColorsCache: {},
     _textureKeySeq: (0 | Math.random() * 1000),
@@ -61,7 +73,7 @@ cc.textureCache = /** @lends cc.textureCache# */{
      * @return {cc.Texture2D}
      */
     addPVRTCImage: function (filename) {
-        cc.log(cc._LogInfos.textureCache_addPVRTCImage);
+        log(_LogInfos.textureCache_addPVRTCImage);
     },
 
     /**
@@ -75,7 +87,7 @@ cc.textureCache = /** @lends cc.textureCache# */{
      * @return {cc.Texture2D}
      */
     addETCImage: function (filename) {
-        cc.log(cc._LogInfos.textureCache_addETCImage);
+        log(_LogInfos.textureCache_addETCImage);
     },
 
     /**
@@ -96,7 +108,7 @@ cc.textureCache = /** @lends cc.textureCache# */{
      * var key = cc.textureCache.textureForKey("hello.png");
      */
     textureForKey: function (textureKeyName) {
-        cc.log(cc._LogInfos.textureCache_textureForKey);
+        log(_LogInfos.textureCache_textureForKey);
         return this.getTextureForKey(textureKeyName);
     },
 
@@ -109,7 +121,7 @@ cc.textureCache = /** @lends cc.textureCache# */{
      * var key = cc.textureCache.getTextureForKey("hello.png");
      */
     getTextureForKey: function (textureKeyName) {
-        return this._textures[textureKeyName] || this._textures[cc.loader._getAliase(textureKeyName)];
+        return this._textures[textureKeyName] || this._textures[loader._getAliase(textureKeyName)];
     },
 
     /**
@@ -162,7 +174,7 @@ cc.textureCache = /** @lends cc.textureCache# */{
      * @return {cc.Texture2D}
      */
     addPVRImage: function (path) {
-        cc.log(cc._LogInfos.textureCache_addPVRImage);
+        log(_LogInfos.textureCache_addPVRImage);
     },
 
     /**
@@ -229,11 +241,11 @@ cc.textureCache = /** @lends cc.textureCache# */{
      * @param {Image|HTMLImageElement|HTMLCanvasElement} texture
      */
     cacheImage: function (path, texture) {
-        if (texture instanceof  cc.Texture2D) {
+        if (texture instanceof  Texture2D) {
             this._textures[path] = texture;
             return;
         }
-        var texture2d = new cc.Texture2D();
+        var texture2d = new Texture2D();
         texture2d.initWithElement(texture);
         texture2d.handleLoadedTexture();
         this._textures[path] = texture2d;
@@ -250,7 +262,7 @@ cc.textureCache = /** @lends cc.textureCache# */{
      * @return {cc.Texture2D}
      */
     addUIImage: function (image, key) {
-        cc.assert(image, cc._LogInfos.textureCache_addUIImage_2);
+        assert(image, _LogInfos.textureCache_addUIImage_2);
 
         if (key) {
             if (this._textures[key])
@@ -258,12 +270,12 @@ cc.textureCache = /** @lends cc.textureCache# */{
         }
 
         // prevents overloading the autorelease pool
-        var texture = new cc.Texture2D();
+        var texture = new Texture2D();
         texture.initWithImage(image);
         if (key != null)
             this._textures[key] = texture;
         else
-            cc.log(cc._LogInfos.textureCache_addUIImage);
+            log(_LogInfos.textureCache_addUIImage);
         return texture;
     },
 
@@ -279,9 +291,9 @@ cc.textureCache = /** @lends cc.textureCache# */{
             var selTexture = locTextures[key];
             count++;
             if (selTexture.getHtmlElementObj() instanceof  HTMLImageElement)
-                cc.log(cc._LogInfos.textureCache_dumpCachedTextureInfo, key, selTexture.getHtmlElementObj().src, selTexture.getPixelsWide(), selTexture.getPixelsHigh());
+                log(_LogInfos.textureCache_dumpCachedTextureInfo, key, selTexture.getHtmlElementObj().src, selTexture.getPixelsWide(), selTexture.getPixelsHigh());
             else {
-                cc.log(cc._LogInfos.textureCache_dumpCachedTextureInfo_2, key, selTexture.getPixelsWide(), selTexture.getPixelsHigh());
+                log(_LogInfos.textureCache_dumpCachedTextureInfo_2, key, selTexture.getPixelsWide(), selTexture.getPixelsHigh());
             }
             totalBytes += selTexture.getPixelsWide() * selTexture.getPixelsHigh() * 4;
         }
@@ -292,12 +304,12 @@ cc.textureCache = /** @lends cc.textureCache# */{
             for (var selCanvasKey in selCanvasColorsArr) {
                 var selCanvas = selCanvasColorsArr[selCanvasKey];
                 count++;
-                cc.log(cc._LogInfos.textureCache_dumpCachedTextureInfo_2, key, selCanvas.width, selCanvas.height);
+                log(_LogInfos.textureCache_dumpCachedTextureInfo_2, key, selCanvas.width, selCanvas.height);
                 totalBytes += selCanvas.width * selCanvas.height * 4;
             }
 
         }
-        cc.log(cc._LogInfos.textureCache_dumpCachedTextureInfo_3, count, totalBytes / 1024, (totalBytes / (1024.0 * 1024.0)).toFixed(2));
+        log(_LogInfos.textureCache_dumpCachedTextureInfo_3, count, totalBytes / 1024, (totalBytes / (1024.0 * 1024.0)).toFixed(2));
     },
 
     _clear: function () {
@@ -308,17 +320,18 @@ cc.textureCache = /** @lends cc.textureCache# */{
     }
 };
 
-cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
-    if (cc._renderType === cc.game.RENDER_TYPE_CANVAS) {
+onGameReady(function (game) {
+game.addEventListener(game.EVENT_RENDERER_INITED, function () {
+    if (_renderType === game.RENDER_TYPE_CANVAS) {
 
-        var _p = cc.textureCache;
+        var _p = textureCache;
 
         _p.handleLoadedTexture = function (url, img) {
             var locTexs = this._textures;
             //remove judge
             var tex = locTexs[url];
             if (!tex) {
-                tex = locTexs[url] = new cc.Texture2D();
+                tex = locTexs[url] = new Texture2D();
                 tex.url = url;
             }
             tex.initWithElement(img);
@@ -342,11 +355,11 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
          */
         _p.addImage = function (url, cb, target) {
 
-            cc.assert(url, cc._LogInfos.Texture2D_addImage);
+            assert(url, _LogInfos.Texture2D_addImage);
 
             var locTexs = this._textures;
             //remove judge
-            var tex = locTexs[url] || locTexs[cc.loader._getAliase(url)];
+            var tex = locTexs[url] || locTexs[loader._getAliase(url)];
             if (tex) {
                 if (tex.isLoaded()) {
                     cb && cb.call(target, tex);
@@ -360,14 +373,14 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
                 }
             }
 
-            tex = locTexs[url] = new cc.Texture2D();
+            tex = locTexs[url] = new Texture2D();
             tex.url = url;
-            var basePath = cc.loader.getBasePath ? cc.loader.getBasePath() : cc.loader.resPath;
-            cc.loader.loadImg(cc.path.join(basePath || "", url), function (err, img) {
+            var basePath = loader.getBasePath ? loader.getBasePath() : loader.resPath;
+            loader.loadImg(path.join(basePath || "", url), function (err, img) {
                 if (err)
                     return cb && cb.call(target, err);
 
-                var texResult = cc.textureCache.handleLoadedTexture(url, img);
+                var texResult = textureCache.handleLoadedTexture(url, img);
                 cb && cb.call(target, texResult);
             });
 
@@ -377,9 +390,10 @@ cc.game.addEventListener(cc.game.EVENT_RENDERER_INITED, function () {
         _p.addImageAsync = _p.addImage;
         _p = null;
 
-    } else if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
-        cc.assert(cc.isFunction(cc._tmp.WebGLTextureCache), cc._LogInfos.MissingFile, "TexturesWebGL.js");
-        cc._tmp.WebGLTextureCache();
-        delete cc._tmp.WebGLTextureCache;
+    } else if (_renderType === game.RENDER_TYPE_WEBGL) {
+        assert(isFunction(_tmp.WebGLTextureCache), _LogInfos.MissingFile, "TexturesWebGL.js");
+        _tmp.WebGLTextureCache();
+        delete _tmp.WebGLTextureCache;
     }
 });
+})

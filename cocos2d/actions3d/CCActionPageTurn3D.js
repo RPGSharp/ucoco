@@ -1,3 +1,8 @@
+import { p } from '../core/cocoa/CCGeometry.js'
+export let PageTurn3D
+export let pageTurn3D
+import { Grid3DAction } from './CCActionGrid.js'
+import { Grid3D } from '../effects/CCGrid.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -35,15 +40,15 @@
  * @class
  * @extends cc.Grid3DAction
  */
-cc.PageTurn3D = cc.Grid3DAction.extend(/** @lends cc.PageTurn3D# */{
+PageTurn3D = Grid3DAction.extend(/** @lends cc.PageTurn3D# */{
     getGrid: function(){
-        var result = new cc.Grid3D(this._gridSize, undefined, undefined, this._gridNodeTarget.getGridRect());
+        var result = new Grid3D(this._gridSize, undefined, undefined, this._gridNodeTarget.getGridRect());
         result.setNeedDepthTestForBlit(true);
         return result;
     },
 
     clone: function(){
-       var ret = new cc.PageTurn3D();
+       var ret = new PageTurn3D();
         ret.initWithDuration(this._duration, this._gridSize);
         return ret;
     },
@@ -65,7 +70,7 @@ cc.PageTurn3D = cc.Grid3DAction.extend(/** @lends cc.PageTurn3D# */{
         var cosTheta = Math.cos(theta);
 
         var locGridSize = this._gridSize;
-        var locVer = cc.p(0, 0);
+        var locVer = p(0, 0);
         for (var i = 0; i <= locGridSize.width; ++i) {
             for (var j = 0; j <= locGridSize.height; ++j) {
                 locVer.x = i;
@@ -115,8 +120,8 @@ cc.PageTurn3D = cc.Grid3DAction.extend(/** @lends cc.PageTurn3D# */{
  * @param {cc.Size} gridSize
  * @return {cc.PageTurn3D}
  */
-cc.pageTurn3D = function (duration, gridSize) {
-    return new cc.PageTurn3D(duration, gridSize);
+pageTurn3D = function (duration, gridSize) {
+    return new PageTurn3D(duration, gridSize);
 };
 /**
  * Please use cc.pageTurn3D instead
@@ -127,4 +132,4 @@ cc.pageTurn3D = function (duration, gridSize) {
  * @static
  * @deprecated since v3.0 please use cc.pageTurn3D instead.
  */
-cc.PageTurn3D.create = cc.pageTurn3D;
+PageTurn3D.create = pageTurn3D;

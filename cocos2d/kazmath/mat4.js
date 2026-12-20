@@ -1,3 +1,17 @@
+export let kmMat4
+export let kmMat4Identity
+export let kmMat4Inverse
+export let kmMat4Multiply
+export let getMat4MultiplyValue
+export let kmMat4Assign
+export let kmMat4Translation
+export let kmMat4PerspectiveProjection
+export let kmMat4OrthographicProjection
+export let kmMat4LookAt
+export let kmMat4RotationAxisAngle
+import { math } from './utility.js'
+import { log } from '../../CCDebugger.js'
+import { degreesToRadians } from '../core/platform/CCMacro.js'
 /**
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -26,7 +40,7 @@
  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-(function(cc) {
+(function() {
     /**
      * <p>
      * A 4x4 matrix                         </br>
@@ -40,15 +54,15 @@
      * @class
      * @param {cc.math.Matrix4} [mat4]
      */
-    cc.math.Matrix4 = function (mat4) {
+    math.Matrix4 = function (mat4) {
         if(mat4 && mat4.mat){
             this.mat = new Float32Array(mat4.mat);
         } else {
             this.mat = new Float32Array(16);
         }
     };
-    cc.kmMat4 = cc.math.Matrix4;
-    var proto = cc.math.Matrix4.prototype;
+    kmMat4 = math.Matrix4;
+    var proto = math.Matrix4.prototype;
 
     /**
      * Fills a cc.math.Matrix4 structure with the values from a 16 element array of floats
@@ -67,7 +81,7 @@
      * @param pOut - A pointer to the matrix to set to identity
      * @returns Returns pOut so that the call can be nested
      */
-    cc.kmMat4Identity = function (pOut) {
+    kmMat4Identity = function (pOut) {
         var mat = pOut.mat;
         mat[1] = mat[2] = mat[3] = mat[4] = mat[6] = mat[7]
             = mat[8] = mat[9] = mat[11] = mat[12] = mat[13] = mat[14] = 0;
@@ -105,7 +119,7 @@
     };
 
     //Returns an upper and a lower triangular matrix which are L and R in the Gauss algorithm
-    cc.math.Matrix4._gaussj = function (a, b) {
+    math.Matrix4._gaussj = function (a, b) {
         var i, icol = 0, irow = 0, j, k, l, ll, n = 4, m = 4, selElement;
         var big, dumb, pivinv;
         var indxc = [0, 0, 0, 0], indxr = [0, 0, 0, 0], ipiv = [0, 0, 0, 0];
@@ -174,16 +188,16 @@
         return true;
     };
 
-    var identityMatrix = new cc.math.Matrix4().identity();
+    var identityMatrix = new math.Matrix4().identity();
     /**
      * Calculates the inverse of pM and stores the result in pOut.
      * Please use matrix4's inverse function instead.
      * @Return Returns NULL if there is no inverse, else pOut
      */
-    cc.kmMat4Inverse = function (pOut, pM) {
-        var inv = new cc.math.Matrix4(pM);
-        var tmp = new cc.math.Matrix4(identityMatrix);
-        if (cc.math.Matrix4._gaussj(inv, tmp) === false)
+    kmMat4Inverse = function (pOut, pM) {
+        var inv = new math.Matrix4(pM);
+        var tmp = new math.Matrix4(identityMatrix);
+        if (math.Matrix4._gaussj(inv, tmp) === false)
             return null;
         pOut.assignFrom(inv);
         return pOut;
@@ -194,9 +208,9 @@
      * @returns {cc.math.Matrix4} Returns null if there is no inverse, else returns a new inverse matrix object
      */
     proto.inverse = function(){    //cc.kmMat4Inverse
-        var inv = new cc.math.Matrix4(this);
-        var tmp = new cc.math.Matrix4(identityMatrix);
-        if (cc.math.Matrix4._gaussj(inv, tmp) === false)
+        var inv = new math.Matrix4(this);
+        var tmp = new math.Matrix4(identityMatrix);
+        if (math.Matrix4._gaussj(inv, tmp) === false)
             return null;
         return inv;
     };
@@ -242,7 +256,7 @@
     /**
      * Multiplies pM1 with pM2, stores the result in pOut, returns pOut
      */
-    cc.kmMat4Multiply = function (pOut, pM1, pM2) {
+    kmMat4Multiply = function (pOut, pM1, pM2) {
         // Cache the matrix values (makes for huge speed increases!)
         var outArray = pOut.mat, mat1 = pM1.mat, mat2 = pM2.mat;
         var a00 = mat1[0], a01 = mat1[1], a02 = mat1[2], a03 = mat1[3];
@@ -311,7 +325,7 @@
         return this;
     };
 
-    cc.getMat4MultiplyValue = function (pM1, pM2) {
+    getMat4MultiplyValue = function (pM1, pM2) {
         var m1 = pM1.mat, m2 = pM2.mat;
         var mat = new Float32Array(16);
 
@@ -341,9 +355,9 @@
     /**
      * Assigns the value of pIn to pOut
      */
-    cc.kmMat4Assign = function (pOut, pIn) {
+    kmMat4Assign = function (pOut, pIn) {
         if (pOut === pIn) {
-            cc.log("cc.kmMat4Assign(): pOut equals pIn");
+            log("cc.kmMat4Assign(): pOut equals pIn");
             return pOut;
         }
 
@@ -379,7 +393,7 @@
      */
     proto.assignFrom = function(mat4) {
         if (this === mat4) {
-            cc.log("cc.mat.Matrix4.assignFrom(): mat4 equals current matrix");
+            log("cc.mat.Matrix4.assignFrom(): mat4 equals current matrix");
             return this;
         }
         var outArr = this.mat, inArr = mat4.mat;
@@ -413,10 +427,10 @@
      */
     proto.equals = function(mat4) {
         if (this === mat4) {
-            cc.log("cc.kmMat4AreEqual(): pMat1 and pMat2 are same object.");
+            log("cc.kmMat4AreEqual(): pMat1 and pMat2 are same object.");
             return true;
         }
-        var matA = this.mat, matB = mat4.mat, EPSILON = cc.math.EPSILON;
+        var matA = this.mat, matB = mat4.mat, EPSILON = math.EPSILON;
         for (var i = 0; i < 16; i++) {
             if (!(matA[i] + EPSILON > matB[i] && matA[i] - EPSILON < matB[i]))
                 return false;
@@ -430,14 +444,14 @@
      * @param {cc.math.Matrix4} [matrix]
      * @returns {cc.math.Matrix4}
      */
-    cc.math.Matrix4.createByRotationX = function(radians, matrix) {    //cc.kmMat4RotationX
+    math.Matrix4.createByRotationX = function(radians, matrix) {    //cc.kmMat4RotationX
         /*
          |  1  0       0       0 |
          M = |  0  cos(A) -sin(A)  0 |
          |  0  sin(A)  cos(A)  0 |
          |  0  0       0       1 |
          */
-        matrix = matrix || new cc.math.Matrix4();
+        matrix = matrix || new math.Matrix4();
         var mat = matrix.mat;
         mat[0] = 1.0;
         mat[3] = mat[2] = mat[1] = 0.0;
@@ -463,14 +477,14 @@
      * @param {cc.math.Matrix4} [matrix]
      * @returns {*}
      */
-    cc.math.Matrix4.createByRotationY = function(radians, matrix) {      // cc.kmMat4RotationY
+    math.Matrix4.createByRotationY = function(radians, matrix) {      // cc.kmMat4RotationY
         /*
          |  cos(A)  0   sin(A)  0 |
          M = |  0       1   0       0 |
          | -sin(A)  0   cos(A)  0 |
          |  0       0   0       1 |
          */
-        matrix = matrix || new cc.math.Matrix4();
+        matrix = matrix || new math.Matrix4();
         var mat = matrix.mat;
         mat[0] = Math.cos(radians);
         mat[1] = 0.0;
@@ -496,14 +510,14 @@
      * @param {cc.math.Matrix4} matrix
      * @return {cc.math.Matrix4}
      */
-    cc.math.Matrix4.createByRotationZ = function(radians, matrix){    // cc.kmMat4RotationZ
+    math.Matrix4.createByRotationZ = function(radians, matrix){    // cc.kmMat4RotationZ
         /*
          |  cos(A)  -sin(A)   0   0 |
          M = |  sin(A)   cos(A)   0   0 |
          |  0        0        1   0 |
          |  0        0        0   1 |
          */
-        matrix = matrix || new cc.math.Matrix4();
+        matrix = matrix || new math.Matrix4();
         var mat = matrix.mat;
         mat[0] = Math.cos(radians);
         mat[1] = Math.sin(radians);
@@ -530,8 +544,8 @@
      * @param {cc.math.Matrix4} [matrix] if matrix is undefined, creates a new matrix.
      * @returns {cc.math.Matrix4}
      */
-    cc.math.Matrix4.createByPitchYawRoll = function(pitch, yaw, roll, matrix) {
-        matrix = matrix || new cc.math.Matrix4();
+    math.Matrix4.createByPitchYawRoll = function(pitch, yaw, roll, matrix) {
+        matrix = matrix || new math.Matrix4();
         var cr = Math.cos(pitch), sr = Math.sin(pitch);
         var cp = Math.cos(yaw), sp = Math.sin(yaw);
         var cy = Math.cos(roll), sy = Math.sin(roll);
@@ -561,8 +575,8 @@
      * @param {cc.math.Matrix4} [matrix] if matrix is undefined, creates a new matrix.
      * @returns {cc.math.Matrix4}
      */
-    cc.math.Matrix4.createByQuaternion = function(quaternion, matrix) {
-        matrix = matrix || new cc.math.Matrix4();
+    math.Matrix4.createByQuaternion = function(quaternion, matrix) {
+        matrix = matrix || new math.Matrix4();
         var mat = matrix.mat;
         mat[0] = 1.0 - 2.0 * (quaternion.y * quaternion.y + quaternion.z * quaternion.z );
         mat[1] = 2.0 * (quaternion.x * quaternion.y + quaternion.z * quaternion.w);
@@ -594,8 +608,8 @@
      * @param {cc.math.Matrix4} [matrix] if matrix is undefined, creates a new matrix.
      * @returns {cc.math.Matrix4}
      */
-    cc.math.Matrix4.createByRotationTranslation = function(rotation, translation, matrix) {
-        matrix = matrix || new cc.math.Matrix4();
+    math.Matrix4.createByRotationTranslation = function(rotation, translation, matrix) {
+        matrix = matrix || new math.Matrix4();
         var mat = matrix.mat, rMat = rotation.mat;
         mat[0] = rMat[0];
         mat[1] = rMat[1];
@@ -627,8 +641,8 @@
      * @param {cc.math.Matrix4} [matrix] if matrix is undefined, creates a new matrix.
      * @returns {cc.math.Matrix4}
      */
-    cc.math.Matrix4.createByScale = function(x, y, z, matrix) {  //cc.kmMat4Scaling
-        matrix = matrix || new cc.math.Matrix4();
+    math.Matrix4.createByScale = function(x, y, z, matrix) {  //cc.kmMat4Scaling
+        matrix = matrix || new math.Matrix4();
         var mat = matrix.mat;
         mat[0] = x;
         mat[5] = y;
@@ -643,7 +657,7 @@
      * Builds a translation matrix. All other elements in the matrix
      * will be set to zero except for the diagonal which is set to 1.0
      */
-    cc.kmMat4Translation = function (pOut, x, y, z) {
+    kmMat4Translation = function (pOut, x, y, z) {
         //FIXME: Write a test for this
         pOut.mat[0] = pOut.mat[5] = pOut.mat[10] = pOut.mat[15] = 1.0;
         pOut.mat[1] = pOut.mat[2] = pOut.mat[3] =
@@ -663,8 +677,8 @@
      * @param {cc.math.Matrix4} [matrix] if matrix is undefined, creates a new matrix.
      * @returns {cc.math.Matrix4}
      */
-    cc.math.Matrix4.createByTranslation = function(x, y, z, matrix){       //cc.kmMat4Translation
-        matrix = matrix || new cc.math.Matrix4();
+    math.Matrix4.createByTranslation = function(x, y, z, matrix){       //cc.kmMat4Translation
+        matrix = matrix || new math.Matrix4();
         matrix.identity();
         matrix.mat[12] = x;
         matrix.mat[13] = y;
@@ -678,7 +692,7 @@
      */
     proto.getUpVec3 = function() {
         var mat = this.mat;
-        var ret = new cc.math.Vec3(mat[4],mat[5], mat[6]);
+        var ret = new math.Vec3(mat[4],mat[5], mat[6]);
         return ret.normalize();
     };
 
@@ -688,7 +702,7 @@
      */
     proto.getRightVec3 = function(){
         var mat = this.mat;
-        var ret = new cc.math.Vec3(mat[0],mat[1], mat[2]);
+        var ret = new math.Vec3(mat[0],mat[1], mat[2]);
         return ret.normalize();
     };
 
@@ -698,7 +712,7 @@
      */
     proto.getForwardVec3 = function() {
         var mat = this.mat;
-        var ret = new cc.math.Vec3(mat[8],mat[9], mat[10]);
+        var ret = new math.Vec3(mat[8],mat[9], mat[10]);
         return ret.normalize();
     };
 
@@ -706,8 +720,8 @@
      * Creates a perspective projection matrix in the
      * same way as gluPerspective
      */
-    cc.kmMat4PerspectiveProjection = function (pOut, fovY, aspect, zNear, zFar) {
-        var r = cc.degreesToRadians(fovY / 2);
+    kmMat4PerspectiveProjection = function (pOut, fovY, aspect, zNear, zFar) {
+        var r = degreesToRadians(fovY / 2);
         var deltaZ = zFar - zNear;
         var s = Math.sin(r);
 
@@ -735,8 +749,8 @@
      * @param {Number} zFar
      * @returns {cc.math.Matrix4|Null}
      */
-    cc.math.Matrix4.createPerspectiveProjection = function(fovY, aspect, zNear, zFar){
-        var r = cc.degreesToRadians(fovY / 2), deltaZ = zFar - zNear;
+    math.Matrix4.createPerspectiveProjection = function(fovY, aspect, zNear, zFar){
+        var r = degreesToRadians(fovY / 2), deltaZ = zFar - zNear;
         var s = Math.sin(r);
 
         if (deltaZ === 0 || s === 0 || aspect === 0)
@@ -744,7 +758,7 @@
 
         //cos(r) / sin(r) = cot(r)
         var cotangent = Math.cos(r) / s;
-        var matrix = new cc.math.Matrix4(), mat = matrix.mat;
+        var matrix = new math.Matrix4(), mat = matrix.mat;
         matrix.identity();
         mat[0] = cotangent / aspect;
         mat[5] = cotangent;
@@ -756,7 +770,7 @@
     };
 
     /** Creates an orthographic projection matrix like glOrtho */
-    cc.kmMat4OrthographicProjection = function (pOut, left, right, bottom, top, nearVal, farVal) {
+    kmMat4OrthographicProjection = function (pOut, left, right, bottom, top, nearVal, farVal) {
         pOut.identity();
         pOut.mat[0] = 2 / (right - left);
         pOut.mat[5] = 2 / (top - bottom);
@@ -777,8 +791,8 @@
      * @param {Number} farVal
      * @returns {cc.math.Matrix4}
      */
-    cc.math.Matrix4.createOrthographicProjection = function (left, right, bottom, top, nearVal, farVal) {
-        var matrix = new cc.math.Matrix4(), mat = matrix.mat;
+    math.Matrix4.createOrthographicProjection = function (left, right, bottom, top, nearVal, farVal) {
+        var matrix = new math.Matrix4(), mat = matrix.mat;
         matrix.identity();
         mat[0] = 2 / (right - left);
         mat[5] = 2 / (top - bottom);
@@ -793,17 +807,17 @@
      * Builds a translation matrix in the same way as gluLookAt()
      * the resulting matrix is stored in pOut. pOut is returned.
      */
-    cc.kmMat4LookAt = function (pOut, pEye, pCenter, pUp) {
-        var f = new cc.math.Vec3(pCenter), up = new cc.math.Vec3(pUp);
+    kmMat4LookAt = function (pOut, pEye, pCenter, pUp) {
+        var f = new math.Vec3(pCenter), up = new math.Vec3(pUp);
         f.subtract(pEye);
         f.normalize();
         up.normalize();
 
-        var s = new cc.math.Vec3(f);
+        var s = new math.Vec3(f);
         s.cross(up);
         s.normalize();
 
-        var u = new cc.math.Vec3(s);
+        var u = new math.Vec3(s);
         u.cross(f);
         s.normalize();
 
@@ -821,23 +835,23 @@
         pOut.mat[6] = -f.y;
         pOut.mat[10] = -f.z;
 
-        var translate = cc.math.Matrix4.createByTranslation(-pEye.x, -pEye.y, -pEye.z);
+        var translate = math.Matrix4.createByTranslation(-pEye.x, -pEye.y, -pEye.z);
         pOut.multiply(translate);
         return pOut;
     };
 
-    var tempMatrix = new cc.math.Matrix4();         // an internal matrix
+    var tempMatrix = new math.Matrix4();         // an internal matrix
     proto.lookAt = function(eyeVec, centerVec, upVec) {
-        var f = new cc.math.Vec3(centerVec), up = new cc.math.Vec3(upVec), mat = this.mat;
+        var f = new math.Vec3(centerVec), up = new math.Vec3(upVec), mat = this.mat;
         f.subtract(eyeVec);
         f.normalize();
         up.normalize();
 
-        var s = new cc.math.Vec3(f);
+        var s = new math.Vec3(f);
         s.cross(up);
         s.normalize();
 
-        var u = new cc.math.Vec3(s);
+        var u = new math.Vec3(s);
         u.cross(f);
         s.normalize();
 
@@ -854,7 +868,7 @@
         mat[6] = -f.y;
         mat[10] = -f.z;
 
-        tempMatrix = cc.math.Matrix4.createByTranslation(-eyeVec.x, -eyeVec.y, -eyeVec.z, tempMatrix);
+        tempMatrix = math.Matrix4.createByTranslation(-eyeVec.x, -eyeVec.y, -eyeVec.z, tempMatrix);
         this.multiply(tempMatrix);
         return this;
     };
@@ -863,10 +877,10 @@
      * Build a rotation matrix from an axis and an angle. Result is stored in pOut.
      * pOut is returned.
      */
-    cc.kmMat4RotationAxisAngle = function (pOut, axis, radians) {
+    kmMat4RotationAxisAngle = function (pOut, axis, radians) {
         var rcos = Math.cos(radians), rsin = Math.sin(radians);
 
-        var normalizedAxis = new cc.math.Vec3(axis);
+        var normalizedAxis = new math.Vec3(axis);
         normalizedAxis.normalize();
 
         pOut.mat[0] = rcos + normalizedAxis.x * normalizedAxis.x * (1 - rcos);
@@ -899,11 +913,11 @@
      * @param {cc.math.Matrix4} [matrix]
      * @returns {cc.math.Matrix4}
      */
-    cc.math.Matrix4.createByAxisAndAngle = function(axis, radians, matrix) {
-        matrix = matrix || new cc.math.Matrix4();
+    math.Matrix4.createByAxisAndAngle = function(axis, radians, matrix) {
+        matrix = matrix || new math.Matrix4();
         var mat = this.mat, rcos = Math.cos(radians), rsin = Math.sin(radians) ;
 
-        var normalizedAxis = new cc.math.Vec3(axis);
+        var normalizedAxis = new math.Vec3(axis);
         normalizedAxis.normalize();
 
         mat[0] = rcos + normalizedAxis.x * normalizedAxis.x * (1 - rcos);
@@ -931,7 +945,7 @@
      * @returns {cc.math.Matrix3}
      */
     proto.extractRotation = function(){
-        var matrix = new cc.math.Matrix3(), mat4 = this.mat, mat3 = matrix.mat;
+        var matrix = new math.Matrix3(), mat4 = this.mat, mat3 = matrix.mat;
         mat3[0] = mat4[0];
         mat3[1] = mat4[1];
         mat3[2] = mat4[2];
@@ -947,46 +961,46 @@
     };
 
     proto.extractPlane = function(planeType) {
-        var plane = new cc.math.Plane(), mat = this.mat;
+        var plane = new math.Plane(), mat = this.mat;
         switch (planeType) {
-            case cc.math.Plane.RIGHT:
+            case math.Plane.RIGHT:
                 plane.a = mat[3] - mat[0];
                 plane.b = mat[7] - mat[4];
                 plane.c = mat[11] - mat[8];
                 plane.d = mat[15] - mat[12];
                 break;
-            case cc.math.Plane.LEFT:
+            case math.Plane.LEFT:
                 plane.a = mat[3] + mat[0];
                 plane.b = mat[7] + mat[4];
                 plane.c = mat[11] + mat[8];
                 plane.d = mat[15] + mat[12];
                 break;
-            case cc.math.Plane.BOTTOM:
+            case math.Plane.BOTTOM:
                 plane.a = mat[3] + mat[1];
                 plane.b = mat[7] + mat[5];
                 plane.c = mat[11] + mat[9];
                 plane.d = mat[15] + mat[13];
                 break;
-            case cc.math.Plane.TOP:
+            case math.Plane.TOP:
                 plane.a = mat[3] - mat[1];
                 plane.b = mat[7] - mat[5];
                 plane.c = mat[11] - mat[9];
                 plane.d = mat[15] - mat[13];
                 break;
-            case cc.math.Plane.FAR:
+            case math.Plane.FAR:
                 plane.a = mat[3] - mat[2];
                 plane.b = mat[7] - mat[6];
                 plane.c = mat[11] - mat[10];
                 plane.d = mat[15] - mat[14];
                 break;
-            case cc.math.Plane.NEAR:
+            case math.Plane.NEAR:
                 plane.a = mat[3] + mat[2];
                 plane.b = mat[7] + mat[6];
                 plane.c = mat[11] + mat[10];
                 plane.d = mat[15] + mat[14];
                 break;
             default:
-                cc.log("cc.math.Matrix4.extractPlane: Invalid plane index");
+                log("cc.math.Matrix4.extractPlane: Invalid plane index");
                 break;
         }
 
@@ -1005,7 +1019,7 @@
     proto.toAxisAndAngle = function() {
         /*Surely not this easy?*/
         var rotation = this.extractRotation();
-        var temp = cc.math.Quaternion.rotationMatrix(rotation);
+        var temp = math.Quaternion.rotationMatrix(rotation);
         return temp.toAxisAndAngle();
     };
-})(cc);
+})();

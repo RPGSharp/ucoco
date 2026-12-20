@@ -1,3 +1,17 @@
+import { rect as rect$cc } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { size } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { Sprite } from '../../../cocos2d/core/sprites/CCSprite.js'
+import { LabelTTF } from '../../../cocos2d/core/labelttf/CCLabelTTF.js'
+import { color } from '../../../cocos2d/core/platform/CCTypes.js'
+import { VERTICAL_TEXT_ALIGNMENT_CENTER } from '../../../cocos2d/core/platform/CCTypes.js'
+import { textureCache } from '../../../cocos2d/core/textures/CCTextureCache.js'
+import { SpriteFrame } from '../../../cocos2d/core/sprites/CCSpriteFrame.js'
+import { spriteFrameCache } from '../../../cocos2d/core/sprites/CCSpriteFrameCache.js'
+import { log } from '../../../CCDebugger.js'
+import { sizeEqualToSize } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { scaleTo } from '../../../cocos2d/actions/CCActionInterval.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -86,14 +100,14 @@ ccui.Button = ccui.Widget.extend(/** @lends ccui.Button# */{
      * var uiButton = new ccui.Button();
      */
     ctor: function (normalImage, selectedImage, disableImage, texType) {
-        this._capInsetsNormal = cc.rect(0, 0, 0, 0);
-        this._normalTextureSize = cc.size(0, 0);
+        this._capInsetsNormal = rect(0, 0, 0, 0);
+        this._normalTextureSize = size(0, 0);
         ccui.Widget.prototype.ctor.call(this);
         this.setTouchEnabled(true);
 
-        this._normalLoader = new cc.Sprite.LoadManager();
-        this._clickedLoader = new cc.Sprite.LoadManager();
-        this._disabledLoader = new cc.Sprite.LoadManager();
+        this._normalLoader = new Sprite.LoadManager();
+        this._clickedLoader = new Sprite.LoadManager();
+        this._disabledLoader = new Sprite.LoadManager();
 
         if (normalImage) {
             this.loadTextures(normalImage, selectedImage,disableImage, texType);
@@ -102,10 +116,10 @@ ccui.Button = ccui.Widget.extend(/** @lends ccui.Button# */{
 
     _createTitleRendererIfNeeded: function ( ) {
         if(!this._titleRenderer) {
-            this._titleRenderer = new cc.LabelTTF("");
+            this._titleRenderer = new LabelTTF("");
             this._titleRenderer.setAnchorPoint(0.5, 0.5);
-            this._titleColor = cc.color.WHITE;
-            this._titleRenderer.setVerticalAlignment(cc.VERTICAL_TEXT_ALIGNMENT_CENTER);
+            this._titleColor = color.WHITE;
+            this._titleRenderer.setVerticalAlignment(VERTICAL_TEXT_ALIGNMENT_CENTER);
             this.addProtectedChild(this._titleRenderer, ccui.Button.TITLE_RENDERER_ZORDER, -1);
         }
     },
@@ -186,7 +200,7 @@ ccui.Button = ccui.Widget.extend(/** @lends ccui.Button# */{
                 return this._titleRenderer.getContentSize();
             }
         }
-        return cc.size(this._normalTextureSize);
+        return size(this._normalTextureSize);
     },
 
     /**
@@ -203,23 +217,23 @@ ccui.Button = ccui.Widget.extend(/** @lends ccui.Button# */{
     },
 
     _createSpriteFrameWithFile: function (file) {
-        var texture = cc.textureCache.getTextureForKey(file);
+        var texture = textureCache.getTextureForKey(file);
         if (!texture) {
-            texture = cc.textureCache.addImage(file);
+            texture = textureCache.addImage(file);
         }
         if(!texture._textureLoaded) {
             return texture;
         }
 
         var textureSize = texture.getContentSize();
-        var rect = cc.rect(0, 0, textureSize.width, textureSize.height);
-        return new cc.SpriteFrame(texture, rect);
+        var rect = rect$cc(0, 0, textureSize.width, textureSize.height);
+        return new SpriteFrame(texture, rect);
     },
 
     _createSpriteFrameWithName: function (name) {
-        var frame = cc.spriteFrameCache.getSpriteFrame(name);
+        var frame = spriteFrameCache.getSpriteFrame(name);
         if (frame == null) {
-            cc.log("ccui.Scale9Sprite.initWithSpriteFrameName(): can't find the sprite frame by spriteFrameName");
+            log("ccui.Scale9Sprite.initWithSpriteFrameName(): can't find the sprite frame by spriteFrameName");
             return null;
         }
 
@@ -273,7 +287,7 @@ ccui.Button = ccui.Widget.extend(/** @lends ccui.Button# */{
         }
 
         // FIXME: https://github.com/cocos2d/cocos2d-x/issues/12249
-        if(!this._ignoreSize &&  cc.sizeEqualToSize(this._customSize, cc.size(0, 0))) {
+        if(!this._ignoreSize &&  sizeEqualToSize(this._customSize, size(0, 0))) {
             this._customSize = this._buttonScale9Renderer.getContentSize();
         }
 
@@ -422,7 +436,7 @@ ccui.Button = ccui.Widget.extend(/** @lends ccui.Button# */{
      * @returns {cc.Rect}
      */
     getCapInsetsNormalRenderer:function(){
-        return cc.rect(this._capInsetsNormal);
+        return rect(this._capInsetsNormal);
     },
 
     /**
@@ -438,7 +452,7 @@ ccui.Button = ccui.Widget.extend(/** @lends ccui.Button# */{
      * @returns {cc.Rect}
      */
     getCapInsetsPressedRenderer: function () {
-        return cc.rect(this._capInsetsNormal);
+        return rect(this._capInsetsNormal);
     },
 
     /**
@@ -454,7 +468,7 @@ ccui.Button = ccui.Widget.extend(/** @lends ccui.Button# */{
      * @returns {cc.Rect}
      */
     getCapInsetsDisabledRenderer: function () {
-        return cc.rect(this._capInsetsNormal);
+        return rect(this._capInsetsNormal);
     },
 
     _onPressStateChangedToNormal: function () {
@@ -471,7 +485,7 @@ ccui.Button = ccui.Widget.extend(/** @lends ccui.Button# */{
                     this._titleRenderer.stopAllActions();
 
                     if (this._unifySize){
-                        var zoomTitleAction = cc.scaleTo(ccui.Button.ZOOM_ACTION_TIME_STEP, 1, 1);
+                        var zoomTitleAction = scaleTo(ccui.Button.ZOOM_ACTION_TIME_STEP, 1, 1);
                         this._titleRenderer.runAction(zoomTitleAction);
                     }else{
                         this._titleRenderer.setScaleX(1);
@@ -485,7 +499,7 @@ ccui.Button = ccui.Widget.extend(/** @lends ccui.Button# */{
             this._buttonScale9Renderer.setScale(1.0);
 
             if (this._scale9Enabled) {
-                this._buttonScale9Renderer.setColor(cc.color.WHITE);
+                this._buttonScale9Renderer.setColor(color.WHITE);
             }
 
             if(this._titleRenderer) {
@@ -506,14 +520,14 @@ ccui.Button = ccui.Widget.extend(/** @lends ccui.Button# */{
             if (this.pressedActionEnabled) {
                 this._buttonScale9Renderer.stopAllActions();
 
-                var zoomAction = cc.scaleTo(ccui.Button.ZOOM_ACTION_TIME_STEP,
+                var zoomAction = scaleTo(ccui.Button.ZOOM_ACTION_TIME_STEP,
                                             1.0 + this._zoomScale,
                                             1.0 + this._zoomScale);
                 this._buttonScale9Renderer.runAction(zoomAction);
 
                 if(this._titleRenderer) {
                     this._titleRenderer.stopAllActions();
-                    this._titleRenderer.runAction(cc.scaleTo(ccui.Button.ZOOM_ACTION_TIME_STEP,
+                    this._titleRenderer.runAction(scaleTo(ccui.Button.ZOOM_ACTION_TIME_STEP,
                                                              1 + this._zoomScale,
                                                              1 + this._zoomScale));
                 }
@@ -647,7 +661,7 @@ ccui.Button = ccui.Widget.extend(/** @lends ccui.Button# */{
         if (this._titleRenderer) {
             return this._titleRenderer._getFillStyle();
         }
-        return cc.color.WHITE;
+        return color.WHITE;
     },
 
     /**
@@ -779,7 +793,7 @@ ccui.Button = ccui.Widget.extend(/** @lends ccui.Button# */{
         var width = titleSize.width > imageSize.width ? titleSize.width : imageSize.width;
         var height = titleSize.height > imageSize.height ? titleSize.height : imageSize.height;
 
-        return cc.size(width,height);
+        return size(width,height);
     }
 });
 
@@ -788,19 +802,19 @@ var _p = ccui.Button.prototype;
 // Extended properties
 /** @expose */
 _p.titleText;
-cc.defineGetterSetter(_p, "titleText", _p.getTitleText, _p.setTitleText);
+defineGetterSetter(_p, "titleText", _p.getTitleText, _p.setTitleText);
 /** @expose */
 _p.titleFont;
-cc.defineGetterSetter(_p, "titleFont", _p._getTitleFont, _p._setTitleFont);
+defineGetterSetter(_p, "titleFont", _p._getTitleFont, _p._setTitleFont);
 /** @expose */
 _p.titleFontSize;
-cc.defineGetterSetter(_p, "titleFontSize", _p.getTitleFontSize, _p.setTitleFontSize);
+defineGetterSetter(_p, "titleFontSize", _p.getTitleFontSize, _p.setTitleFontSize);
 /** @expose */
 _p.titleFontName;
-cc.defineGetterSetter(_p, "titleFontName", _p.getTitleFontName, _p.setTitleFontName);
+defineGetterSetter(_p, "titleFontName", _p.getTitleFontName, _p.setTitleFontName);
 /** @expose */
 _p.titleColor;
-cc.defineGetterSetter(_p, "titleColor", _p.getTitleColor, _p.setTitleColor);
+defineGetterSetter(_p, "titleColor", _p.getTitleColor, _p.setTitleColor);
 
 _p = null;
 

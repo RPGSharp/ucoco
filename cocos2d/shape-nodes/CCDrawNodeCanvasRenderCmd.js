@@ -1,3 +1,9 @@
+import { DrawNode } from './CCDrawNode.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { extend } from '../../CCBoot.js'
+import { _renderContext } from '../../CCBoot.js'
+import { SRC_ALPHA } from '../core/platform/CCMacro.js'
+import { ONE } from '../core/platform/CCMacro.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -24,7 +30,7 @@
 
 (function () {
 
-    cc.DrawNode.CanvasRenderCmd = function (renderableObject) {
+    DrawNode.CanvasRenderCmd = function (renderableObject) {
         this._rootCtor(renderableObject);
         this._needDraw = true;
         this._buffer = null;
@@ -33,17 +39,17 @@
     };
 
 
-    cc.DrawNode.CanvasRenderCmd.prototype = Object.create(cc.Node.CanvasRenderCmd.prototype);
-    cc.DrawNode.CanvasRenderCmd.prototype.constructor = cc.DrawNode.CanvasRenderCmd;
+    DrawNode.CanvasRenderCmd.prototype = Object.create(Node.CanvasRenderCmd.prototype);
+    DrawNode.CanvasRenderCmd.prototype.constructor = DrawNode.CanvasRenderCmd;
 
-    cc.DrawNode.CanvasRenderCmd.prototype.getLocalBB = function () {
+    DrawNode.CanvasRenderCmd.prototype.getLocalBB = function () {
         var node = this._node;
         return node._localBB;
     };
 
-    cc.extend(cc.DrawNode.CanvasRenderCmd.prototype, {
+    extend(DrawNode.CanvasRenderCmd.prototype, {
         rendering: function (ctx, scaleX, scaleY) {
-            var wrapper = ctx || cc._renderContext, context = wrapper.getContext(), node = this._node;
+            var wrapper = ctx || _renderContext, context = wrapper.getContext(), node = this._node;
             var alpha = this._displayedOpacity / 255;
             if (alpha === 0)
                 return;
@@ -52,19 +58,19 @@
 
             //context.save();
             wrapper.setGlobalAlpha(alpha);
-            if ((this._blendFunc && (this._blendFunc.src === cc.SRC_ALPHA) && (this._blendFunc.dst === cc.ONE)))
+            if ((this._blendFunc && (this._blendFunc.src === SRC_ALPHA) && (this._blendFunc.dst === ONE)))
                 wrapper.setCompositeOperation('lighter');               //todo: need refactor
             var locBuffer = this._buffer;
             for (var i = 0, len = locBuffer.length; i < len; i++) {
                 var element = locBuffer[i];
                 switch (element.type) {
-                    case cc.DrawNode.TYPE_DOT:
+                    case DrawNode.TYPE_DOT:
                         this._drawDot(wrapper, element, scaleX, scaleY);
                         break;
-                    case cc.DrawNode.TYPE_SEGMENT:
+                    case DrawNode.TYPE_SEGMENT:
                         this._drawSegment(wrapper, element, scaleX, scaleY);
                         break;
-                    case cc.DrawNode.TYPE_POLY:
+                    case DrawNode.TYPE_POLY:
                         this._drawPoly(wrapper, element, scaleX, scaleY);
                         break;
                 }

@@ -1,3 +1,20 @@
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { affineTransformMake } from '../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { BlendFunc } from '../../../cocos2d/core/platform/CCTypes.js'
+import { BLEND_SRC } from '../../../cocos2d/core/platform/CCMacro.js'
+import { BLEND_DST } from '../../../cocos2d/core/platform/CCMacro.js'
+import { assert } from '../../../src/runtime-state.js'
+import { degreesToRadians } from '../../../cocos2d/core/platform/CCMacro.js'
+import { affineTransformConcatIn } from '../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { color } from '../../../cocos2d/core/platform/CCTypes.js'
+import { arrayRemoveObject } from '../../../cocos2d/core/platform/CCMacro.js'
+import { affineTransformConcat } from '../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { log } from '../../../CCDebugger.js'
+import { _renderType } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
+import { inject } from '../../../cocos2d/core/platform/CCClass.js'
+import { ccs } from '../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -66,7 +83,7 @@ ccs.Bone = ccs.Node.extend(/** @lends ccs.Bone# */{
     _className: "Bone",
 
     ctor: function (name) {
-        cc.Node.prototype.ctor.call(this);
+        Node.prototype.ctor.call(this);
         this._tweenData = null;
         this._parentBone = null;
         this._armature = null;
@@ -76,9 +93,9 @@ ccs.Bone = ccs.Node.extend(/** @lends ccs.Bone# */{
         this._displayManager = null;
         this.ignoreMovementBoneData = false;
 
-        this._worldTransform = cc.affineTransformMake(1, 0, 0, 1, 0, 0);
+        this._worldTransform = affineTransformMake(1, 0, 0, 1, 0, 0);
         this._boneTransformDirty = true;
-        this._blendFunc = new cc.BlendFunc(cc.BLEND_SRC, cc.BLEND_DST);
+        this._blendFunc = new BlendFunc(BLEND_SRC, BLEND_DST);
         this.blendDirty = false;
         this._worldInfo = null;
 
@@ -114,7 +131,7 @@ ccs.Bone = ccs.Node.extend(/** @lends ccs.Bone# */{
      * @param {ccs.BoneData} boneData
      */
     setBoneData: function (boneData) {
-        cc.assert(boneData, "_boneData must not be null");
+        assert(boneData, "_boneData must not be null");
 
         if (this._boneData !== boneData)
             this._boneData = boneData;
@@ -179,8 +196,8 @@ ccs.Bone = ccs.Node.extend(/** @lends ccs.Bone# */{
             locWorldInfo.y = locTweenData.y + this._position.y;
             locWorldInfo.scaleX = locTweenData.scaleX * this._scaleX;
             locWorldInfo.scaleY = locTweenData.scaleY * this._scaleY;
-            locWorldInfo.skewX = locTweenData.skewX + this._skewX + cc.degreesToRadians(this._rotationX);
-            locWorldInfo.skewY = locTweenData.skewY + this._skewY - cc.degreesToRadians(this._rotationY);
+            locWorldInfo.skewX = locTweenData.skewX + this._skewX + degreesToRadians(this._rotationX);
+            locWorldInfo.skewY = locTweenData.skewY + this._skewY - degreesToRadians(this._rotationY);
 
             if (this._parentBone)
                 this._applyParentTransform(this._parentBone);
@@ -191,7 +208,7 @@ ccs.Bone = ccs.Node.extend(/** @lends ccs.Bone# */{
 
             ccs.TransformHelp.nodeToMatrix(locWorldInfo, this._worldTransform);
             if (this._armatureParentBone)
-                cc.affineTransformConcatIn(this._worldTransform, this._armature.getNodeToParentTransform());            //TODO TransformConcat
+                affineTransformConcatIn(this._worldTransform, this._armature.getNodeToParentTransform());            //TODO TransformConcat
         }
 
         ccs.displayFactory.updateDisplay(this, delta, this._boneTransformDirty || this._armature.getArmatureTransformDirty());
@@ -245,7 +262,7 @@ ccs.Bone = ccs.Node.extend(/** @lends ccs.Bone# */{
         if (display !== null) {
             var cmd = this._renderCmd;
             display.setColor(
-                cc.color(
+                color(
                     cmd._displayedColor.r * this._tweenData.r / 255,
                     cmd._displayedColor.g * this._tweenData.g / 255,
                     cmd._displayedColor.b * this._tweenData.b / 255));
@@ -269,8 +286,8 @@ ccs.Bone = ccs.Node.extend(/** @lends ccs.Bone# */{
      * @param {ccs.Bone} child
      */
     addChildBone: function (child) {
-        cc.assert(child, "Argument must be non-nil");
-        cc.assert(!child.parentBone, "child already added. It can't be added again");
+        assert(child, "Argument must be non-nil");
+        assert(!child.parentBone, "child already added. It can't be added again");
 
         if (this._children.indexOf(child) < 0) {
             this._children.push(child);
@@ -295,7 +312,7 @@ ccs.Bone = ccs.Node.extend(/** @lends ccs.Bone# */{
 
             bone.setParentBone(null);
             bone.getDisplayManager().setCurrentDecorativeDisplay(null);
-            cc.arrayRemoveObject(this._children, bone);
+            arrayRemoveObject(this._children, bone);
         }
     },
 
@@ -360,7 +377,7 @@ ccs.Bone = ccs.Node.extend(/** @lends ccs.Bone# */{
      */
     setLocalZOrder: function (zOrder) {
         if (this._localZOrder !== zOrder)
-            cc.Node.prototype.setLocalZOrder.call(this, zOrder);
+            Node.prototype.setLocalZOrder.call(this, zOrder);
     },
 
     /**
@@ -377,7 +394,7 @@ ccs.Bone = ccs.Node.extend(/** @lends ccs.Bone# */{
      * @returns {cc.AffineTransform}
      */
     getNodeToWorldTransform: function () {
-        return cc.affineTransformConcat(this._worldTransform, this._armature.getNodeToWorldTransform());
+        return affineTransformConcat(this._worldTransform, this._armature.getNodeToWorldTransform());
     },
 
     /**
@@ -425,7 +442,7 @@ ccs.Bone = ccs.Node.extend(/** @lends ccs.Bone# */{
      * @param {Boolean} force
      */
     changeDisplayByIndex: function (index, force) {
-        cc.log("changeDisplayByIndex is deprecated. Use changeDisplayWithIndex instead.");
+        log("changeDisplayByIndex is deprecated. Use changeDisplayWithIndex instead.");
         this.changeDisplayWithIndex(index, force);
     },
 
@@ -436,7 +453,7 @@ ccs.Bone = ccs.Node.extend(/** @lends ccs.Bone# */{
      * @param {Boolean} force
      */
     changeDisplayByName: function (name, force) {
-        cc.log("changeDisplayByName is deprecated. Use changeDisplayWithName instead.");
+        log("changeDisplayByName is deprecated. Use changeDisplayWithName instead.");
         this.changeDisplayWithName(name, force);
     },
 
@@ -546,7 +563,7 @@ ccs.Bone = ccs.Node.extend(/** @lends ccs.Bone# */{
      * @return {cc.BlendFunc}
      */
     getBlendFunc: function () {
-        return new cc.BlendFunc(this._blendFunc.src, this._blendFunc.dst);
+        return new BlendFunc(this._blendFunc.src, this._blendFunc.dst);
     },
 
     /**
@@ -630,7 +647,7 @@ ccs.Bone = ccs.Node.extend(/** @lends ccs.Bone# */{
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_CANVAS)
+        if (_renderType === game.RENDER_TYPE_CANVAS)
             return new ccs.Bone.CanvasRenderCmd(this);
         else
             return new ccs.Bone.WebGLRenderCmd(this);
@@ -642,25 +659,25 @@ var _p = ccs.Bone.prototype;
 // Extended properties
 /** @expose */
 _p.boneData;
-cc.defineGetterSetter(_p, "boneData", _p.getBoneData, _p.setBoneData);
+defineGetterSetter(_p, "boneData", _p.getBoneData, _p.setBoneData);
 /** @expose */
 _p.armature;
-cc.defineGetterSetter(_p, "armature", _p.getArmature, _p.setArmature);
+defineGetterSetter(_p, "armature", _p.getArmature, _p.setArmature);
 /** @expose */
 _p.childArmature;
-cc.defineGetterSetter(_p, "childArmature", _p.getChildArmature, _p.setChildArmature);
+defineGetterSetter(_p, "childArmature", _p.getChildArmature, _p.setChildArmature);
 /** @expose */
 _p.childrenBone;
-cc.defineGetterSetter(_p, "childrenBone", _p.getChildrenBone);
+defineGetterSetter(_p, "childrenBone", _p.getChildrenBone);
 /** @expose */
 _p.tween;
-cc.defineGetterSetter(_p, "tween", _p.getTween);
+defineGetterSetter(_p, "tween", _p.getTween);
 /** @expose */
 _p.tweenData;
-cc.defineGetterSetter(_p, "tweenData", _p.getTweenData);
+defineGetterSetter(_p, "tweenData", _p.getTweenData);
 /** @expose */
 _p.colliderFilter;
-cc.defineGetterSetter(_p, "colliderFilter", _p.getColliderFilter, _p.setColliderFilter);
+defineGetterSetter(_p, "colliderFilter", _p.getColliderFilter, _p.setColliderFilter);
 
 _p = null;
 
@@ -700,7 +717,7 @@ ccs.Bone.RenderCmd = {
 
         if (pt) {
             this.originTransform();
-            cc.affineTransformConcatIn(t, node._worldTransform);
+            affineTransformConcatIn(t, node._worldTransform);
         }
 
         if (pt) {
@@ -728,20 +745,20 @@ ccs.Bone.RenderCmd = {
         this._needDraw = false;
     };
 
-    var proto = ccs.Bone.CanvasRenderCmd.prototype = Object.create(cc.Node.CanvasRenderCmd.prototype);
-    cc.inject(ccs.Bone.RenderCmd, proto);
+    var proto = ccs.Bone.CanvasRenderCmd.prototype = Object.create(Node.CanvasRenderCmd.prototype);
+    inject(ccs.Bone.RenderCmd, proto);
     proto.constructor = ccs.Bone.CanvasRenderCmd;
 })();
 
 (function () {
-    if (!cc.Node.WebGLRenderCmd)
+    if (!Node.WebGLRenderCmd)
         return;
     ccs.Bone.WebGLRenderCmd = function (renderable) {
         this._rootCtor(renderable);
         this._needDraw = false;
     };
 
-    var proto = ccs.Bone.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
-    cc.inject(ccs.Bone.RenderCmd, proto);
+    var proto = ccs.Bone.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
+    inject(ccs.Bone.RenderCmd, proto);
     proto.constructor = ccs.Bone.WebGLRenderCmd;
 })();

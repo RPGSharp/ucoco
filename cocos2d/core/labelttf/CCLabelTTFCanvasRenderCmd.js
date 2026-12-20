@@ -1,3 +1,23 @@
+import { LabelTTF } from './CCLabelTTF.js'
+import { FontDefinition } from '../platform/CCTypes.js'
+import { view } from '../../../CCBoot.js'
+import { Rect } from '../cocoa/CCGeometry.js'
+import { size } from '../cocoa/CCGeometry.js'
+import { TEXT_ALIGNMENT_RIGHT } from '../platform/CCTypes.js'
+import { TEXT_ALIGNMENT_CENTER } from '../platform/CCTypes.js'
+import { VERTICAL_TEXT_ALIGNMENT_BOTTOM } from '../platform/CCTypes.js'
+import { VERTICAL_TEXT_ALIGNMENT_CENTER } from '../platform/CCTypes.js'
+import { VERTICAL_TEXT_ALIGNMENT_TOP } from '../platform/CCTypes.js'
+import { p } from '../cocoa/CCGeometry.js'
+import { Node } from '../base-nodes/CCNode.js'
+import { _renderType } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
+import { g_NumberOfDraws, incGNumberOfDraws } from '../CCDirector.js'
+import { inject } from '../platform/CCClass.js'
+import { Texture2D } from '../textures/CCTexture2D.js'
+import { rect } from '../cocoa/CCGeometry.js'
+import { Sprite } from '../sprites/CCSprite.js'
+import { _renderContext } from '../../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
  http://www.cocos2d-x.org
@@ -18,11 +38,11 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc.LabelTTF._textAlign = ["left", "center", "right"];
-cc.LabelTTF._textBaseline = ["top", "middle", "bottom"];
+LabelTTF._textAlign = ["left", "center", "right"];
+LabelTTF._textBaseline = ["top", "middle", "bottom"];
 
 //check the first character
-cc.LabelTTF.wrapInspection = true;
+LabelTTF.wrapInspection = true;
 
 // These regular expressions consider a word any sequence of characters
 // from these Unicode (sub)blocks:
@@ -38,14 +58,14 @@ cc.LabelTTF.wrapInspection = true;
 // - Cyrillic Supplement (complete)
 // - General Punctuation (Non-Breaking Hyphen* [U+2011] and quotation marks)
 // * Note that Hyphen [U+2010] is considered a word boundary.
-cc.LabelTTF._wordRex = /([a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u0350-\u036FͰ-ԯ\u2011‵-‷‹⁅]+|\S)/;
-cc.LabelTTF._symbolRex = /^[!,.:;}\]%\?>、‘“》»？。，！\u2010′-‴›‼⁆⁇-⁉]/;
-cc.LabelTTF._lastWordRex = /([a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u0350-\u036FͰ-ԯ\u2011‵-‷‹⁅]+|\S)$/;
-cc.LabelTTF._lastEnglish = /[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u0350-\u036FͰ-ԯ\u2011‵-‷‹⁅]+$/;
-cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u0350-\u036FͰ-ԯ\u2011‵-‷‹⁅]/;
+LabelTTF._wordRex = /([a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u0350-\u036FͰ-ԯ\u2011‵-‷‹⁅]+|\S)/;
+LabelTTF._symbolRex = /^[!,.:;}\]%\?>、‘“》»？。，！\u2010′-‴›‼⁆⁇-⁉]/;
+LabelTTF._lastWordRex = /([a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u0350-\u036FͰ-ԯ\u2011‵-‷‹⁅]+|\S)$/;
+LabelTTF._lastEnglish = /[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u0350-\u036FͰ-ԯ\u2011‵-‷‹⁅]+$/;
+LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u0350-\u036FͰ-ԯ\u2011‵-‷‹⁅]/;
 
 (function () {
-    cc.LabelTTF.RenderCmd = function () {
+    LabelTTF.RenderCmd = function () {
         this._fontClientHeight = 18;
         this._fontStyleStr = "";
         this._shadowColorStr = "rgba(128, 128, 128, 0.5)";
@@ -62,18 +82,18 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
 
         this._canUseDirtyRegion = true;
     };
-    var proto = cc.LabelTTF.RenderCmd.prototype;
-    proto.constructor = cc.LabelTTF.RenderCmd;
-    proto._labelCmdCtor = cc.LabelTTF.RenderCmd;
+    var proto = LabelTTF.RenderCmd.prototype;
+    proto.constructor = LabelTTF.RenderCmd;
+    proto._labelCmdCtor = LabelTTF.RenderCmd;
 
     proto._setFontStyle = function (fontNameOrFontDef, fontSize, fontStyle, fontWeight) {
-        if (fontNameOrFontDef instanceof cc.FontDefinition) {
+        if (fontNameOrFontDef instanceof FontDefinition) {
             this._fontStyleStr = fontNameOrFontDef._getCanvasFontStr();
-            this._fontClientHeight = cc.LabelTTF.__getFontHeightByDiv(fontNameOrFontDef);
+            this._fontClientHeight = LabelTTF.__getFontHeightByDiv(fontNameOrFontDef);
         } else {
-            var deviceFontSize = fontSize * cc.view.getDevicePixelRatio();
+            var deviceFontSize = fontSize * view.getDevicePixelRatio();
             this._fontStyleStr = fontStyle + " " + fontWeight + " " + deviceFontSize + "px '" + fontNameOrFontDef + "'";
-            this._fontClientHeight = cc.LabelTTF.__getFontHeightByDiv(fontNameOrFontDef, fontSize);
+            this._fontClientHeight = LabelTTF.__getFontHeightByDiv(fontNameOrFontDef, fontSize);
         }
     };
 
@@ -104,11 +124,11 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
             + (0 | (db * locStrokeColor.b)) + ", 1)";
     };
 
-    var localBB = new cc.Rect();
+    var localBB = new Rect();
     proto.getLocalBB = function () {
         var node = this._node;
         localBB.x = localBB.y = 0;
-        var pixelRatio = cc.view.getDevicePixelRatio();
+        var pixelRatio = view.getDevicePixelRatio();
         localBB.width = node._getWidth() * pixelRatio;
         localBB.height = node._getHeight() * pixelRatio;
         return localBB;
@@ -116,7 +136,7 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
 
     proto._updateTTF = function () {
         var node = this._node;
-        var pixelRatio = cc.view.getDevicePixelRatio();
+        var pixelRatio = view.getDevicePixelRatio();
         var locDimensionsWidth = node._dimensions.width * pixelRatio, i, strLength;
         var locLineWidth = this._lineWidths;
         locLineWidth.length = 0;
@@ -159,7 +179,7 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
         //get offset for stroke and shadow
         if (locDimensionsWidth === 0) {
             if (this._isMultiLine) {
-                locSize = cc.size(Math.ceil(Math.max.apply(Math, locLineWidth) + locStrokeShadowOffsetX),
+                locSize = size(Math.ceil(Math.max.apply(Math, locLineWidth) + locStrokeShadowOffsetX),
                                   Math.ceil((this._fontClientHeight * pixelRatio * this._strings.length) + locStrokeShadowOffsetY));
             }
             else {
@@ -167,22 +187,22 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
                 if(!measuredWidth && node._string) {
                     measuredWidth = this._measure(node._string);
                 }
-                locSize = cc.size(Math.ceil((measuredWidth ? measuredWidth : 0) + locStrokeShadowOffsetX),
+                locSize = size(Math.ceil((measuredWidth ? measuredWidth : 0) + locStrokeShadowOffsetX),
                                   Math.ceil(this._fontClientHeight * pixelRatio + locStrokeShadowOffsetY));
             }
         } else {
             if (node._dimensions.height === 0) {
                 if (this._isMultiLine)
-                    locSize = cc.size(
+                    locSize = size(
                         Math.ceil(locDimensionsWidth + locStrokeShadowOffsetX),
                         Math.ceil((node.getLineHeight() * pixelRatio * this._strings.length) + locStrokeShadowOffsetY));
                 else
-                    locSize = cc.size(
+                    locSize = size(
                         Math.ceil(locDimensionsWidth + locStrokeShadowOffsetX),
                         Math.ceil(node.getLineHeight() * pixelRatio + locStrokeShadowOffsetY));
             } else {
                 //dimension is already set, contentSize must be same as dimension
-                locSize = cc.size(
+                locSize = size(
                     Math.ceil(locDimensionsWidth + locStrokeShadowOffsetX),
                     Math.ceil(node._dimensions.height * pixelRatio + locStrokeShadowOffsetY));
             }
@@ -202,7 +222,7 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
 
     proto._saveStatus = function () {
         var node = this._node;
-        var scale = cc.view.getDevicePixelRatio();
+        var scale = view.getDevicePixelRatio();
         var locStrokeShadowOffsetX = node._strokeShadowOffsetX, locStrokeShadowOffsetY = node._strokeShadowOffsetY;
         var locContentSizeHeight = node._contentSize.height - locStrokeShadowOffsetY, locVAlignment = node._vAlignment,
             locHAlignment = node._hAlignment;
@@ -215,18 +235,18 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
         var lineHeight = node.getLineHeight() * scale;
         var transformTop = (lineHeight - this._fontClientHeight * scale) / 2;
 
-        if (locHAlignment === cc.TEXT_ALIGNMENT_RIGHT)
+        if (locHAlignment === TEXT_ALIGNMENT_RIGHT)
             xOffset += locContentWidth;
-        else if (locHAlignment === cc.TEXT_ALIGNMENT_CENTER)
+        else if (locHAlignment === TEXT_ALIGNMENT_CENTER)
             xOffset += locContentWidth / 2;
         else
             xOffset += 0;
 
         if (this._isMultiLine) {
             var locStrLen = this._strings.length;
-            if (locVAlignment === cc.VERTICAL_TEXT_ALIGNMENT_BOTTOM)
+            if (locVAlignment === VERTICAL_TEXT_ALIGNMENT_BOTTOM)
                 yOffset = lineHeight - transformTop * 2 + locContentSizeHeight - lineHeight * locStrLen;
-            else if (locVAlignment === cc.VERTICAL_TEXT_ALIGNMENT_CENTER)
+            else if (locVAlignment === VERTICAL_TEXT_ALIGNMENT_CENTER)
                 yOffset = (lineHeight - transformTop * 2) / 2 + (locContentSizeHeight - lineHeight * locStrLen) / 2;
 
             for (var i = 0; i < locStrLen; i++) {
@@ -234,9 +254,9 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
                 OffsetYArray.push(tmpOffsetY);
             }
         } else {
-            if (locVAlignment === cc.VERTICAL_TEXT_ALIGNMENT_BOTTOM) {
+            if (locVAlignment === VERTICAL_TEXT_ALIGNMENT_BOTTOM) {
                 //do nothing
-            } else if (locVAlignment === cc.VERTICAL_TEXT_ALIGNMENT_TOP) {
+            } else if (locVAlignment === VERTICAL_TEXT_ALIGNMENT_TOP) {
                 yOffset -= locContentSizeHeight;
             } else {
                 yOffset -= locContentSizeHeight * 0.5;
@@ -244,7 +264,7 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
             OffsetYArray.push(yOffset);
         }
         var tmpStatus = {
-            contextTransform: cc.p(dx, dy),
+            contextTransform: p(dx, dy),
             xOffset: xOffset,
             OffsetYArray: OffsetYArray
         };
@@ -288,7 +308,7 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
             //Find the truncation point
             while (width < maxWidth && checkWhile++ < 100) {
                 if (tmpText) {
-                    var exec = cc.LabelTTF._wordRex.exec(tmpText);
+                    var exec = LabelTTF._wordRex.exec(tmpText);
                     pushNum = exec ? exec[0].length : 1;
                     sLine = tmpText;
                 }
@@ -307,9 +327,9 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
             var sText = text.substr(0, fuzzyLen), result;
 
             //symbol in the first
-            if (cc.LabelTTF.wrapInspection) {
-                if (cc.LabelTTF._symbolRex.test(sLine || tmpText)) {
-                    result = cc.LabelTTF._lastWordRex.exec(sText);
+            if (LabelTTF.wrapInspection) {
+                if (LabelTTF._symbolRex.test(sLine || tmpText)) {
+                    result = LabelTTF._lastWordRex.exec(sText);
                     fuzzyLen -= result ? result[0].length : 0;
                     if (fuzzyLen === 0) fuzzyLen = 1;
 
@@ -319,8 +339,8 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
             }
 
             //To judge whether a English words are truncated
-            if (cc.LabelTTF._firsrEnglish.test(sLine)) {
-                result = cc.LabelTTF._lastEnglish.exec(sText);
+            if (LabelTTF._firsrEnglish.test(sLine)) {
+                result = LabelTTF._lastEnglish.exec(sText);
                 if (result && sText !== result[0]) {
                     fuzzyLen -= result[0].length;
                     sLine = text.substr(fuzzyLen);
@@ -334,7 +354,7 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
     };
 
     proto.updateStatus = function () {
-        var flags = cc.Node._dirtyFlags, locFlag = this._dirtyFlag;
+        var flags = Node._dirtyFlags, locFlag = this._dirtyFlag;
         
         if (locFlag & flags.textDirty)
             this._updateTexture();
@@ -343,14 +363,14 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
     };
 
     proto._syncStatus = function (parentCmd) {
-        var flags = cc.Node._dirtyFlags, locFlag = this._dirtyFlag;
+        var flags = Node._dirtyFlags, locFlag = this._dirtyFlag;
 
         if (locFlag & flags.textDirty)
             this._updateTexture();
 
         this._originSyncStatus(parentCmd);
 
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL || locFlag & flags.transformDirty)
+        if (_renderType === game.RENDER_TYPE_WEBGL || locFlag & flags.transformDirty)
             this.transform(parentCmd);
     };
 
@@ -381,8 +401,8 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
             context.strokeStyle = this._strokeColorStr;
         }
 
-        context.textBaseline = cc.LabelTTF._textBaseline[locVAlignment];
-        context.textAlign = cc.LabelTTF._textAlign[locHAlignment];
+        context.textBaseline = LabelTTF._textBaseline[locVAlignment];
+        context.textAlign = LabelTTF._textAlign[locHAlignment];
 
         var locStrLen = this._strings.length;
         for (var i = 0; i < locStrLen; i++) {
@@ -393,12 +413,12 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
             }
             context.fillText(line, xOffset, yOffsetArray[i]);
         }
-        cc.g_NumberOfDraws++;
+        incGNumberOfDraws();
     };
 })();
 
 (function () {
-    cc.LabelTTF.CacheRenderCmd = function () {
+    LabelTTF.CacheRenderCmd = function () {
         this._labelCmdCtor();
         var locCanvas = this._labelCanvas = document.createElement("canvas");
         locCanvas.width = 1;
@@ -406,15 +426,15 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
         this._labelContext = locCanvas.getContext("2d");
     };
 
-    cc.LabelTTF.CacheRenderCmd.prototype = Object.create(cc.LabelTTF.RenderCmd.prototype);
-    cc.inject(cc.LabelTTF.RenderCmd.prototype, cc.LabelTTF.CacheRenderCmd.prototype);
+    LabelTTF.CacheRenderCmd.prototype = Object.create(LabelTTF.RenderCmd.prototype);
+    inject(LabelTTF.RenderCmd.prototype, LabelTTF.CacheRenderCmd.prototype);
 
-    var proto = cc.LabelTTF.CacheRenderCmd.prototype;
-    proto.constructor = cc.LabelTTF.CacheRenderCmd;
-    proto._cacheCmdCtor = cc.LabelTTF.CacheRenderCmd;
+    var proto = LabelTTF.CacheRenderCmd.prototype;
+    proto.constructor = LabelTTF.CacheRenderCmd;
+    proto._cacheCmdCtor = LabelTTF.CacheRenderCmd;
 
     proto._updateTexture = function () {
-        this._dirtyFlag = this._dirtyFlag & cc.Node._dirtyFlags.textDirty ^ this._dirtyFlag;
+        this._dirtyFlag = this._dirtyFlag & Node._dirtyFlags.textDirty ^ this._dirtyFlag;
         var node = this._node;
         node._needUpdateTexture = false;
         var locContentSize = node._contentSize;
@@ -424,7 +444,7 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
         var locContext = this._labelContext, locLabelCanvas = this._labelCanvas;
 
         if (!node._texture) {
-            var labelTexture = new cc.Texture2D();
+            var labelTexture = new Texture2D();
             labelTexture.initWithElement(this._labelCanvas);
             node.setTexture(labelTexture);
         }
@@ -436,7 +456,7 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
                 node._texture._htmlElementObj = this._labelCanvas;
                 node._texture.handleLoadedTexture();
             }
-            node.setTextureRect(cc.rect(0, 0, 1, locContentSize.height));
+            node.setTextureRect(rect(0, 0, 1, locContentSize.height));
             return true;
         }
 
@@ -453,7 +473,7 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
             node._texture._htmlElementObj = this._labelCanvas;
             node._texture.handleLoadedTexture();
         }
-        node.setTextureRect(cc.rect(0, 0, width, height));
+        node.setTextureRect(rect(0, 0, width, height));
         return true;
     };
 
@@ -472,34 +492,34 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
 })();
 
 (function () {
-    cc.LabelTTF.CacheCanvasRenderCmd = function (renderable) {
+    LabelTTF.CacheCanvasRenderCmd = function (renderable) {
         this._spriteCmdCtor(renderable);
         this._cacheCmdCtor();
     };
 
-    var proto = cc.LabelTTF.CacheCanvasRenderCmd.prototype = Object.create(cc.Sprite.CanvasRenderCmd.prototype);
-    cc.inject(cc.LabelTTF.CacheRenderCmd.prototype, proto);
-    proto.constructor = cc.LabelTTF.CacheCanvasRenderCmd;
+    var proto = LabelTTF.CacheCanvasRenderCmd.prototype = Object.create(Sprite.CanvasRenderCmd.prototype);
+    inject(LabelTTF.CacheRenderCmd.prototype, proto);
+    proto.constructor = LabelTTF.CacheCanvasRenderCmd;
 })();
 
 (function () {
-    cc.LabelTTF.CanvasRenderCmd = function (renderable) {
+    LabelTTF.CanvasRenderCmd = function (renderable) {
         this._spriteCmdCtor(renderable);
         this._labelCmdCtor();
     };
 
-    cc.LabelTTF.CanvasRenderCmd.prototype = Object.create(cc.Sprite.CanvasRenderCmd.prototype);
-    cc.inject(cc.LabelTTF.RenderCmd.prototype, cc.LabelTTF.CanvasRenderCmd.prototype);
+    LabelTTF.CanvasRenderCmd.prototype = Object.create(Sprite.CanvasRenderCmd.prototype);
+    inject(LabelTTF.RenderCmd.prototype, LabelTTF.CanvasRenderCmd.prototype);
 
-    var proto = cc.LabelTTF.CanvasRenderCmd.prototype;
-    proto.constructor = cc.LabelTTF.CanvasRenderCmd;
+    var proto = LabelTTF.CanvasRenderCmd.prototype;
+    proto.constructor = LabelTTF.CanvasRenderCmd;
 
     proto._measureConfig = function () {
     };
 
     proto._measure = function (text) {
         if(text) {
-            var context = cc._renderContext.getContext();
+            var context = _renderContext.getContext();
             context.font = this._fontStyleStr;
             return context.measureText(text).width;
         } else {
@@ -508,24 +528,24 @@ cc.LabelTTF._firsrEnglish = /^[a-zA-Z0-9\-¿¡«À-ÖØ-öø-ʯ\u0300-\u034e\u03
     };
 
     proto._updateTexture = function () {
-        this._dirtyFlag = this._dirtyFlag & cc.Node._dirtyFlags.textDirty ^ this._dirtyFlag;
+        this._dirtyFlag = this._dirtyFlag & Node._dirtyFlags.textDirty ^ this._dirtyFlag;
         var node = this._node;
         var locContentSize = node._contentSize;
         this._updateTTF();
         var width = locContentSize.width, height = locContentSize.height;
         if (node._string.length === 0) {
-            node.setTextureRect(cc.rect(0, 0, 1, locContentSize.height));
+            node.setTextureRect(rect(0, 0, 1, locContentSize.height));
             return true;
         }
         this._saveStatus();
-        node.setTextureRect(cc.rect(0, 0, width, height));
+        node.setTextureRect(rect(0, 0, width, height));
         return true;
     };
 
     proto.rendering = function (ctx) {
-        var scaleX = cc.view.getScaleX(),
-            scaleY = cc.view.getScaleY();
-        var wrapper = ctx || cc._renderContext, context = wrapper.getContext();
+        var scaleX = view.getScaleX(),
+            scaleY = view.getScaleY();
+        var wrapper = ctx || _renderContext, context = wrapper.getContext();
         if (!context)
             return;
         var node = this._node;

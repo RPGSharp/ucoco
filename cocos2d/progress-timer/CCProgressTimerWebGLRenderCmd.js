@@ -1,3 +1,24 @@
+import { ProgressTimer } from './CCProgressTimer.js'
+import { p } from '../core/cocoa/CCGeometry.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { _renderContext } from '../../CCBoot.js'
+import { glBlendFunc } from '../shaders/CCGLStateCache.js'
+import { glBindTexture2D } from '../shaders/CCGLStateCache.js'
+import { VERTEX_ATTRIB_POSITION } from '../core/platform/CCMacro.js'
+import { VERTEX_ATTRIB_COLOR } from '../core/platform/CCMacro.js'
+import { VERTEX_ATTRIB_TEX_COORDS } from '../core/platform/CCMacro.js'
+import { V3F_C4B_T2F } from '../core/platform/CCTypes.js'
+import { g_NumberOfDraws, incGNumberOfDraws } from '../core/CCDirector.js'
+import { shaderCache } from '../shaders/CCShaderCache.js'
+import { SHADER_SPRITE_POSITION_TEXTURECOLOR } from '../core/platform/CCMacro.js'
+import { pMult } from '../core/support/CCPointExtension.js'
+import { pSub } from '../core/support/CCPointExtension.js'
+import { pAdd } from '../core/support/CCPointExtension.js'
+import { PI } from '../core/platform/CCMacro.js'
+import { pRotateByAngle } from '../core/support/CCPointExtension.js'
+import { FLT_MAX } from '../core/platform/CCMacro.js'
+import { pLerp } from '../core/support/CCPointExtension.js'
+import { pLineIntersect } from '../core/support/CCPointExtension.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -28,20 +49,20 @@
 (function () {
     var MAX_VERTEX_COUNT = 8;
 
-    cc.ProgressTimer.WebGLRenderCmd = function (renderableObject) {
+    ProgressTimer.WebGLRenderCmd = function (renderableObject) {
         this._rootCtor(renderableObject);
         this._needDraw = true;
         this._progressDirty = true;
 
-        this._bl = cc.p();
-        this._tr = cc.p();
+        this._bl = p();
+        this._tr = p();
         this._transformUpdating = false;
 
         this.initCmd();
     };
 
-    var proto = cc.ProgressTimer.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
-    proto.constructor = cc.ProgressTimer.WebGLRenderCmd;
+    var proto = ProgressTimer.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
+    proto.constructor = ProgressTimer.WebGLRenderCmd;
 
     proto.transform = function (parentCmd, recursive) {
         this.originTransform(parentCmd, recursive);
@@ -63,7 +84,7 @@
 
     proto.rendering = function (ctx) {
         var node = this._node;
-        var context = ctx || cc._renderContext;
+        var context = ctx || _renderContext;
         if (this._vertexDataCount === 0 || !node._sprite)
             return;
 
@@ -71,43 +92,43 @@
         this._shaderProgram._updateProjectionUniform();
 
         var blendFunc = node._sprite._blendFunc;
-        cc.glBlendFunc(blendFunc.src, blendFunc.dst);
-        cc.glBindTexture2D(node._sprite.texture);
+        glBlendFunc(blendFunc.src, blendFunc.dst);
+        glBindTexture2D(node._sprite.texture);
         context.bindBuffer(context.ARRAY_BUFFER, this._vertexWebGLBuffer);
 
-        context.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
-        context.enableVertexAttribArray(cc.VERTEX_ATTRIB_COLOR);
-        context.enableVertexAttribArray(cc.VERTEX_ATTRIB_TEX_COORDS);
+        context.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
+        context.enableVertexAttribArray(VERTEX_ATTRIB_COLOR);
+        context.enableVertexAttribArray(VERTEX_ATTRIB_TEX_COORDS);
 
         if (this._vertexDataDirty) {
             context.bufferSubData(context.ARRAY_BUFFER, 0, this._float32View);
             this._vertexDataDirty = false;
         }
-        var locVertexDataLen = cc.V3F_C4B_T2F.BYTES_PER_ELEMENT;
-        context.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 3, context.FLOAT, false, locVertexDataLen, 0);
-        context.vertexAttribPointer(cc.VERTEX_ATTRIB_COLOR, 4, context.UNSIGNED_BYTE, true, locVertexDataLen, 12);
-        context.vertexAttribPointer(cc.VERTEX_ATTRIB_TEX_COORDS, 2, context.FLOAT, false, locVertexDataLen, 16);
+        var locVertexDataLen = V3F_C4B_T2F.BYTES_PER_ELEMENT;
+        context.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 3, context.FLOAT, false, locVertexDataLen, 0);
+        context.vertexAttribPointer(VERTEX_ATTRIB_COLOR, 4, context.UNSIGNED_BYTE, true, locVertexDataLen, 12);
+        context.vertexAttribPointer(VERTEX_ATTRIB_TEX_COORDS, 2, context.FLOAT, false, locVertexDataLen, 16);
 
-        if (node._type === cc.ProgressTimer.TYPE_RADIAL)
+        if (node._type === ProgressTimer.TYPE_RADIAL)
             context.drawArrays(context.TRIANGLE_FAN, 0, this._vertexDataCount);
-        else if (node._type === cc.ProgressTimer.TYPE_BAR) {
+        else if (node._type === ProgressTimer.TYPE_BAR) {
             if (!node._reverseDirection)
                 context.drawArrays(context.TRIANGLE_STRIP, 0, this._vertexDataCount);
             else {
                 context.drawArrays(context.TRIANGLE_STRIP, 0, this._vertexDataCount / 2);
                 context.drawArrays(context.TRIANGLE_STRIP, 4, this._vertexDataCount / 2);
                 // 2 draw calls
-                cc.g_NumberOfDraws++;
+                incGNumberOfDraws();
             }
         }
-        cc.g_NumberOfDraws++;
+        incGNumberOfDraws();
     };
 
     proto._syncStatus = function (parentCmd) {
         var node = this._node;
         if (!node._sprite)
             return;
-        var flags = cc.Node._dirtyFlags, locFlag = this._dirtyFlag;
+        var flags = Node._dirtyFlags, locFlag = this._dirtyFlag;
         var parentNode = parentCmd ? parentCmd._node : null;
 
         if (parentNode && parentNode._cascadeColorEnabled && (parentCmd._dirtyFlag & flags.colorDirty))
@@ -157,7 +178,7 @@
         var node = this._node;
         if (!node._sprite)
             return;
-        var flags = cc.Node._dirtyFlags, locFlag = this._dirtyFlag;
+        var flags = Node._dirtyFlags, locFlag = this._dirtyFlag;
         var spriteCmd = node._sprite._renderCmd;
         var spriteFlag = spriteCmd._dirtyFlag;
 
@@ -200,7 +221,7 @@
             //release all previous information
             var webglBuffer = this._vertexWebGLBuffer;
             setTimeout(function () {
-                cc._renderContext.deleteBuffer(webglBuffer);
+                _renderContext.deleteBuffer(webglBuffer);
             }, 0.1);
             this._vertexWebGLBuffer = null;
             this._vertexData = null;
@@ -212,14 +233,14 @@
 
     proto.initCmd = function () {
         if (!this._vertexData) {
-            this._vertexWebGLBuffer = cc._renderContext.createBuffer();
+            this._vertexWebGLBuffer = _renderContext.createBuffer();
             
-            var vertexDataLen = cc.V3F_C4B_T2F.BYTES_PER_ELEMENT;
+            var vertexDataLen = V3F_C4B_T2F.BYTES_PER_ELEMENT;
             this._vertexArrayBuffer = new ArrayBuffer(MAX_VERTEX_COUNT * vertexDataLen);
             this._float32View = new Float32Array(this._vertexArrayBuffer);
             this._vertexData = [];
             for (var i = 0; i < MAX_VERTEX_COUNT; i++) {
-                this._vertexData[i] = new cc.V3F_C4B_T2F(null, null, null, this._vertexArrayBuffer, i * vertexDataLen);
+                this._vertexData[i] = new V3F_C4B_T2F(null, null, null, this._vertexArrayBuffer, i * vertexDataLen);
             }
 
             // Init buffer data
@@ -230,7 +251,7 @@
             this._vertexDataDirty = true;
 
             //shader program
-            this._shaderProgram = cc.shaderCache.programForKey(cc.SHADER_SPRITE_POSITION_TEXTURECOLOR);
+            this._shaderProgram = shaderCache.programForKey(SHADER_SPRITE_POSITION_TEXTURECOLOR);
         }
     };
 
@@ -241,15 +262,15 @@
     proto._updateProgressData = function () {
         var node = this._node;
         var locType = node._type;
-        if (locType === cc.ProgressTimer.TYPE_RADIAL)
+        if (locType === ProgressTimer.TYPE_RADIAL)
             this._updateRadial();
-        else if (locType === cc.ProgressTimer.TYPE_BAR)
+        else if (locType === ProgressTimer.TYPE_BAR)
             this._updateBar();
         this._vertexDataDirty = true;
     };
 
     proto._updateProgress = function () {
-        this.setDirtyFlag(cc.Node._dirtyFlags.textureDirty);
+        this.setDirtyFlag(Node._dirtyFlags.textureDirty);
     };
 
     /**
@@ -270,9 +291,9 @@
 
         var i, alpha = node._percentage / 100.0;
         var locBarChangeRate = node._barChangeRate;
-        var alphaOffset = cc.pMult(cc.p((1.0 - locBarChangeRate.x) + alpha * locBarChangeRate.x,
+        var alphaOffset = pMult(p((1.0 - locBarChangeRate.x) + alpha * locBarChangeRate.x,
             (1.0 - locBarChangeRate.y) + alpha * locBarChangeRate.y), 0.5);
-        var min = cc.pSub(node._midPoint, alphaOffset), max = cc.pAdd(node._midPoint, alphaOffset);
+        var min = pSub(node._midPoint, alphaOffset), max = pAdd(node._midPoint, alphaOffset);
 
         if (min.x < 0) {
             max.x += -min.x;
@@ -373,13 +394,13 @@
 
         var i, locMidPoint = node._midPoint;
         var alpha = node._percentage / 100;
-        var angle = 2 * (cc.PI) * ( node._reverseDirection ? alpha : 1.0 - alpha);
+        var angle = 2 * (PI) * ( node._reverseDirection ? alpha : 1.0 - alpha);
 
         //    We find the vector to do a hit detection based on the percentage
         //    We know the first vector is the one @ 12 o'clock (top,mid) so we rotate
         //    from that by the progress angle around the m_tMidpoint pivot
-        var topMid = cc.p(locMidPoint.x, 1);
-        var percentagePt = cc.pRotateByAngle(topMid, locMidPoint, angle);
+        var topMid = p(locMidPoint.x, 1);
+        var percentagePt = pRotateByAngle(topMid, locMidPoint, angle);
 
         var index = 0;
         var hit;
@@ -399,8 +420,8 @@
             //    intersection point
             //    We loop through five points since the top is split in half
 
-            var min_t = cc.FLT_MAX;
-            var locProTextCoordsCount = cc.ProgressTimer.TEXTURE_COORDS_COUNT;
+            var min_t = FLT_MAX;
+            var locProTextCoordsCount = ProgressTimer.TEXTURE_COORDS_COUNT;
             for (i = 0; i <= locProTextCoordsCount; ++i) {
                 var pIndex = (i + (locProTextCoordsCount - 1)) % locProTextCoordsCount;
 
@@ -410,13 +431,13 @@
                 //    Remember that the top edge is split in half for the 12 o'clock position
                 //    Let's deal with that here by finding the correct endpoints
                 if (i === 0)
-                    edgePtB = cc.pLerp(edgePtA, edgePtB, 1 - locMidPoint.x);
+                    edgePtB = pLerp(edgePtA, edgePtB, 1 - locMidPoint.x);
                 else if (i === 4)
-                    edgePtA = cc.pLerp(edgePtA, edgePtB, 1 - locMidPoint.x);
+                    edgePtA = pLerp(edgePtA, edgePtB, 1 - locMidPoint.x);
 
                 // retPoint are returned by ccpLineIntersect
-                var retPoint = cc.p(0, 0);
-                if (cc.pLineIntersect(edgePtA, edgePtB, locMidPoint, percentagePt, retPoint)) {
+                var retPoint = p(0, 0);
+                if (pLineIntersect(edgePtA, edgePtB, locMidPoint, percentagePt, retPoint)) {
                     //    Since our hit test is on rays we have to deal with the top edge
                     //    being in split in half so we have to test as a segment
                     if ((i === 0 || i === 4)) {
@@ -438,7 +459,7 @@
             }
 
             //    Now that we have the minimum magnitude we can use that to find our intersection
-            hit = cc.pAdd(locMidPoint, cc.pMult(cc.pSub(percentagePt, locMidPoint), min_t));
+            hit = pAdd(locMidPoint, pMult(pSub(percentagePt, locMidPoint), min_t));
         }
 
         //    The size of the vertex data is the index from the hitpoint
@@ -474,14 +495,14 @@
     };
 
     proto._boundaryTexCoord = function (index) {
-        if (index < cc.ProgressTimer.TEXTURE_COORDS_COUNT) {
-            var locProTextCoords = cc.ProgressTimer.TEXTURE_COORDS;
+        if (index < ProgressTimer.TEXTURE_COORDS_COUNT) {
+            var locProTextCoords = ProgressTimer.TEXTURE_COORDS;
             if (this._node._reverseDirection)
-                return cc.p((locProTextCoords >> (7 - (index << 1))) & 1, (locProTextCoords >> (7 - ((index << 1) + 1))) & 1);
+                return p((locProTextCoords >> (7 - (index << 1))) & 1, (locProTextCoords >> (7 - ((index << 1) + 1))) & 1);
             else
-                return cc.p((locProTextCoords >> ((index << 1) + 1)) & 1, (locProTextCoords >> (index << 1)) & 1);
+                return p((locProTextCoords >> ((index << 1) + 1)) & 1, (locProTextCoords >> (index << 1)) & 1);
         }
-        return cc.p(0, 0);
+        return p(0, 0);
     };
 
     proto._textureCoordFromAlphaPoint = function (coords, ax, ay) {
@@ -494,8 +515,8 @@
         var uvs = locSprite._renderCmd._vertices,
             bl = uvs[1],
             tr = uvs[2];
-        var min = cc.p(bl.u, bl.v);
-        var max = cc.p(tr.u, tr.v);
+        var min = p(bl.u, bl.v);
+        var max = p(tr.u, tr.v);
 
         //  Fix bug #1303 so that progress timer handles sprite frame texture rotation
         if (locSprite.textureRectRotated) {

@@ -1,3 +1,14 @@
+import { loader } from '../../../../CCBoot.js'
+import { log } from '../../../../CCDebugger.js'
+import { spriteFrameCache } from '../../../../cocos2d/core/sprites/CCSpriteFrameCache.js'
+import { p } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { size } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { color } from '../../../../cocos2d/core/platform/CCTypes.js'
+import { Node } from '../../../../cocos2d/core/base-nodes/CCNode.js'
+import { Sprite } from '../../../../cocos2d/core/sprites/CCSprite.js'
+import { TMXTiledMap } from '../../../../cocos2d/tilemap/CCTMXTiledMap.js'
+import { ccui } from '../../../ccui/system/CocosGUI.js'
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -37,11 +48,11 @@
                 return;
             for (var i = 0; i < plists.length; i++) {
                 var plist = resourcePath + plists[i];
-                if (!cc.loader.getRes(plist) && !loadedPlist[plist])
-                    cc.log("%s need to be preloaded", plist);
+                if (!loader.getRes(plist) && !loadedPlist[plist])
+                    log("%s need to be preloaded", plist);
                 else
                     loadedPlist[plist] = true;
-                cc.spriteFrameCache.addSpriteFrames(
+                spriteFrameCache.addSpriteFrames(
                     plist,
                     resourcePath + pngs[i]
                 );
@@ -79,7 +90,7 @@
         var visible = options["visible"] != null ? options["visible"] : true;
 
         if (x != 0 || y != 0)
-            node.setPosition(cc.p(x, y));
+            node.setPosition(p(x, y));
         if (scalex != 1)
             node.setScaleX(scalex);
         if (scaley != 1)
@@ -95,9 +106,9 @@
         if (skewy != 0)
             node.setSkewY(skewy);
         if (anchorx != 0.5 || anchory != 0.5)
-            node.setAnchorPoint(cc.p(anchorx, anchory));
+            node.setAnchorPoint(p(anchorx, anchory));
         if (width != 0 || height != 0)
-            node.setContentSize(cc.size(width, height));
+            node.setContentSize(size(width, height));
         if (zorder != 0)
             node.setLocalZOrder(zorder);
         if (visible != true)
@@ -107,7 +118,7 @@
             node.setOpacity(alpha);
         }
         if (red != 255 || green != 255 || blue != 255) {
-            node.setColor(cc.color(red, green, blue));
+            node.setColor(color(red, green, blue));
         }
 
 
@@ -143,11 +154,11 @@
                             if (child.getPositionType() === ccui.Widget.POSITION_PERCENT) {
                                 var position = child.getPositionPercent();
                                 var anchor = widget.getAnchorPoint();
-                                child.setPositionPercent(cc.p(position.x + anchor.x, position.y + anchor.y));
+                                child.setPositionPercent(p(position.x + anchor.x, position.y + anchor.y));
                             }
                             //To make up for the studio positioning error problem
                             var AnchorPointIn = widget.getAnchorPointInPoints();
-                            child.setPosition(cc.p(child.getPositionX() + AnchorPointIn.x, child.getPositionY() + AnchorPointIn.y));
+                            child.setPosition(p(child.getPositionX() + AnchorPointIn.x, child.getPositionY() + AnchorPointIn.y));
                         }
                         widget.addChild(child);
                     }
@@ -157,7 +168,7 @@
     };
 
     parser.initNode = function (options) {
-        var node = new cc.Node();
+        var node = new Node();
         this.generalAttributes(node, options);
         return node;
     };
@@ -177,7 +188,7 @@
         var path = options["fileName"];
         var sprite;
         if (path != null) {
-            var spriteFrame = cc.spriteFrameCache.getSpriteFrame(path);
+            var spriteFrame = spriteFrameCache.getSpriteFrame(path);
             if (!spriteFrame) {
                 path = resourcePath + path;
                 sprite = new ccs.Sprite(path);
@@ -186,8 +197,8 @@
             }
 
             if (!sprite) {
-                sprite = new cc.Sprite();
-                cc.log("filePath is empty. Create a sprite with no texture");
+                sprite = new Sprite();
+                log("filePath is empty. Create a sprite with no texture");
             }
         } else {
             sprite = new ccs.Sprite();
@@ -205,7 +216,7 @@
     parser.initParticle = function (options, resourcePath) {
         var filePath = options["plistFile"];
         var num = options["tmxFile"];
-        var particle = new cc.ParticleSystemQuad(filePath);
+        var particle = new ParticleSystemQuad(filePath);
         particle.setTotalParticles(num);
         this.generalAttributes(particle, options);
         return particle;
@@ -218,9 +229,9 @@
 
         var tmx = null;
         if (tmxFile && "" !== tmxFile) {
-            tmx = new cc.TMXTiledMap(tmxFile);
+            tmx = new TMXTiledMap(tmxFile);
         } else if (tmxString && "" !== tmxString && path && "" !== path) {
-            tmx = new cc.TMXTiledMap(tmxString, path);
+            tmx = new TMXTiledMap(tmxString, path);
         }
         return tmx;
     };
@@ -230,7 +241,7 @@
 
         var parser = uiParser.parsers[type];
         if (!parser)
-            return cc.log("%s parser is not found", type);
+            return log("%s parser is not found", type);
 
         var node = parser.call(uiParser, options, resourcePath);
         if (node) {

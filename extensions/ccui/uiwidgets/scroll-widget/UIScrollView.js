@@ -1,3 +1,17 @@
+import { renderer } from '../../../../CCBoot.js'
+import { p } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { color } from '../../../../cocos2d/core/platform/CCTypes.js'
+import { _renderType } from '../../../../CCBoot.js'
+import { game } from '../../../../CCBoot.js'
+import { size } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { log } from '../../../../CCDebugger.js'
+import { pAdd } from '../../../../cocos2d/core/support/CCPointExtension.js'
+import { pMult } from '../../../../cocos2d/core/support/CCPointExtension.js'
+import { pSub } from '../../../../cocos2d/core/support/CCPointExtension.js'
+import { pLength } from '../../../../cocos2d/core/support/CCPointExtension.js'
+import { assert } from '../../../../src/runtime-state.js'
+import { defineGetterSetter } from '../../../../cocos2d/core/platform/CCClass.js'
+import { ccui } from '../../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -95,10 +109,10 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
         this._childFocusCancelOffset = 5;
         this.inertiaScrollEnabled = true;
 
-        this._outOfBoundaryAmount = cc.p(0, 0);
-        this._autoScrollTargetDelta = cc.p(0, 0);
-        this._autoScrollStartPosition = cc.p(0, 0);
-        this._autoScrollBrakingStartPosition = cc.p(0, 0);
+        this._outOfBoundaryAmount = p(0, 0);
+        this._autoScrollTargetDelta = p(0, 0);
+        this._autoScrollStartPosition = p(0, 0);
+        this._autoScrollBrakingStartPosition = p(0, 0);
         this._touchMoveDisplacements = [];
         this._touchMoveTimeDeltas = [];
         this._touchMovePreviousTimestamp = 0;
@@ -119,7 +133,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
     },
 
     onExit: function () {
-        cc.renderer._removeCache(this.__instanceId);
+        renderer._removeCache(this.__instanceId);
         ccui.Layout.prototype.onExit.call(this);
     },
 
@@ -134,9 +148,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
 
         this._adaptRenderers();
         this._doLayout();
-
-        var renderer = cc.renderer;
-        cmd.visit(parentCmd);
+cmd.visit(parentCmd);
         
         renderer.pushRenderCommand(cmd);
         if (cmd instanceof ccui.ScrollView.WebGLRenderCmd) {
@@ -210,7 +222,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
         ccui.Layout.prototype._initRenderer.call(this);
 
         this._innerContainer = new ccui.Layout();
-        this._innerContainer.setColor(cc.color(255, 255, 255));
+        this._innerContainer.setColor(color(255, 255, 255));
         this._innerContainer.setOpacity(255);
         this._innerContainer.setCascadeColorEnabled(true);
         this._innerContainer.setCascadeOpacityEnabled(true);
@@ -219,7 +231,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL)
+        if (_renderType === game.RENDER_TYPE_WEBGL)
             return new ccui.ScrollView.WebGLRenderCmd(this);
         else
             return new ccui.ScrollView.CanvasRenderCmd(this);
@@ -231,7 +243,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
         this._topBoundary = locSize.height;
         this._rightBoundary = locSize.width;
         var innerSize = this._innerContainer.getContentSize();
-        this._innerContainer.setContentSize(cc.size(Math.max(innerSize.width, locSize.width), Math.max(innerSize.height, locSize.height)));
+        this._innerContainer.setContentSize(size(Math.max(innerSize.width, locSize.width), Math.max(innerSize.height, locSize.height)));
         this._innerContainer.setPosition(0, locSize.height - this._innerContainer.getContentSize().height);
 
         if(this._verticalScrollBar)
@@ -252,16 +264,16 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
             innerSizeWidth = locSize.width, innerSizeHeight = locSize.height;
 
         if (size.width < locSize.width)
-            cc.log("Inner width <= ScrollView width, it will be force sized!");
+            log("Inner width <= ScrollView width, it will be force sized!");
         else
             innerSizeWidth = size.width;
 
         if (size.height < locSize.height)
-            cc.log("Inner height <= ScrollView height, it will be force sized!");
+            log("Inner height <= ScrollView height, it will be force sized!");
         else
             innerSizeHeight = size.height;
 
-        innerContainer.setContentSize(cc.size(innerSizeWidth, innerSizeHeight));
+        innerContainer.setContentSize(size(innerSizeWidth, innerSizeHeight));
 
         var pos = this._innerContainer.getPosition();
         var contAP = this._innerContainer.getAnchorPoint();
@@ -276,7 +288,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
         }
         this.setInnerContainerPosition(pos);
 
-        this._updateScrollBar(cc.p(0 ,0));
+        this._updateScrollBar(p(0 ,0));
     },
 
     _setInnerWidth: function (width) {
@@ -285,7 +297,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
             container = this._innerContainer,
             oldInnerWidth = container.width;
         if (width < locW)
-            cc.log("Inner width <= scrollview width, it will be force sized!");
+            log("Inner width <= scrollview width, it will be force sized!");
         else
             innerWidth = width;
         container.width = innerWidth;
@@ -313,7 +325,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
             container = this._innerContainer,
             oldInnerHeight = container.height;
         if (height < locH)
-            cc.log("Inner height <= scrollview height, it will be force sized!");
+            log("Inner height <= scrollview height, it will be force sized!");
         else
             innerHeight = height;
         container.height = innerHeight;
@@ -493,7 +505,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
     },
 
     _flattenVectorByDirection: function (vector) {
-        var result = cc.p(0, 0);
+        var result = p(0, 0);
         result.x = (this._direction === ccui.ScrollView.DIR_VERTICAL ? 0 : vector.x);
         result.y = (this._direction === ccui.ScrollView.DIR_HORIZONTAL ? 0 : vector.y);
         return result;
@@ -501,13 +513,13 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
 
     _getHowMuchOutOfBoundary: function (addition) {
         if (addition === undefined)
-            addition = cc.p(0, 0);
+            addition = p(0, 0);
 
         if (addition.x === 0 && addition.y === 0 && !this._outOfBoundaryAmountDirty) {
             return this._outOfBoundaryAmount;
         }
 
-        var outOfBoundaryAmount = cc.p(0, 0);
+        var outOfBoundaryAmount = p(0, 0);
 
         if (this._innerContainer.getLeftBoundary() + addition.x > this._leftBoundary) {
             outOfBoundaryAmount.x = this._leftBoundary - (this._innerContainer.getLeftBoundary() + addition.x);
@@ -555,7 +567,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
     _moveInnerContainer: function (deltaMove, canStartBounceBack) {
         var adjustedMove = this._flattenVectorByDirection(deltaMove);
 
-        this.setInnerContainerPosition(cc.pAdd(this.getInnerContainerPosition(), adjustedMove));
+        this.setInnerContainerPosition(pAdd(this.getInnerContainerPosition(), adjustedMove));
 
         var outOfBoundary = this._getHowMuchOutOfBoundary();
         this._updateScrollBar(outOfBoundary);
@@ -583,17 +595,17 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
             totalTime += this._touchMoveTimeDeltas[i];
         }
         if (totalTime == 0 || totalTime >= this._touchTotalTimeThreshold) {
-            return cc.p(0, 0);
+            return p(0, 0);
         }
 
-        var totalMovement = cc.p(0, 0);
+        var totalMovement = p(0, 0);
 
         for (var i = 0; i < this._touchMoveDisplacements.length; ++i) {
             totalMovement.x += this._touchMoveDisplacements[i].x;
             totalMovement.y += this._touchMoveDisplacements[i].y;
         }
 
-        return cc.pMult(totalMovement, 1 / totalTime);
+        return pMult(totalMovement, 1 / totalTime);
     },
 
     /**
@@ -615,7 +627,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
 
     _startInertiaScroll: function (touchMoveVelocity) {
         var MOVEMENT_FACTOR = 0.7;
-        var inertiaTotalMovement = cc.pMult(touchMoveVelocity, MOVEMENT_FACTOR);
+        var inertiaTotalMovement = pMult(touchMoveVelocity, MOVEMENT_FACTOR);
         this._startAttenuatingAutoScroll(inertiaTotalMovement, touchMoveVelocity);
     },
 
@@ -634,7 +646,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
     },
 
     _startAutoScrollToDestination: function (destination, timeInSec, attenuated) {
-        this._startAutoScroll(cc.pSub(destination, this._innerContainer.getPosition()), timeInSec, attenuated);
+        this._startAutoScroll(pSub(destination, this._innerContainer.getPosition()), timeInSec, attenuated);
     },
 
     _calculateAutoScrollTimeByInitialSpeed: function (initialSpeed) {
@@ -643,7 +655,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
     },
 
     _startAttenuatingAutoScroll: function (deltaMove, initialVelocity) {
-        var time = this._calculateAutoScrollTimeByInitialSpeed(cc.pLength(initialVelocity));
+        var time = this._calculateAutoScrollTimeByInitialSpeed(pLength(initialVelocity));
         this._startAutoScroll(deltaMove, time, true);
     },
 
@@ -657,7 +669,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
         this._autoScrollTotalTime = timeInSec;
         this._autoScrollAccumulatedTime = 0;
         this._autoScrollBraking = false;
-        this._autoScrollBrakingStartPosition = cc.p(0, 0);
+        this._autoScrollBrakingStartPosition = p(0, 0);
 
         // If the destination is also out of boundary of same side, start brake from beggining.
         var currentOutOfBoundary = this._getHowMuchOutOfBoundary();
@@ -724,16 +736,16 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
         }
 
         // Calculate the new position
-        var newPosition = cc.pAdd(this._autoScrollStartPosition, cc.pMult(this._autoScrollTargetDelta, percentage));
+        var newPosition = pAdd(this._autoScrollStartPosition, pMult(this._autoScrollTargetDelta, percentage));
         var reachedEnd = Math.abs(percentage - 1) <= this._getAutoScrollStopEpsilon();
 
         if (this.bounceEnabled) {
             // The new position is adjusted if out of boundary
-            newPosition = cc.pAdd(this._autoScrollBrakingStartPosition, cc.pMult(cc.pSub(newPosition, this._autoScrollBrakingStartPosition), brakingFactor));
+            newPosition = pAdd(this._autoScrollBrakingStartPosition, pMult(pSub(newPosition, this._autoScrollBrakingStartPosition), brakingFactor));
         }
         else {
             // Don't let go out of boundary
-            var moveDelta = cc.pSub(newPosition, this.getInnerContainerPosition());
+            var moveDelta = pSub(newPosition, this.getInnerContainerPosition());
             var outOfBoundary = this._getHowMuchOutOfBoundary(moveDelta);
             if (!this._fltEqualZero(outOfBoundary)) {
                 newPosition.x += outOfBoundary.x;
@@ -749,16 +761,16 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
             this._dispatchEvent(ccui.ScrollView.EVENT_AUTOSCROLL_ENDED);
         }
 
-        this._moveInnerContainer(cc.pSub(newPosition, this.getInnerContainerPosition()), reachedEnd);
+        this._moveInnerContainer(pSub(newPosition, this.getInnerContainerPosition()), reachedEnd);
     },
 
     _jumpToDestination: function (desOrX, y) {
         if (desOrX.x === undefined) {
-            desOrX = cc.p(desOrX, y);
+            desOrX = p(desOrX, y);
         }
 
         this._autoScrolling = false;
-        this._moveInnerContainer(cc.pSub(desOrX, this.getInnerContainerPosition()), true);
+        this._moveInnerContainer(pSub(desOrX, this.getInnerContainerPosition()), true);
     },
 
     _scrollChildren: function (deltaMove) {
@@ -835,7 +847,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      * @param {Boolean} attenuated
      */
     scrollToBottom: function (time, attenuated) {
-        this._startAutoScrollToDestination(cc.p(this._innerContainer.getPositionX(), 0), time, attenuated);
+        this._startAutoScrollToDestination(p(this._innerContainer.getPositionX(), 0), time, attenuated);
     },
 
     /**
@@ -845,7 +857,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     scrollToTop: function (time, attenuated) {
         this._startAutoScrollToDestination(
-            cc.p(this._innerContainer.getPositionX(), this._contentSize.height - this._innerContainer.getContentSize().height), time, attenuated);
+            p(this._innerContainer.getPositionX(), this._contentSize.height - this._innerContainer.getContentSize().height), time, attenuated);
     },
 
     /**
@@ -854,7 +866,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      * @param {Boolean} attenuated
      */
     scrollToLeft: function (time, attenuated) {
-        this._startAutoScrollToDestination(cc.p(0, this._innerContainer.getPositionY()), time, attenuated);
+        this._startAutoScrollToDestination(p(0, this._innerContainer.getPositionY()), time, attenuated);
     },
 
     /**
@@ -864,7 +876,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     scrollToRight: function (time, attenuated) {
         this._startAutoScrollToDestination(
-            cc.p(this._contentSize.width - this._innerContainer.getContentSize().width, this._innerContainer.getPositionY()), time, attenuated);
+            p(this._contentSize.width - this._innerContainer.getContentSize().width, this._innerContainer.getPositionY()), time, attenuated);
     },
 
     /**
@@ -874,10 +886,10 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     scrollToTopLeft: function (time, attenuated) {
         if (this._direction !== ccui.ScrollView.DIR_BOTH) {
-            cc.log("Scroll direction is not both!");
+            log("Scroll direction is not both!");
             return;
         }
-        this._startAutoScrollToDestination(cc.p(0, this._contentSize.height - this._innerContainer.getContentSize().height), time, attenuated);
+        this._startAutoScrollToDestination(p(0, this._contentSize.height - this._innerContainer.getContentSize().height), time, attenuated);
     },
 
     /**
@@ -887,11 +899,11 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     scrollToTopRight: function (time, attenuated) {
         if (this._direction !== ccui.ScrollView.DIR_BOTH) {
-            cc.log("Scroll direction is not both!");
+            log("Scroll direction is not both!");
             return;
         }
         var inSize = this._innerContainer.getContentSize();
-        this._startAutoScrollToDestination(cc.p(this._contentSize.width - inSize.width,
+        this._startAutoScrollToDestination(p(this._contentSize.width - inSize.width,
             this._contentSize.height - inSize.height), time, attenuated);
     },
 
@@ -902,10 +914,10 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     scrollToBottomLeft: function (time, attenuated) {
         if (this._direction !== ccui.ScrollView.DIR_BOTH) {
-            cc.log("Scroll direction is not both!");
+            log("Scroll direction is not both!");
             return;
         }
-        this._startAutoScrollToDestination(cc.p(0, 0), time, attenuated);
+        this._startAutoScrollToDestination(p(0, 0), time, attenuated);
     },
 
     /**
@@ -915,10 +927,10 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     scrollToBottomRight: function (time, attenuated) {
         if (this._direction !== ccui.ScrollView.DIR_BOTH) {
-            cc.log("Scroll direction is not both!");
+            log("Scroll direction is not both!");
             return;
         }
-        this._startAutoScrollToDestination(cc.p(this._contentSize.width - this._innerContainer.getContentSize().width, 0), time, attenuated);
+        this._startAutoScrollToDestination(p(this._contentSize.width - this._innerContainer.getContentSize().width, 0), time, attenuated);
     },
 
     /**
@@ -930,7 +942,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
     scrollToPercentVertical: function (percent, time, attenuated) {
         var minY = this._contentSize.height - this._innerContainer.getContentSize().height;
         var h = -minY;
-        this._startAutoScrollToDestination(cc.p(this._innerContainer.getPositionX(), minY + percent * h / 100), time, attenuated);
+        this._startAutoScrollToDestination(p(this._innerContainer.getPositionX(), minY + percent * h / 100), time, attenuated);
     },
 
     /**
@@ -941,7 +953,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     scrollToPercentHorizontal: function (percent, time, attenuated) {
         var w = this._innerContainer.getContentSize().width - this._contentSize.width;
-        this._startAutoScrollToDestination(cc.p(-(percent * w / 100), this._innerContainer.getPositionY()), time, attenuated);
+        this._startAutoScrollToDestination(p(-(percent * w / 100), this._innerContainer.getPositionY()), time, attenuated);
     },
 
     /**
@@ -956,7 +968,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
         var minY = this._contentSize.height - this._innerContainer.getContentSize().height;
         var h = -minY;
         var w = this._innerContainer.getContentSize().width - this._contentSize.width;
-        this._startAutoScrollToDestination(cc.p(-(percent.x * w / 100), minY + percent.y * h / 100), time, attenuated);
+        this._startAutoScrollToDestination(p(-(percent.x * w / 100), minY + percent.y * h / 100), time, attenuated);
     },
 
     /**
@@ -992,7 +1004,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     jumpToTopLeft: function () {
         if (this._direction !== ccui.ScrollView.DIR_BOTH) {
-            cc.log("Scroll _direction is not both!");
+            log("Scroll _direction is not both!");
             return;
         }
         this._jumpToDestination(0, this._contentSize.height - this._innerContainer.getContentSize().height);
@@ -1003,7 +1015,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     jumpToTopRight: function () {
         if (this._direction !== ccui.ScrollView.DIR_BOTH) {
-            cc.log("Scroll _direction is not both!");
+            log("Scroll _direction is not both!");
             return;
         }
         var inSize = this._innerContainer.getContentSize();
@@ -1015,7 +1027,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     jumpToBottomLeft: function () {
         if (this._direction !== ccui.ScrollView.DIR_BOTH) {
-            cc.log("Scroll _direction is not both!");
+            log("Scroll _direction is not both!");
             return;
         }
         this._jumpToDestination(0, 0);
@@ -1026,7 +1038,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     jumpToBottomRight: function () {
         if (this._direction !== ccui.ScrollView.DIR_BOTH) {
-            cc.log("Scroll _direction is not both!");
+            log("Scroll _direction is not both!");
             return;
         }
         this._jumpToDestination(this._contentSize.width - this._innerContainer.getContentSize().width, 0);
@@ -1102,7 +1114,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
     _handleMoveLogic: function (touch) {
         var touchPositionInNodeSpace = this.convertToNodeSpace(touch.getLocation()),
             previousTouchPositionInNodeSpace = this.convertToNodeSpace(touch.getPreviousLocation());
-        var delta = cc.pSub(touchPositionInNodeSpace, previousTouchPositionInNodeSpace);
+        var delta = pSub(touchPositionInNodeSpace, previousTouchPositionInNodeSpace);
 
         this._scrollChildren(delta);
         this._gatherTouchMove(delta);
@@ -1112,7 +1124,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
 
         var touchPositionInNodeSpace = this.convertToNodeSpace(touch.getLocation()),
             previousTouchPositionInNodeSpace = this.convertToNodeSpace(touch.getPreviousLocation());
-        var delta = cc.pSub(touchPositionInNodeSpace, previousTouchPositionInNodeSpace);
+        var delta = pSub(touchPositionInNodeSpace, previousTouchPositionInNodeSpace);
 
         this._gatherTouchMove(delta);
 
@@ -1220,7 +1232,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
                 this._handlePressLogic(touch);
                 break;
             case ccui.Widget.TOUCH_MOVED:
-                var offset = cc.pLength(cc.pSub(sender.getTouchBeganPosition(), touchPoint));
+                var offset = pLength(pSub(sender.getTouchBeganPosition(), touchPoint));
                 this._touchMovePosition.x = touchPoint.x;
                 this._touchMovePosition.y = touchPoint.y;
                 if (offset > this._childFocusCancelOffset) {
@@ -1401,8 +1413,8 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     setScrollBarPositionFromCornerForVertical: function(positionFromCorner)
     {
-        cc.assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
-        cc.assert(this._direction !== ccui.ScrollView.DIR_HORIZONTAL, "Scroll view doesn't have a vertical scroll bar!");
+        assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
+        assert(this._direction !== ccui.ScrollView.DIR_HORIZONTAL, "Scroll view doesn't have a vertical scroll bar!");
         this._verticalScrollBar.setPositionFromCorner(positionFromCorner);
     },
 
@@ -1412,8 +1424,8 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     getScrollBarPositionFromCornerForVertical: function()
     {
-        cc.assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
-        cc.assert(this._direction !== ccui.ScrollView.DIR_HORIZONTAL, "Scroll view doesn't have a vertical scroll bar!");
+        assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
+        assert(this._direction !== ccui.ScrollView.DIR_HORIZONTAL, "Scroll view doesn't have a vertical scroll bar!");
         return this._verticalScrollBar.getPositionFromCorner();
     },
 
@@ -1423,8 +1435,8 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     setScrollBarPositionFromCornerForHorizontal: function(positionFromCorner)
     {
-        cc.assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
-        cc.assert(this._direction !== ccui.ScrollView.DIR_VERTICAL, "Scroll view doesn't have a horizontal scroll bar!");
+        assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
+        assert(this._direction !== ccui.ScrollView.DIR_VERTICAL, "Scroll view doesn't have a horizontal scroll bar!");
         this._horizontalScrollBar.setPositionFromCorner(positionFromCorner);
     },
 
@@ -1434,8 +1446,8 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     getScrollBarPositionFromCornerForHorizontal: function()
     {
-        cc.assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
-        cc.assert(this._direction !== ccui.ScrollView.DIR_VERTICAL, "Scroll view doesn't have a horizontal scroll bar!");
+        assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
+        assert(this._direction !== ccui.ScrollView.DIR_VERTICAL, "Scroll view doesn't have a horizontal scroll bar!");
         return this._horizontalScrollBar.getPositionFromCorner();
     },
 
@@ -1445,7 +1457,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     setScrollBarWidth: function(width)
     {
-        cc.assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
+        assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
         if(this._verticalScrollBar)
         {
             this._verticalScrollBar.setWidth(width);
@@ -1462,7 +1474,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     getScrollBarWidth: function()
     {
-        cc.assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
+        assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
         if(this._verticalScrollBar)
         {
             return this._verticalScrollBar.getWidth();
@@ -1480,7 +1492,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     setScrollBarColor: function(color)
     {
-        cc.assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
+        assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
         if(this._verticalScrollBar)
         {
             this._verticalScrollBar.setColor(color);
@@ -1497,7 +1509,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     getScrollBarColor: function()
     {
-        cc.assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
+        assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
         if(this._verticalScrollBar)
         {
             this._verticalScrollBar.getColor();
@@ -1506,7 +1518,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
         {
             this._horizontalScrollBar.getColor();
         }
-        return cc.color.WHITE;
+        return color.WHITE;
     },
 
     /**
@@ -1515,7 +1527,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     setScrollBarOpacity: function(opacity)
     {
-        cc.assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
+        assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
         if(this._verticalScrollBar)
         {
             this._verticalScrollBar.opacity = opacity;
@@ -1532,7 +1544,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     getScrollBarOpacity: function()
     {
-        cc.assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
+        assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
         if(this._verticalScrollBar)
         {
             return this._verticalScrollBar.opacity;
@@ -1550,7 +1562,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     setScrollBarAutoHideEnabled: function(autoHideEnabled)
     {
-        cc.assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
+        assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
         if(this._verticalScrollBar)
         {
             this._verticalScrollBar.autoHideEnabled = autoHideEnabled;
@@ -1567,7 +1579,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     isScrollBarAutoHideEnabled: function()
     {
-        cc.assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
+        assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
         if(this._verticalScrollBar)
         {
             return this._verticalScrollBar.autoHideEnabled;
@@ -1585,7 +1597,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     setScrollBarAutoHideTime: function(autoHideTime)
     {
-        cc.assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
+        assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
         if(this._verticalScrollBar)
         {
             this._verticalScrollBar.autoHideTime = autoHideTime;
@@ -1602,7 +1614,7 @@ ccui.ScrollView = ccui.Layout.extend(/** @lends ccui.ScrollView# */{
      */
     getScrollBarAutoHideTime: function()
     {
-        cc.assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
+        assert(this._scrollBarEnabled, "Scroll bar should be enabled!");
         if(this._verticalScrollBar)
         {
             return this._verticalScrollBar.autoHideTime;
@@ -1802,16 +1814,16 @@ var _p = ccui.ScrollView.prototype;
 // Extended properties
 /** @expose */
 _p.innerWidth;
-cc.defineGetterSetter(_p, "innerWidth", _p._getInnerWidth, _p._setInnerWidth);
+defineGetterSetter(_p, "innerWidth", _p._getInnerWidth, _p._setInnerWidth);
 /** @expose */
 _p.innerHeight;
-cc.defineGetterSetter(_p, "innerHeight", _p._getInnerHeight, _p._setInnerHeight);
+defineGetterSetter(_p, "innerHeight", _p._getInnerHeight, _p._setInnerHeight);
 /** @expose */
 _p.direction;
-cc.defineGetterSetter(_p, "direction", _p.getDirection, _p.setDirection);
+defineGetterSetter(_p, "direction", _p.getDirection, _p.setDirection);
 /** @expose */
 _p.touchTotalTimeThreshold;
-cc.defineGetterSetter(_p, "touchTotalTimeThreshold", _p.getTouchTotalTimeThreshold, _p.setTouchTotalTimeThreshold);
+defineGetterSetter(_p, "touchTotalTimeThreshold", _p.getTouchTotalTimeThreshold, _p.setTouchTotalTimeThreshold);
 _p = null;
 /**
  * allocates and initializes a UIScrollView.

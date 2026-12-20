@@ -3,58 +3,56 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const root = path.resolve(import.meta.dir, '..')
-const config = JSON.parse(fs.readFileSync(path.join(root, 'moduleConfig.json'), 'utf8'))
-const moduleMap = config.module
 
-function expandModules() {
-    const cache = new Set()
-    const files = []
-
-    function expand(name) {
-        if (cache.has(name)) return
-        cache.add(name)
-        const items = moduleMap[name]
-        if (!items) throw new Error('can not find module [' + name + ']')
-        for (const item of items) {
-            if (cache.has(item)) continue
-            const extname = path.extname(item)
-            if (!extname) expand(item)
-            else if (extname.toLowerCase() === '.js') {
-                files.push(item)
-                cache.add(item)
-            }
-        }
-    }
-
-    for (const name of Object.keys(moduleMap)) expand(name)
-    return files
-}
-
-describe('tsdown migration scaffold', () => {
-    test('moduleConfig references existing files', () => {
-        for (const file of expandModules()) {
-            expect(fs.existsSync(path.join(root, file))).toBe(true)
-        }
-    })
-
-    test('generated legacy entry contains all modules and global bridge', () => {
-        const entry = path.join(root, 'src', '.generated', 'legacy-all.js')
-        expect(fs.existsSync(entry)).toBe(true)
-        const content = fs.readFileSync(entry, 'utf8')
-        expect(content).toContain('globalThis.cc = cc;')
-        expect(content).toContain('/* ==== cocos2d/core/platform/CCClass.js ==== */')
-    })
-
-    test('tsdown emits ESM and IIFE artifacts', () => {
+describe('ESM-only build', () => {
+    test('emits a single ESM artifact', () => {
         const esm = path.join(root, 'dist', 'ucoco.js')
         const iife = path.join(root, 'dist', 'ucoco.iife.js')
         expect(fs.existsSync(esm)).toBe(true)
-        expect(fs.existsSync(iife)).toBe(true)
-        expect(fs.readFileSync(esm, 'utf8')).toContain('cc as default')
-        expect(fs.readFileSync(iife, 'utf8')).toContain('globalThis.cc')
+        expect(fs.existsSync(iife)).toBe(false)
+
+        const content = fs.readFileSync(esm, 'utf8')
+        expect(content).toContain('globalThis.cc = cc')
+        expect(content).toContain('as default')
+    })
+
+    test('keeps cc.js as the single compatibility barrel', () => {
+        const ccEntry = path.join(root, 'src', 'cc.js')
+        expect(fs.existsSync(ccEntry)).toBe(true)
+        const content = fs.readFileSync(ccEntry, 'utf8')
+        expect(content).toContain('globalThis.cc = cc')
+        expect(content).toContain("from '../CCBoot.js'")
+        expect(content).toContain("from '../cocos2d/core/platform/CCClass.js'")
+    })
+
+    test('removes legacy entry generation and support modules', () => {
+        expect(fs.existsSync(path.join(root, 'moduleConfig.json'))).toBe(false)
+        expect(fs.existsSync(path.join(root, 'src', '.generated'))).toBe(false)
+        expect(fs.existsSync(path.join(root, 'src', 'globalcc.js'))).toBe(false)
+        expect(fs.existsSync(path.join(root, 'src', 'legacy-init.js'))).toBe(false)
+        expect(fs.existsSync(path.join(root, 'tools', 'generate-tsdown-entry.js'))).toBe(false)
+    })
+
+    test('legacy sources no longer declare a global cc root', () => {
+        for (const dir of ['cocos2d', 'extensions', 'external']) {
+            const base = path.join(root, dir)
+            for (const file of walkJs(base)) {
+                const content = fs.readFileSync(file, 'utf8')
+                expect(content).not.toContain('var cc = cc || {};')
+            }
+        }
     })
 
     test('template example project is removed', () => {
         expect(fs.existsSync(path.join(root, 'template'))).toBe(false)
     })
 })
+
+function walkJs(dir) {
+    if (!fs.existsSync(dir)) return []
+    return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        const full = path.join(dir, entry.name)
+        if (entry.isDirectory()) return walkJs(full)
+        return entry.name.endsWith('.js') ? [full] : []
+    })
+}

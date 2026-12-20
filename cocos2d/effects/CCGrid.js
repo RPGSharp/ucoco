@@ -1,3 +1,33 @@
+import { director } from '../../CCBoot.js'
+export let GridBase
+export let Grid3D
+export let TiledGrid3D
+import { Class } from '../core/platform/CCClass.js'
+import { sys } from '../../CCBoot.js'
+import { rect } from '../core/cocoa/CCGeometry.js'
+import { p } from '../core/cocoa/CCGeometry.js'
+import { NextPOT } from '../render-texture/CCRenderTexture.js'
+import { log } from '../../CCDebugger.js'
+import { Texture2D } from '../core/textures/CCTexture2D.js'
+import { _rectEqualToZero } from '../core/cocoa/CCGeometry.js'
+import { Grabber } from './CCGrabber.js'
+import { GLProgramState } from '../shaders/CCGLProgramState.js'
+import { shaderCache } from '../shaders/CCShaderCache.js'
+import { SHADER_POSITION_TEXTURE } from '../core/platform/CCMacro.js'
+import { glBindTexture2D } from '../shaders/CCGLStateCache.js'
+import { _renderContext } from '../../CCBoot.js'
+import { kmGLMatrixMode } from '../kazmath/gl/matrix.js'
+import { KM_GL_PROJECTION } from '../kazmath/gl/matrix.js'
+import { kmGLLoadIdentity } from '../kazmath/gl/matrix.js'
+import { math } from '../kazmath/utility.js'
+import { kmGLMultMatrix } from '../kazmath/gl/matrix.js'
+import { KM_GL_MODELVIEW } from '../kazmath/gl/matrix.js'
+import { setProjectionMatrixDirty } from '../shaders/CCGLStateCache.js'
+import { Vertex3F } from '../core/platform/CCTypes.js'
+import { VERTEX_ATTRIB_POSITION } from '../core/platform/CCMacro.js'
+import { VERTEX_ATTRIB_TEX_COORDS } from '../core/platform/CCMacro.js'
+import { incrementGLDraws } from '../core/platform/CCMacro.js'
+import { Quad3 } from '../core/platform/CCTypes.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -30,7 +60,7 @@
  * @class
  * @extends cc.Class
  */
-cc.GridBase = cc.Class.extend(/** @lends cc.GridBase# */{
+GridBase = Class.extend(/** @lends cc.GridBase# */{
     _active: false,
     _reuseGrid: 0,
     _gridSize: null,
@@ -53,13 +83,13 @@ cc.GridBase = cc.Class.extend(/** @lends cc.GridBase# */{
      * @param {cc.Rect} rect
      */
     ctor: function (gridSize, texture, flipped, rect) {
-        cc.sys._checkWebGLRenderMode();
+        sys._checkWebGLRenderMode();
         this._active = false;
         this._reuseGrid = 0;
         this._gridSize = null;
-        this._gridRect = new cc.rect();
+        this._gridRect = new rect();
         this._texture = null;
-        this._step = cc.p(0, 0);
+        this._step = p(0, 0);
         this._grabber = null;
         this._isTextureFlipped = false;
         this._glProgramState = null;
@@ -85,8 +115,7 @@ cc.GridBase = cc.Class.extend(/** @lends cc.GridBase# */{
     setActive: function (active) {
         this._active = active;
         if (!active) {
-            var director = cc.director;
-            var proj = director.getProjection();
+var proj = director.getProjection();
             director.setProjection(proj);
         }
     },
@@ -111,7 +140,7 @@ cc.GridBase = cc.Class.extend(/** @lends cc.GridBase# */{
      * @return {cc.Size}
      */
     getGridSize: function () {
-        return cc.size(this._gridSize.width, this._gridSize.height);
+        return size(this._gridSize.width, this._gridSize.height);
     },
 
     /**
@@ -144,7 +173,7 @@ cc.GridBase = cc.Class.extend(/** @lends cc.GridBase# */{
      * @return {cc.Point}
      */
     getStep: function () {
-        return cc.p(this._step.x, this._step.y);
+        return p(this._step.x, this._step.y);
     },
 
     /**
@@ -185,23 +214,22 @@ cc.GridBase = cc.Class.extend(/** @lends cc.GridBase# */{
      */
     initWithSize: function (gridSize, texture, flipped, rect) {
         if (!texture) {
-            var director = cc.director;
-            var winSize = director.getWinSizeInPixels();
+var winSize = director.getWinSizeInPixels();
 
-            var POTWide = cc.NextPOT(winSize.width);
-            var POTHigh = cc.NextPOT(winSize.height);
+            var POTWide = NextPOT(winSize.width);
+            var POTHigh = NextPOT(winSize.height);
 
             var data = new Uint8Array(POTWide * POTHigh * 4);
             if (!data) {
-                cc.log("cocos2d: CCGrid: not enough memory.");
+                log("cocos2d: CCGrid: not enough memory.");
                 return false;
             }
 
-            texture = new cc.Texture2D();
+            texture = new Texture2D();
             // we only use rgba8888
-            texture.initWithData(data, cc.Texture2D.PIXEL_FORMAT_RGBA8888, POTWide, POTHigh, winSize);
+            texture.initWithData(data, Texture2D.PIXEL_FORMAT_RGBA8888, POTWide, POTHigh, winSize);
             if (!texture) {
-                cc.log("cocos2d: CCGrid: error creating texture");
+                log("cocos2d: CCGrid: error creating texture");
                 return false;
             }
         }
@@ -213,9 +241,9 @@ cc.GridBase = cc.Class.extend(/** @lends cc.GridBase# */{
         this._gridSize = gridSize;
         this._texture = texture;
         this._isTextureFlipped = flipped;
-        if (rect === undefined || cc._rectEqualToZero(rect)) {
+        if (rect === undefined || _rectEqualToZero(rect)) {
             var size = this._texture.getContentSize();
-            rect = new cc.rect(0, 0, size.width, size.height);
+            rect = new rect(0, 0, size.width, size.height);
         }
 
         this._gridRect = rect;
@@ -223,21 +251,21 @@ cc.GridBase = cc.Class.extend(/** @lends cc.GridBase# */{
         this._step.x = this._gridRect.width / gridSize.width;
         this._step.y = this._gridRect.height / gridSize.height;
 
-        this._grabber = new cc.Grabber();
+        this._grabber = new Grabber();
         if (!this._grabber)
             return false;
         this._grabber.grab(this._texture);
-        this._glProgramState = cc.GLProgramState.getOrCreateWithGLProgram(cc.shaderCache.programForKey(cc.SHADER_POSITION_TEXTURE));
+        this._glProgramState = GLProgramState.getOrCreateWithGLProgram(shaderCache.programForKey(SHADER_POSITION_TEXTURE));
         this.calculateVertexPoints();
         return true;
     },
 
     beforeDraw: function () {
         // save projection
-        this._directorProjection = cc.director.getProjection();
+        this._directorProjection = director.getProjection();
 
         //this.set2DProjection();    //TODO why?
-        var size = cc.director.getWinSizeInPixels();
+        var size = director.getWinSizeInPixels();
         gl.viewport(0, 0, size.width, size.height);
         this._grabber.beforeRender(this._texture);
     },
@@ -247,9 +275,9 @@ cc.GridBase = cc.Class.extend(/** @lends cc.GridBase# */{
 
         // restore projection
         //cc.director.setProjection(this._directorProjection);
-        cc.director.setViewport();
+        director.setViewport();
 
-        cc.glBindTexture2D(this._texture);
+        glBindTexture2D(this._texture);
         this.beforeBlit();
         this.blit(target);
         this.afterBlit();
@@ -262,31 +290,31 @@ cc.GridBase = cc.Class.extend(/** @lends cc.GridBase# */{
     },
 
     blit: function () {
-        cc.log("cc.GridBase.blit(): Shall be overridden in subclass.");
+        log("cc.GridBase.blit(): Shall be overridden in subclass.");
     },
 
     reuse: function () {
-        cc.log("cc.GridBase.reuse(): Shall be overridden in subclass.");
+        log("cc.GridBase.reuse(): Shall be overridden in subclass.");
     },
 
     calculateVertexPoints: function () {
-        cc.log("cc.GridBase.calculateVertexPoints(): Shall be overridden in subclass.");
+        log("cc.GridBase.calculateVertexPoints(): Shall be overridden in subclass.");
     },
 
     set2DProjection: function () {
-        var winSize = cc.director.getWinSizeInPixels();
+        var winSize = director.getWinSizeInPixels();
 
-        var gl = cc._renderContext;
+        var gl = _renderContext;
         gl.viewport(0, 0, winSize.width, winSize.height);
-        cc.kmGLMatrixMode(cc.KM_GL_PROJECTION);
-        cc.kmGLLoadIdentity();
+        kmGLMatrixMode(KM_GL_PROJECTION);
+        kmGLLoadIdentity();
 
-        var orthoMatrix = cc.math.Matrix4.createOrthographicProjection(0, winSize.width, 0, winSize.height, -1, 1);
-        cc.kmGLMultMatrix(orthoMatrix);
+        var orthoMatrix = math.Matrix4.createOrthographicProjection(0, winSize.width, 0, winSize.height, -1, 1);
+        kmGLMultMatrix(orthoMatrix);
 
-        cc.kmGLMatrixMode(cc.KM_GL_MODELVIEW);
-        cc.kmGLLoadIdentity();
-        cc.setProjectionMatrixDirty()
+        kmGLMatrixMode(KM_GL_MODELVIEW);
+        kmGLLoadIdentity();
+        setProjectionMatrixDirty()
     }
 });
 
@@ -299,8 +327,8 @@ cc.GridBase = cc.Class.extend(/** @lends cc.GridBase# */{
  * @param {cc.Rect} [rect=]
  * @return {cc.GridBase}
  */
-cc.GridBase.create = function (gridSize, texture, flipped, rect) {
-    return new cc.GridBase(gridSize, texture, flipped, rect);
+GridBase.create = function (gridSize, texture, flipped, rect) {
+    return new GridBase(gridSize, texture, flipped, rect);
 };
 
 /**
@@ -308,7 +336,7 @@ cc.GridBase.create = function (gridSize, texture, flipped, rect) {
  * @class
  * @extends cc.GridBase
  */
-cc.Grid3D = cc.GridBase.extend(/** @lends cc.Grid3D# */{
+Grid3D = GridBase.extend(/** @lends cc.Grid3D# */{
     _texCoordinates: null,
     _vertices: null,
     _originalVertices: null,
@@ -331,7 +359,7 @@ cc.Grid3D = cc.GridBase.extend(/** @lends cc.Grid3D# */{
      * @param {cc.Rect} [rect=]
      */
     ctor: function (gridSize, texture, flipped, rect) {
-        cc.GridBase.prototype.ctor.call(this);
+        GridBase.prototype.ctor.call(this);
         this._texCoordinates = null;
         this._vertices = null;
         this._originalVertices = null;
@@ -341,7 +369,7 @@ cc.Grid3D = cc.GridBase.extend(/** @lends cc.Grid3D# */{
         this._verticesBuffer = null;
         this._indicesBuffer = null;
 
-        this._matrix = new cc.math.Matrix4();
+        this._matrix = new math.Matrix4();
         this._matrix.identity();
 
         if (gridSize !== undefined)
@@ -365,10 +393,10 @@ cc.Grid3D = cc.GridBase.extend(/** @lends cc.Grid3D# */{
      */
     getVertex: function (pos) {
         if (pos.x !== (0 | pos.x) || pos.y !== (0 | pos.y))
-            cc.log("cc.Grid3D.vertex() : Numbers must be integers");
+            log("cc.Grid3D.vertex() : Numbers must be integers");
         var index = 0 | ((pos.x * (this._gridSize.height + 1) + pos.y) * 3);
         var locVertices = this._vertices;
-        return new cc.Vertex3F(locVertices[index], locVertices[index + 1], locVertices[index + 2]);
+        return new Vertex3F(locVertices[index], locVertices[index + 1], locVertices[index + 2]);
     },
 
     /**
@@ -388,10 +416,10 @@ cc.Grid3D = cc.GridBase.extend(/** @lends cc.Grid3D# */{
      */
     getOriginalVertex: function (pos) {
         if (pos.x !== (0 | pos.x) || pos.y !== (0 | pos.y))
-            cc.log("cc.Grid3D.originalVertex() : Numbers must be integers");
+            log("cc.Grid3D.originalVertex() : Numbers must be integers");
         var index = 0 | ((pos.x * (this._gridSize.height + 1) + pos.y) * 3);
         var locOriginalVertices = this._originalVertices;
-        return new cc.Vertex3F(locOriginalVertices[index], locOriginalVertices[index + 1], locOriginalVertices[index + 2]);
+        return new Vertex3F(locOriginalVertices[index], locOriginalVertices[index + 1], locOriginalVertices[index + 2]);
     },
 
     /**
@@ -401,7 +429,7 @@ cc.Grid3D = cc.GridBase.extend(/** @lends cc.Grid3D# */{
      */
     setVertex: function (pos, vertex) {
         if (pos.x !== (0 | pos.x) || pos.y !== (0 | pos.y))
-            cc.log("cc.Grid3D.setVertex() : Numbers must be integers");
+            log("cc.Grid3D.setVertex() : Numbers must be integers");
         var index = 0 | ((pos.x * (this._gridSize.height + 1) + pos.y) * 3);
         var vertArray = this._vertices;
         vertArray[index] = vertex.x;
@@ -412,7 +440,7 @@ cc.Grid3D = cc.GridBase.extend(/** @lends cc.Grid3D# */{
 
     beforeBlit: function () {
         if (this._needDepthTestForBlit) {
-            var gl = cc._renderContext;
+            var gl = _renderContext;
             this._oldDepthTestValue = gl.isEnabled(gl.DEPTH_TEST);
             this._oldDepthWriteValue = gl.getParameter(gl.DEPTH_WRITEMASK);
             //CHECK_GL_ERROR_DEBUG();
@@ -423,7 +451,7 @@ cc.Grid3D = cc.GridBase.extend(/** @lends cc.Grid3D# */{
 
     afterBlit: function () {
         if (this._needDepthTestForBlit) {
-            var gl = cc._renderContext;
+            var gl = _renderContext;
             if (this._oldDepthTestValue)
                 gl.enable(gl.DEPTH_TEST);
             else
@@ -445,10 +473,10 @@ cc.Grid3D = cc.GridBase.extend(/** @lends cc.Grid3D# */{
 
         this._glProgramState.apply(this._matrix);
 
-        var gl = cc._renderContext, locDirty = this._dirty;
+        var gl = _renderContext, locDirty = this._dirty;
 
-        gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
-        gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_TEX_COORDS);
+        gl.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
+        gl.enableVertexAttribArray(VERTEX_ATTRIB_TEX_COORDS);
         //
         // Attributes
         //
@@ -456,13 +484,13 @@ cc.Grid3D = cc.GridBase.extend(/** @lends cc.Grid3D# */{
         gl.bindBuffer(gl.ARRAY_BUFFER, this._verticesBuffer);
         if (locDirty)
             gl.bufferData(gl.ARRAY_BUFFER, this._vertices, gl.DYNAMIC_DRAW);
-        gl.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 3, gl.FLOAT, false, 0, 0);
+        gl.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 3, gl.FLOAT, false, 0, 0);
 
         // texCoords
         gl.bindBuffer(gl.ARRAY_BUFFER, this._texCoordinateBuffer);
         if (locDirty)
             gl.bufferData(gl.ARRAY_BUFFER, this._texCoordinates, gl.DYNAMIC_DRAW);
-        gl.vertexAttribPointer(cc.VERTEX_ATTRIB_TEX_COORDS, 2, gl.FLOAT, false, 0, 0);
+        gl.vertexAttribPointer(VERTEX_ATTRIB_TEX_COORDS, 2, gl.FLOAT, false, 0, 0);
 
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this._indicesBuffer);
         if (locDirty)
@@ -470,7 +498,7 @@ cc.Grid3D = cc.GridBase.extend(/** @lends cc.Grid3D# */{
         gl.drawElements(gl.TRIANGLES, n * 6, gl.UNSIGNED_SHORT, 0);
         if (locDirty)
             this._dirty = false;
-        cc.incrementGLDraws(1);
+        incrementGLDraws(1);
     },
 
     reuse: function () {
@@ -483,7 +511,7 @@ cc.Grid3D = cc.GridBase.extend(/** @lends cc.Grid3D# */{
     },
 
     calculateVertexPoints: function () {
-        var gl = cc._renderContext;
+        var gl = _renderContext;
 
         var width = this._texture.pixelsWidth;
         var height = this._texture.pixelsHeight;
@@ -535,7 +563,7 @@ cc.Grid3D = cc.GridBase.extend(/** @lends cc.Grid3D# */{
 
                 var l2 = [e, f, g, h];
                 var tex1 = [a * 2, b * 2, c * 2, d * 2];
-                var tex2 = [cc.p(x1, y1), cc.p(x2, y1), cc.p(x2, y2), cc.p(x1, y2)];
+                var tex2 = [p(x1, y1), p(x2, y1), p(x2, y2), p(x1, y2)];
                 for (i = 0; i < 4; ++i) {
                     locVertices[l1[i]] = l2[i].x;
                     locVertices[l1[i] + 1] = l2[i].y;
@@ -576,8 +604,8 @@ cc.Grid3D = cc.GridBase.extend(/** @lends cc.Grid3D# */{
  * @param {Boolean} [flipped=]
  * @return {cc.Grid3D}
  */
-cc.Grid3D.create = function (gridSize, texture, flipped) {
-    return new cc.Grid3D(gridSize, texture, flipped);
+Grid3D.create = function (gridSize, texture, flipped) {
+    return new Grid3D(gridSize, texture, flipped);
 };
 
 /**
@@ -586,7 +614,7 @@ cc.Grid3D.create = function (gridSize, texture, flipped) {
  * @class
  * @extends cc.GridBase
  */
-cc.TiledGrid3D = cc.GridBase.extend(/** @lends cc.TiledGrid3D# */{
+TiledGrid3D = GridBase.extend(/** @lends cc.TiledGrid3D# */{
     _texCoordinates: null,
     _vertices: null,
     _originalVertices: null,
@@ -604,7 +632,7 @@ cc.TiledGrid3D = cc.GridBase.extend(/** @lends cc.TiledGrid3D# */{
      * @param {Boolean} [flipped=]
      */
     ctor: function (gridSize, texture, flipped, rect) {
-        cc.GridBase.prototype.ctor.call(this);
+        GridBase.prototype.ctor.call(this);
         this._texCoordinates = null;
         this._vertices = null;
         this._originalVertices = null;
@@ -614,7 +642,7 @@ cc.TiledGrid3D = cc.GridBase.extend(/** @lends cc.TiledGrid3D# */{
         this._verticesBuffer = null;
         this._indicesBuffer = null;
 
-        this._matrix = new cc.math.Matrix4();
+        this._matrix = new math.Matrix4();
         this._matrix.identity();
 
         if (gridSize !== undefined)
@@ -638,14 +666,14 @@ cc.TiledGrid3D = cc.GridBase.extend(/** @lends cc.TiledGrid3D# */{
      */
     getTile: function (pos) {
         if (pos.x !== (0 | pos.x) || pos.y !== (0 | pos.y))
-            cc.log("cc.TiledGrid3D.tile() : Numbers must be integers");
+            log("cc.TiledGrid3D.tile() : Numbers must be integers");
 
         var idx = (this._gridSize.height * pos.x + pos.y) * 4 * 3;
         var locVertices = this._vertices;
-        return new cc.Quad3(new cc.Vertex3F(locVertices[idx], locVertices[idx + 1], locVertices[idx + 2]),
-            new cc.Vertex3F(locVertices[idx + 3], locVertices[idx + 4], locVertices[idx + 5]),
-            new cc.Vertex3F(locVertices[idx + 6], locVertices[idx + 7], locVertices[idx + 8]),
-            new cc.Vertex3F(locVertices[idx + 9], locVertices[idx + 10], locVertices[idx + 11]));
+        return new Quad3(new Vertex3F(locVertices[idx], locVertices[idx + 1], locVertices[idx + 2]),
+            new Vertex3F(locVertices[idx + 3], locVertices[idx + 4], locVertices[idx + 5]),
+            new Vertex3F(locVertices[idx + 6], locVertices[idx + 7], locVertices[idx + 8]),
+            new Vertex3F(locVertices[idx + 9], locVertices[idx + 10], locVertices[idx + 11]));
     },
 
     /**
@@ -655,14 +683,14 @@ cc.TiledGrid3D = cc.GridBase.extend(/** @lends cc.TiledGrid3D# */{
      */
     getOriginalTile: function (pos) {
         if (pos.x !== (0 | pos.x) || pos.y !== (0 | pos.y))
-            cc.log("cc.TiledGrid3D.originalTile() : Numbers must be integers");
+            log("cc.TiledGrid3D.originalTile() : Numbers must be integers");
 
         var idx = (this._gridSize.height * pos.x + pos.y) * 4 * 3;
         var locOriginalVertices = this._originalVertices;
-        return new cc.Quad3(new cc.Vertex3F(locOriginalVertices[idx], locOriginalVertices[idx + 1], locOriginalVertices[idx + 2]),
-            new cc.Vertex3F(locOriginalVertices[idx + 3], locOriginalVertices[idx + 4], locOriginalVertices[idx + 5]),
-            new cc.Vertex3F(locOriginalVertices[idx + 6], locOriginalVertices[idx + 7], locOriginalVertices[idx + 8]),
-            new cc.Vertex3F(locOriginalVertices[idx + 9], locOriginalVertices[idx + 10], locOriginalVertices[idx + 11]));
+        return new Quad3(new Vertex3F(locOriginalVertices[idx], locOriginalVertices[idx + 1], locOriginalVertices[idx + 2]),
+            new Vertex3F(locOriginalVertices[idx + 3], locOriginalVertices[idx + 4], locOriginalVertices[idx + 5]),
+            new Vertex3F(locOriginalVertices[idx + 6], locOriginalVertices[idx + 7], locOriginalVertices[idx + 8]),
+            new Vertex3F(locOriginalVertices[idx + 9], locOriginalVertices[idx + 10], locOriginalVertices[idx + 11]));
     },
 
     /**
@@ -682,7 +710,7 @@ cc.TiledGrid3D = cc.GridBase.extend(/** @lends cc.TiledGrid3D# */{
      */
     setTile: function (pos, coords) {
         if (pos.x !== (0 | pos.x) || pos.y !== (0 | pos.y))
-            cc.log("cc.TiledGrid3D.setTile() : Numbers must be integers");
+            log("cc.TiledGrid3D.setTile() : Numbers must be integers");
 
         var idx = (this._gridSize.height * pos.x + pos.y) * 12;
         var locVertices = this._vertices;
@@ -717,21 +745,21 @@ cc.TiledGrid3D = cc.GridBase.extend(/** @lends cc.TiledGrid3D# */{
         //
         // Attributes
         //
-        var gl = cc._renderContext, locDirty = this._dirty;
-        gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
-        gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_TEX_COORDS);
+        var gl = _renderContext, locDirty = this._dirty;
+        gl.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
+        gl.enableVertexAttribArray(VERTEX_ATTRIB_TEX_COORDS);
 
         // position
         gl.bindBuffer(gl.ARRAY_BUFFER, this._verticesBuffer);
         if (locDirty)
             gl.bufferData(gl.ARRAY_BUFFER, this._vertices, gl.DYNAMIC_DRAW);
-        gl.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 3, gl.FLOAT, false, 0, this._vertices);
+        gl.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 3, gl.FLOAT, false, 0, this._vertices);
 
         // texCoords
         gl.bindBuffer(gl.ARRAY_BUFFER, this._texCoordinateBuffer);
         if (locDirty)
             gl.bufferData(gl.ARRAY_BUFFER, this._texCoordinates, gl.DYNAMIC_DRAW);
-        gl.vertexAttribPointer(cc.VERTEX_ATTRIB_TEX_COORDS, 2, gl.FLOAT, false, 0, this._texCoordinates);
+        gl.vertexAttribPointer(VERTEX_ATTRIB_TEX_COORDS, 2, gl.FLOAT, false, 0, this._texCoordinates);
 
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this._indicesBuffer);
         if (locDirty)
@@ -739,7 +767,7 @@ cc.TiledGrid3D = cc.GridBase.extend(/** @lends cc.TiledGrid3D# */{
         gl.drawElements(gl.TRIANGLES, n * 6, gl.UNSIGNED_SHORT, 0);
         if (locDirty)
             this._dirty = false;
-        cc.incrementGLDraws(1);
+        incrementGLDraws(1);
     },
 
     reuse: function () {
@@ -762,7 +790,7 @@ cc.TiledGrid3D = cc.GridBase.extend(/** @lends cc.TiledGrid3D# */{
         this._texCoordinates = new Float32Array(numQuads * 8);
         this._indices = new Uint16Array(numQuads * 6);
 
-        var gl = cc._renderContext;
+        var gl = _renderContext;
         if (this._verticesBuffer)
             gl.deleteBuffer(this._verticesBuffer);
         this._verticesBuffer = gl.createBuffer();
@@ -845,6 +873,6 @@ cc.TiledGrid3D = cc.GridBase.extend(/** @lends cc.TiledGrid3D# */{
  * @param {Boolean} [flipped=]
  * @return {cc.TiledGrid3D}
  */
-cc.TiledGrid3D.create = function (gridSize, texture, flipped) {
-    return new cc.TiledGrid3D(gridSize, texture, flipped);
+TiledGrid3D.create = function (gridSize, texture, flipped) {
+    return new TiledGrid3D(gridSize, texture, flipped);
 };

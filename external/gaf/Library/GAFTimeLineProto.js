@@ -1,3 +1,4 @@
+import { gaf } from '../GAFMacros.js'
 
 gaf._TimeLineProto = function(asset, animationFrameCount, boundingBox, pivotPoint, id, linkageName)
 {

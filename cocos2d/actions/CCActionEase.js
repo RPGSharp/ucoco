@@ -1,3 +1,109 @@
+export let ActionEase
+export let actionEase
+export let EaseRateAction
+export let easeRateAction
+export let EaseIn
+export let easeIn
+export let EaseOut
+export let easeOut
+export let EaseInOut
+export let easeInOut
+export let EaseExponentialIn
+export let _easeExponentialInObj
+export let easeExponentialIn
+export let EaseExponentialOut
+export let _easeExponentialOutObj
+export let easeExponentialOut
+export let EaseExponentialInOut
+export let _easeExponentialInOutObj
+export let easeExponentialInOut
+export let EaseSineIn
+export let _easeSineInObj
+export let easeSineIn
+export let EaseSineOut
+export let _easeSineOutObj
+export let easeSineOut
+export let EaseSineInOut
+export let _easeSineInOutObj
+export let easeSineInOut
+export let EaseElastic
+export let EaseElasticIn
+export let _easeElasticInObj
+export let easeElasticIn
+export let EaseElasticOut
+export let _easeElasticOutObj
+export let easeElasticOut
+export let EaseElasticInOut
+export let easeElasticInOut
+export let EaseBounce
+export let EaseBounceIn
+export let _bounceTime
+export let _easeBounceInObj
+export let easeBounceIn
+export let EaseBounceOut
+export let _easeBounceOutObj
+export let easeBounceOut
+export let EaseBounceInOut
+export let _easeBounceInOutObj
+export let easeBounceInOut
+export let EaseBackIn
+export let _easeBackInObj
+export let easeBackIn
+export let EaseBackOut
+export let _easeBackOutObj
+export let easeBackOut
+export let EaseBackInOut
+export let _easeBackInOutObj
+export let easeBackInOut
+export let EaseBezierAction
+export let easeBezierAction
+export let EaseQuadraticActionIn
+export let _easeQuadraticActionIn
+export let easeQuadraticActionIn
+export let EaseQuadraticActionOut
+export let _easeQuadraticActionOut
+export let easeQuadraticActionOut
+export let EaseQuadraticActionInOut
+export let _easeQuadraticActionInOut
+export let easeQuadraticActionInOut
+export let EaseQuarticActionIn
+export let _easeQuarticActionIn
+export let easeQuarticActionIn
+export let EaseQuarticActionOut
+export let _easeQuarticActionOut
+export let easeQuarticActionOut
+export let EaseQuarticActionInOut
+export let _easeQuarticActionInOut
+export let easeQuarticActionInOut
+export let EaseQuinticActionIn
+export let _easeQuinticActionIn
+export let easeQuinticActionIn
+export let EaseQuinticActionOut
+export let _easeQuinticActionOut
+export let easeQuinticActionOut
+export let EaseQuinticActionInOut
+export let _easeQuinticActionInOut
+export let easeQuinticActionInOut
+export let EaseCircleActionIn
+export let _easeCircleActionIn
+export let easeCircleActionIn
+export let EaseCircleActionOut
+export let _easeCircleActionOut
+export let easeCircleActionOut
+export let EaseCircleActionInOut
+export let _easeCircleActionInOut
+export let easeCircleActionInOut
+export let EaseCubicActionIn
+export let _easeCubicActionIn
+export let easeCubicActionIn
+export let EaseCubicActionOut
+export let _easeCubicActionOut
+export let easeCubicActionOut
+export let EaseCubicActionInOut
+export let _easeCubicActionInOut
+export let easeCubicActionInOut
+import { ActionInterval } from './CCActionInterval.js'
+import { log } from '../../CCDebugger.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -35,7 +141,7 @@
  * @example
  * var moveEase = new cc.ActionEase(action);
  */
-cc.ActionEase = cc.ActionInterval.extend(/** @lends cc.ActionEase# */{
+ActionEase = ActionInterval.extend(/** @lends cc.ActionEase# */{
     _inner:null,
 
 	/**
@@ -44,7 +150,7 @@ cc.ActionEase = cc.ActionInterval.extend(/** @lends cc.ActionEase# */{
 	 * @param {cc.ActionInterval} action
 	 */
     ctor: function (action) {
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
         action && this.initWithAction(action);
     },
 
@@ -72,7 +178,7 @@ cc.ActionEase = cc.ActionInterval.extend(/** @lends cc.ActionEase# */{
      * @returns {cc.ActionEase}
      */
     clone:function(){
-       var action = new cc.ActionEase();
+       var action = new ActionEase();
         action.initWithAction(this._inner.clone());
         return action;
     },
@@ -83,7 +189,7 @@ cc.ActionEase = cc.ActionInterval.extend(/** @lends cc.ActionEase# */{
      * @param {cc.Node} target
      */
     startWithTarget:function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
         this._inner.startWithTarget(this.target);
     },
 
@@ -92,7 +198,7 @@ cc.ActionEase = cc.ActionInterval.extend(/** @lends cc.ActionEase# */{
      */
     stop:function () {
         this._inner.stop();
-        cc.ActionInterval.prototype.stop.call(this);
+        ActionInterval.prototype.stop.call(this);
     },
 
     /**
@@ -113,7 +219,7 @@ cc.ActionEase = cc.ActionInterval.extend(/** @lends cc.ActionEase# */{
      * @return {cc.ActionEase}
      */
     reverse:function () {
-        return new cc.ActionEase(this._inner.reverse());
+        return new ActionEase(this._inner.reverse());
     },
 
     /**
@@ -135,8 +241,8 @@ cc.ActionEase = cc.ActionInterval.extend(/** @lends cc.ActionEase# */{
  * // example
  * var moveEase = cc.actionEase(action);
  */
-cc.actionEase = function (action) {
-    return new cc.ActionEase(action);
+actionEase = function (action) {
+    return new ActionEase(action);
 };
 
 /**
@@ -148,7 +254,7 @@ cc.actionEase = function (action) {
  * @static
  * @deprecated since v3.0 please use cc.actionEase(action) instead.
  */
-cc.ActionEase.create = cc.actionEase;
+ActionEase.create = actionEase;
 
 /**
  * Base class for Easing actions with rate parameters
@@ -166,7 +272,7 @@ cc.ActionEase.create = cc.actionEase;
  * //The new usage
  * var moveEaseRateAction = cc.easeRateAction(action, 3.0);
  */
-cc.EaseRateAction = cc.ActionEase.extend(/** @lends cc.EaseRateAction# */{
+EaseRateAction = ActionEase.extend(/** @lends cc.EaseRateAction# */{
     _rate:0,
 
 	/**
@@ -176,7 +282,7 @@ cc.EaseRateAction = cc.ActionEase.extend(/** @lends cc.EaseRateAction# */{
 	 * @param {Number} rate
 	 */
     ctor: function(action, rate){
-        cc.ActionEase.prototype.ctor.call(this);
+        ActionEase.prototype.ctor.call(this);
 
 		rate !== undefined && this.initWithAction(action, rate);
     },
@@ -203,7 +309,7 @@ cc.EaseRateAction = cc.ActionEase.extend(/** @lends cc.EaseRateAction# */{
      * @return {Boolean}
      */
     initWithAction:function (action, rate) {
-        if (cc.ActionEase.prototype.initWithAction.call(this, action)) {
+        if (ActionEase.prototype.initWithAction.call(this, action)) {
             this._rate = rate;
             return true;
         }
@@ -217,7 +323,7 @@ cc.EaseRateAction = cc.ActionEase.extend(/** @lends cc.EaseRateAction# */{
      * @returns {cc.EaseRateAction}
      */
     clone:function(){
-        var action = new cc.EaseRateAction();
+        var action = new EaseRateAction();
         action.initWithAction(this._inner.clone(), this._rate);
         return action;
     },
@@ -231,7 +337,7 @@ cc.EaseRateAction = cc.ActionEase.extend(/** @lends cc.EaseRateAction# */{
      * @return {cc.EaseRateAction}
      */
     reverse:function () {
-        return new cc.EaseRateAction(this._inner.reverse(), 1 / this._rate);
+        return new EaseRateAction(this._inner.reverse(), 1 / this._rate);
     }
 });
 
@@ -245,8 +351,8 @@ cc.EaseRateAction = cc.ActionEase.extend(/** @lends cc.EaseRateAction# */{
  * // example
  * var moveEaseRateAction = cc.easeRateAction(action, 3.0);
  */
-cc.easeRateAction = function (action, rate) {
-    return new cc.EaseRateAction(action, rate);
+easeRateAction = function (action, rate) {
+    return new EaseRateAction(action, rate);
 };
 
 /**
@@ -264,7 +370,7 @@ cc.easeRateAction = function (action, rate) {
  * //The new usage
  * var moveEaseRateAction = cc.easeRateAction(action, 3.0);
  */
-cc.EaseRateAction.create = cc.easeRateAction;
+EaseRateAction.create = easeRateAction;
 
 /**
  * cc.EaseIn action with a rate. From slow to fast.
@@ -280,7 +386,7 @@ cc.EaseRateAction.create = cc.easeRateAction;
  * //The new usage
  * action.easing(cc.easeIn(3.0));
  */
-cc.EaseIn = cc.EaseRateAction.extend(/** @lends cc.EaseIn# */{
+EaseIn = EaseRateAction.extend(/** @lends cc.EaseIn# */{
 
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
@@ -296,7 +402,7 @@ cc.EaseIn = cc.EaseRateAction.extend(/** @lends cc.EaseIn# */{
      * @return {cc.EaseIn}
      */
     reverse:function () {
-        return new cc.EaseIn(this._inner.reverse(), 1 / this._rate);
+        return new EaseIn(this._inner.reverse(), 1 / this._rate);
     },
 
     /**
@@ -306,7 +412,7 @@ cc.EaseIn = cc.EaseRateAction.extend(/** @lends cc.EaseIn# */{
      * @returns {cc.EaseIn}
      */
     clone:function(){
-        var action = new cc.EaseIn();
+        var action = new EaseIn();
         action.initWithAction(this._inner.clone(), this._rate);
         return action;
     }
@@ -329,8 +435,8 @@ cc.EaseIn = cc.EaseRateAction.extend(/** @lends cc.EaseIn# */{
  * @param {Number} rate
  * @return {cc.EaseIn}
  */
-cc.EaseIn.create = function (action, rate) {
-    return new cc.EaseIn(action, rate);
+EaseIn.create = function (action, rate) {
+    return new EaseIn(action, rate);
 };
 
 /**
@@ -344,14 +450,14 @@ cc.EaseIn.create = function (action, rate) {
  * // example
  * action.easing(cc.easeIn(3.0));
  */
-cc.easeIn = function (rate) {
+easeIn = function (rate) {
     return {
         _rate: rate,
         easing: function (dt) {
             return Math.pow(dt, this._rate);
         },
         reverse: function(){
-            return cc.easeIn(1 / this._rate);
+            return easeIn(1 / this._rate);
         }
     };
 };
@@ -370,7 +476,7 @@ cc.easeIn = function (rate) {
  * //The new usage
  * action.easing(cc.easeOut(3.0));
  */
-cc.EaseOut = cc.EaseRateAction.extend(/** @lends cc.EaseOut# */{
+EaseOut = EaseRateAction.extend(/** @lends cc.EaseOut# */{
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
      *
@@ -385,7 +491,7 @@ cc.EaseOut = cc.EaseRateAction.extend(/** @lends cc.EaseOut# */{
      * @return {cc.EaseOut}
      */
     reverse:function () {
-        return new cc.EaseOut(this._inner.reverse(), 1 / this._rate);
+        return new EaseOut(this._inner.reverse(), 1 / this._rate);
     },
 
     /**
@@ -395,7 +501,7 @@ cc.EaseOut = cc.EaseRateAction.extend(/** @lends cc.EaseOut# */{
      * @returns {cc.EaseOut}
      */
     clone:function(){
-        var action = new cc.EaseOut();
+        var action = new EaseOut();
         action.initWithAction(this._inner.clone(),this._rate);
         return action;
     }
@@ -418,8 +524,8 @@ cc.EaseOut = cc.EaseRateAction.extend(/** @lends cc.EaseOut# */{
  * @param {Number} rate
  * @return {cc.EaseOut}
  */
-cc.EaseOut.create = function (action, rate) {
-    return new cc.EaseOut(action, rate);
+EaseOut.create = function (action, rate) {
+    return new EaseOut(action, rate);
 };
 
 /**
@@ -433,14 +539,14 @@ cc.EaseOut.create = function (action, rate) {
  * // example
  * action.easing(cc.easeOut(3.0));
  */
-cc.easeOut = function (rate) {
+easeOut = function (rate) {
     return {
         _rate: rate,
         easing: function (dt) {
             return Math.pow(dt, 1 / this._rate);
         },
         reverse: function(){
-            return cc.easeOut(1 / this._rate)
+            return easeOut(1 / this._rate)
         }
     };
 };
@@ -459,7 +565,7 @@ cc.easeOut = function (rate) {
  * //The new usage
  * action.easing(cc.easeInOut(3.0));
  */
-cc.EaseInOut = cc.EaseRateAction.extend(/** @lends cc.EaseInOut# */{
+EaseInOut = EaseRateAction.extend(/** @lends cc.EaseInOut# */{
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
      *
@@ -480,7 +586,7 @@ cc.EaseInOut = cc.EaseRateAction.extend(/** @lends cc.EaseInOut# */{
      * @returns {cc.EaseInOut}
      */
     clone:function(){
-        var action = new cc.EaseInOut();
+        var action = new EaseInOut();
         action.initWithAction(this._inner.clone(), this._rate);
         return action;
     },
@@ -490,7 +596,7 @@ cc.EaseInOut = cc.EaseRateAction.extend(/** @lends cc.EaseInOut# */{
      * @return {cc.EaseInOut}
      */
     reverse:function () {
-        return new cc.EaseInOut(this._inner.reverse(), this._rate);
+        return new EaseInOut(this._inner.reverse(), this._rate);
     }
 });
 
@@ -510,8 +616,8 @@ cc.EaseInOut = cc.EaseRateAction.extend(/** @lends cc.EaseInOut# */{
  * @param {Number} rate
  * @return {cc.EaseInOut}
  */
-cc.EaseInOut.create = function (action, rate) {
-    return new cc.EaseInOut(action, rate);
+EaseInOut.create = function (action, rate) {
+    return new EaseInOut(action, rate);
 };
 
 /**
@@ -525,7 +631,7 @@ cc.EaseInOut.create = function (action, rate) {
  * //The new usage
  * action.easing(cc.easeInOut(3.0));
  */
-cc.easeInOut = function (rate) {
+easeInOut = function (rate) {
     return {
         _rate: rate,
         easing: function (dt) {
@@ -536,7 +642,7 @@ cc.easeInOut = function (rate) {
                 return 1.0 - 0.5 * Math.pow(2 - dt, this._rate);
         },
         reverse: function(){
-            return cc.easeInOut(this._rate);
+            return easeInOut(this._rate);
         }
     };
 };
@@ -556,7 +662,7 @@ cc.easeInOut = function (rate) {
  * //The new usage
  * action.easing(cc.easeExponentialIn());
  */
-cc.EaseExponentialIn = cc.ActionEase.extend(/** @lends cc.EaseExponentialIn# */{
+EaseExponentialIn = ActionEase.extend(/** @lends cc.EaseExponentialIn# */{
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
      *
@@ -571,7 +677,7 @@ cc.EaseExponentialIn = cc.ActionEase.extend(/** @lends cc.EaseExponentialIn# */{
      * @return {cc.EaseExponentialOut}
      */
     reverse:function () {
-        return new cc.EaseExponentialOut(this._inner.reverse());
+        return new EaseExponentialOut(this._inner.reverse());
     },
 
     /**
@@ -581,7 +687,7 @@ cc.EaseExponentialIn = cc.ActionEase.extend(/** @lends cc.EaseExponentialIn# */{
      * @returns {cc.EaseExponentialIn}
      */
     clone:function(){
-        var action = new cc.EaseExponentialIn();
+        var action = new EaseExponentialIn();
         action.initWithAction(this._inner.clone());
         return action;
     }
@@ -602,16 +708,16 @@ cc.EaseExponentialIn = cc.ActionEase.extend(/** @lends cc.EaseExponentialIn# */{
  * //The new usage
  * action.easing(cc.easeExponentialIn());
  */
-cc.EaseExponentialIn.create = function (action) {
-    return new cc.EaseExponentialIn(action);
+EaseExponentialIn.create = function (action) {
+    return new EaseExponentialIn(action);
 };
 
-cc._easeExponentialInObj = {
+_easeExponentialInObj = {
     easing: function(dt){
         return dt === 0 ? 0 : Math.pow(2, 10 * (dt - 1));
     },
     reverse: function(){
-        return cc._easeExponentialOutObj;
+        return _easeExponentialOutObj;
     }
 };
 
@@ -625,8 +731,8 @@ cc._easeExponentialInObj = {
  * // example
  * action.easing(cc.easeExponentialIn());
  */
-cc.easeExponentialIn = function(){
-    return cc._easeExponentialInObj;
+easeExponentialIn = function(){
+    return _easeExponentialInObj;
 };
 
 /**
@@ -644,7 +750,7 @@ cc.easeExponentialIn = function(){
  * //The new usage
  * action.easing(cc.easeExponentialOut());
  */
-cc.EaseExponentialOut = cc.ActionEase.extend(/** @lends cc.EaseExponentialOut# */{
+EaseExponentialOut = ActionEase.extend(/** @lends cc.EaseExponentialOut# */{
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
      *
@@ -659,7 +765,7 @@ cc.EaseExponentialOut = cc.ActionEase.extend(/** @lends cc.EaseExponentialOut# *
      * @return {cc.EaseExponentialIn}
      */
     reverse:function () {
-        return new cc.EaseExponentialIn(this._inner.reverse());
+        return new EaseExponentialIn(this._inner.reverse());
     },
 
     /**
@@ -669,7 +775,7 @@ cc.EaseExponentialOut = cc.ActionEase.extend(/** @lends cc.EaseExponentialOut# *
      * @returns {cc.EaseExponentialOut}
      */
     clone:function(){
-        var action = new cc.EaseExponentialOut();
+        var action = new EaseExponentialOut();
         action.initWithAction(this._inner.clone());
         return action;
     }
@@ -690,16 +796,16 @@ cc.EaseExponentialOut = cc.ActionEase.extend(/** @lends cc.EaseExponentialOut# *
  * //The new usage
  * action.easing(cc.easeExponentialOut());
  */
-cc.EaseExponentialOut.create = function (action) {
-    return new cc.EaseExponentialOut(action);
+EaseExponentialOut.create = function (action) {
+    return new EaseExponentialOut(action);
 };
 
-cc._easeExponentialOutObj = {
+_easeExponentialOutObj = {
     easing: function(dt){
         return dt === 1 ? 1 : (-(Math.pow(2, -10 * dt)) + 1);
     },
     reverse: function(){
-        return cc._easeExponentialInObj;
+        return _easeExponentialInObj;
     }
 };
 
@@ -713,8 +819,8 @@ cc._easeExponentialOutObj = {
  * // example
  * action.easing(cc.easeExponentialOut());
  */
-cc.easeExponentialOut = function(){
-    return cc._easeExponentialOutObj;
+easeExponentialOut = function(){
+    return _easeExponentialOutObj;
 };
 
 /**
@@ -733,7 +839,7 @@ cc.easeExponentialOut = function(){
  * //The new usage
  * action.easing(cc.easeExponentialInOut());
  */
-cc.EaseExponentialInOut = cc.ActionEase.extend(/** @lends cc.EaseExponentialInOut# */{
+EaseExponentialInOut = ActionEase.extend(/** @lends cc.EaseExponentialInOut# */{
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
      *
@@ -755,7 +861,7 @@ cc.EaseExponentialInOut = cc.ActionEase.extend(/** @lends cc.EaseExponentialInOu
      * @return {cc.EaseExponentialInOut}
      */
     reverse:function () {
-        return new cc.EaseExponentialInOut(this._inner.reverse());
+        return new EaseExponentialInOut(this._inner.reverse());
     },
 
     /**
@@ -765,7 +871,7 @@ cc.EaseExponentialInOut = cc.ActionEase.extend(/** @lends cc.EaseExponentialInOu
      * @returns {cc.EaseExponentialInOut}
      */
     clone:function(){
-        var action = new cc.EaseExponentialInOut();
+        var action = new EaseExponentialInOut();
         action.initWithAction(this._inner.clone());
         return action;
     }
@@ -786,11 +892,11 @@ cc.EaseExponentialInOut = cc.ActionEase.extend(/** @lends cc.EaseExponentialInOu
  * //The new usage
  * action.easing(cc.easeExponentialInOut());
  */
-cc.EaseExponentialInOut.create = function (action) {
-    return new cc.EaseExponentialInOut(action);
+EaseExponentialInOut.create = function (action) {
+    return new EaseExponentialInOut(action);
 };
 
-cc._easeExponentialInOutObj = {
+_easeExponentialInOutObj = {
     easing: function(dt){
         if( dt !== 1 && dt !== 0) {
             dt *= 2;
@@ -802,7 +908,7 @@ cc._easeExponentialInOutObj = {
         return dt;
     },
     reverse: function(){
-        return cc._easeExponentialInOutObj;
+        return _easeExponentialInOutObj;
     }
 };
 
@@ -816,8 +922,8 @@ cc._easeExponentialInOutObj = {
  * // example
  * action.easing(cc.easeExponentialInOut());
  */
-cc.easeExponentialInOut = function(){
-    return cc._easeExponentialInOutObj;
+easeExponentialInOut = function(){
+    return _easeExponentialInOutObj;
 };
 
 /**
@@ -835,7 +941,7 @@ cc.easeExponentialInOut = function(){
  * //The new usage
  * action.easing(cc.easeSineIn());
  */
-cc.EaseSineIn = cc.ActionEase.extend(/** @lends cc.EaseSineIn# */{
+EaseSineIn = ActionEase.extend(/** @lends cc.EaseSineIn# */{
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
      *
@@ -851,7 +957,7 @@ cc.EaseSineIn = cc.ActionEase.extend(/** @lends cc.EaseSineIn# */{
      * @return {cc.EaseSineOut}
      */
     reverse:function () {
-        return new cc.EaseSineOut(this._inner.reverse());
+        return new EaseSineOut(this._inner.reverse());
     },
 
     /**
@@ -861,7 +967,7 @@ cc.EaseSineIn = cc.ActionEase.extend(/** @lends cc.EaseSineIn# */{
      * @returns {cc.EaseSineIn}
      */
     clone:function(){
-        var action = new cc.EaseSineIn();
+        var action = new EaseSineIn();
         action.initWithAction(this._inner.clone());
         return action;
     }
@@ -882,16 +988,16 @@ cc.EaseSineIn = cc.ActionEase.extend(/** @lends cc.EaseSineIn# */{
  * //The new usage
  * action.easing(cc.easeSineIn());
  */
-cc.EaseSineIn.create = function (action) {
-    return new cc.EaseSineIn(action);
+EaseSineIn.create = function (action) {
+    return new EaseSineIn(action);
 };
 
-cc._easeSineInObj = {
+_easeSineInObj = {
     easing: function(dt){
         return (dt===0 || dt===1) ? dt : -1 * Math.cos(dt * Math.PI / 2) + 1;
     },
     reverse: function(){
-        return cc._easeSineOutObj;
+        return _easeSineOutObj;
     }
 };
 /**
@@ -904,8 +1010,8 @@ cc._easeSineInObj = {
  * // example
  * action.easing(cc.easeSineIn());
  */
-cc.easeSineIn = function(){
-    return cc._easeSineInObj;
+easeSineIn = function(){
+    return _easeSineInObj;
 };
 
 /**
@@ -923,7 +1029,7 @@ cc.easeSineIn = function(){
  * //The new usage
  * action.easing(cc.easeSineOut());
  */
-cc.EaseSineOut = cc.ActionEase.extend(/** @lends cc.EaseSineOut# */{
+EaseSineOut = ActionEase.extend(/** @lends cc.EaseSineOut# */{
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
      *
@@ -939,7 +1045,7 @@ cc.EaseSineOut = cc.ActionEase.extend(/** @lends cc.EaseSineOut# */{
      * @return {cc.EaseSineIn}
      */
     reverse:function () {
-        return new cc.EaseSineIn(this._inner.reverse());
+        return new EaseSineIn(this._inner.reverse());
     },
 
     /**
@@ -949,7 +1055,7 @@ cc.EaseSineOut = cc.ActionEase.extend(/** @lends cc.EaseSineOut# */{
      * @returns {cc.EaseSineOut}
      */
     clone:function(){
-        var action = new cc.EaseSineOut();
+        var action = new EaseSineOut();
         action.initWithAction(this._inner.clone());
         return action;
     }
@@ -970,16 +1076,16 @@ cc.EaseSineOut = cc.ActionEase.extend(/** @lends cc.EaseSineOut# */{
  * //The new usage
  * action.easing(cc.easeSineOut());
  */
-cc.EaseSineOut.create = function (action) {
-    return new cc.EaseSineOut(action);
+EaseSineOut.create = function (action) {
+    return new EaseSineOut(action);
 };
 
-cc._easeSineOutObj = {
+_easeSineOutObj = {
     easing: function(dt){
         return (dt===0 || dt===1) ? dt : Math.sin(dt * Math.PI / 2);
     },
     reverse: function(){
-        return cc._easeSineInObj;
+        return _easeSineInObj;
     }
 };
 
@@ -993,8 +1099,8 @@ cc._easeSineOutObj = {
  * // example
  * action.easing(cc.easeSineOut());
  */
-cc.easeSineOut = function(){
-    return cc._easeSineOutObj;
+easeSineOut = function(){
+    return _easeSineOutObj;
 };
 
 /**
@@ -1012,7 +1118,7 @@ cc.easeSineOut = function(){
  * //The new usage
  * action.easing(cc.easeSineInOut());
  */
-cc.EaseSineInOut = cc.ActionEase.extend(/** @lends cc.EaseSineInOut# */{
+EaseSineInOut = ActionEase.extend(/** @lends cc.EaseSineInOut# */{
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
      *
@@ -1030,7 +1136,7 @@ cc.EaseSineInOut = cc.ActionEase.extend(/** @lends cc.EaseSineInOut# */{
      * @returns {cc.EaseSineInOut}
      */
     clone:function(){
-        var action = new cc.EaseSineInOut();
+        var action = new EaseSineInOut();
         action.initWithAction(this._inner.clone());
         return action;
     },
@@ -1040,7 +1146,7 @@ cc.EaseSineInOut = cc.ActionEase.extend(/** @lends cc.EaseSineInOut# */{
      * @return {cc.EaseSineInOut}
      */
     reverse:function () {
-        return new cc.EaseSineInOut(this._inner.reverse());
+        return new EaseSineInOut(this._inner.reverse());
     }
 });
 
@@ -1059,16 +1165,16 @@ cc.EaseSineInOut = cc.ActionEase.extend(/** @lends cc.EaseSineInOut# */{
  * //The new usage
  * action.easing(cc.easeSineInOut());
  */
-cc.EaseSineInOut.create = function (action) {
-    return new cc.EaseSineInOut(action);
+EaseSineInOut.create = function (action) {
+    return new EaseSineInOut(action);
 };
 
-cc._easeSineInOutObj = {
+_easeSineInOutObj = {
     easing: function(dt){
         return (dt === 0 || dt === 1) ? dt : -0.5 * (Math.cos(Math.PI * dt) - 1);
     },
     reverse: function(){
-        return cc._easeSineInOutObj;
+        return _easeSineInOutObj;
     }
 };
 
@@ -1081,8 +1187,8 @@ cc._easeSineInOutObj = {
  * // example
  * action.easing(cc.easeSineInOut());
  */
-cc.easeSineInOut = function(){
-    return cc._easeSineInOutObj;
+easeSineInOut = function(){
+    return _easeSineInOutObj;
 };
 
 /**
@@ -1094,7 +1200,7 @@ cc.easeSineInOut = function(){
  *
  * @deprecated since v3.0 Does not recommend the use of the base object.
  */
-cc.EaseElastic = cc.ActionEase.extend(/** @lends cc.EaseElastic# */{
+EaseElastic = ActionEase.extend(/** @lends cc.EaseElastic# */{
     _period: 0.3,
 
 	/**
@@ -1104,7 +1210,7 @@ cc.EaseElastic = cc.ActionEase.extend(/** @lends cc.EaseElastic# */{
 	 * @param {Number} [period=0.3]
 	 */
     ctor:function(action, period){
-        cc.ActionEase.prototype.ctor.call(this);
+        ActionEase.prototype.ctor.call(this);
 
 		action && this.initWithAction(action, period);
     },
@@ -1132,7 +1238,7 @@ cc.EaseElastic = cc.ActionEase.extend(/** @lends cc.EaseElastic# */{
      * @return {Boolean}
      */
     initWithAction:function (action, period) {
-        cc.ActionEase.prototype.initWithAction.call(this, action);
+        ActionEase.prototype.initWithAction.call(this, action);
         this._period = (period == null) ? 0.3 : period;
         return true;
     },
@@ -1143,7 +1249,7 @@ cc.EaseElastic = cc.ActionEase.extend(/** @lends cc.EaseElastic# */{
      * @return {?cc.Action}
      */
     reverse:function () {
-        cc.log("cc.EaseElastic.reverse(): it should be overridden in subclass.");
+        log("cc.EaseElastic.reverse(): it should be overridden in subclass.");
         return null;
     },
 
@@ -1154,7 +1260,7 @@ cc.EaseElastic = cc.ActionEase.extend(/** @lends cc.EaseElastic# */{
      * @returns {cc.EaseElastic}
      */
     clone:function(){
-        var action = new cc.EaseElastic();
+        var action = new EaseElastic();
         action.initWithAction(this._inner.clone(), this._period);
         return action;
     }
@@ -1168,8 +1274,8 @@ cc.EaseElastic = cc.ActionEase.extend(/** @lends cc.EaseElastic# */{
  * @param {Number} [period=0.3]
  * @return {cc.EaseElastic}
  */
-cc.EaseElastic.create = function (action, period) {
-    return new cc.EaseElastic(action, period);
+EaseElastic.create = function (action, period) {
+    return new EaseElastic(action, period);
 };
 
 /**
@@ -1188,7 +1294,7 @@ cc.EaseElastic.create = function (action, period) {
  * //The new usage
  * action.easing(cc.easeElasticIn(period));
  */
-cc.EaseElasticIn = cc.EaseElastic.extend(/** @lends cc.EaseElasticIn# */{
+EaseElasticIn = EaseElastic.extend(/** @lends cc.EaseElasticIn# */{
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
      *
@@ -1211,7 +1317,7 @@ cc.EaseElasticIn = cc.EaseElastic.extend(/** @lends cc.EaseElasticIn# */{
      * @return {cc.EaseElasticOut}
      */
     reverse:function () {
-        return new cc.EaseElasticOut(this._inner.reverse(), this._period);
+        return new EaseElasticOut(this._inner.reverse(), this._period);
     },
 
     /**
@@ -1221,7 +1327,7 @@ cc.EaseElasticIn = cc.EaseElastic.extend(/** @lends cc.EaseElasticIn# */{
      * @returns {cc.EaseElasticIn}
      */
     clone:function(){
-        var action = new cc.EaseElasticIn();
+        var action = new EaseElasticIn();
         action.initWithAction(this._inner.clone(), this._period);
         return action;
     }
@@ -1243,12 +1349,12 @@ cc.EaseElasticIn = cc.EaseElastic.extend(/** @lends cc.EaseElasticIn# */{
  * @param {Number} [period=0.3]
  * @return {cc.EaseElasticIn}
  */
-cc.EaseElasticIn.create = function (action, period) {
-    return new cc.EaseElasticIn(action, period);
+EaseElasticIn.create = function (action, period) {
+    return new EaseElasticIn(action, period);
 };
 
 //default ease elastic in object (period = 0.3)
-cc._easeElasticInObj = {
+_easeElasticInObj = {
    easing:function(dt){
        if (dt === 0 || dt === 1)
            return dt;
@@ -1256,7 +1362,7 @@ cc._easeElasticInObj = {
        return -Math.pow(2, 10 * dt) * Math.sin((dt - (0.3 / 4)) * Math.PI * 2 / 0.3);
    },
     reverse:function(){
-        return cc._easeElasticOutObj;
+        return _easeElasticOutObj;
     }
 };
 
@@ -1271,7 +1377,7 @@ cc._easeElasticInObj = {
  * // example
  * action.easing(cc.easeElasticIn(3.0));
  */
-cc.easeElasticIn = function (period) {
+easeElasticIn = function (period) {
     if(period && period !== 0.3){
         return {
             _period: period,
@@ -1282,11 +1388,11 @@ cc.easeElasticIn = function (period) {
                 return -Math.pow(2, 10 * dt) * Math.sin((dt - (this._period / 4)) * Math.PI * 2 / this._period);
             },
             reverse:function () {
-                return cc.easeElasticOut(this._period);
+                return easeElasticOut(this._period);
             }
         };
     }
-    return cc._easeElasticInObj;
+    return _easeElasticInObj;
 };
 
 /**
@@ -1305,7 +1411,7 @@ cc.easeElasticIn = function (period) {
  * //The new usage
  * action.easing(cc.easeElasticOut(period));
  */
-cc.EaseElasticOut = cc.EaseElastic.extend(/** @lends cc.EaseElasticOut# */{
+EaseElasticOut = EaseElastic.extend(/** @lends cc.EaseElasticOut# */{
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
      *
@@ -1328,7 +1434,7 @@ cc.EaseElasticOut = cc.EaseElastic.extend(/** @lends cc.EaseElasticOut# */{
      * @return {cc.EaseElasticIn}
      */
     reverse:function () {
-        return new cc.EaseElasticIn(this._inner.reverse(), this._period);
+        return new EaseElasticIn(this._inner.reverse(), this._period);
     },
 
     /**
@@ -1338,7 +1444,7 @@ cc.EaseElasticOut = cc.EaseElastic.extend(/** @lends cc.EaseElasticOut# */{
      * @returns {cc.EaseElasticOut}
      */
     clone:function(){
-        var action = new cc.EaseElasticOut();
+        var action = new EaseElasticOut();
         action.initWithAction(this._inner.clone(), this._period);
         return action;
     }
@@ -1359,17 +1465,17 @@ cc.EaseElasticOut = cc.EaseElastic.extend(/** @lends cc.EaseElasticOut# */{
  * //The new usage
  * action.easing(cc.easeElasticOut(period));
  */
-cc.EaseElasticOut.create = function (action, period) {
-    return new cc.EaseElasticOut(action, period);
+EaseElasticOut.create = function (action, period) {
+    return new EaseElasticOut(action, period);
 };
 
 //default ease elastic out object (period = 0.3)
-cc._easeElasticOutObj = {
+_easeElasticOutObj = {
     easing: function (dt) {
         return (dt === 0 || dt === 1) ? dt : Math.pow(2, -10 * dt) * Math.sin((dt - (0.3 / 4)) * Math.PI * 2 / 0.3) + 1;
     },
     reverse:function(){
-        return cc._easeElasticInObj;
+        return _easeElasticInObj;
     }
 };
 /**
@@ -1383,7 +1489,7 @@ cc._easeElasticOutObj = {
  * // example
  * action.easing(cc.easeElasticOut(3.0));
  */
-cc.easeElasticOut = function (period) {
+easeElasticOut = function (period) {
     if(period && period !== 0.3){
         return {
             _period: period,
@@ -1391,11 +1497,11 @@ cc.easeElasticOut = function (period) {
                 return (dt === 0 || dt === 1) ? dt : Math.pow(2, -10 * dt) * Math.sin((dt - (this._period / 4)) * Math.PI * 2 / this._period) + 1;
             },
             reverse:function(){
-                return cc.easeElasticIn(this._period);
+                return easeElasticIn(this._period);
             }
         };
     }
-    return cc._easeElasticOutObj;
+    return _easeElasticOutObj;
 };
 
 /**
@@ -1414,7 +1520,7 @@ cc.easeElasticOut = function (period) {
  * //The new usage
  * action.easing(cc.easeElasticInOut(period));
  */
-cc.EaseElasticInOut = cc.EaseElastic.extend(/** @lends cc.EaseElasticInOut# */{
+EaseElasticInOut = EaseElastic.extend(/** @lends cc.EaseElasticInOut# */{
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
      *
@@ -1445,7 +1551,7 @@ cc.EaseElasticInOut = cc.EaseElastic.extend(/** @lends cc.EaseElasticInOut# */{
      * @return {cc.EaseElasticInOut}
      */
     reverse:function () {
-        return new cc.EaseElasticInOut(this._inner.reverse(), this._period);
+        return new EaseElasticInOut(this._inner.reverse(), this._period);
     },
 
     /**
@@ -1455,7 +1561,7 @@ cc.EaseElasticInOut = cc.EaseElastic.extend(/** @lends cc.EaseElasticInOut# */{
      * @returns {cc.EaseElasticInOut}
      */
     clone:function(){
-        var action = new cc.EaseElasticInOut();
+        var action = new EaseElasticInOut();
         action.initWithAction(this._inner.clone(), this._period);
         return action;
     }
@@ -1476,8 +1582,8 @@ cc.EaseElasticInOut = cc.EaseElastic.extend(/** @lends cc.EaseElasticInOut# */{
  * //The new usage
  * action.easing(cc.easeElasticInOut(period));
  */
-cc.EaseElasticInOut.create = function (action, period) {
-    return new cc.EaseElasticInOut(action, period);
+EaseElasticInOut.create = function (action, period) {
+    return new EaseElasticInOut(action, period);
 };
 
 /**
@@ -1491,7 +1597,7 @@ cc.EaseElasticInOut.create = function (action, period) {
  * // example
  * action.easing(cc.easeElasticInOut(3.0));
  */
-cc.easeElasticInOut = function (period) {
+easeElasticInOut = function (period) {
     period = period || 0.3;
     return {
         _period: period,
@@ -1514,7 +1620,7 @@ cc.easeElasticInOut = function (period) {
             return newT;
         },
         reverse: function(){
-            return cc.easeElasticInOut(this._period);
+            return easeElasticInOut(this._period);
         }
     };
 };
@@ -1527,7 +1633,7 @@ cc.easeElasticInOut = function (period) {
  * @class
  * @extends cc.ActionEase
  */
-cc.EaseBounce = cc.ActionEase.extend(/** @lends cc.EaseBounce# */{
+EaseBounce = ActionEase.extend(/** @lends cc.EaseBounce# */{
     /**
      * @param {Number} time1
      * @return {Number}
@@ -1554,7 +1660,7 @@ cc.EaseBounce = cc.ActionEase.extend(/** @lends cc.EaseBounce# */{
      * @returns {cc.EaseBounce}
      */
     clone:function(){
-        var action = new cc.EaseBounce();
+        var action = new EaseBounce();
         action.initWithAction(this._inner.clone());
         return action;
     },
@@ -1564,7 +1670,7 @@ cc.EaseBounce = cc.ActionEase.extend(/** @lends cc.EaseBounce# */{
      * @return {cc.EaseBounce}
      */
     reverse:function () {
-        return new cc.EaseBounce(this._inner.reverse());
+        return new EaseBounce(this._inner.reverse());
     }
 });
 
@@ -1575,8 +1681,8 @@ cc.EaseBounce = cc.ActionEase.extend(/** @lends cc.EaseBounce# */{
  * @param {cc.ActionInterval} action
  * @return {cc.EaseBounce}
  */
-cc.EaseBounce.create = function (action) {
-    return new cc.EaseBounce(action);
+EaseBounce.create = function (action) {
+    return new EaseBounce(action);
 };
 
 /**
@@ -1594,7 +1700,7 @@ cc.EaseBounce.create = function (action) {
  * //The new usage
  * action.easing(cc.easeBounceIn());
  */
-cc.EaseBounceIn = cc.EaseBounce.extend(/** @lends cc.EaseBounceIn# */{
+EaseBounceIn = EaseBounce.extend(/** @lends cc.EaseBounceIn# */{
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
      *
@@ -1610,7 +1716,7 @@ cc.EaseBounceIn = cc.EaseBounce.extend(/** @lends cc.EaseBounceIn# */{
      * @return {cc.EaseBounceOut}
      */
     reverse:function () {
-        return new cc.EaseBounceOut(this._inner.reverse());
+        return new EaseBounceOut(this._inner.reverse());
     },
 
     /**
@@ -1620,7 +1726,7 @@ cc.EaseBounceIn = cc.EaseBounce.extend(/** @lends cc.EaseBounceIn# */{
      * @returns {cc.EaseBounceIn}
      */
     clone:function(){
-        var action = new cc.EaseBounceIn();
+        var action = new EaseBounceIn();
         action.initWithAction(this._inner.clone());
         return action;
     }
@@ -1640,11 +1746,11 @@ cc.EaseBounceIn = cc.EaseBounce.extend(/** @lends cc.EaseBounceIn# */{
  * //The new usage
  * action.easing(cc.easeBounceIn());
  */
-cc.EaseBounceIn.create = function (action) {
-    return new cc.EaseBounceIn(action);
+EaseBounceIn.create = function (action) {
+    return new EaseBounceIn(action);
 };
 
-cc._bounceTime = function (time1) {
+_bounceTime = function (time1) {
     if (time1 < 1 / 2.75) {
         return 7.5625 * time1 * time1;
     } else if (time1 < 2 / 2.75) {
@@ -1659,12 +1765,12 @@ cc._bounceTime = function (time1) {
     return 7.5625 * time1 * time1 + 0.984375;
 };
 
-cc._easeBounceInObj = {
+_easeBounceInObj = {
     easing: function(dt){
-        return 1 - cc._bounceTime(1 - dt);
+        return 1 - _bounceTime(1 - dt);
     },
     reverse: function(){
-        return cc._easeBounceOutObj;
+        return _easeBounceOutObj;
     }
 };
 
@@ -1677,8 +1783,8 @@ cc._easeBounceInObj = {
  * // example
  * action.easing(cc.easeBounceIn());
  */
-cc.easeBounceIn = function(){
-    return cc._easeBounceInObj;
+easeBounceIn = function(){
+    return _easeBounceInObj;
 };
 
 /**
@@ -1696,7 +1802,7 @@ cc.easeBounceIn = function(){
  * //The new usage
  * action.easing(cc.easeBounceOut());
  */
-cc.EaseBounceOut = cc.EaseBounce.extend(/** @lends cc.EaseBounceOut# */{
+EaseBounceOut = EaseBounce.extend(/** @lends cc.EaseBounceOut# */{
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
      *
@@ -1712,7 +1818,7 @@ cc.EaseBounceOut = cc.EaseBounce.extend(/** @lends cc.EaseBounceOut# */{
      * @return {cc.EaseBounceIn}
      */
     reverse:function () {
-        return new cc.EaseBounceIn(this._inner.reverse());
+        return new EaseBounceIn(this._inner.reverse());
     },
 
     /**
@@ -1722,7 +1828,7 @@ cc.EaseBounceOut = cc.EaseBounce.extend(/** @lends cc.EaseBounceOut# */{
      * @returns {cc.EaseBounceOut}
      */
     clone:function(){
-        var action = new cc.EaseBounceOut();
+        var action = new EaseBounceOut();
         action.initWithAction(this._inner.clone());
         return action;
     }
@@ -1742,16 +1848,16 @@ cc.EaseBounceOut = cc.EaseBounce.extend(/** @lends cc.EaseBounceOut# */{
  * //The new usage
  * action.easing(cc.easeBounceOut());
  */
-cc.EaseBounceOut.create = function (action) {
-    return new cc.EaseBounceOut(action);
+EaseBounceOut.create = function (action) {
+    return new EaseBounceOut(action);
 };
 
-cc._easeBounceOutObj = {
+_easeBounceOutObj = {
     easing: function(dt){
-        return cc._bounceTime(dt);
+        return _bounceTime(dt);
     },
     reverse:function () {
-        return cc._easeBounceInObj;
+        return _easeBounceInObj;
     }
 };
 
@@ -1764,8 +1870,8 @@ cc._easeBounceOutObj = {
  * // example
  * action.easing(cc.easeBounceOut());
  */
-cc.easeBounceOut = function(){
-    return cc._easeBounceOutObj;
+easeBounceOut = function(){
+    return _easeBounceOutObj;
 };
 
 /**
@@ -1783,7 +1889,7 @@ cc.easeBounceOut = function(){
  * //The new usage
  * action.easing(cc.easeBounceInOut());
  */
-cc.EaseBounceInOut = cc.EaseBounce.extend(/** @lends cc.EaseBounceInOut# */{
+EaseBounceInOut = EaseBounce.extend(/** @lends cc.EaseBounceInOut# */{
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
      *
@@ -1807,7 +1913,7 @@ cc.EaseBounceInOut = cc.EaseBounce.extend(/** @lends cc.EaseBounceInOut# */{
      * @returns {cc.EaseBounceInOut}
      */
     clone:function(){
-        var action = new cc.EaseBounceInOut();
+        var action = new EaseBounceInOut();
         action.initWithAction(this._inner.clone());
         return action;
     },
@@ -1817,7 +1923,7 @@ cc.EaseBounceInOut = cc.EaseBounce.extend(/** @lends cc.EaseBounceInOut# */{
      * @return {cc.EaseBounceInOut}
      */
     reverse:function () {
-        return new cc.EaseBounceInOut(this._inner.reverse());
+        return new EaseBounceInOut(this._inner.reverse());
     }
 });
 
@@ -1835,23 +1941,23 @@ cc.EaseBounceInOut = cc.EaseBounce.extend(/** @lends cc.EaseBounceInOut# */{
  * //The new usage
  * action.easing(cc.easeBounceInOut());
  */
-cc.EaseBounceInOut.create = function (action) {
-    return new cc.EaseBounceInOut(action);
+EaseBounceInOut.create = function (action) {
+    return new EaseBounceInOut(action);
 };
 
-cc._easeBounceInOutObj = {
+_easeBounceInOutObj = {
     easing: function (time1) {
         var newT;
         if (time1 < 0.5) {
             time1 = time1 * 2;
-            newT = (1 - cc._bounceTime(1 - time1)) * 0.5;
+            newT = (1 - _bounceTime(1 - time1)) * 0.5;
         } else {
-            newT = cc._bounceTime(time1 * 2 - 1) * 0.5 + 0.5;
+            newT = _bounceTime(time1 * 2 - 1) * 0.5 + 0.5;
         }
         return newT;
     },
     reverse: function(){
-        return cc._easeBounceInOutObj;
+        return _easeBounceInOutObj;
     }
 };
 
@@ -1864,8 +1970,8 @@ cc._easeBounceInOutObj = {
  * // example
  * action.easing(cc.easeBounceInOut());
  */
-cc.easeBounceInOut = function(){
-    return cc._easeBounceInOutObj;
+easeBounceInOut = function(){
+    return _easeBounceInOutObj;
 };
 
 /**
@@ -1883,7 +1989,7 @@ cc.easeBounceInOut = function(){
  * //The new usage
  * action.easing(cc.easeBackIn());
  */
-cc.EaseBackIn = cc.ActionEase.extend(/** @lends cc.EaseBackIn# */{
+EaseBackIn = ActionEase.extend(/** @lends cc.EaseBackIn# */{
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
      *
@@ -1900,7 +2006,7 @@ cc.EaseBackIn = cc.ActionEase.extend(/** @lends cc.EaseBackIn# */{
      * @return {cc.EaseBackOut}
      */
     reverse:function () {
-        return new cc.EaseBackOut(this._inner.reverse());
+        return new EaseBackOut(this._inner.reverse());
     },
 
     /**
@@ -1910,7 +2016,7 @@ cc.EaseBackIn = cc.ActionEase.extend(/** @lends cc.EaseBackIn# */{
      * @returns {cc.EaseBackIn}
      */
     clone:function(){
-        var action = new cc.EaseBackIn();
+        var action = new EaseBackIn();
         action.initWithAction(this._inner.clone());
         return action;
     }
@@ -1931,17 +2037,17 @@ cc.EaseBackIn = cc.ActionEase.extend(/** @lends cc.EaseBackIn# */{
  * //The new usage
  * action.easing(cc.easeBackIn());
  */
-cc.EaseBackIn.create = function (action) {
-    return new cc.EaseBackIn(action);
+EaseBackIn.create = function (action) {
+    return new EaseBackIn(action);
 };
 
-cc._easeBackInObj = {
+_easeBackInObj = {
     easing: function (time1) {
         var overshoot = 1.70158;
         return (time1===0 || time1===1) ? time1 : time1 * time1 * ((overshoot + 1) * time1 - overshoot);
     },
     reverse: function(){
-        return cc._easeBackOutObj;
+        return _easeBackOutObj;
     }
 };
 
@@ -1954,8 +2060,8 @@ cc._easeBackInObj = {
  * // example
  * action.easing(cc.easeBackIn());
  */
-cc.easeBackIn = function(){
-    return cc._easeBackInObj;
+easeBackIn = function(){
+    return _easeBackInObj;
 };
 
 /**
@@ -1973,7 +2079,7 @@ cc.easeBackIn = function(){
  * //The new usage
  * action.easing(cc.easeBackOut());
  */
-cc.EaseBackOut = cc.ActionEase.extend(/** @lends cc.EaseBackOut# */{
+EaseBackOut = ActionEase.extend(/** @lends cc.EaseBackOut# */{
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
      *
@@ -1990,7 +2096,7 @@ cc.EaseBackOut = cc.ActionEase.extend(/** @lends cc.EaseBackOut# */{
      * @return {cc.EaseBackIn}
      */
     reverse:function () {
-        return new cc.EaseBackIn(this._inner.reverse());
+        return new EaseBackIn(this._inner.reverse());
     },
 
     /**
@@ -2000,7 +2106,7 @@ cc.EaseBackOut = cc.ActionEase.extend(/** @lends cc.EaseBackOut# */{
      * @returns {cc.EaseBackOut}
      */
     clone:function(){
-        var action = new cc.EaseBackOut();
+        var action = new EaseBackOut();
         action.initWithAction(this._inner.clone());
         return action;
     }
@@ -2020,18 +2126,18 @@ cc.EaseBackOut = cc.ActionEase.extend(/** @lends cc.EaseBackOut# */{
  * //The new usage
  * action.easing(cc.easeBackOut());
  */
-cc.EaseBackOut.create = function (action) {
-    return new cc.EaseBackOut(action);
+EaseBackOut.create = function (action) {
+    return new EaseBackOut(action);
 };
 
-cc._easeBackOutObj = {
+_easeBackOutObj = {
     easing: function (time1) {
         var overshoot = 1.70158;
         time1 = time1 - 1;
         return time1 * time1 * ((overshoot + 1) * time1 + overshoot) + 1;
     },
     reverse: function(){
-        return cc._easeBackInObj;
+        return _easeBackInObj;
     }
 };
 
@@ -2044,8 +2150,8 @@ cc._easeBackOutObj = {
  * // example
  * action.easing(cc.easeBackOut());
  */
-cc.easeBackOut = function(){
-    return cc._easeBackOutObj;
+easeBackOut = function(){
+    return _easeBackOutObj;
 };
 
 /**
@@ -2063,7 +2169,7 @@ cc.easeBackOut = function(){
  * //The new usage
  * action.easing(cc.easeBackInOut());
  */
-cc.EaseBackInOut = cc.ActionEase.extend(/** @lends cc.EaseBackInOut# */{
+EaseBackInOut = ActionEase.extend(/** @lends cc.EaseBackInOut# */{
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
      *
@@ -2087,7 +2193,7 @@ cc.EaseBackInOut = cc.ActionEase.extend(/** @lends cc.EaseBackInOut# */{
      * @returns {cc.EaseBackInOut}
      */
     clone:function(){
-        var action = new cc.EaseBackInOut();
+        var action = new EaseBackInOut();
         action.initWithAction(this._inner.clone());
         return action;
     },
@@ -2097,7 +2203,7 @@ cc.EaseBackInOut = cc.ActionEase.extend(/** @lends cc.EaseBackInOut# */{
      * @return {cc.EaseBackInOut}
      */
     reverse:function () {
-        return new cc.EaseBackInOut(this._inner.reverse());
+        return new EaseBackInOut(this._inner.reverse());
     }
 });
 
@@ -2117,11 +2223,11 @@ cc.EaseBackInOut = cc.ActionEase.extend(/** @lends cc.EaseBackInOut# */{
  * //The new usage
  * action.easing(cc.easeBackInOut());
  */
-cc.EaseBackInOut.create = function (action) {
-    return new cc.EaseBackInOut(action);
+EaseBackInOut.create = function (action) {
+    return new EaseBackInOut(action);
 };
 
-cc._easeBackInOutObj = {
+_easeBackInOutObj = {
     easing: function (time1) {
         var overshoot = 1.70158 * 1.525;
         time1 = time1 * 2;
@@ -2133,7 +2239,7 @@ cc._easeBackInOutObj = {
         }
     },
     reverse: function(){
-        return cc._easeBackInOutObj;
+        return _easeBackInOutObj;
     }
 };
 
@@ -2146,8 +2252,8 @@ cc._easeBackInOutObj = {
  * // example
  * action.easing(cc.easeBackInOut());
  */
-cc.easeBackInOut = function(){
-    return cc._easeBackInOutObj;
+easeBackInOut = function(){
+    return _easeBackInOutObj;
 };
 
 /**
@@ -2167,7 +2273,7 @@ cc.easeBackInOut = function(){
  * //The new usage
  * action.easing(cc.easeBezierAction(0.5, 0.5, 1.0, 1.0));
  */
-cc.EaseBezierAction = cc.ActionEase.extend(/** @lends cc.EaseBezierAction# */{
+EaseBezierAction = ActionEase.extend(/** @lends cc.EaseBezierAction# */{
 
     _p0: null,
     _p1: null,
@@ -2180,7 +2286,7 @@ cc.EaseBezierAction = cc.ActionEase.extend(/** @lends cc.EaseBezierAction# */{
      * @param {cc.Action} action
      */
     ctor: function(action){
-        cc.ActionEase.prototype.ctor.call(this, action);
+        ActionEase.prototype.ctor.call(this, action);
     },
 
     _updateTime: function(a, b, c, d, t){
@@ -2204,7 +2310,7 @@ cc.EaseBezierAction = cc.ActionEase.extend(/** @lends cc.EaseBezierAction# */{
      * @returns {cc.EaseBezierAction}
      */
     clone: function(){
-        var action = new cc.EaseBezierAction();
+        var action = new EaseBezierAction();
         action.initWithAction(this._inner.clone());
         action.setBezierParamer(this._p0, this._p1, this._p2, this._p3);
         return action;
@@ -2215,7 +2321,7 @@ cc.EaseBezierAction = cc.ActionEase.extend(/** @lends cc.EaseBezierAction# */{
      * @return {cc.EaseBezierAction}
      */
     reverse: function(){
-        var action = new cc.EaseBezierAction(this._inner.reverse());
+        var action = new EaseBezierAction(this._inner.reverse());
         action.setBezierParamer(this._p3, this._p2, this._p1, this._p0);
         return action;
     },
@@ -2252,8 +2358,8 @@ cc.EaseBezierAction = cc.ActionEase.extend(/** @lends cc.EaseBezierAction# */{
  * //The new usage
  * action.easing(cc.easeBezierAction(0.5, 0.5, 1.0, 1.0));
  */
-cc.EaseBezierAction.create = function(action){
-    return new cc.EaseBezierAction(action);
+EaseBezierAction.create = function(action){
+    return new EaseBezierAction(action);
 };
 
 /**
@@ -2269,13 +2375,13 @@ cc.EaseBezierAction.create = function(action){
  * // example
  * action.easing(cc.easeBezierAction(0.5, 0.5, 1.0, 1.0));
  */
-cc.easeBezierAction = function(p0, p1, p2, p3){
+easeBezierAction = function(p0, p1, p2, p3){
     return {
         easing: function(time){
-            return cc.EaseBezierAction.prototype._updateTime(p0, p1, p2, p3, time);
+            return EaseBezierAction.prototype._updateTime(p0, p1, p2, p3, time);
         },
         reverse: function(){
-            return cc.easeBezierAction(p3, p2, p1, p0);
+            return easeBezierAction(p3, p2, p1, p0);
         }
     };
 };
@@ -2295,7 +2401,7 @@ cc.easeBezierAction = function(p0, p1, p2, p3){
  * //The new usage
  * action.easing(cc.easeQuadraticActionIn());
  */
-cc.EaseQuadraticActionIn = cc.ActionEase.extend(/** @lends cc.EaseQuadraticActionIn# */{
+EaseQuadraticActionIn = ActionEase.extend(/** @lends cc.EaseQuadraticActionIn# */{
 
     _updateTime: function(time){
         return Math.pow(time, 2);
@@ -2317,7 +2423,7 @@ cc.EaseQuadraticActionIn = cc.ActionEase.extend(/** @lends cc.EaseQuadraticActio
      * @returns {cc.EaseQuadraticActionIn}
      */
     clone: function(){
-        var action = new cc.EaseQuadraticActionIn();
+        var action = new EaseQuadraticActionIn();
         action.initWithAction(this._inner.clone());
         return action;
     },
@@ -2327,7 +2433,7 @@ cc.EaseQuadraticActionIn = cc.ActionEase.extend(/** @lends cc.EaseQuadraticActio
      * @return {cc.EaseQuadraticActionIn}
      */
     reverse: function(){
-        return new cc.EaseQuadraticActionIn(this._inner.reverse());
+        return new EaseQuadraticActionIn(this._inner.reverse());
     }
 
 });
@@ -2348,14 +2454,14 @@ cc.EaseQuadraticActionIn = cc.ActionEase.extend(/** @lends cc.EaseQuadraticActio
  * //The new usage
  * action.easing(cc.easeQuadraticActionIn());
  */
-cc.EaseQuadraticActionIn.create = function(action){
-    return new cc.EaseQuadraticActionIn(action);
+EaseQuadraticActionIn.create = function(action){
+    return new EaseQuadraticActionIn(action);
 };
 
-cc._easeQuadraticActionIn = {
-    easing: cc.EaseQuadraticActionIn.prototype._updateTime,
+_easeQuadraticActionIn = {
+    easing: EaseQuadraticActionIn.prototype._updateTime,
     reverse: function(){
-        return cc._easeQuadraticActionIn;
+        return _easeQuadraticActionIn;
     }
 };
 
@@ -2368,8 +2474,8 @@ cc._easeQuadraticActionIn = {
  * //example
  * action.easing(cc.easeQuadraticActionIn());
  */
-cc.easeQuadraticActionIn = function(){
-    return cc._easeQuadraticActionIn;
+easeQuadraticActionIn = function(){
+    return _easeQuadraticActionIn;
 };
 
 /**
@@ -2387,7 +2493,7 @@ cc.easeQuadraticActionIn = function(){
  * //The new usage
  * action.easing(cc.easeQuadraticActionOut());
  */
-cc.EaseQuadraticActionOut = cc.ActionEase.extend(/** @lends cc.EaseQuadraticActionOut# */{
+EaseQuadraticActionOut = ActionEase.extend(/** @lends cc.EaseQuadraticActionOut# */{
 
     _updateTime: function(time){
         return -time*(time-2);
@@ -2409,7 +2515,7 @@ cc.EaseQuadraticActionOut = cc.ActionEase.extend(/** @lends cc.EaseQuadraticActi
      * @returns {cc.EaseQuadraticActionOut}
      */
     clone: function(){
-        var action = new cc.EaseQuadraticActionOut();
+        var action = new EaseQuadraticActionOut();
         action.initWithAction();
         return action;
     },
@@ -2419,7 +2525,7 @@ cc.EaseQuadraticActionOut = cc.ActionEase.extend(/** @lends cc.EaseQuadraticActi
      * @return {cc.EaseQuadraticActionOut}
      */
     reverse: function(){
-        return new cc.EaseQuadraticActionOut(this._inner.reverse());
+        return new EaseQuadraticActionOut(this._inner.reverse());
     }
 });
 
@@ -2439,14 +2545,14 @@ cc.EaseQuadraticActionOut = cc.ActionEase.extend(/** @lends cc.EaseQuadraticActi
  * //The new usage
  * action.easing(cc.easeQuadraticActionOut());
  */
-cc.EaseQuadraticActionOut.create = function(action){
-    return new cc.EaseQuadraticActionOut(action);
+EaseQuadraticActionOut.create = function(action){
+    return new EaseQuadraticActionOut(action);
 };
 
-cc._easeQuadraticActionOut = {
-    easing: cc.EaseQuadraticActionOut.prototype._updateTime,
+_easeQuadraticActionOut = {
+    easing: EaseQuadraticActionOut.prototype._updateTime,
     reverse: function(){
-        return cc._easeQuadraticActionOut;
+        return _easeQuadraticActionOut;
     }
 };
 /**
@@ -2459,8 +2565,8 @@ cc._easeQuadraticActionOut = {
  * //example
  * action.easing(cc.easeQuadraticActionOut());
  */
-cc.easeQuadraticActionOut = function(){
-    return cc._easeQuadraticActionOut;
+easeQuadraticActionOut = function(){
+    return _easeQuadraticActionOut;
 };
 
 /**
@@ -2478,7 +2584,7 @@ cc.easeQuadraticActionOut = function(){
  * //The new usage
  * action.easing(cc.easeQuadraticActionInOut());
  */
-cc.EaseQuadraticActionInOut = cc.ActionEase.extend(/** @lends cc.EaseQuadraticActionInOut# */{
+EaseQuadraticActionInOut = ActionEase.extend(/** @lends cc.EaseQuadraticActionInOut# */{
     _updateTime: function(time){
         var resultTime = time;
         time *= 2;
@@ -2507,7 +2613,7 @@ cc.EaseQuadraticActionInOut = cc.ActionEase.extend(/** @lends cc.EaseQuadraticAc
      * @returns {cc.EaseQuadraticActionInOut}
      */
     clone: function(){
-        var action = new cc.EaseQuadraticActionInOut();
+        var action = new EaseQuadraticActionInOut();
         action.initWithAction(this._inner.clone());
         return action;
     },
@@ -2517,7 +2623,7 @@ cc.EaseQuadraticActionInOut = cc.ActionEase.extend(/** @lends cc.EaseQuadraticAc
      * @return {cc.EaseQuadraticActionInOut}
      */
     reverse: function(){
-        return new cc.EaseQuadraticActionInOut(this._inner.reverse());
+        return new EaseQuadraticActionInOut(this._inner.reverse());
     }
 });
 
@@ -2538,14 +2644,14 @@ cc.EaseQuadraticActionInOut = cc.ActionEase.extend(/** @lends cc.EaseQuadraticAc
  * @param action
  * @returns {cc.EaseQuadraticActionInOut}
  */
-cc.EaseQuadraticActionInOut.create = function(action){
-    return new cc.EaseQuadraticActionInOut(action);
+EaseQuadraticActionInOut.create = function(action){
+    return new EaseQuadraticActionInOut(action);
 };
 
-cc._easeQuadraticActionInOut = {
-    easing: cc.EaseQuadraticActionInOut.prototype._updateTime,
+_easeQuadraticActionInOut = {
+    easing: EaseQuadraticActionInOut.prototype._updateTime,
     reverse: function(){
-        return cc._easeQuadraticActionInOut;
+        return _easeQuadraticActionInOut;
     }
 };
 
@@ -2559,8 +2665,8 @@ cc._easeQuadraticActionInOut = {
  * //example
  * action.easing(cc.easeQuadraticActionInOut());
  */
-cc.easeQuadraticActionInOut = function(){
-    return cc._easeQuadraticActionInOut;
+easeQuadraticActionInOut = function(){
+    return _easeQuadraticActionInOut;
 };
 
 /**
@@ -2578,7 +2684,7 @@ cc.easeQuadraticActionInOut = function(){
  * //The new usage
  * action.easing(cc.easeQuarticActionIn());
  */
-cc.EaseQuarticActionIn = cc.ActionEase.extend(/** @lends cc.EaseQuarticActionIn# */{
+EaseQuarticActionIn = ActionEase.extend(/** @lends cc.EaseQuarticActionIn# */{
     _updateTime: function(time){
         return time * time * time * time;
     },
@@ -2599,7 +2705,7 @@ cc.EaseQuarticActionIn = cc.ActionEase.extend(/** @lends cc.EaseQuarticActionIn#
      * @returns {cc.EaseQuarticActionIn}
      */
     clone: function(){
-        var action = new cc.EaseQuarticActionIn();
+        var action = new EaseQuarticActionIn();
         action.initWithAction(this._inner.clone());
         return action;
     },
@@ -2609,7 +2715,7 @@ cc.EaseQuarticActionIn = cc.ActionEase.extend(/** @lends cc.EaseQuarticActionIn#
      * @return {cc.EaseQuarticActionIn}
      */
     reverse: function(){
-        return new cc.EaseQuarticActionIn(this._inner.reverse());
+        return new EaseQuarticActionIn(this._inner.reverse());
     }
 });
 
@@ -2630,14 +2736,14 @@ cc.EaseQuarticActionIn = cc.ActionEase.extend(/** @lends cc.EaseQuarticActionIn#
  * @param action
  * @returns {cc.EaseQuarticActionIn}
  */
-cc.EaseQuarticActionIn.create = function(action){
-    return new cc.EaseQuarticActionIn(action);
+EaseQuarticActionIn.create = function(action){
+    return new EaseQuarticActionIn(action);
 };
 
-cc._easeQuarticActionIn = {
-    easing: cc.EaseQuarticActionIn.prototype._updateTime,
+_easeQuarticActionIn = {
+    easing: EaseQuarticActionIn.prototype._updateTime,
     reverse: function(){
-        return cc._easeQuarticActionIn;
+        return _easeQuarticActionIn;
     }
 };
 /**
@@ -2650,8 +2756,8 @@ cc._easeQuarticActionIn = {
  * //example
  * action.easing(cc.easeQuarticActionIn());
  */
-cc.easeQuarticActionIn = function(){
-    return cc._easeQuarticActionIn;
+easeQuarticActionIn = function(){
+    return _easeQuarticActionIn;
 };
 
 /**
@@ -2669,7 +2775,7 @@ cc.easeQuarticActionIn = function(){
  * //The new usage
  * action.easing(cc.EaseQuarticActionOut());
  */
-cc.EaseQuarticActionOut = cc.ActionEase.extend(/** @lends cc.EaseQuarticActionOut# */{
+EaseQuarticActionOut = ActionEase.extend(/** @lends cc.EaseQuarticActionOut# */{
     _updateTime: function(time){
         time -= 1;
         return -(time * time * time * time - 1);
@@ -2691,7 +2797,7 @@ cc.EaseQuarticActionOut = cc.ActionEase.extend(/** @lends cc.EaseQuarticActionOu
      * @returns {cc.EaseQuarticActionOut}
      */
     clone: function(){
-        var action = new cc.EaseQuarticActionOut();
+        var action = new EaseQuarticActionOut();
         action.initWithAction(this._inner.clone());
         return action;
     },
@@ -2701,7 +2807,7 @@ cc.EaseQuarticActionOut = cc.ActionEase.extend(/** @lends cc.EaseQuarticActionOu
      * @return {cc.EaseQuarticActionOut}
      */
     reverse: function(){
-        return new cc.EaseQuarticActionOut(this._inner.reverse());
+        return new EaseQuarticActionOut(this._inner.reverse());
     }
 });
 
@@ -2722,14 +2828,14 @@ cc.EaseQuarticActionOut = cc.ActionEase.extend(/** @lends cc.EaseQuarticActionOu
  * @param action
  * @returns {cc.EaseQuarticActionOut}
  */
-cc.EaseQuarticActionOut.create = function(action){
-    return new cc.EaseQuarticActionOut(action);
+EaseQuarticActionOut.create = function(action){
+    return new EaseQuarticActionOut(action);
 };
 
-cc._easeQuarticActionOut = {
-    easing: cc.EaseQuarticActionOut.prototype._updateTime,
+_easeQuarticActionOut = {
+    easing: EaseQuarticActionOut.prototype._updateTime,
     reverse: function(){
-        return cc._easeQuarticActionOut;
+        return _easeQuarticActionOut;
     }
 };
 
@@ -2743,8 +2849,8 @@ cc._easeQuarticActionOut = {
  * //example
  * action.easing(cc.QuarticActionOut());
  */
-cc.easeQuarticActionOut = function(){
-    return cc._easeQuarticActionOut;
+easeQuarticActionOut = function(){
+    return _easeQuarticActionOut;
 };
 
 /**
@@ -2762,7 +2868,7 @@ cc.easeQuarticActionOut = function(){
  * //The new usage
  * action.easing(cc.easeQuarticActionInOut());
  */
-cc.EaseQuarticActionInOut = cc.ActionEase.extend(/** @lends cc.EaseQuarticActionInOut# */{
+EaseQuarticActionInOut = ActionEase.extend(/** @lends cc.EaseQuarticActionInOut# */{
     _updateTime: function(time){
         time = time*2;
         if (time < 1)
@@ -2787,7 +2893,7 @@ cc.EaseQuarticActionInOut = cc.ActionEase.extend(/** @lends cc.EaseQuarticAction
      * @returns {cc.EaseQuarticActionInOut}
      */
     clone: function(){
-        var action = new cc.EaseQuarticActionInOut();
+        var action = new EaseQuarticActionInOut();
         action.initWithAction(this._inner.clone());
         return action;
     },
@@ -2797,7 +2903,7 @@ cc.EaseQuarticActionInOut = cc.ActionEase.extend(/** @lends cc.EaseQuarticAction
      * @return {cc.EaseQuarticActionInOut}
      */
     reverse: function(){
-        return new cc.EaseQuarticActionInOut(this._inner.reverse());
+        return new EaseQuarticActionInOut(this._inner.reverse());
     }
 });
 
@@ -2818,14 +2924,14 @@ cc.EaseQuarticActionInOut = cc.ActionEase.extend(/** @lends cc.EaseQuarticAction
  * @param action
  * @returns {cc.EaseQuarticActionInOut}
  */
-cc.EaseQuarticActionInOut.create = function(action){
-    return new cc.EaseQuarticActionInOut(action);
+EaseQuarticActionInOut.create = function(action){
+    return new EaseQuarticActionInOut(action);
 };
 
-cc._easeQuarticActionInOut = {
-    easing: cc.EaseQuarticActionInOut.prototype._updateTime,
+_easeQuarticActionInOut = {
+    easing: EaseQuarticActionInOut.prototype._updateTime,
     reverse: function(){
-        return cc._easeQuarticActionInOut;
+        return _easeQuarticActionInOut;
     }
 };
 /**
@@ -2835,8 +2941,8 @@ cc._easeQuarticActionInOut = {
  * @function
  * @returns {Object}
  */
-cc.easeQuarticActionInOut = function(){
-    return cc._easeQuarticActionInOut;
+easeQuarticActionInOut = function(){
+    return _easeQuarticActionInOut;
 };
 
 /**
@@ -2854,7 +2960,7 @@ cc.easeQuarticActionInOut = function(){
  * //The new usage
  * action.easing(cc.easeQuinticActionIn());
  */
-cc.EaseQuinticActionIn = cc.ActionEase.extend(/** @lends cc.EaseQuinticActionIn# */{
+EaseQuinticActionIn = ActionEase.extend(/** @lends cc.EaseQuinticActionIn# */{
     _updateTime: function(time){
         return time * time * time * time * time;
     },
@@ -2875,7 +2981,7 @@ cc.EaseQuinticActionIn = cc.ActionEase.extend(/** @lends cc.EaseQuinticActionIn#
      * @returns {cc.EaseQuinticActionIn}
      */
     clone: function(){
-        var action = new cc.EaseQuinticActionIn();
+        var action = new EaseQuinticActionIn();
         action.initWithAction(this._inner.clone());
         return action;
     },
@@ -2885,7 +2991,7 @@ cc.EaseQuinticActionIn = cc.ActionEase.extend(/** @lends cc.EaseQuinticActionIn#
      * @return {cc.EaseQuinticActionIn}
      */
     reverse: function(){
-        return new cc.EaseQuinticActionIn(this._inner.reverse());
+        return new EaseQuinticActionIn(this._inner.reverse());
     }
 });
 
@@ -2906,14 +3012,14 @@ cc.EaseQuinticActionIn = cc.ActionEase.extend(/** @lends cc.EaseQuinticActionIn#
  * @param action
  * @returns {cc.EaseQuinticActionIn}
  */
-cc.EaseQuinticActionIn.create = function(action){
-    return new cc.EaseQuinticActionIn(action);
+EaseQuinticActionIn.create = function(action){
+    return new EaseQuinticActionIn(action);
 };
 
-cc._easeQuinticActionIn = {
-    easing: cc.EaseQuinticActionIn.prototype._updateTime,
+_easeQuinticActionIn = {
+    easing: EaseQuinticActionIn.prototype._updateTime,
     reverse: function(){
-        return cc._easeQuinticActionIn;
+        return _easeQuinticActionIn;
     }
 };
 
@@ -2927,8 +3033,8 @@ cc._easeQuinticActionIn = {
  * //example
  * action.easing(cc.easeQuinticActionIn());
  */
-cc.easeQuinticActionIn = function(){
-    return cc._easeQuinticActionIn;
+easeQuinticActionIn = function(){
+    return _easeQuinticActionIn;
 };
 
 /**
@@ -2946,7 +3052,7 @@ cc.easeQuinticActionIn = function(){
  * //The new usage
  * action.easing(cc.easeQuadraticActionOut());
  */
-cc.EaseQuinticActionOut = cc.ActionEase.extend(/** @lends cc.EaseQuinticActionOut# */{
+EaseQuinticActionOut = ActionEase.extend(/** @lends cc.EaseQuinticActionOut# */{
     _updateTime: function(time){
         time -=1;
         return (time * time * time * time * time + 1);
@@ -2968,7 +3074,7 @@ cc.EaseQuinticActionOut = cc.ActionEase.extend(/** @lends cc.EaseQuinticActionOu
      * @returns {cc.EaseQuinticActionOut}
      */
     clone: function(){
-        var action = new cc.EaseQuinticActionOut();
+        var action = new EaseQuinticActionOut();
         action.initWithAction(this._inner.clone());
         return action;
     },
@@ -2978,7 +3084,7 @@ cc.EaseQuinticActionOut = cc.ActionEase.extend(/** @lends cc.EaseQuinticActionOu
      * @return {cc.EaseQuinticActionOut}
      */
     reverse: function(){
-        return new cc.EaseQuinticActionOut(this._inner.reverse());
+        return new EaseQuinticActionOut(this._inner.reverse());
     }
 });
 
@@ -2999,14 +3105,14 @@ cc.EaseQuinticActionOut = cc.ActionEase.extend(/** @lends cc.EaseQuinticActionOu
  * @param action
  * @returns {cc.EaseQuinticActionOut}
  */
-cc.EaseQuinticActionOut.create = function(action){
-    return new cc.EaseQuinticActionOut(action);
+EaseQuinticActionOut.create = function(action){
+    return new EaseQuinticActionOut(action);
 };
 
-cc._easeQuinticActionOut = {
-    easing: cc.EaseQuinticActionOut.prototype._updateTime,
+_easeQuinticActionOut = {
+    easing: EaseQuinticActionOut.prototype._updateTime,
     reverse: function(){
-        return cc._easeQuinticActionOut;
+        return _easeQuinticActionOut;
     }
 };
 
@@ -3020,8 +3126,8 @@ cc._easeQuinticActionOut = {
  * //example
  * action.easing(cc.easeQuadraticActionOut());
  */
-cc.easeQuinticActionOut = function(){
-    return cc._easeQuinticActionOut;
+easeQuinticActionOut = function(){
+    return _easeQuinticActionOut;
 };
 
 /**
@@ -3039,7 +3145,7 @@ cc.easeQuinticActionOut = function(){
  * //The new usage
  * action.easing(cc.easeQuinticActionInOut());
  */
-cc.EaseQuinticActionInOut = cc.ActionEase.extend(/** @lends cc.EaseQuinticActionInOut# */{
+EaseQuinticActionInOut = ActionEase.extend(/** @lends cc.EaseQuinticActionInOut# */{
     _updateTime: function(time){
         time = time*2;
         if (time < 1)
@@ -3064,7 +3170,7 @@ cc.EaseQuinticActionInOut = cc.ActionEase.extend(/** @lends cc.EaseQuinticAction
      * @returns {cc.EaseQuinticActionInOut}
      */
     clone: function(){
-        var action = new cc.EaseQuinticActionInOut();
+        var action = new EaseQuinticActionInOut();
         action.initWithAction(this._inner.clone());
         return action;
     },
@@ -3074,7 +3180,7 @@ cc.EaseQuinticActionInOut = cc.ActionEase.extend(/** @lends cc.EaseQuinticAction
      * @return {cc.EaseQuinticActionInOut}
      */
     reverse: function(){
-        return new cc.EaseQuinticActionInOut(this._inner.reverse());
+        return new EaseQuinticActionInOut(this._inner.reverse());
     }
 });
 
@@ -3095,14 +3201,14 @@ cc.EaseQuinticActionInOut = cc.ActionEase.extend(/** @lends cc.EaseQuinticAction
  * @param action
  * @returns {cc.EaseQuinticActionInOut}
  */
-cc.EaseQuinticActionInOut.create = function(action){
-    return new cc.EaseQuinticActionInOut(action);
+EaseQuinticActionInOut.create = function(action){
+    return new EaseQuinticActionInOut(action);
 };
 
-cc._easeQuinticActionInOut = {
-    easing: cc.EaseQuinticActionInOut.prototype._updateTime,
+_easeQuinticActionInOut = {
+    easing: EaseQuinticActionInOut.prototype._updateTime,
     reverse: function(){
-        return cc._easeQuinticActionInOut;
+        return _easeQuinticActionInOut;
     }
 };
 
@@ -3116,8 +3222,8 @@ cc._easeQuinticActionInOut = {
  * //example
  * action.easing(cc.easeQuinticActionInOut());
  */
-cc.easeQuinticActionInOut = function(){
-    return cc._easeQuinticActionInOut;
+easeQuinticActionInOut = function(){
+    return _easeQuinticActionInOut;
 };
 
 /**
@@ -3135,7 +3241,7 @@ cc.easeQuinticActionInOut = function(){
  * //The new usage
  * action.easing(cc.easeCircleActionIn());
  */
-cc.EaseCircleActionIn = cc.ActionEase.extend(/** @lends cc.EaseCircleActionIn# */{
+EaseCircleActionIn = ActionEase.extend(/** @lends cc.EaseCircleActionIn# */{
     _updateTime: function(time){
         return -1 * (Math.sqrt(1 - time * time) - 1);
     },
@@ -3156,7 +3262,7 @@ cc.EaseCircleActionIn = cc.ActionEase.extend(/** @lends cc.EaseCircleActionIn# *
      * @returns {cc.EaseCircleActionIn}
      */
     clone: function(){
-        var action = new cc.EaseCircleActionIn();
+        var action = new EaseCircleActionIn();
         action.initWithAction(this._inner.clone());
         return action;
     },
@@ -3166,7 +3272,7 @@ cc.EaseCircleActionIn = cc.ActionEase.extend(/** @lends cc.EaseCircleActionIn# *
      * @return {cc.EaseCircleActionIn}
      */
     reverse: function(){
-        return new cc.EaseCircleActionIn(this._inner.reverse());
+        return new EaseCircleActionIn(this._inner.reverse());
     }
 });
 
@@ -3187,14 +3293,14 @@ cc.EaseCircleActionIn = cc.ActionEase.extend(/** @lends cc.EaseCircleActionIn# *
  * @param action
  * @returns {cc.EaseCircleActionIn}
  */
-cc.EaseCircleActionIn.create = function(action){
-    return new cc.EaseCircleActionIn(action);
+EaseCircleActionIn.create = function(action){
+    return new EaseCircleActionIn(action);
 };
 
-cc._easeCircleActionIn = {
-    easing: cc.EaseCircleActionIn.prototype._updateTime,
+_easeCircleActionIn = {
+    easing: EaseCircleActionIn.prototype._updateTime,
     reverse: function(){
-        return cc._easeCircleActionIn;
+        return _easeCircleActionIn;
     }
 };
 
@@ -3208,8 +3314,8 @@ cc._easeCircleActionIn = {
  * //example
  * action.easing(cc.easeCircleActionIn());
  */
-cc.easeCircleActionIn = function(){
-    return cc._easeCircleActionIn;
+easeCircleActionIn = function(){
+    return _easeCircleActionIn;
 };
 
 /**
@@ -3227,7 +3333,7 @@ cc.easeCircleActionIn = function(){
  * //The new usage
  * action.easing(cc.easeCircleActionOut());
  */
-cc.EaseCircleActionOut = cc.ActionEase.extend(/** @lends cc.EaseCircleActionOut# */{
+EaseCircleActionOut = ActionEase.extend(/** @lends cc.EaseCircleActionOut# */{
     _updateTime: function(time){
         time = time - 1;
         return Math.sqrt(1 - time * time);
@@ -3249,7 +3355,7 @@ cc.EaseCircleActionOut = cc.ActionEase.extend(/** @lends cc.EaseCircleActionOut#
      * @returns {cc.EaseCircleActionOut}
      */
     clone: function(){
-        var action = new cc.EaseCircleActionOut();
+        var action = new EaseCircleActionOut();
         action.initWithAction(this._inner.clone());
         return action;
     },
@@ -3259,7 +3365,7 @@ cc.EaseCircleActionOut = cc.ActionEase.extend(/** @lends cc.EaseCircleActionOut#
      * @return {cc.EaseCircleActionOut}
      */
     reverse: function(){
-        return new cc.EaseCircleActionOut(this._inner.reverse());
+        return new EaseCircleActionOut(this._inner.reverse());
     }
 });
 
@@ -3280,14 +3386,14 @@ cc.EaseCircleActionOut = cc.ActionEase.extend(/** @lends cc.EaseCircleActionOut#
  * @param action
  * @returns {cc.EaseCircleActionOut}
  */
-cc.EaseCircleActionOut.create = function(action){
-    return new cc.EaseCircleActionOut(action);
+EaseCircleActionOut.create = function(action){
+    return new EaseCircleActionOut(action);
 };
 
-cc._easeCircleActionOut = {
-    easing: cc.EaseCircleActionOut.prototype._updateTime,
+_easeCircleActionOut = {
+    easing: EaseCircleActionOut.prototype._updateTime,
     reverse: function(){
-        return cc._easeCircleActionOut;
+        return _easeCircleActionOut;
     }
 };
 
@@ -3301,8 +3407,8 @@ cc._easeCircleActionOut = {
  * //example
  * actioneasing(cc.easeCircleActionOut());
  */
-cc.easeCircleActionOut = function(){
-    return cc._easeCircleActionOut;
+easeCircleActionOut = function(){
+    return _easeCircleActionOut;
 };
 
 /**
@@ -3320,7 +3426,7 @@ cc.easeCircleActionOut = function(){
  * //The new usage
  * action.easing(cc.easeCircleActionInOut());
  */
-cc.EaseCircleActionInOut = cc.ActionEase.extend(/** @lends cc.EaseCircleActionInOut# */{
+EaseCircleActionInOut = ActionEase.extend(/** @lends cc.EaseCircleActionInOut# */{
     _updateTime: function(time){
         time = time * 2;
         if (time < 1)
@@ -3345,7 +3451,7 @@ cc.EaseCircleActionInOut = cc.ActionEase.extend(/** @lends cc.EaseCircleActionIn
      * @returns {cc.EaseCircleActionInOut}
      */
     clone: function(){
-        var action = new cc.EaseCircleActionInOut();
+        var action = new EaseCircleActionInOut();
         action.initWithAction(this._inner.clone());
         return action;
     },
@@ -3355,7 +3461,7 @@ cc.EaseCircleActionInOut = cc.ActionEase.extend(/** @lends cc.EaseCircleActionIn
      * @return {cc.EaseCircleActionInOut}
      */
     reverse: function(){
-        return new cc.EaseCircleActionInOut(this._inner.reverse());
+        return new EaseCircleActionInOut(this._inner.reverse());
     }
 });
 
@@ -3376,14 +3482,14 @@ cc.EaseCircleActionInOut = cc.ActionEase.extend(/** @lends cc.EaseCircleActionIn
  * @param action
  * @returns {cc.EaseCircleActionInOut}
  */
-cc.EaseCircleActionInOut.create = function(action){
-    return new cc.EaseCircleActionInOut(action);
+EaseCircleActionInOut.create = function(action){
+    return new EaseCircleActionInOut(action);
 };
 
-cc._easeCircleActionInOut = {
-    easing: cc.EaseCircleActionInOut.prototype._updateTime,
+_easeCircleActionInOut = {
+    easing: EaseCircleActionInOut.prototype._updateTime,
     reverse: function(){
-        return cc._easeCircleActionInOut;
+        return _easeCircleActionInOut;
     }
 };
 
@@ -3397,8 +3503,8 @@ cc._easeCircleActionInOut = {
  * //example
  * action.easing(cc.easeCircleActionInOut());
  */
-cc.easeCircleActionInOut = function(){
-    return cc._easeCircleActionInOut;
+easeCircleActionInOut = function(){
+    return _easeCircleActionInOut;
 };
 
 /**
@@ -3416,7 +3522,7 @@ cc.easeCircleActionInOut = function(){
  * //The new usage
  * action.easing(cc.easeCubicActionIn());
  */
-cc.EaseCubicActionIn = cc.ActionEase.extend(/** @lends cc.EaseCubicActionIn# */{
+EaseCubicActionIn = ActionEase.extend(/** @lends cc.EaseCubicActionIn# */{
     _updateTime: function(time){
         return time * time * time;
     },
@@ -3437,7 +3543,7 @@ cc.EaseCubicActionIn = cc.ActionEase.extend(/** @lends cc.EaseCubicActionIn# */{
      * @returns {cc.EaseCubicActionIn}
      */
     clone: function(){
-        var action = new cc.EaseCubicActionIn();
+        var action = new EaseCubicActionIn();
         action.initWithAction(this._inner.clone());
         return action;
     },
@@ -3447,7 +3553,7 @@ cc.EaseCubicActionIn = cc.ActionEase.extend(/** @lends cc.EaseCubicActionIn# */{
      * @return {cc.EaseCubicActionIn}
      */
     reverse: function(){
-        return new cc.EaseCubicActionIn(this._inner.reverse());
+        return new EaseCubicActionIn(this._inner.reverse());
     }
 });
 
@@ -3468,14 +3574,14 @@ cc.EaseCubicActionIn = cc.ActionEase.extend(/** @lends cc.EaseCubicActionIn# */{
  * @param action
  * @returns {cc.EaseCubicActionIn}
  */
-cc.EaseCubicActionIn.create = function(action){
-    return new cc.EaseCubicActionIn(action);
+EaseCubicActionIn.create = function(action){
+    return new EaseCubicActionIn(action);
 };
 
-cc._easeCubicActionIn = {
-    easing: cc.EaseCubicActionIn.prototype._updateTime,
+_easeCubicActionIn = {
+    easing: EaseCubicActionIn.prototype._updateTime,
     reverse: function(){
-        return cc._easeCubicActionIn;
+        return _easeCubicActionIn;
     }
 };
 
@@ -3489,8 +3595,8 @@ cc._easeCubicActionIn = {
  * //example
  * action.easing(cc.easeCubicActionIn());
  */
-cc.easeCubicActionIn = function(){
-    return cc._easeCubicActionIn;
+easeCubicActionIn = function(){
+    return _easeCubicActionIn;
 };
 
 /**
@@ -3508,7 +3614,7 @@ cc.easeCubicActionIn = function(){
  * //The new usage
  * action.easing(cc.easeCubicActionOut());
  */
-cc.EaseCubicActionOut = cc.ActionEase.extend(/** @lends cc.EaseCubicActionOut# */{
+EaseCubicActionOut = ActionEase.extend(/** @lends cc.EaseCubicActionOut# */{
     _updateTime: function(time){
         time -= 1;
         return (time * time * time + 1);
@@ -3530,7 +3636,7 @@ cc.EaseCubicActionOut = cc.ActionEase.extend(/** @lends cc.EaseCubicActionOut# *
      * @returns {cc.EaseCubicActionOut}
      */
     clone: function(){
-        var action = new cc.EaseCubicActionOut();
+        var action = new EaseCubicActionOut();
         action.initWithAction(this._inner.clone());
         return action;
     },
@@ -3540,7 +3646,7 @@ cc.EaseCubicActionOut = cc.ActionEase.extend(/** @lends cc.EaseCubicActionOut# *
      * @return {cc.EaseCubicActionOut}
      */
     reverse: function(){
-        return new cc.EaseCubicActionOut(this._inner.reverse());
+        return new EaseCubicActionOut(this._inner.reverse());
     }
 });
 
@@ -3561,14 +3667,14 @@ cc.EaseCubicActionOut = cc.ActionEase.extend(/** @lends cc.EaseCubicActionOut# *
  * @param action
  * @returns {cc.EaseCubicActionOut}
  */
-cc.EaseCubicActionOut.create = function(action){
-    return new cc.EaseCubicActionOut(action);
+EaseCubicActionOut.create = function(action){
+    return new EaseCubicActionOut(action);
 };
 
-cc._easeCubicActionOut = {
-    easing: cc.EaseCubicActionOut.prototype._updateTime,
+_easeCubicActionOut = {
+    easing: EaseCubicActionOut.prototype._updateTime,
     reverse: function(){
-        return cc._easeCubicActionOut;
+        return _easeCubicActionOut;
     }
 };
 
@@ -3582,8 +3688,8 @@ cc._easeCubicActionOut = {
  * //example
  * action.easing(cc.easeCubicActionOut());
  */
-cc.easeCubicActionOut = function(){
-    return cc._easeCubicActionOut;
+easeCubicActionOut = function(){
+    return _easeCubicActionOut;
 };
 
 /**
@@ -3601,7 +3707,7 @@ cc.easeCubicActionOut = function(){
  * //The new usage
  * action.easing(cc.easeCubicActionInOut());
  */
-cc.EaseCubicActionInOut = cc.ActionEase.extend(/** @lends cc.EaseCubicActionInOut# */{
+EaseCubicActionInOut = ActionEase.extend(/** @lends cc.EaseCubicActionInOut# */{
     _updateTime: function(time){
         time = time*2;
         if (time < 1)
@@ -3626,7 +3732,7 @@ cc.EaseCubicActionInOut = cc.ActionEase.extend(/** @lends cc.EaseCubicActionInOu
      * @returns {cc.EaseCubicActionInOut}
      */
     clone: function(){
-        var action = new cc.EaseCubicActionInOut();
+        var action = new EaseCubicActionInOut();
         action.initWithAction(this._inner.clone());
         return action;
     },
@@ -3636,7 +3742,7 @@ cc.EaseCubicActionInOut = cc.ActionEase.extend(/** @lends cc.EaseCubicActionInOu
      * @return {cc.EaseCubicActionInOut}
      */
     reverse: function(){
-        return new cc.EaseCubicActionInOut(this._inner.reverse());
+        return new EaseCubicActionInOut(this._inner.reverse());
     }
 });
 
@@ -3657,14 +3763,14 @@ cc.EaseCubicActionInOut = cc.ActionEase.extend(/** @lends cc.EaseCubicActionInOu
  * @param action
  * @returns {cc.EaseCubicActionInOut}
  */
-cc.EaseCubicActionInOut.create = function(action){
-    return new cc.EaseCubicActionInOut(action);
+EaseCubicActionInOut.create = function(action){
+    return new EaseCubicActionInOut(action);
 };
 
-cc._easeCubicActionInOut = {
-    easing: cc.EaseCubicActionInOut.prototype._updateTime,
+_easeCubicActionInOut = {
+    easing: EaseCubicActionInOut.prototype._updateTime,
     reverse: function(){
-        return cc._easeCubicActionInOut;
+        return _easeCubicActionInOut;
     }
 };
 
@@ -3675,6 +3781,6 @@ cc._easeCubicActionInOut = {
  * @function
  * @returns {Object}
  */
-cc.easeCubicActionInOut = function(){
-    return cc._easeCubicActionInOut;
+easeCubicActionInOut = function(){
+    return _easeCubicActionInOut;
 };

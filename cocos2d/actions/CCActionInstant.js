@@ -1,3 +1,21 @@
+export let ActionInstant
+export let Show
+export let show
+export let Hide
+export let hide
+export let ToggleVisibility
+export let toggleVisibility
+export let RemoveSelf
+export let removeSelf
+export let FlipX
+export let flipX
+export let FlipY
+export let flipY
+export let Place
+export let place
+export let CallFunc
+export let callFunc
+import { FiniteTimeAction } from './CCAction.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -30,7 +48,7 @@
  * @class
  * @extends cc.FiniteTimeAction
  */
-cc.ActionInstant = cc.FiniteTimeAction.extend(/** @lends cc.ActionInstant# */{
+ActionInstant = FiniteTimeAction.extend(/** @lends cc.ActionInstant# */{
     /**
      * return true if the action has finished.
      * @return {Boolean}
@@ -76,7 +94,7 @@ cc.ActionInstant = cc.FiniteTimeAction.extend(/** @lends cc.ActionInstant# */{
      * @return {cc.FiniteTimeAction}
      */
     clone:function(){
-        return new cc.ActionInstant();
+        return new ActionInstant();
     }
 });
 
@@ -85,7 +103,7 @@ cc.ActionInstant = cc.FiniteTimeAction.extend(/** @lends cc.ActionInstant# */{
  * @class
  * @extends cc.ActionInstant
  */
-cc.Show = cc.ActionInstant.extend(/** @lends cc.Show# */{
+Show = ActionInstant.extend(/** @lends cc.Show# */{
 
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
@@ -105,7 +123,7 @@ cc.Show = cc.ActionInstant.extend(/** @lends cc.Show# */{
      * @returns {cc.Hide}
      */
     reverse:function () {
-        return new cc.Hide();
+        return new Hide();
     },
 
     /**
@@ -115,7 +133,7 @@ cc.Show = cc.ActionInstant.extend(/** @lends cc.Show# */{
      * @return {cc.FiniteTimeAction}
      */
     clone:function(){
-        return new cc.Show();
+        return new Show();
     }
 });
 
@@ -127,8 +145,8 @@ cc.Show = cc.ActionInstant.extend(/** @lends cc.Show# */{
  * // example
  * var showAction = cc.show();
  */
-cc.show = function () {
-    return new cc.Show();
+show = function () {
+    return new Show();
 };
 
 /**
@@ -137,14 +155,14 @@ cc.show = function () {
  * @deprecated since v3.0 <br /> Please use cc.show instead.
  * @return {cc.Show}
  */
-cc.Show.create = cc.show;
+Show.create = show;
 
 /**
  * Hide the node.
  * @class
  * @extends cc.ActionInstant
  */
-cc.Hide = cc.ActionInstant.extend(/** @lends cc.Hide# */{
+Hide = ActionInstant.extend(/** @lends cc.Hide# */{
 
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
@@ -164,7 +182,7 @@ cc.Hide = cc.ActionInstant.extend(/** @lends cc.Hide# */{
      * @returns {cc.Show}
      */
     reverse:function () {
-        return new cc.Show();
+        return new Show();
     },
 
     /**
@@ -174,7 +192,7 @@ cc.Hide = cc.ActionInstant.extend(/** @lends cc.Hide# */{
      * @return {cc.Hide}
      */
     clone:function(){
-        return new cc.Hide();
+        return new Hide();
     }
 });
 
@@ -186,8 +204,8 @@ cc.Hide = cc.ActionInstant.extend(/** @lends cc.Hide# */{
  * // example
  * var hideAction = cc.hide();
  */
-cc.hide = function () {
-    return new cc.Hide();
+hide = function () {
+    return new Hide();
 };
 
 /**
@@ -199,14 +217,14 @@ cc.hide = function () {
  * // example
  * var hideAction = cc.hide();
  */
-cc.Hide.create = cc.hide;
+Hide.create = hide;
 
 /**
  * Toggles the visibility of a node.
  * @class
  * @extends cc.ActionInstant
  */
-cc.ToggleVisibility = cc.ActionInstant.extend(/** @lends cc.ToggleVisibility# */{
+ToggleVisibility = ActionInstant.extend(/** @lends cc.ToggleVisibility# */{
 
     /**
      * Called once per frame. Time is the number of seconds of a frame interval.
@@ -222,7 +240,7 @@ cc.ToggleVisibility = cc.ActionInstant.extend(/** @lends cc.ToggleVisibility# */
      * @returns {cc.ToggleVisibility}
      */
     reverse:function () {
-        return new cc.ToggleVisibility();
+        return new ToggleVisibility();
     },
 
     /**
@@ -232,7 +250,7 @@ cc.ToggleVisibility = cc.ActionInstant.extend(/** @lends cc.ToggleVisibility# */
      * @return {cc.ToggleVisibility}
      */
     clone:function(){
-        return new cc.ToggleVisibility();
+        return new ToggleVisibility();
     }
 });
 
@@ -244,8 +262,8 @@ cc.ToggleVisibility = cc.ActionInstant.extend(/** @lends cc.ToggleVisibility# */
  * // example
  * var toggleVisibilityAction = cc.toggleVisibility();
  */
-cc.toggleVisibility = function () {
-    return new cc.ToggleVisibility();
+toggleVisibility = function () {
+    return new ToggleVisibility();
 };
 
 /**
@@ -254,7 +272,7 @@ cc.toggleVisibility = function () {
  * @deprecated since v3.0 <br /> Please use cc.toggleVisibility instead.
  * @return {cc.ToggleVisibility}
  */
-cc.ToggleVisibility.create = cc.toggleVisibility;
+ToggleVisibility.create = toggleVisibility;
 
 /**
  * Delete self in the next frame.
@@ -266,7 +284,7 @@ cc.ToggleVisibility.create = cc.toggleVisibility;
  * // example
  * var removeSelfAction = new cc.RemoveSelf(false);
  */
-cc.RemoveSelf = cc.ActionInstant.extend({
+RemoveSelf = ActionInstant.extend({
      _isNeedCleanUp: true,
 
 	/**
@@ -275,7 +293,7 @@ cc.RemoveSelf = cc.ActionInstant.extend({
 	 * @param {Boolean} [isNeedCleanUp=true]
 	 */
     ctor:function(isNeedCleanUp){
-        cc.FiniteTimeAction.prototype.ctor.call(this);
+        FiniteTimeAction.prototype.ctor.call(this);
 
 	    isNeedCleanUp !== undefined && this.init(isNeedCleanUp);
     },
@@ -303,7 +321,7 @@ cc.RemoveSelf = cc.ActionInstant.extend({
      * returns a reversed action.
      */
     reverse:function(){
-        return new cc.RemoveSelf(this._isNeedCleanUp);
+        return new RemoveSelf(this._isNeedCleanUp);
     },
 
     /**
@@ -313,7 +331,7 @@ cc.RemoveSelf = cc.ActionInstant.extend({
      * @return {cc.RemoveSelf}
      */
     clone:function(){
-        return new cc.RemoveSelf(this._isNeedCleanUp);
+        return new RemoveSelf(this._isNeedCleanUp);
     }
 });
 
@@ -328,8 +346,8 @@ cc.RemoveSelf = cc.ActionInstant.extend({
  * // example
  * var removeSelfAction = cc.removeSelf();
  */
-cc.removeSelf = function(isNeedCleanUp){
-    return new cc.RemoveSelf(isNeedCleanUp);
+removeSelf = function(isNeedCleanUp){
+    return new RemoveSelf(isNeedCleanUp);
 };
 
 /**
@@ -341,7 +359,7 @@ cc.removeSelf = function(isNeedCleanUp){
  * @param {Boolean} [isNeedCleanUp=true]
  * @return {cc.RemoveSelf}
  */
-cc.RemoveSelf.create = cc.removeSelf;
+RemoveSelf.create = removeSelf;
 
 /**
  * Flips the sprite horizontally.
@@ -352,7 +370,7 @@ cc.RemoveSelf.create = cc.removeSelf;
  * @example
  * var flipXAction = new cc.FlipX(true);
  */
-cc.FlipX = cc.ActionInstant.extend(/** @lends cc.FlipX# */{
+FlipX = ActionInstant.extend(/** @lends cc.FlipX# */{
     _flippedX:false,
 
 	/**
@@ -361,7 +379,7 @@ cc.FlipX = cc.ActionInstant.extend(/** @lends cc.FlipX# */{
 	 * @param {Boolean} flip Indicate whether the target should be flipped or not
 	 */
     ctor:function(flip){
-        cc.FiniteTimeAction.prototype.ctor.call(this);
+        FiniteTimeAction.prototype.ctor.call(this);
         this._flippedX = false;
 		flip !== undefined && this.initWithFlipX(flip);
     },
@@ -390,7 +408,7 @@ cc.FlipX = cc.ActionInstant.extend(/** @lends cc.FlipX# */{
      * @return {cc.FlipX}
      */
     reverse:function () {
-        return new cc.FlipX(!this._flippedX);
+        return new FlipX(!this._flippedX);
     },
 
     /**
@@ -400,7 +418,7 @@ cc.FlipX = cc.ActionInstant.extend(/** @lends cc.FlipX# */{
      * @return {cc.FiniteTimeAction}
      */
     clone:function(){
-        var action = new cc.FlipX();
+        var action = new FlipX();
         action.initWithFlipX(this._flippedX);
         return action;
     }
@@ -415,8 +433,8 @@ cc.FlipX = cc.ActionInstant.extend(/** @lends cc.FlipX# */{
  * @example
  * var flipXAction = cc.flipX(true);
  */
-cc.flipX = function (flip) {
-    return new cc.FlipX(flip);
+flipX = function (flip) {
+    return new FlipX(flip);
 };
 
 /**
@@ -428,7 +446,7 @@ cc.flipX = function (flip) {
  * @param {Boolean} flip Indicate whether the target should be flipped or not
  * @return {cc.FlipX}
  */
-cc.FlipX.create = cc.flipX;
+FlipX.create = flipX;
 
 /**
  * Flips the sprite vertically
@@ -438,7 +456,7 @@ cc.FlipX.create = cc.flipX;
  * @example
  * var flipYAction = new cc.FlipY(true);
  */
-cc.FlipY = cc.ActionInstant.extend(/** @lends cc.FlipY# */{
+FlipY = ActionInstant.extend(/** @lends cc.FlipY# */{
     _flippedY:false,
 
 	/**
@@ -448,7 +466,7 @@ cc.FlipY = cc.ActionInstant.extend(/** @lends cc.FlipY# */{
 	 * @param {Boolean} flip
 	 */
     ctor: function(flip){
-        cc.FiniteTimeAction.prototype.ctor.call(this);
+        FiniteTimeAction.prototype.ctor.call(this);
         this._flippedY = false;
 
 		flip !== undefined && this.initWithFlipY(flip);
@@ -478,7 +496,7 @@ cc.FlipY = cc.ActionInstant.extend(/** @lends cc.FlipY# */{
      * @return {cc.FlipY}
      */
     reverse:function () {
-        return new cc.FlipY(!this._flippedY);
+        return new FlipY(!this._flippedY);
     },
 
     /**
@@ -488,7 +506,7 @@ cc.FlipY = cc.ActionInstant.extend(/** @lends cc.FlipY# */{
      * @return {cc.FlipY}
      */
     clone:function(){
-        var action = new cc.FlipY();
+        var action = new FlipY();
         action.initWithFlipY(this._flippedY);
         return action;
     }
@@ -503,8 +521,8 @@ cc.FlipY = cc.ActionInstant.extend(/** @lends cc.FlipY# */{
  * @example
  * var flipYAction = cc.flipY(true);
  */
-cc.flipY = function (flip) {
-    return new cc.FlipY(flip);
+flipY = function (flip) {
+    return new FlipY(flip);
 };
 
 /**
@@ -516,7 +534,7 @@ cc.flipY = function (flip) {
  * @param {Boolean} flip
  * @return {cc.FlipY}
  */
-cc.FlipY.create = cc.flipY;
+FlipY.create = flipY;
 
 /**
  * Places the node in a certain position
@@ -528,7 +546,7 @@ cc.FlipY.create = cc.flipY;
  * var placeAction = new cc.Place(cc.p(200, 200));
  * var placeAction = new cc.Place(200, 200);
  */
-cc.Place = cc.ActionInstant.extend(/** @lends cc.Place# */{
+Place = ActionInstant.extend(/** @lends cc.Place# */{
     _x: 0,
 	_y: 0,
 
@@ -539,7 +557,7 @@ cc.Place = cc.ActionInstant.extend(/** @lends cc.Place# */{
 	 * @param {Number} [y]
 	 */
     ctor:function(pos, y){
-        cc.FiniteTimeAction.prototype.ctor.call(this);
+        FiniteTimeAction.prototype.ctor.call(this);
         this._x = 0;
 	    this._y = 0;
 
@@ -580,7 +598,7 @@ cc.Place = cc.ActionInstant.extend(/** @lends cc.Place# */{
      * @return {cc.Place}
      */
     clone:function(){
-        var action = new cc.Place();
+        var action = new Place();
         action.initWithPosition(this._x, this._y);
         return action;
     }
@@ -597,8 +615,8 @@ cc.Place = cc.ActionInstant.extend(/** @lends cc.Place# */{
  * var placeAction = cc.place(cc.p(200, 200));
  * var placeAction = cc.place(200, 200);
  */
-cc.place = function (pos, y) {
-    return new cc.Place(pos, y);
+place = function (pos, y) {
+    return new Place(pos, y);
 };
 
 /**
@@ -610,7 +628,7 @@ cc.place = function (pos, y) {
  * @param {Number} [y]
  * @return {cc.Place}
  */
-cc.Place.create = cc.place;
+Place.create = place;
 
 
 /**
@@ -628,7 +646,7 @@ cc.Place.create = cc.place;
  * // CallFunc with data
  * var finish = new cc.CallFunc(this.removeFromParentAndCleanup, this,  true);
  */
-cc.CallFunc = cc.ActionInstant.extend(/** @lends cc.CallFunc# */{
+CallFunc = ActionInstant.extend(/** @lends cc.CallFunc# */{
     _selectorTarget:null,
     _function:null,
     _data:null,
@@ -641,7 +659,7 @@ cc.CallFunc = cc.ActionInstant.extend(/** @lends cc.CallFunc# */{
 	 * @param {*|null} [data] data for function, it accepts all data types.
 	 */
     ctor:function(selector, selectorTarget, data){
-        cc.FiniteTimeAction.prototype.ctor.call(this);
+        FiniteTimeAction.prototype.ctor.call(this);
 
         this.initWithFunction(selector, selectorTarget, data);
     },
@@ -711,7 +729,7 @@ cc.CallFunc = cc.ActionInstant.extend(/** @lends cc.CallFunc# */{
      * @return {cc.CallFunc}
      */
     clone:function(){
-        var action = new cc.CallFunc();
+        var action = new CallFunc();
         action.initWithFunction(this._function, this._selectorTarget, this._data);
         return action;
     }
@@ -732,8 +750,8 @@ cc.CallFunc = cc.ActionInstant.extend(/** @lends cc.CallFunc# */{
  * // CallFunc with data
  * var finish = cc.callFunc(this.removeFromParentAndCleanup, this._grossini,  true);
  */
-cc.callFunc = function (selector, selectorTarget, data) {
-    return new cc.CallFunc(selector, selectorTarget, data);
+callFunc = function (selector, selectorTarget, data) {
+    return new CallFunc(selector, selectorTarget, data);
 };
 
 /**
@@ -746,4 +764,4 @@ cc.callFunc = function (selector, selectorTarget, data) {
  * @param {*|null} [data] data for function, it accepts all data types.
  * @return {cc.CallFunc}
  */
-cc.CallFunc.create = cc.callFunc;
+CallFunc.create = callFunc;

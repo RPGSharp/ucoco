@@ -1,3 +1,8 @@
+import { rect } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { size } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { sizeEqualToSize } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { warn } from '../../../CCDebugger.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -49,8 +54,8 @@ ccui.ImageView = ccui.Widget.extend(/** @lends ccui.ImageView# */{
      * var uiImageView = new ccui.ImageView;
      */
     ctor: function (imageFileName, texType) {
-        this._capInsets = cc.rect(0,0,0,0);
-        this._imageTextureSize = cc.size(this._capInsets.width, this._capInsets.height);
+        this._capInsets = rect(0,0,0,0);
+        this._imageTextureSize = size(this._capInsets.width, this._capInsets.height);
         ccui.Widget.prototype.ctor.call(this);
         texType = texType === undefined ? 0 : texType;
 
@@ -110,7 +115,7 @@ ccui.ImageView = ccui.Widget.extend(/** @lends ccui.ImageView# */{
             var handleTextureLoadedEvent = function(){
                 imageRenderer.removeEventListener("load", handleTextureLoadedEvent);
 
-                if(!self._ignoreSize && cc.sizeEqualToSize(self._customSize, cc.size(0, 0))) {
+                if(!self._ignoreSize && sizeEqualToSize(self._customSize, size(0, 0))) {
                     self._customSize = self._imageRenderer.getContentSize();
                 }
 
@@ -124,7 +129,7 @@ ccui.ImageView = ccui.Widget.extend(/** @lends ccui.ImageView# */{
             imageRenderer.addEventListener("load", handleTextureLoadedEvent);
         }
 
-        if(!this._ignoreSize && cc.sizeEqualToSize(this._customSize, cc.size(0, 0))) {
+        if(!this._ignoreSize && sizeEqualToSize(this._customSize, size(0, 0))) {
             this._customSize = this._imageRenderer.getContentSize();
         }
 
@@ -143,7 +148,7 @@ ccui.ImageView = ccui.Widget.extend(/** @lends ccui.ImageView# */{
      * @param {cc.Rect} rect
      */
     setTextureRect: function () {
-        cc.warn('ImageView.setTextureRect  is deprecated!');
+        warn('ImageView.setTextureRect  is deprecated!');
     },
 
     /**
@@ -214,7 +219,7 @@ ccui.ImageView = ccui.Widget.extend(/** @lends ccui.ImageView# */{
      * @returns {cc.Rect}
      */
     getCapInsets:function(){
-        return cc.rect(this._capInsets);
+        return rect(this._capInsets);
     },
 
     _onSizeChanged: function () {
@@ -234,7 +239,7 @@ ccui.ImageView = ccui.Widget.extend(/** @lends ccui.ImageView# */{
      * @returns {cc.Size}
      */
     getVirtualRendererSize: function(){
-        return cc.size(this._imageTextureSize);
+        return size(this._imageTextureSize);
     },
 
     /**
@@ -281,7 +286,7 @@ ccui.ImageView = ccui.Widget.extend(/** @lends ccui.ImageView# */{
      */
     setContentSize: function(contentSize, height){
         if (height) {
-            contentSize = cc.size(contentSize, height);
+            contentSize = size(contentSize, height);
         }
 
         ccui.Widget.prototype.setContentSize.call(this, contentSize);

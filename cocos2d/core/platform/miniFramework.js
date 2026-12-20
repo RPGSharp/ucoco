@@ -1,3 +1,6 @@
+import { onSysReady } from '../../../src/runtime-state.js'
+export let $
+export let $new
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -31,9 +34,9 @@
  * @function
  * @return {cc.$}
  */
-cc.$ = function (x) {
+$ = function (x) {
     /** @lends cc.$# */
-    var parent = (this === cc) ? document : this;
+    var parent = (this === undefined || this === globalThis) ? document : this;
 
     var el = (x instanceof HTMLElement) ? x : parent.querySelector(x);
 
@@ -45,7 +48,7 @@ cc.$ = function (x) {
          * @param {HTMLElement|String} x pass in a css selector in string or the whole HTMLElement
          * @return {cc.$}
          */
-        el.find = el.find || cc.$;
+        el.find = el.find || $;
         /**
          * check if a DOMNode has a specific class
          * @lends cc.$#
@@ -127,7 +130,7 @@ cc.$ = function (x) {
          * @return {cc.$}
          */
         el.transforms = el.transforms || function () {
-            this.style[cc.$.trans] = cc.$.translate(this.position) + cc.$.rotate(this.rotation) + cc.$.scale(this.scale) + cc.$.skew(this.skew);
+            this.style[$.trans] = $.translate(this.position) + $.rotate(this.rotation) + $.scale(this.scale) + $.skew(this.skew);
             return this;
         };
 
@@ -201,45 +204,47 @@ cc.$ = function (x) {
     return el;
 };
 //getting the prefix and css3 3d support
-switch (cc.sys.browserType) {
-    case cc.sys.BROWSER_TYPE_FIREFOX:
-        cc.$.pfx = "Moz";
-        cc.$.hd = true;
+onSysReady(function (sys) {
+switch (sys.browserType) {
+    case sys.BROWSER_TYPE_FIREFOX:
+        $.pfx = "Moz";
+        $.hd = true;
         break;
-    case cc.sys.BROWSER_TYPE_CHROME:
-    case cc.sys.BROWSER_TYPE_SAFARI:
-        cc.$.pfx = "webkit";
-        cc.$.hd = true;
+    case sys.BROWSER_TYPE_CHROME:
+    case sys.BROWSER_TYPE_SAFARI:
+        $.pfx = "webkit";
+        $.hd = true;
         break;
-    case cc.sys.BROWSER_TYPE_OPERA:
-        cc.$.pfx = "O";
-        cc.$.hd = false;
+    case sys.BROWSER_TYPE_OPERA:
+        $.pfx = "O";
+        $.hd = false;
         break;
-    case cc.sys.BROWSER_TYPE_IE:
-        cc.$.pfx = "ms";
-        cc.$.hd = false;
+    case sys.BROWSER_TYPE_IE:
+        $.pfx = "ms";
+        $.hd = false;
         break;
     default:
-        cc.$.pfx = "webkit";
-        cc.$.hd = true;
+        $.pfx = "webkit";
+        $.hd = true;
 }
 //cache for prefixed transform
-cc.$.trans = cc.$.pfx + "Transform";
+$.trans = $.pfx + "Transform";
 //helper function for constructing transform strings
-cc.$.translate = (cc.$.hd) ? function (a) {
+$.translate = ($.hd) ? function (a) {
     return "translate3d(" + a.x + "px, " + a.y + "px, 0) "
 } : function (a) {
     return "translate(" + a.x + "px, " + a.y + "px) "
 };
-cc.$.rotate = (cc.$.hd) ? function (a) {
+$.rotate = ($.hd) ? function (a) {
     return "rotateZ(" + a + "deg) ";
 } : function (a) {
     return "rotate(" + a + "deg) ";
 };
-cc.$.scale = function (a) {
+})
+$.scale = function (a) {
     return "scale(" + a.x + ", " + a.y + ") "
 };
-cc.$.skew = function (a) {
+$.skew = function (a) {
     return "skewX(" + -a.x + "deg) skewY(" + a.y + "deg)";
 };
 
@@ -249,10 +254,10 @@ cc.$.skew = function (a) {
  * @param {String} x name of the element tag to create
  * @return {cc.$}
  */
-cc.$new = function (x) {
-    return cc.$(document.createElement(x))
+$new = function (x) {
+    return $(document.createElement(x))
 };
-cc.$.findpos = function (obj) {
+$.findpos = function (obj) {
     var curleft = 0;
     var curtop = 0;
     do {

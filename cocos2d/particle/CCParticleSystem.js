@@ -1,3 +1,43 @@
+export let Particle
+export let ParticleSystem
+import { p } from '../core/cocoa/CCGeometry.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { BLEND_SRC } from '../core/platform/CCMacro.js'
+import { BLEND_DST } from '../core/platform/CCMacro.js'
+import { color } from '../core/platform/CCTypes.js'
+import { isNumber } from '../../CCBoot.js'
+import { isString } from '../../CCBoot.js'
+import { isObject } from '../../CCBoot.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
+import { log } from '../../CCDebugger.js'
+import { rect } from '../core/cocoa/CCGeometry.js'
+import { SRC_ALPHA } from '../core/platform/CCMacro.js'
+import { ONE } from '../core/platform/CCMacro.js'
+import { loader } from '../../CCBoot.js'
+import { _canvas } from '../../CCBoot.js'
+import { path } from '../../CCBoot.js'
+import { textureCache } from '../core/textures/CCTextureCache.js'
+import { unzipBase64AsArray } from '../compression/ZipUtils.js'
+import { getImageFormatByData } from '../core/platform/CCCommon.js'
+import { FMT_TIFF } from '../core/platform/CCCommon.js'
+import { FMT_PNG } from '../core/platform/CCCommon.js'
+import { PNGReader } from './CCPNGReader.js'
+import { tiffReader } from './CCTIFFReader.js'
+import { randomMinus1To1 } from '../core/platform/CCMacro.js'
+import { clampf } from '../core/support/CCPointExtension.js'
+import { degreesToRadians } from '../core/platform/CCMacro.js'
+import { pMultIn } from '../core/support/CCPointExtension.js'
+import { radiansToDegrees } from '../core/platform/CCMacro.js'
+import { pToAngle } from '../core/support/CCPointExtension.js'
+import { pIn } from '../core/support/CCPointExtension.js'
+import { pZeroIn } from '../core/support/CCPointExtension.js'
+import { pNormalizeIn } from '../core/support/CCPointExtension.js'
+import { pAddIn } from '../core/support/CCPointExtension.js'
+import { pSubIn } from '../core/support/CCPointExtension.js'
+import { Texture2D } from '../core/textures/CCTexture2D.js'
+import { ONE_MINUS_SRC_ALPHA } from '../core/platform/CCMacro.js'
+import { defineGetterSetter } from '../core/platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -63,9 +103,9 @@
  * @param {cc.Particle.ModeA} [modeA=]
  * @param {cc.Particle.ModeA} [modeB=]
  */
-cc.Particle = function (pos, startPos, color, deltaColor, size, deltaSize, rotation, deltaRotation, timeToLive, atlasIndex, modeA, modeB) {
-    this.pos = pos ? pos : cc.p(0, 0);
-    this.startPos = startPos ? startPos : cc.p(0, 0);
+Particle = function (pos, startPos, color, deltaColor, size, deltaSize, rotation, deltaRotation, timeToLive, atlasIndex, modeA, modeB) {
+    this.pos = pos ? pos : p(0, 0);
+    this.startPos = startPos ? startPos : p(0, 0);
     this.color = color ? color : {r: 0, g: 0, b: 0, a: 255};
     this.deltaColor = deltaColor ? deltaColor : {r: 0, g: 0, b: 0, a: 255};
     this.size = size || 0;
@@ -74,10 +114,10 @@ cc.Particle = function (pos, startPos, color, deltaColor, size, deltaSize, rotat
     this.deltaRotation = deltaRotation || 0;
     this.timeToLive = timeToLive || 0;
     this.atlasIndex = atlasIndex || 0;
-    this.modeA = modeA ? modeA : new cc.Particle.ModeA();
-    this.modeB = modeB ? modeB : new cc.Particle.ModeB();
+    this.modeA = modeA ? modeA : new Particle.ModeA();
+    this.modeB = modeB ? modeB : new Particle.ModeB();
     this.isChangeColor = false;
-    this.drawPos = cc.p(0, 0);
+    this.drawPos = p(0, 0);
 };
 
 /**
@@ -88,8 +128,8 @@ cc.Particle = function (pos, startPos, color, deltaColor, size, deltaSize, rotat
  * @param {Number} radialAccel
  * @param {Number} tangentialAccel
  */
-cc.Particle.ModeA = function (dir, radialAccel, tangentialAccel) {
-    this.dir = dir ? dir : cc.p(0, 0);
+Particle.ModeA = function (dir, radialAccel, tangentialAccel) {
+    this.dir = dir ? dir : p(0, 0);
     this.radialAccel = radialAccel || 0;
     this.tangentialAccel = tangentialAccel || 0;
 };
@@ -103,7 +143,7 @@ cc.Particle.ModeA = function (dir, radialAccel, tangentialAccel) {
  * @param {Number} radius
  * @param {Number} deltaRadius
  */
-cc.Particle.ModeB = function (angle, degreesPerSecond, radius, deltaRadius) {
+Particle.ModeB = function (angle, degreesPerSecond, radius, deltaRadius) {
     this.angle = angle || 0;
     this.degreesPerSecond = degreesPerSecond || 0;
     this.radius = radius || 0;
@@ -113,11 +153,11 @@ cc.Particle.ModeB = function (angle, degreesPerSecond, radius, deltaRadius) {
 /**
  * Array of Point instances used to optimize particle updates
  */
-cc.Particle.TemporaryPoints = [
-    cc.p(),
-    cc.p(),
-    cc.p(),
-    cc.p()
+Particle.TemporaryPoints = [
+    p(),
+    p(),
+    p(),
+    p()
 ];
 
 /**
@@ -210,7 +250,7 @@ cc.Particle.TemporaryPoints = [
  *  emitter.radialAccel = 15;
  *  emitter.startSpin = 0;
  */
-cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
+ParticleSystem = Node.extend(/** @lends cc.ParticleSystem# */{
     _className: "ParticleSystem",
     //***********variables*************
     _plistFile: "",
@@ -225,7 +265,7 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
     modeB: null,
 
     //private POINTZERO for ParticleSystem
-    _pointZeroForParticle: cc.p(0, 0),
+    _pointZeroForParticle: p(0, 0),
 
     //! Array of particles
     _particles: null,
@@ -286,25 +326,25 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @param {String|Number} plistFile
      */
     ctor: function (plistFile) {
-        cc.Node.prototype.ctor.call(this);
-        this.emitterMode = cc.ParticleSystem.MODE_GRAVITY;
-        this.modeA = new cc.ParticleSystem.ModeA();
-        this.modeB = new cc.ParticleSystem.ModeB();
-        this._blendFunc = {src: cc.BLEND_SRC, dst: cc.BLEND_DST};
+        Node.prototype.ctor.call(this);
+        this.emitterMode = ParticleSystem.MODE_GRAVITY;
+        this.modeA = new ParticleSystem.ModeA();
+        this.modeB = new ParticleSystem.ModeB();
+        this._blendFunc = {src: BLEND_SRC, dst: BLEND_DST};
 
         this._particles = [];
-        this._sourcePosition = cc.p(0, 0);
-        this._posVar = cc.p(0, 0);
+        this._sourcePosition = p(0, 0);
+        this._posVar = p(0, 0);
 
-        this._startColor = cc.color(255, 255, 255, 255);
-        this._startColorVar = cc.color(255, 255, 255, 255);
-        this._endColor = cc.color(255, 255, 255, 255);
-        this._endColorVar = cc.color(255, 255, 255, 255);
+        this._startColor = color(255, 255, 255, 255);
+        this._startColorVar = color(255, 255, 255, 255);
+        this._endColor = color(255, 255, 255, 255);
+        this._endColorVar = color(255, 255, 255, 255);
 
         this._plistFile = "";
         this._elapsed = 0;
         this._dontTint = false;
-        this._pointZeroForParticle = cc.p(0, 0);
+        this._pointZeroForParticle = p(0, 0);
         this._emitCounter = 0;
         this._particleIdx = 0;
         this._batchNode = null;
@@ -332,27 +372,27 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
         this._totalParticles = 0;
         this._texture = null;
         this._opacityModifyRGB = false;
-        this.positionType = cc.ParticleSystem.TYPE_FREE;
+        this.positionType = ParticleSystem.TYPE_FREE;
         this.autoRemoveOnFinish = false;
 
         this._textureLoaded = true;
 
-        if (!plistFile || cc.isNumber(plistFile)) {
+        if (!plistFile || isNumber(plistFile)) {
             var ton = plistFile || 100;
-            this.setDrawMode(cc.ParticleSystem.TEXTURE_MODE);
+            this.setDrawMode(ParticleSystem.TEXTURE_MODE);
             this.initWithTotalParticles(ton);
-        } else if (cc.isString(plistFile)) {
+        } else if (isString(plistFile)) {
             this.initWithFile(plistFile);
-        } else if (cc.isObject(plistFile)) {
+        } else if (isObject(plistFile)) {
             this.initWithDictionary(plistFile, "");
         }
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_CANVAS)
-            return new cc.ParticleSystem.CanvasRenderCmd(this);
+        if (_renderType === game.RENDER_TYPE_CANVAS)
+            return new ParticleSystem.CanvasRenderCmd(this);
         else
-            return new cc.ParticleSystem.WebGLRenderCmd(this);
+            return new ParticleSystem.WebGLRenderCmd(this);
     },
 
     /**
@@ -582,10 +622,10 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @return {cc.Point}
      */
     getGravity: function () {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_GRAVITY)
-            cc.log("cc.ParticleBatchNode.getGravity() : Particle Mode should be Gravity");
+        if (this.emitterMode !== ParticleSystem.MODE_GRAVITY)
+            log("cc.ParticleBatchNode.getGravity() : Particle Mode should be Gravity");
         var locGravity = this.modeA.gravity;
-        return cc.p(locGravity.x, locGravity.y);
+        return p(locGravity.x, locGravity.y);
     },
 
     /**
@@ -593,8 +633,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @param {cc.Point} gravity
      */
     setGravity: function (gravity) {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_GRAVITY)
-            cc.log("cc.ParticleBatchNode.setGravity() : Particle Mode should be Gravity");
+        if (this.emitterMode !== ParticleSystem.MODE_GRAVITY)
+            log("cc.ParticleBatchNode.setGravity() : Particle Mode should be Gravity");
         this.modeA.gravity = gravity;
     },
 
@@ -603,8 +643,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @return {Number}
      */
     getSpeed: function () {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_GRAVITY)
-            cc.log("cc.ParticleBatchNode.getSpeed() : Particle Mode should be Gravity");
+        if (this.emitterMode !== ParticleSystem.MODE_GRAVITY)
+            log("cc.ParticleBatchNode.getSpeed() : Particle Mode should be Gravity");
         return this.modeA.speed;
     },
 
@@ -613,8 +653,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @param {Number} speed
      */
     setSpeed: function (speed) {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_GRAVITY)
-            cc.log("cc.ParticleBatchNode.setSpeed() : Particle Mode should be Gravity");
+        if (this.emitterMode !== ParticleSystem.MODE_GRAVITY)
+            log("cc.ParticleBatchNode.setSpeed() : Particle Mode should be Gravity");
         this.modeA.speed = speed;
     },
 
@@ -623,8 +663,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @return {Number}
      */
     getSpeedVar: function () {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_GRAVITY)
-            cc.log("cc.ParticleBatchNode.getSpeedVar() : Particle Mode should be Gravity");
+        if (this.emitterMode !== ParticleSystem.MODE_GRAVITY)
+            log("cc.ParticleBatchNode.getSpeedVar() : Particle Mode should be Gravity");
         return this.modeA.speedVar;
     },
 
@@ -633,8 +673,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @param {Number} speedVar
      */
     setSpeedVar: function (speedVar) {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_GRAVITY)
-            cc.log("cc.ParticleBatchNode.setSpeedVar() : Particle Mode should be Gravity");
+        if (this.emitterMode !== ParticleSystem.MODE_GRAVITY)
+            log("cc.ParticleBatchNode.setSpeedVar() : Particle Mode should be Gravity");
         this.modeA.speedVar = speedVar;
     },
 
@@ -643,8 +683,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @return {Number}
      */
     getTangentialAccel: function () {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_GRAVITY)
-            cc.log("cc.ParticleBatchNode.getTangentialAccel() : Particle Mode should be Gravity");
+        if (this.emitterMode !== ParticleSystem.MODE_GRAVITY)
+            log("cc.ParticleBatchNode.getTangentialAccel() : Particle Mode should be Gravity");
         return this.modeA.tangentialAccel;
     },
 
@@ -653,8 +693,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @param {Number} tangentialAccel
      */
     setTangentialAccel: function (tangentialAccel) {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_GRAVITY)
-            cc.log("cc.ParticleBatchNode.setTangentialAccel() : Particle Mode should be Gravity");
+        if (this.emitterMode !== ParticleSystem.MODE_GRAVITY)
+            log("cc.ParticleBatchNode.setTangentialAccel() : Particle Mode should be Gravity");
         this.modeA.tangentialAccel = tangentialAccel;
     },
 
@@ -663,8 +703,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @return {Number}
      */
     getTangentialAccelVar: function () {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_GRAVITY)
-            cc.log("cc.ParticleBatchNode.getTangentialAccelVar() : Particle Mode should be Gravity");
+        if (this.emitterMode !== ParticleSystem.MODE_GRAVITY)
+            log("cc.ParticleBatchNode.getTangentialAccelVar() : Particle Mode should be Gravity");
         return this.modeA.tangentialAccelVar;
     },
 
@@ -673,8 +713,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @param {Number} tangentialAccelVar
      */
     setTangentialAccelVar: function (tangentialAccelVar) {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_GRAVITY)
-            cc.log("cc.ParticleBatchNode.setTangentialAccelVar() : Particle Mode should be Gravity");
+        if (this.emitterMode !== ParticleSystem.MODE_GRAVITY)
+            log("cc.ParticleBatchNode.setTangentialAccelVar() : Particle Mode should be Gravity");
         this.modeA.tangentialAccelVar = tangentialAccelVar;
     },
 
@@ -683,8 +723,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @return {Number}
      */
     getRadialAccel: function () {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_GRAVITY)
-            cc.log("cc.ParticleBatchNode.getRadialAccel() : Particle Mode should be Gravity");
+        if (this.emitterMode !== ParticleSystem.MODE_GRAVITY)
+            log("cc.ParticleBatchNode.getRadialAccel() : Particle Mode should be Gravity");
         return this.modeA.radialAccel;
     },
 
@@ -693,8 +733,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @param {Number} radialAccel
      */
     setRadialAccel: function (radialAccel) {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_GRAVITY)
-            cc.log("cc.ParticleBatchNode.setRadialAccel() : Particle Mode should be Gravity");
+        if (this.emitterMode !== ParticleSystem.MODE_GRAVITY)
+            log("cc.ParticleBatchNode.setRadialAccel() : Particle Mode should be Gravity");
         this.modeA.radialAccel = radialAccel;
     },
 
@@ -703,8 +743,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @return {Number}
      */
     getRadialAccelVar: function () {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_GRAVITY)
-            cc.log("cc.ParticleBatchNode.getRadialAccelVar() : Particle Mode should be Gravity");
+        if (this.emitterMode !== ParticleSystem.MODE_GRAVITY)
+            log("cc.ParticleBatchNode.getRadialAccelVar() : Particle Mode should be Gravity");
         return this.modeA.radialAccelVar;
     },
 
@@ -713,8 +753,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @param {Number} radialAccelVar
      */
     setRadialAccelVar: function (radialAccelVar) {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_GRAVITY)
-            cc.log("cc.ParticleBatchNode.setRadialAccelVar() : Particle Mode should be Gravity");
+        if (this.emitterMode !== ParticleSystem.MODE_GRAVITY)
+            log("cc.ParticleBatchNode.setRadialAccelVar() : Particle Mode should be Gravity");
         this.modeA.radialAccelVar = radialAccelVar;
     },
 
@@ -723,8 +763,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @returns {boolean}
      */
     getRotationIsDir: function () {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_GRAVITY)
-            cc.log("cc.ParticleBatchNode.getRotationIsDir() : Particle Mode should be Gravity");
+        if (this.emitterMode !== ParticleSystem.MODE_GRAVITY)
+            log("cc.ParticleBatchNode.getRotationIsDir() : Particle Mode should be Gravity");
         return this.modeA.rotationIsDir;
     },
 
@@ -733,8 +773,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @param {boolean} t
      */
     setRotationIsDir: function (t) {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_GRAVITY)
-            cc.log("cc.ParticleBatchNode.setRotationIsDir() : Particle Mode should be Gravity");
+        if (this.emitterMode !== ParticleSystem.MODE_GRAVITY)
+            log("cc.ParticleBatchNode.setRotationIsDir() : Particle Mode should be Gravity");
         this.modeA.rotationIsDir = t;
     },
 
@@ -744,8 +784,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @return {Number}
      */
     getStartRadius: function () {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_RADIUS)
-            cc.log("cc.ParticleBatchNode.getStartRadius() : Particle Mode should be Radius");
+        if (this.emitterMode !== ParticleSystem.MODE_RADIUS)
+            log("cc.ParticleBatchNode.getStartRadius() : Particle Mode should be Radius");
         return this.modeB.startRadius;
     },
 
@@ -754,8 +794,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @param {Number} startRadius
      */
     setStartRadius: function (startRadius) {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_RADIUS)
-            cc.log("cc.ParticleBatchNode.setStartRadius() : Particle Mode should be Radius");
+        if (this.emitterMode !== ParticleSystem.MODE_RADIUS)
+            log("cc.ParticleBatchNode.setStartRadius() : Particle Mode should be Radius");
         this.modeB.startRadius = startRadius;
     },
 
@@ -764,8 +804,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @return {Number}
      */
     getStartRadiusVar: function () {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_RADIUS)
-            cc.log("cc.ParticleBatchNode.getStartRadiusVar() : Particle Mode should be Radius");
+        if (this.emitterMode !== ParticleSystem.MODE_RADIUS)
+            log("cc.ParticleBatchNode.getStartRadiusVar() : Particle Mode should be Radius");
         return this.modeB.startRadiusVar;
     },
 
@@ -774,8 +814,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @param {Number} startRadiusVar
      */
     setStartRadiusVar: function (startRadiusVar) {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_RADIUS)
-            cc.log("cc.ParticleBatchNode.setStartRadiusVar() : Particle Mode should be Radius");
+        if (this.emitterMode !== ParticleSystem.MODE_RADIUS)
+            log("cc.ParticleBatchNode.setStartRadiusVar() : Particle Mode should be Radius");
         this.modeB.startRadiusVar = startRadiusVar;
     },
 
@@ -784,8 +824,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @return {Number}
      */
     getEndRadius: function () {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_RADIUS)
-            cc.log("cc.ParticleBatchNode.getEndRadius() : Particle Mode should be Radius");
+        if (this.emitterMode !== ParticleSystem.MODE_RADIUS)
+            log("cc.ParticleBatchNode.getEndRadius() : Particle Mode should be Radius");
         return this.modeB.endRadius;
     },
 
@@ -794,8 +834,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @param {Number} endRadius
      */
     setEndRadius: function (endRadius) {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_RADIUS)
-            cc.log("cc.ParticleBatchNode.setEndRadius() : Particle Mode should be Radius");
+        if (this.emitterMode !== ParticleSystem.MODE_RADIUS)
+            log("cc.ParticleBatchNode.setEndRadius() : Particle Mode should be Radius");
         this.modeB.endRadius = endRadius;
     },
 
@@ -804,8 +844,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @return {Number}
      */
     getEndRadiusVar: function () {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_RADIUS)
-            cc.log("cc.ParticleBatchNode.getEndRadiusVar() : Particle Mode should be Radius");
+        if (this.emitterMode !== ParticleSystem.MODE_RADIUS)
+            log("cc.ParticleBatchNode.getEndRadiusVar() : Particle Mode should be Radius");
         return this.modeB.endRadiusVar;
     },
 
@@ -814,8 +854,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @param endRadiusVar
      */
     setEndRadiusVar: function (endRadiusVar) {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_RADIUS)
-            cc.log("cc.ParticleBatchNode.setEndRadiusVar() : Particle Mode should be Radius");
+        if (this.emitterMode !== ParticleSystem.MODE_RADIUS)
+            log("cc.ParticleBatchNode.setEndRadiusVar() : Particle Mode should be Radius");
         this.modeB.endRadiusVar = endRadiusVar;
     },
 
@@ -824,8 +864,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @return {Number}
      */
     getRotatePerSecond: function () {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_RADIUS)
-            cc.log("cc.ParticleBatchNode.getRotatePerSecond() : Particle Mode should be Radius");
+        if (this.emitterMode !== ParticleSystem.MODE_RADIUS)
+            log("cc.ParticleBatchNode.getRotatePerSecond() : Particle Mode should be Radius");
         return this.modeB.rotatePerSecond;
     },
 
@@ -834,8 +874,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @param {Number} degrees
      */
     setRotatePerSecond: function (degrees) {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_RADIUS)
-            cc.log("cc.ParticleBatchNode.setRotatePerSecond() : Particle Mode should be Radius");
+        if (this.emitterMode !== ParticleSystem.MODE_RADIUS)
+            log("cc.ParticleBatchNode.setRotatePerSecond() : Particle Mode should be Radius");
         this.modeB.rotatePerSecond = degrees;
     },
 
@@ -844,8 +884,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @return {Number}
      */
     getRotatePerSecondVar: function () {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_RADIUS)
-            cc.log("cc.ParticleBatchNode.getRotatePerSecondVar() : Particle Mode should be Radius");
+        if (this.emitterMode !== ParticleSystem.MODE_RADIUS)
+            log("cc.ParticleBatchNode.getRotatePerSecondVar() : Particle Mode should be Radius");
         return this.modeB.rotatePerSecondVar;
     },
 
@@ -854,8 +894,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @param degrees
      */
     setRotatePerSecondVar: function (degrees) {
-        if (this.emitterMode !== cc.ParticleSystem.MODE_RADIUS)
-            cc.log("cc.ParticleBatchNode.setRotatePerSecondVar() : Particle Mode should be Radius");
+        if (this.emitterMode !== ParticleSystem.MODE_RADIUS)
+            log("cc.ParticleBatchNode.setRotatePerSecondVar() : Particle Mode should be Radius");
         this.modeB.rotatePerSecondVar = degrees;
     },
     //////////////////////////////////////////////////////////////////////////
@@ -863,22 +903,22 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
     //don't use a transform matrix, this is faster
     setScale: function (scale, scaleY) {
         this._transformSystemDirty = true;
-        cc.Node.prototype.setScale.call(this, scale, scaleY);
+        Node.prototype.setScale.call(this, scale, scaleY);
     },
 
     setRotation: function (newRotation) {
         this._transformSystemDirty = true;
-        cc.Node.prototype.setRotation.call(this, newRotation);
+        Node.prototype.setRotation.call(this, newRotation);
     },
 
     setScaleX: function (newScaleX) {
         this._transformSystemDirty = true;
-        cc.Node.prototype.setScaleX.call(this, newScaleX);
+        Node.prototype.setScaleX.call(this, newScaleX);
     },
 
     setScaleY: function (newScaleY) {
         this._transformSystemDirty = true;
-        cc.Node.prototype.setScaleY.call(this, newScaleY);
+        Node.prototype.setScaleY.call(this, newScaleY);
     },
 
     /**
@@ -950,7 +990,7 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @return {cc.Color}
      */
     getStartColor: function () {
-        return cc.color(this._startColor.r, this._startColor.g, this._startColor.b, this._startColor.a);
+        return color(this._startColor.r, this._startColor.g, this._startColor.b, this._startColor.a);
     },
 
     /**
@@ -969,7 +1009,7 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @return {cc.Color}
      */
     getStartColorVar: function () {
-        return cc.color(this._startColorVar.r, this._startColorVar.g, this._startColorVar.b, this._startColorVar.a);
+        return color(this._startColorVar.r, this._startColorVar.g, this._startColorVar.b, this._startColorVar.a);
     },
 
     /**
@@ -988,7 +1028,7 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @return {cc.Color}
      */
     getEndColor: function () {
-        return cc.color(this._endColor.r, this._endColor.g, this._endColor.b, this._endColor.a);
+        return color(this._endColor.r, this._endColor.g, this._endColor.b, this._endColor.a);
     },
 
     /**
@@ -1007,7 +1047,7 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @return {cc.Color}
      */
     getEndColorVar: function () {
-        return cc.color(this._endColorVar.r, this._endColorVar.g, this._endColorVar.b, this._endColorVar.a);
+        return color(this._endColorVar.r, this._endColorVar.g, this._endColorVar.b, this._endColorVar.a);
     },
 
     /**
@@ -1134,12 +1174,12 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
             return;
 
         if (texture.isLoaded()) {
-            this.setTextureWithRect(texture, cc.rect(0, 0, texture.width, texture.height));
+            this.setTextureWithRect(texture, rect(0, 0, texture.width, texture.height));
         } else {
             this._textureLoaded = false;
             texture.addEventListener("load", function (sender) {
                 this._textureLoaded = true;
-                this.setTextureWithRect(sender, cc.rect(0, 0, sender.width, sender.height));
+                this.setTextureWithRect(sender, rect(0, 0, sender.width, sender.height));
             }, this);
         }
     },
@@ -1198,7 +1238,7 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      *    dest blend function = GL_ONE;
      */
     isBlendAdditive: function () {
-        return (( this._blendFunc.src === cc.SRC_ALPHA && this._blendFunc.dst === cc.ONE) || (this._blendFunc.src === cc.ONE && this._blendFunc.dst === cc.ONE));
+        return (( this._blendFunc.src === SRC_ALPHA && this._blendFunc.dst === ONE) || (this._blendFunc.src === ONE && this._blendFunc.dst === ONE));
     },
 
     /**
@@ -1210,8 +1250,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
     setBlendAdditive: function (isBlendAdditive) {
         var locBlendFunc = this._blendFunc;
         if (isBlendAdditive) {
-            locBlendFunc.src = cc.SRC_ALPHA;
-            locBlendFunc.dst = cc.ONE;
+            locBlendFunc.src = SRC_ALPHA;
+            locBlendFunc.dst = ONE;
         } else {
             this._renderCmd._setBlendAdditive();
         }
@@ -1290,9 +1330,9 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      */
     initWithFile: function (plistFile) {
         this._plistFile = plistFile;
-        var dict = cc.loader.getRes(plistFile);
+        var dict = loader.getRes(plistFile);
         if (!dict) {
-            cc.log("cc.ParticleSystem.initWithFile(): Particles: file not found");
+            log("cc.ParticleSystem.initWithFile(): Particles: file not found");
             return false;
         }
 
@@ -1305,7 +1345,7 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @return {cc.Rect}
      */
     getBoundingBoxToWorld: function () {
-        return cc.rect(0, 0, cc._canvas.width, cc._canvas.height);
+        return rect(0, 0, _canvas.width, _canvas.height);
     },
 
     /**
@@ -1380,7 +1420,7 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
             this.emitterMode = parseInt(locValueForKey("emitterType", dictionary));
 
             // Mode A: Gravity + tangential accel + radial accel
-            if (this.emitterMode === cc.ParticleSystem.MODE_GRAVITY) {
+            if (this.emitterMode === ParticleSystem.MODE_GRAVITY) {
                 var locModeA = this.modeA;
                 // gravity
                 locModeA.gravity.x = parseFloat(locValueForKey("gravityx", dictionary));
@@ -1413,7 +1453,7 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
                 else {
                     locModeA.rotationIsDir = false;
                 }
-            } else if (this.emitterMode === cc.ParticleSystem.MODE_RADIUS) {
+            } else if (this.emitterMode === ParticleSystem.MODE_RADIUS) {
                 // or Mode B: radius movement
                 var locModeB = this.modeB;
                 locModeB.startRadius = parseFloat(locValueForKey("maxRadius", dictionary));
@@ -1423,7 +1463,7 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
                 locModeB.rotatePerSecond = parseFloat(locValueForKey("rotatePerSecond", dictionary));
                 locModeB.rotatePerSecondVar = parseFloat(locValueForKey("rotatePerSecondVariance", dictionary));
             } else {
-                cc.log("cc.ParticleSystem.initWithDictionary(): Invalid emitterType in config file");
+                log("cc.ParticleSystem.initWithDictionary(): Invalid emitterType in config file");
                 return false;
             }
 
@@ -1442,8 +1482,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
                 // texture
                 // Try to get the texture from the cache
                 var textureName = locValueForKey("textureFileName", dictionary);
-                var imgPath = cc.path.changeBasename(this._plistFile, textureName);
-                var tex = cc.textureCache.getTextureForKey(imgPath);
+                var imgPath = path.changeBasename(this._plistFile, textureName);
+                var tex = textureCache.getTextureForKey(imgPath);
 
                 if (tex) {
                     this.setTexture(tex);
@@ -1451,38 +1491,38 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
                     var textureData = locValueForKey("textureImageData", dictionary);
 
                     if (!textureData || textureData.length === 0) {
-                        tex = cc.textureCache.addImage(imgPath);
+                        tex = textureCache.addImage(imgPath);
                         if (!tex)
                             return false;
                         this.setTexture(tex);
                     } else {
-                        buffer = cc.unzipBase64AsArray(textureData, 1);
+                        buffer = unzipBase64AsArray(textureData, 1);
                         if (!buffer) {
-                            cc.log("cc.ParticleSystem: error decoding or ungzipping textureImageData");
+                            log("cc.ParticleSystem: error decoding or ungzipping textureImageData");
                             return false;
                         }
 
-                        var imageFormat = cc.getImageFormatByData(buffer);
+                        var imageFormat = getImageFormatByData(buffer);
 
-                        if (imageFormat !== cc.FMT_TIFF && imageFormat !== cc.FMT_PNG) {
-                            cc.log("cc.ParticleSystem: unknown image format with Data");
+                        if (imageFormat !== FMT_TIFF && imageFormat !== FMT_PNG) {
+                            log("cc.ParticleSystem: unknown image format with Data");
                             return false;
                         }
 
                         var canvasObj = document.createElement("canvas");
-                        if (imageFormat === cc.FMT_PNG) {
-                            var myPngObj = new cc.PNGReader(buffer);
+                        if (imageFormat === FMT_PNG) {
+                            var myPngObj = new PNGReader(buffer);
                             myPngObj.render(canvasObj);
                         } else {
-                            var myTIFFObj = cc.tiffReader;
+                            var myTIFFObj = tiffReader;
                             myTIFFObj.parseTIFF(buffer, canvasObj);
                         }
 
-                        cc.textureCache.cacheImage(imgPath, canvasObj);
+                        textureCache.cacheImage(imgPath, canvasObj);
 
-                        var addTexture = cc.textureCache.getTextureForKey(imgPath);
+                        var addTexture = textureCache.getTextureForKey(imgPath);
                         if (!addTexture)
-                            cc.log("cc.ParticleSystem.initWithDictionary() : error loading the texture");
+                            log("cc.ParticleSystem.initWithDictionary() : error loading the texture");
                         this.setTexture(addTexture);
                     }
                 }
@@ -1503,11 +1543,11 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
         var i, locParticles = this._particles;
         locParticles.length = 0;
         for (i = 0; i < numberOfParticles; i++) {
-            locParticles[i] = new cc.Particle();
+            locParticles[i] = new Particle();
         }
 
         if (!locParticles) {
-            cc.log("Particle system: not enough memory");
+            log("Particle system: not enough memory");
             return false;
         }
         this._allocatedParticles = numberOfParticles;
@@ -1520,14 +1560,14 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
         this._isActive = true;
 
         // default blend function
-        this._blendFunc.src = cc.BLEND_SRC;
-        this._blendFunc.dst = cc.BLEND_DST;
+        this._blendFunc.src = BLEND_SRC;
+        this._blendFunc.dst = BLEND_DST;
 
         // default movement type;
-        this.positionType = cc.ParticleSystem.TYPE_FREE;
+        this.positionType = ParticleSystem.TYPE_FREE;
 
         // by default be in mode A:
-        this.emitterMode = cc.ParticleSystem.MODE_GRAVITY;
+        this.emitterMode = ParticleSystem.MODE_GRAVITY;
 
         // default: modulate
         // XXX: not used
@@ -1571,7 +1611,7 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @param {cc.Particle} particle
      */
     initParticle: function (particle) {
-        var locRandomMinus11 = cc.randomMinus1To1;
+        var locRandomMinus11 = randomMinus1To1;
         // timeToLive
         // no negative life. prevent division by 0
         particle.timeToLive = this.life + this.lifeVar * locRandomMinus11();
@@ -1586,16 +1626,16 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
         var locStartColor = this._startColor, locStartColorVar = this._startColorVar;
         var locEndColor = this._endColor, locEndColorVar = this._endColorVar;
         start = {
-            r: cc.clampf(locStartColor.r + locStartColorVar.r * locRandomMinus11(), 0, 255),
-            g: cc.clampf(locStartColor.g + locStartColorVar.g * locRandomMinus11(), 0, 255),
-            b: cc.clampf(locStartColor.b + locStartColorVar.b * locRandomMinus11(), 0, 255),
-            a: cc.clampf(locStartColor.a + locStartColorVar.a * locRandomMinus11(), 0, 255)
+            r: clampf(locStartColor.r + locStartColorVar.r * locRandomMinus11(), 0, 255),
+            g: clampf(locStartColor.g + locStartColorVar.g * locRandomMinus11(), 0, 255),
+            b: clampf(locStartColor.b + locStartColorVar.b * locRandomMinus11(), 0, 255),
+            a: clampf(locStartColor.a + locStartColorVar.a * locRandomMinus11(), 0, 255)
         };
         end = {
-            r: cc.clampf(locEndColor.r + locEndColorVar.r * locRandomMinus11(), 0, 255),
-            g: cc.clampf(locEndColor.g + locEndColorVar.g * locRandomMinus11(), 0, 255),
-            b: cc.clampf(locEndColor.b + locEndColorVar.b * locRandomMinus11(), 0, 255),
-            a: cc.clampf(locEndColor.a + locEndColorVar.a * locRandomMinus11(), 0, 255)
+            r: clampf(locEndColor.r + locEndColorVar.r * locRandomMinus11(), 0, 255),
+            g: clampf(locEndColor.g + locEndColorVar.g * locRandomMinus11(), 0, 255),
+            b: clampf(locEndColor.b + locEndColorVar.b * locRandomMinus11(), 0, 255),
+            a: clampf(locEndColor.a + locEndColorVar.a * locRandomMinus11(), 0, 255)
         };
 
         particle.color = start;
@@ -1610,7 +1650,7 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
         startS = Math.max(0, startS); // No negative value
 
         particle.size = startS;
-        if (this.endSize === cc.ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE) {
+        if (this.endSize === ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE) {
             particle.deltaSize = 0;
         } else {
             var endS = this.endSize + this.endSizeVar * locRandomMinus11();
@@ -1625,25 +1665,25 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
         particle.deltaRotation = (endA - startA) / locParticleTimeToLive;
 
         // position
-        if (this.positionType === cc.ParticleSystem.TYPE_FREE)
+        if (this.positionType === ParticleSystem.TYPE_FREE)
             particle.startPos = this.convertToWorldSpace(this._pointZeroForParticle);
-        else if (this.positionType === cc.ParticleSystem.TYPE_RELATIVE) {
+        else if (this.positionType === ParticleSystem.TYPE_RELATIVE) {
             particle.startPos.x = this._position.x;
             particle.startPos.y = this._position.y;
         }
 
         // direction
-        var a = cc.degreesToRadians(this.angle + this.angleVar * locRandomMinus11());
+        var a = degreesToRadians(this.angle + this.angleVar * locRandomMinus11());
 
         // Mode Gravity: A
-        if (this.emitterMode === cc.ParticleSystem.MODE_GRAVITY) {
+        if (this.emitterMode === ParticleSystem.MODE_GRAVITY) {
             var locModeA = this.modeA, locParticleModeA = particle.modeA;
             var s = locModeA.speed + locModeA.speedVar * locRandomMinus11();
 
             // direction
             locParticleModeA.dir.x = Math.cos(a);
             locParticleModeA.dir.y = Math.sin(a);
-            cc.pMultIn(locParticleModeA.dir, s);
+            pMultIn(locParticleModeA.dir, s);
 
             // radial accel
             locParticleModeA.radialAccel = locModeA.radialAccel + locModeA.radialAccelVar * locRandomMinus11();
@@ -1653,7 +1693,7 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
 
             // rotation is dir
             if (locModeA.rotationIsDir)
-                particle.rotation = -cc.radiansToDegrees(cc.pToAngle(locParticleModeA.dir));
+                particle.rotation = -radiansToDegrees(pToAngle(locParticleModeA.dir));
         } else {
             // Mode Radius: B
             var locModeB = this.modeB, locParitlceModeB = particle.modeB;
@@ -1663,10 +1703,10 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
             var endRadius = locModeB.endRadius + locModeB.endRadiusVar * locRandomMinus11();
 
             locParitlceModeB.radius = startRadius;
-            locParitlceModeB.deltaRadius = (locModeB.endRadius === cc.ParticleSystem.START_RADIUS_EQUAL_TO_END_RADIUS) ? 0 : (endRadius - startRadius) / locParticleTimeToLive;
+            locParitlceModeB.deltaRadius = (locModeB.endRadius === ParticleSystem.START_RADIUS_EQUAL_TO_END_RADIUS) ? 0 : (endRadius - startRadius) / locParticleTimeToLive;
 
             locParitlceModeB.angle = a;
-            locParitlceModeB.degreesPerSecond = cc.degreesToRadians(locModeB.rotatePerSecond + locModeB.rotatePerSecondVar * locRandomMinus11());
+            locParitlceModeB.degreesPerSecond = degreesToRadians(locModeB.rotatePerSecond + locModeB.rotatePerSecondVar * locRandomMinus11());
         }
     },
 
@@ -1737,27 +1777,27 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
         }
         this._particleIdx = 0;
 
-        var currentPosition = cc.Particle.TemporaryPoints[0];
-        if (this.positionType === cc.ParticleSystem.TYPE_FREE) {
-            cc.pIn(currentPosition, this.convertToWorldSpace(this._pointZeroForParticle));
-        } else if (this.positionType === cc.ParticleSystem.TYPE_RELATIVE) {
+        var currentPosition = Particle.TemporaryPoints[0];
+        if (this.positionType === ParticleSystem.TYPE_FREE) {
+            pIn(currentPosition, this.convertToWorldSpace(this._pointZeroForParticle));
+        } else if (this.positionType === ParticleSystem.TYPE_RELATIVE) {
             currentPosition.x = this._position.x;
             currentPosition.y = this._position.y;
         }
 
         if (this._visible) {
             // Used to reduce memory allocation / creation within the loop
-            var tpa = cc.Particle.TemporaryPoints[1],
-                tpb = cc.Particle.TemporaryPoints[2],
-                tpc = cc.Particle.TemporaryPoints[3];
+            var tpa = Particle.TemporaryPoints[1],
+                tpb = Particle.TemporaryPoints[2],
+                tpc = Particle.TemporaryPoints[3];
 
             var locParticles = this._particles;
             while (this._particleIdx < this.particleCount) {
 
                 // Reset the working particles
-                cc.pZeroIn(tpa);
-                cc.pZeroIn(tpb);
-                cc.pZeroIn(tpc);
+                pZeroIn(tpa);
+                pZeroIn(tpb);
+                pZeroIn(tpc);
 
                 var selParticle = locParticles[this._particleIdx];
 
@@ -1766,38 +1806,38 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
 
                 if (selParticle.timeToLive > 0) {
                     // Mode A: gravity, direction, tangential accel & radial accel
-                    if (this.emitterMode === cc.ParticleSystem.MODE_GRAVITY) {
+                    if (this.emitterMode === ParticleSystem.MODE_GRAVITY) {
 
                         var tmp = tpc, radial = tpa, tangential = tpb;
 
                         // radial acceleration
                         if (selParticle.pos.x || selParticle.pos.y) {
-                            cc.pIn(radial, selParticle.pos);
-                            cc.pNormalizeIn(radial);
+                            pIn(radial, selParticle.pos);
+                            pNormalizeIn(radial);
                         } else {
-                            cc.pZeroIn(radial);
+                            pZeroIn(radial);
                         }
 
-                        cc.pIn(tangential, radial);
-                        cc.pMultIn(radial, selParticle.modeA.radialAccel);
+                        pIn(tangential, radial);
+                        pMultIn(radial, selParticle.modeA.radialAccel);
 
                         // tangential acceleration
                         var newy = tangential.x;
                         tangential.x = -tangential.y;
                         tangential.y = newy;
 
-                        cc.pMultIn(tangential, selParticle.modeA.tangentialAccel);
+                        pMultIn(tangential, selParticle.modeA.tangentialAccel);
 
-                        cc.pIn(tmp, radial);
-                        cc.pAddIn(tmp, tangential);
-                        cc.pAddIn(tmp, this.modeA.gravity);
-                        cc.pMultIn(tmp, dt);
-                        cc.pAddIn(selParticle.modeA.dir, tmp);
+                        pIn(tmp, radial);
+                        pAddIn(tmp, tangential);
+                        pAddIn(tmp, this.modeA.gravity);
+                        pMultIn(tmp, dt);
+                        pAddIn(selParticle.modeA.dir, tmp);
 
 
-                        cc.pIn(tmp, selParticle.modeA.dir);
-                        cc.pMultIn(tmp, dt);
-                        cc.pAddIn(selParticle.pos, tmp);
+                        pIn(tmp, selParticle.modeA.dir);
+                        pMultIn(tmp, dt);
+                        pAddIn(selParticle.pos, tmp);
                     } else {
                         // Mode B: radius movement
                         var selModeB = selParticle.modeB;
@@ -1823,15 +1863,15 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
                     // update values in quad
                     //
                     var newPos = tpa;
-                    if (this.positionType === cc.ParticleSystem.TYPE_FREE || this.positionType === cc.ParticleSystem.TYPE_RELATIVE) {
+                    if (this.positionType === ParticleSystem.TYPE_FREE || this.positionType === ParticleSystem.TYPE_RELATIVE) {
                         var diff = tpb;
-                        cc.pIn(diff, currentPosition);
-                        cc.pSubIn(diff, selParticle.startPos);
+                        pIn(diff, currentPosition);
+                        pSubIn(diff, selParticle.startPos);
 
-                        cc.pIn(newPos, selParticle.pos);
-                        cc.pSubIn(newPos, diff);
+                        pIn(newPos, selParticle.pos);
+                        pSubIn(newPos, diff);
                     } else {
-                        cc.pIn(newPos, selParticle.pos);
+                        pIn(newPos, selParticle.pos);
                     }
 
                     // translate newPos to correct position, since matrix transform isn't performed in batchnode
@@ -1898,20 +1938,20 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
 
     _updateBlendFunc: function () {
         if (this._batchNode) {
-            cc.log("Can't change blending functions when the particle is being batched");
+            log("Can't change blending functions when the particle is being batched");
             return;
         }
 
         var locTexture = this._texture;
-        if (locTexture && locTexture instanceof cc.Texture2D) {
+        if (locTexture && locTexture instanceof Texture2D) {
             this._opacityModifyRGB = false;
             var locBlendFunc = this._blendFunc;
-            if (locBlendFunc.src === cc.BLEND_SRC && locBlendFunc.dst === cc.BLEND_DST) {
+            if (locBlendFunc.src === BLEND_SRC && locBlendFunc.dst === BLEND_DST) {
                 if (locTexture.hasPremultipliedAlpha()) {
                     this._opacityModifyRGB = true;
                 } else {
-                    locBlendFunc.src = cc.SRC_ALPHA;
-                    locBlendFunc.dst = cc.ONE_MINUS_SRC_ALPHA;
+                    locBlendFunc.src = SRC_ALPHA;
+                    locBlendFunc.dst = ONE_MINUS_SRC_ALPHA;
                 }
             }
         }
@@ -1924,7 +1964,7 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
      * @return {cc.ParticleSystem}
      */
     clone: function () {
-        var retParticle = new cc.ParticleSystem();
+        var retParticle = new ParticleSystem();
 
         // self, not super
         if (retParticle.initWithTotalParticles(this.getTotalParticles())) {
@@ -1955,8 +1995,8 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
             retParticle.setEndSizeVar(this.getEndSizeVar());
 
             // position
-            retParticle.setPosition(cc.p(this.x, this.y));
-            retParticle.setPosVar(cc.p(this.getPosVar().x, this.getPosVar().y));
+            retParticle.setPosition(p(this.x, this.y));
+            retParticle.setPosVar(p(this.getPosVar().x, this.getPosVar().y));
 
             retParticle.setPositionType(this.getPositionType());
 
@@ -1969,10 +2009,10 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
             retParticle.setEmitterMode(this.getEmitterMode());
 
             // Mode A: Gravity + tangential accel + radial accel
-            if (this.getEmitterMode() === cc.ParticleSystem.MODE_GRAVITY) {
+            if (this.getEmitterMode() === ParticleSystem.MODE_GRAVITY) {
                 // gravity
                 var gra = this.getGravity();
-                retParticle.setGravity(cc.p(gra.x, gra.y));
+                retParticle.setGravity(p(gra.x, gra.y));
 
                 // speed
                 retParticle.setSpeed(this.getSpeed());
@@ -1986,7 +2026,7 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
                 retParticle.setTangentialAccel(this.getTangentialAccel());
                 retParticle.setTangentialAccelVar(this.getTangentialAccelVar());
 
-            } else if (this.getEmitterMode() === cc.ParticleSystem.MODE_RADIUS) {
+            } else if (this.getEmitterMode() === ParticleSystem.MODE_RADIUS) {
                 // or Mode B: radius movement
                 retParticle.setStartRadius(this.getStartRadius());
                 retParticle.setStartRadiusVar(this.getStartRadiusVar());
@@ -2012,7 +2052,7 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
                 var texture = this.getTexture();
                 if (texture) {
                     var size = texture.getContentSize();
-                    retParticle.setTextureWithRect(texture, cc.rect(0, 0, size.width, size.height));
+                    retParticle.setTextureWithRect(texture, rect(0, 0, size.width, size.height));
                 }
             }
         }
@@ -2031,7 +2071,7 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
 
         var locOffset = spriteFrame.getOffsetInPixels();
         if (locOffset.x !== 0 || locOffset.y !== 0)
-            cc.log("cc.ParticleSystem.setDisplayFrame(): QuadParticle only supports SpriteFrames with no offsets");
+            log("cc.ParticleSystem.setDisplayFrame(): QuadParticle only supports SpriteFrames with no offsets");
 
         // update texture before updating texture rect
         var texture = spriteFrame.getTexture(), locTexture = this._texture;
@@ -2062,90 +2102,90 @@ cc.ParticleSystem = cc.Node.extend(/** @lends cc.ParticleSystem# */{
     }
 });
 
-var _p = cc.ParticleSystem.prototype;
+var _p = ParticleSystem.prototype;
 
 // Extended properties
 /** @expose */
 _p.opacityModifyRGB;
-cc.defineGetterSetter(_p, "opacityModifyRGB", _p.isOpacityModifyRGB, _p.setOpacityModifyRGB);
+defineGetterSetter(_p, "opacityModifyRGB", _p.isOpacityModifyRGB, _p.setOpacityModifyRGB);
 /** @expose */
 _p.batchNode;
-cc.defineGetterSetter(_p, "batchNode", _p.getBatchNode, _p.setBatchNode);
+defineGetterSetter(_p, "batchNode", _p.getBatchNode, _p.setBatchNode);
 /** @expose */
 _p.drawMode;
-cc.defineGetterSetter(_p, "drawMode", _p.getDrawMode, _p.setDrawMode);
+defineGetterSetter(_p, "drawMode", _p.getDrawMode, _p.setDrawMode);
 /** @expose */
 _p.shapeType;
-cc.defineGetterSetter(_p, "shapeType", _p.getShapeType, _p.setShapeType);
+defineGetterSetter(_p, "shapeType", _p.getShapeType, _p.setShapeType);
 /** @expose */
 _p.active;
-cc.defineGetterSetter(_p, "active", _p.isActive);
+defineGetterSetter(_p, "active", _p.isActive);
 /** @expose */
 _p.sourcePos;
-cc.defineGetterSetter(_p, "sourcePos", _p.getSourcePosition, _p.setSourcePosition);
+defineGetterSetter(_p, "sourcePos", _p.getSourcePosition, _p.setSourcePosition);
 /** @expose */
 _p.posVar;
-cc.defineGetterSetter(_p, "posVar", _p.getPosVar, _p.setPosVar);
+defineGetterSetter(_p, "posVar", _p.getPosVar, _p.setPosVar);
 /** @expose */
 _p.gravity;
-cc.defineGetterSetter(_p, "gravity", _p.getGravity, _p.setGravity);
+defineGetterSetter(_p, "gravity", _p.getGravity, _p.setGravity);
 /** @expose */
 _p.speed;
-cc.defineGetterSetter(_p, "speed", _p.getSpeed, _p.setSpeed);
+defineGetterSetter(_p, "speed", _p.getSpeed, _p.setSpeed);
 /** @expose */
 _p.speedVar;
-cc.defineGetterSetter(_p, "speedVar", _p.getSpeedVar, _p.setSpeedVar);
+defineGetterSetter(_p, "speedVar", _p.getSpeedVar, _p.setSpeedVar);
 /** @expose */
 _p.tangentialAccel;
-cc.defineGetterSetter(_p, "tangentialAccel", _p.getTangentialAccel, _p.setTangentialAccel);
+defineGetterSetter(_p, "tangentialAccel", _p.getTangentialAccel, _p.setTangentialAccel);
 /** @expose */
 _p.tangentialAccelVar;
-cc.defineGetterSetter(_p, "tangentialAccelVar", _p.getTangentialAccelVar, _p.setTangentialAccelVar);
+defineGetterSetter(_p, "tangentialAccelVar", _p.getTangentialAccelVar, _p.setTangentialAccelVar);
 /** @expose */
 _p.radialAccel;
-cc.defineGetterSetter(_p, "radialAccel", _p.getRadialAccel, _p.setRadialAccel);
+defineGetterSetter(_p, "radialAccel", _p.getRadialAccel, _p.setRadialAccel);
 /** @expose */
 _p.radialAccelVar;
-cc.defineGetterSetter(_p, "radialAccelVar", _p.getRadialAccelVar, _p.setRadialAccelVar);
+defineGetterSetter(_p, "radialAccelVar", _p.getRadialAccelVar, _p.setRadialAccelVar);
 /** @expose */
 _p.rotationIsDir;
-cc.defineGetterSetter(_p, "rotationIsDir", _p.getRotationIsDir, _p.setRotationIsDir);
+defineGetterSetter(_p, "rotationIsDir", _p.getRotationIsDir, _p.setRotationIsDir);
 /** @expose */
 _p.startRadius;
-cc.defineGetterSetter(_p, "startRadius", _p.getStartRadius, _p.setStartRadius);
+defineGetterSetter(_p, "startRadius", _p.getStartRadius, _p.setStartRadius);
 /** @expose */
 _p.startRadiusVar;
-cc.defineGetterSetter(_p, "startRadiusVar", _p.getStartRadiusVar, _p.setStartRadiusVar);
+defineGetterSetter(_p, "startRadiusVar", _p.getStartRadiusVar, _p.setStartRadiusVar);
 /** @expose */
 _p.endRadius;
-cc.defineGetterSetter(_p, "endRadius", _p.getEndRadius, _p.setEndRadius);
+defineGetterSetter(_p, "endRadius", _p.getEndRadius, _p.setEndRadius);
 /** @expose */
 _p.endRadiusVar;
-cc.defineGetterSetter(_p, "endRadiusVar", _p.getEndRadiusVar, _p.setEndRadiusVar);
+defineGetterSetter(_p, "endRadiusVar", _p.getEndRadiusVar, _p.setEndRadiusVar);
 /** @expose */
 _p.rotatePerS;
-cc.defineGetterSetter(_p, "rotatePerS", _p.getRotatePerSecond, _p.setRotatePerSecond);
+defineGetterSetter(_p, "rotatePerS", _p.getRotatePerSecond, _p.setRotatePerSecond);
 /** @expose */
 _p.rotatePerSVar;
-cc.defineGetterSetter(_p, "rotatePerSVar", _p.getRotatePerSecondVar, _p.setRotatePerSecondVar);
+defineGetterSetter(_p, "rotatePerSVar", _p.getRotatePerSecondVar, _p.setRotatePerSecondVar);
 /** @expose */
 _p.startColor;
-cc.defineGetterSetter(_p, "startColor", _p.getStartColor, _p.setStartColor);
+defineGetterSetter(_p, "startColor", _p.getStartColor, _p.setStartColor);
 /** @expose */
 _p.startColorVar;
-cc.defineGetterSetter(_p, "startColorVar", _p.getStartColorVar, _p.setStartColorVar);
+defineGetterSetter(_p, "startColorVar", _p.getStartColorVar, _p.setStartColorVar);
 /** @expose */
 _p.endColor;
-cc.defineGetterSetter(_p, "endColor", _p.getEndColor, _p.setEndColor);
+defineGetterSetter(_p, "endColor", _p.getEndColor, _p.setEndColor);
 /** @expose */
 _p.endColorVar;
-cc.defineGetterSetter(_p, "endColorVar", _p.getEndColorVar, _p.setEndColorVar);
+defineGetterSetter(_p, "endColorVar", _p.getEndColorVar, _p.setEndColorVar);
 /** @expose */
 _p.totalParticles;
-cc.defineGetterSetter(_p, "totalParticles", _p.getTotalParticles, _p.setTotalParticles);
+defineGetterSetter(_p, "totalParticles", _p.getTotalParticles, _p.setTotalParticles);
 /** @expose */
 _p.texture;
-cc.defineGetterSetter(_p, "texture", _p.getTexture, _p.setTexture);
+defineGetterSetter(_p, "texture", _p.getTexture, _p.setTexture);
 
 
 /**
@@ -2157,8 +2197,8 @@ cc.defineGetterSetter(_p, "texture", _p.getTexture, _p.setTexture);
  * @param {String|Number} plistFile
  * @return {cc.ParticleSystem}
  */
-cc.ParticleSystem.create = function (plistFile) {
-    return new cc.ParticleSystem(plistFile);
+ParticleSystem.create = function (plistFile) {
+    return new ParticleSystem(plistFile);
 };
 
 /**
@@ -2171,7 +2211,7 @@ cc.ParticleSystem.create = function (plistFile) {
  * @param {String|Number} plistFile
  * @return {cc.ParticleSystem}
  */
-cc.ParticleSystem.createWithTotalParticles = cc.ParticleSystem.create;
+ParticleSystem.createWithTotalParticles = ParticleSystem.create;
 
 // Different modes
 /**
@@ -2187,9 +2227,9 @@ cc.ParticleSystem.createWithTotalParticles = cc.ParticleSystem.create;
  * @param {Number} [radialAccelVar=0] radial acceleration variance of each particle.
  * @param {boolean} [rotationIsDir=false]
  */
-cc.ParticleSystem.ModeA = function (gravity, speed, speedVar, tangentialAccel, tangentialAccelVar, radialAccel, radialAccelVar, rotationIsDir) {
+ParticleSystem.ModeA = function (gravity, speed, speedVar, tangentialAccel, tangentialAccelVar, radialAccel, radialAccelVar, rotationIsDir) {
     /** Gravity value. Only available in 'Gravity' mode. */
-    this.gravity = gravity ? gravity : cc.p(0, 0);
+    this.gravity = gravity ? gravity : p(0, 0);
     /** speed of each particle. Only available in 'Gravity' mode.  */
     this.speed = speed || 0;
     /** speed variance of each particle. Only available in 'Gravity' mode. */
@@ -2217,7 +2257,7 @@ cc.ParticleSystem.ModeA = function (gravity, speed, speedVar, tangentialAccel, t
  * @param {Number} [rotatePerSecond=0] Number of degrees to rotate a particle around the source pos per second.
  * @param {Number} [rotatePerSecondVar=0] Variance in degrees for rotatePerSecond.
  */
-cc.ParticleSystem.ModeB = function (startRadius, startRadiusVar, endRadius, endRadiusVar, rotatePerSecond, rotatePerSecondVar) {
+ParticleSystem.ModeB = function (startRadius, startRadiusVar, endRadius, endRadiusVar, rotatePerSecond, rotatePerSecondVar) {
     /** The starting radius of the particles. Only available in 'Radius' mode. */
     this.startRadius = startRadius || 0;
     /** The starting radius variance of the particles. Only available in 'Radius' mode. */
@@ -2237,70 +2277,70 @@ cc.ParticleSystem.ModeB = function (startRadius, startRadiusVar, endRadius, endR
  * @constant
  * @type Number
  */
-cc.ParticleSystem.SHAPE_MODE = 0;
+ParticleSystem.SHAPE_MODE = 0;
 
 /**
  * Texture Mode of Particle Draw
  * @constant
  * @type Number
  */
-cc.ParticleSystem.TEXTURE_MODE = 1;
+ParticleSystem.TEXTURE_MODE = 1;
 
 /**
  * Star Shape for ShapeMode of Particle
  * @constant
  * @type Number
  */
-cc.ParticleSystem.STAR_SHAPE = 0;
+ParticleSystem.STAR_SHAPE = 0;
 
 /**
  * Ball Shape for ShapeMode of Particle
  * @constant
  * @type Number
  */
-cc.ParticleSystem.BALL_SHAPE = 1;
+ParticleSystem.BALL_SHAPE = 1;
 
 /**
  * The Particle emitter lives forever
  * @constant
  * @type Number
  */
-cc.ParticleSystem.DURATION_INFINITY = -1;
+ParticleSystem.DURATION_INFINITY = -1;
 
 /**
  * The starting size of the particle is equal to the ending size
  * @constant
  * @type Number
  */
-cc.ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE = -1;
+ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE = -1;
 
 /**
  * The starting radius of the particle is equal to the ending radius
  * @constant
  * @type Number
  */
-cc.ParticleSystem.START_RADIUS_EQUAL_TO_END_RADIUS = -1;
+ParticleSystem.START_RADIUS_EQUAL_TO_END_RADIUS = -1;
 
 /**
  * Gravity mode (A mode)
  * @constant
  * @type Number
  */
-cc.ParticleSystem.MODE_GRAVITY = 0;
+ParticleSystem.MODE_GRAVITY = 0;
 
 /**
  * Radius mode (B mode)
  * @constant
  * @type Number
  */
-cc.ParticleSystem.MODE_RADIUS = 1;
+ParticleSystem.MODE_RADIUS = 1;
 
 /**
  * Living particles are attached to the world and are unaffected by emitter repositioning.
  * @constant
  * @type Number
  */
-cc.ParticleSystem.TYPE_FREE = 0;
+ParticleSystem.TYPE_FREE = 0;
 
 /**
  * Living particles are attached to the world but will follow the emitter repositioning.<br/>
@@ -2308,11 +2348,11 @@ cc.ParticleSystem.TYPE_FREE = 0;
  * @constant
  * @type Number
  */
-cc.ParticleSystem.TYPE_RELATIVE = 1;
+ParticleSystem.TYPE_RELATIVE = 1;
 
 /**
  * Living particles are attached to the emitter and are translated along with it.
  * @constant
  * @type Number
  */
-cc.ParticleSystem.TYPE_GROUPED = 2;
+ParticleSystem.TYPE_GROUPED = 2;

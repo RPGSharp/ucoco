@@ -1,3 +1,8 @@
+export let Grabber
+import { Class } from '../core/platform/CCClass.js'
+import { sys } from '../../CCBoot.js'
+import { _renderContext } from '../../CCBoot.js'
+import { log } from '../../CCDebugger.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -29,7 +34,7 @@
  * @class
  * @extends cc.Class
  */
-cc.Grabber = cc.Class.extend({
+Grabber = Class.extend({
     _FBO:null,
     _oldFBO:null,
     _oldClearColor:null,
@@ -40,8 +45,8 @@ cc.Grabber = cc.Class.extend({
      * constructor of cc.Grabber
      */
     ctor:function () {
-        cc.sys._checkWebGLRenderMode();
-        this._gl = cc._renderContext;
+        sys._checkWebGLRenderMode();
+        this._gl = _renderContext;
         this._oldClearColor = [0, 0, 0, 0];
         this._oldFBO = null;
         // generate FBO
@@ -63,7 +68,7 @@ cc.Grabber = cc.Class.extend({
         // check if it worked (probably worth doing :) )
         var status = locGL.checkFramebufferStatus(locGL.FRAMEBUFFER);
         if (status !== locGL.FRAMEBUFFER_COMPLETE)
-            cc.log("Frame Grabber: could not attach texture to frmaebuffer");
+            log("Frame Grabber: could not attach texture to frmaebuffer");
         locGL.bindFramebuffer(locGL.FRAMEBUFFER, this._oldFBO);
     },
 

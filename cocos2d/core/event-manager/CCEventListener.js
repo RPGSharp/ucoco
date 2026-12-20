@@ -1,3 +1,16 @@
+export let EventListener
+export let _EventListenerCustom
+export let _EventListenerMouse
+export let _EventListenerTouchOneByOne
+export let _EventListenerTouchAllAtOnce
+export let _EventListenerFocus
+import { Class } from '../platform/CCClass.js'
+import { EventMouse } from './CCEvent.js'
+import { log } from '../../../CCDebugger.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { assert } from '../../../src/runtime-state.js'
+import { _EventListenerKeyboard } from './CCEventExtension.js'
+import { _EventListenerAcceleration } from './CCEventExtension.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -33,7 +46,7 @@
  * @class
  * @extends cc.Class
  */
-cc.EventListener = cc.Class.extend(/** @lends cc.EventListener# */{
+EventListener = Class.extend(/** @lends cc.EventListener# */{
     _onEvent: null,                          // Event callback function
     _type: 0,                                 // Event listener type
     _listenerID: null,                       // Event listener ID
@@ -231,57 +244,57 @@ cc.EventListener = cc.Class.extend(/** @lends cc.EventListener# */{
  * @constant
  * @type {number}
  */
-cc.EventListener.UNKNOWN = 0;
+EventListener.UNKNOWN = 0;
 /**
  * The type code of one by one touch event listener.
  * @constant
  * @type {number}
  */
-cc.EventListener.TOUCH_ONE_BY_ONE = 1;
+EventListener.TOUCH_ONE_BY_ONE = 1;
 /**
  * The type code of all at once touch event listener.
  * @constant
  * @type {number}
  */
-cc.EventListener.TOUCH_ALL_AT_ONCE = 2;
+EventListener.TOUCH_ALL_AT_ONCE = 2;
 /**
  * The type code of keyboard event listener.
  * @constant
  * @type {number}
  */
-cc.EventListener.KEYBOARD = 3;
+EventListener.KEYBOARD = 3;
 /**
  * The type code of mouse event listener.
  * @constant
  * @type {number}
  */
-cc.EventListener.MOUSE = 4;
+EventListener.MOUSE = 4;
 /**
  * The type code of acceleration event listener.
  * @constant
  * @type {number}
  */
-cc.EventListener.ACCELERATION = 6;
+EventListener.ACCELERATION = 6;
 /**
  * The type code of Focus change event listener.
  * @constant
  * @type {number}
  */
-cc.EventListener.FOCUS = 7;
+EventListener.FOCUS = 7;
 /**
  * The type code of custom event listener.
  * @constant
  * @type {number}
  */
-cc.EventListener.CUSTOM = 8;
+EventListener.CUSTOM = 8;
 
-cc._EventListenerCustom = cc.EventListener.extend({
+_EventListenerCustom = EventListener.extend({
     _onCustomEvent: null,
     ctor: function (listenerId, callback, target) {
         this._onCustomEvent = callback;
         this._target = target;
 
-        cc.EventListener.prototype.ctor.call(this, cc.EventListener.CUSTOM, listenerId, this._callback);
+        EventListener.prototype.ctor.call(this, EventListener.CUSTOM, listenerId, this._callback);
     },
 
     _callback: function (event) {
@@ -290,30 +303,30 @@ cc._EventListenerCustom = cc.EventListener.extend({
     },
 
     checkAvailable: function () {
-        return (cc.EventListener.prototype.checkAvailable.call(this) && this._onCustomEvent !== null);
+        return (EventListener.prototype.checkAvailable.call(this) && this._onCustomEvent !== null);
     },
 
     clone: function () {
-        return new cc._EventListenerCustom(this._listenerID, this._onCustomEvent);
+        return new _EventListenerCustom(this._listenerID, this._onCustomEvent);
     }
 });
 
-cc._EventListenerCustom.create = function (eventName, callback) {
-    return new cc._EventListenerCustom(eventName, callback);
+_EventListenerCustom.create = function (eventName, callback) {
+    return new _EventListenerCustom(eventName, callback);
 };
 
-cc._EventListenerMouse = cc.EventListener.extend({
+_EventListenerMouse = EventListener.extend({
     onMouseDown: null,
     onMouseUp: null,
     onMouseMove: null,
     onMouseScroll: null,
 
     ctor: function () {
-        cc.EventListener.prototype.ctor.call(this, cc.EventListener.MOUSE, cc._EventListenerMouse.LISTENER_ID, this._callback);
+        EventListener.prototype.ctor.call(this, EventListener.MOUSE, _EventListenerMouse.LISTENER_ID, this._callback);
     },
 
     _callback: function (event) {
-        var eventType = cc.EventMouse;
+        var eventType = EventMouse;
         switch (event._eventType) {
             case eventType.DOWN:
                 if (this.onMouseDown)
@@ -337,7 +350,7 @@ cc._EventListenerMouse = cc.EventListener.extend({
     },
 
     clone: function () {
-        var eventListener = new cc._EventListenerMouse();
+        var eventListener = new _EventListenerMouse();
         eventListener.onMouseDown = this.onMouseDown;
         eventListener.onMouseUp = this.onMouseUp;
         eventListener.onMouseMove = this.onMouseMove;
@@ -350,13 +363,13 @@ cc._EventListenerMouse = cc.EventListener.extend({
     }
 });
 
-cc._EventListenerMouse.LISTENER_ID = "__cc_mouse";
+_EventListenerMouse.LISTENER_ID = "__cc_mouse";
 
-cc._EventListenerMouse.create = function () {
-    return new cc._EventListenerMouse();
+_EventListenerMouse.create = function () {
+    return new _EventListenerMouse();
 };
 
-cc._EventListenerTouchOneByOne = cc.EventListener.extend({
+_EventListenerTouchOneByOne = EventListener.extend({
     _claimedTouches: null,
     swallowTouches: false,
     onTouchBegan: null,
@@ -365,7 +378,7 @@ cc._EventListenerTouchOneByOne = cc.EventListener.extend({
     onTouchCancelled: null,
 
     ctor: function () {
-        cc.EventListener.prototype.ctor.call(this, cc.EventListener.TOUCH_ONE_BY_ONE, cc._EventListenerTouchOneByOne.LISTENER_ID, null);
+        EventListener.prototype.ctor.call(this, EventListener.TOUCH_ONE_BY_ONE, _EventListenerTouchOneByOne.LISTENER_ID, null);
         this._claimedTouches = [];
     },
 
@@ -378,7 +391,7 @@ cc._EventListenerTouchOneByOne = cc.EventListener.extend({
     },
 
     clone: function () {
-        var eventListener = new cc._EventListenerTouchOneByOne();
+        var eventListener = new _EventListenerTouchOneByOne();
         eventListener.onTouchBegan = this.onTouchBegan;
         eventListener.onTouchMoved = this.onTouchMoved;
         eventListener.onTouchEnded = this.onTouchEnded;
@@ -389,31 +402,31 @@ cc._EventListenerTouchOneByOne = cc.EventListener.extend({
 
     checkAvailable: function () {
         if(!this.onTouchBegan){
-            cc.log(cc._LogInfos._EventListenerTouchOneByOne_checkAvailable);
+            log(_LogInfos._EventListenerTouchOneByOne_checkAvailable);
             return false;
         }
         return true;
     }
 });
 
-cc._EventListenerTouchOneByOne.LISTENER_ID = "__cc_touch_one_by_one";
+_EventListenerTouchOneByOne.LISTENER_ID = "__cc_touch_one_by_one";
 
-cc._EventListenerTouchOneByOne.create = function () {
-    return new cc._EventListenerTouchOneByOne();
+_EventListenerTouchOneByOne.create = function () {
+    return new _EventListenerTouchOneByOne();
 };
 
-cc._EventListenerTouchAllAtOnce = cc.EventListener.extend({
+_EventListenerTouchAllAtOnce = EventListener.extend({
     onTouchesBegan: null,
     onTouchesMoved: null,
     onTouchesEnded: null,
     onTouchesCancelled: null,
 
     ctor: function(){
-       cc.EventListener.prototype.ctor.call(this, cc.EventListener.TOUCH_ALL_AT_ONCE, cc._EventListenerTouchAllAtOnce.LISTENER_ID, null);
+       EventListener.prototype.ctor.call(this, EventListener.TOUCH_ALL_AT_ONCE, _EventListenerTouchAllAtOnce.LISTENER_ID, null);
     },
 
     clone: function(){
-        var eventListener = new cc._EventListenerTouchAllAtOnce();
+        var eventListener = new _EventListenerTouchAllAtOnce();
         eventListener.onTouchesBegan = this.onTouchesBegan;
         eventListener.onTouchesMoved = this.onTouchesMoved;
         eventListener.onTouchesEnded = this.onTouchesEnded;
@@ -424,17 +437,17 @@ cc._EventListenerTouchAllAtOnce = cc.EventListener.extend({
     checkAvailable: function(){
         if (this.onTouchesBegan === null && this.onTouchesMoved === null
             && this.onTouchesEnded === null && this.onTouchesCancelled === null) {
-            cc.log(cc._LogInfos._EventListenerTouchAllAtOnce_checkAvailable);
+            log(_LogInfos._EventListenerTouchAllAtOnce_checkAvailable);
             return false;
         }
         return true;
     }
 });
 
-cc._EventListenerTouchAllAtOnce.LISTENER_ID = "__cc_touch_all_at_once";
+_EventListenerTouchAllAtOnce.LISTENER_ID = "__cc_touch_all_at_once";
 
-cc._EventListenerTouchAllAtOnce.create = function(){
-     return new cc._EventListenerTouchAllAtOnce();
+_EventListenerTouchAllAtOnce.create = function(){
+     return new _EventListenerTouchAllAtOnce();
 };
 
 /**
@@ -454,31 +467,31 @@ cc._EventListenerTouchAllAtOnce.create = function(){
  *       }
  *    });
  */
-cc.EventListener.create = function(argObj){
+EventListener.create = function(argObj){
 
-    cc.assert(argObj&&argObj.event, cc._LogInfos.EventListener_create);
+    assert(argObj&&argObj.event, _LogInfos.EventListener_create);
 
     var listenerType = argObj.event;
     delete argObj.event;
 
     var listener = null;
-    if(listenerType === cc.EventListener.TOUCH_ONE_BY_ONE)
-        listener = new cc._EventListenerTouchOneByOne();
-    else if(listenerType === cc.EventListener.TOUCH_ALL_AT_ONCE)
-        listener = new cc._EventListenerTouchAllAtOnce();
-    else if(listenerType === cc.EventListener.MOUSE)
-        listener = new cc._EventListenerMouse();
-    else if(listenerType === cc.EventListener.CUSTOM){
-        listener = new cc._EventListenerCustom(argObj.eventName, argObj.callback);
+    if(listenerType === EventListener.TOUCH_ONE_BY_ONE)
+        listener = new _EventListenerTouchOneByOne();
+    else if(listenerType === EventListener.TOUCH_ALL_AT_ONCE)
+        listener = new _EventListenerTouchAllAtOnce();
+    else if(listenerType === EventListener.MOUSE)
+        listener = new _EventListenerMouse();
+    else if(listenerType === EventListener.CUSTOM){
+        listener = new _EventListenerCustom(argObj.eventName, argObj.callback);
         delete argObj.eventName;
         delete argObj.callback;
-    } else if(listenerType === cc.EventListener.KEYBOARD)
-        listener = new cc._EventListenerKeyboard();
-    else if(listenerType === cc.EventListener.ACCELERATION){
-        listener = new cc._EventListenerAcceleration(argObj.callback);
+    } else if(listenerType === EventListener.KEYBOARD)
+        listener = new _EventListenerKeyboard();
+    else if(listenerType === EventListener.ACCELERATION){
+        listener = new _EventListenerAcceleration(argObj.callback);
         delete argObj.callback;
-    } else if(listenerType === cc.EventListener.FOCUS)
-        listener = new cc._EventListenerFocus();
+    } else if(listenerType === EventListener.FOCUS)
+        listener = new _EventListenerFocus();
 
     for(var key in argObj) {
         listener[key] = argObj[key];
@@ -487,22 +500,22 @@ cc.EventListener.create = function(argObj){
     return listener;
 };
 
-cc._EventListenerFocus = cc.EventListener.extend({
+_EventListenerFocus = EventListener.extend({
     clone: function(){
-        var listener = new cc._EventListenerFocus();
+        var listener = new _EventListenerFocus();
         listener.onFocusChanged = this.onFocusChanged;
         return listener;
     },
     checkAvailable: function(){
         if(!this.onFocusChanged){
-            cc.log("Invalid EventListenerFocus!");
+            log("Invalid EventListenerFocus!");
             return false;
         }
         return true;
     },
     onFocusChanged: null,
     ctor: function(){
-        cc.EventListener.prototype.ctor.call(this, cc.EventListener.FOCUS, cc._EventListenerFocus.LISTENER_ID, this._callback);
+        EventListener.prototype.ctor.call(this, EventListener.FOCUS, _EventListenerFocus.LISTENER_ID, this._callback);
     },
     _callback: function (event) {
         if (this.onFocusChanged) {
@@ -511,4 +524,4 @@ cc._EventListenerFocus = cc.EventListener.extend({
     }
 });
 
-cc._EventListenerFocus.LISTENER_ID = "__cc_focus_event";
+_EventListenerFocus.LISTENER_ID = "__cc_focus_event";

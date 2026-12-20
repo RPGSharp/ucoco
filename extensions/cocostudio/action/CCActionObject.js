@@ -1,3 +1,7 @@
+import { director } from '../../../CCBoot.js'
+import { arrayRemoveObject } from '../../../cocos2d/core/platform/CCMacro.js'
+import { REPEAT_FOREVER } from '../../../cocos2d/core/platform/CCMacro.js'
+import { ccs } from '../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -52,7 +56,7 @@ ccs.ActionObject = ccs.Class.extend(/** @lends ccs.ActionObject# */{
         this._unitTime = 0.1;
         this._currentTime = 0;
         this._fTotalTime = 0;
-        this._scheduler = cc.director.getScheduler();
+        this._scheduler = director.getScheduler();
     },
 
     /**
@@ -184,7 +188,7 @@ ccs.ActionObject = ccs.Class.extend(/** @lends ccs.ActionObject# */{
     removeActionNode: function (node) {
         if (node == null)
             return;
-        cc.arrayRemoveObject(this._actionNodeList, node);
+        arrayRemoveObject(this._actionNodeList, node);
     },
 
     /**
@@ -200,7 +204,7 @@ ccs.ActionObject = ccs.Class.extend(/** @lends ccs.ActionObject# */{
             locActionNodeList[i].playAction(fun);
         }
         if (this._loop)
-            this._scheduler.schedule(this.simulationActionUpdate, this, 0, cc.REPEAT_FOREVER, 0, false, this.__instanceId + "");
+            this._scheduler.schedule(this.simulationActionUpdate, this, 0, REPEAT_FOREVER, 0, false, this.__instanceId + "");
         if(fun !== undefined)
             this._callback = fun;
     },

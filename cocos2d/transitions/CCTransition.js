@@ -1,3 +1,67 @@
+import { color as color$cc } from '../core/platform/CCTypes.js'
+import { director } from '../../CCBoot.js'
+export let SCENE_FADE
+export let TRANSITION_ORIENTATION_LEFT_OVER
+export let TRANSITION_ORIENTATION_RIGHT_OVER
+export let TRANSITION_ORIENTATION_UP_OVER
+export let TRANSITION_ORIENTATION_DOWN_OVER
+export let TransitionScene
+export let TransitionSceneOriented
+export let TransitionRotoZoom
+export let TransitionJumpZoom
+export let TransitionMoveInL
+export let TransitionMoveInR
+export let TransitionMoveInT
+export let TransitionMoveInB
+export let ADJUST_FACTOR
+export let TransitionSlideInL
+export let TransitionSlideInR
+export let TransitionSlideInB
+export let TransitionSlideInT
+export let TransitionShrinkGrow
+export let TransitionFade
+export let TransitionCrossFade
+export let TransitionTurnOffTiles
+export let TransitionSplitCols
+export let TransitionSplitRows
+export let TransitionFadeTR
+export let TransitionFadeBL
+export let TransitionFadeUp
+export let TransitionFadeDown
+import { Scene } from '../core/scenes/CCScene.js'
+import { eventManager } from '../core/event-manager/CCEventManager.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { sequence } from '../actions/CCActionInterval.js'
+import { spawn } from '../actions/CCActionInterval.js'
+import { scaleBy } from '../actions/CCActionInterval.js'
+import { rotateBy } from '../actions/CCActionInterval.js'
+import { delayTime } from '../actions/CCActionInterval.js'
+import { callFunc } from '../actions/CCActionInstant.js'
+import { jumpBy } from '../actions/CCActionInterval.js'
+import { p } from '../core/cocoa/CCGeometry.js'
+import { scaleTo } from '../actions/CCActionInterval.js'
+import { moveTo } from '../actions/CCActionInterval.js'
+import { EaseOut } from '../actions/CCActionEase.js'
+import { moveBy } from '../actions/CCActionInterval.js'
+import { EaseInOut } from '../actions/CCActionEase.js'
+import { LayerColor } from '../core/layers/CCLayer.js'
+import { fadeIn } from '../actions/CCActionInterval.js'
+import { fadeOut } from '../actions/CCActionInterval.js'
+import { RenderTexture } from '../render-texture/CCRenderTexture.js'
+import { ONE } from '../core/platform/CCMacro.js'
+import { SRC_ALPHA } from '../core/platform/CCMacro.js'
+import { ONE_MINUS_SRC_ALPHA } from '../core/platform/CCMacro.js'
+import { fadeTo } from '../actions/CCActionInterval.js'
+import { NodeGrid } from '../node-grid/CCNodeGrid.js'
+import { turnOffTiles } from '../actions3d/CCActionTiledGrid.js'
+import { size } from '../core/cocoa/CCGeometry.js'
+import { stopGrid } from '../actions3d/CCActionGrid.js'
+import { splitCols } from '../actions3d/CCActionTiledGrid.js'
+import { splitRows } from '../actions3d/CCActionTiledGrid.js'
+import { fadeOutTRTiles } from '../actions3d/CCActionTiledGrid.js'
+import { fadeOutBLTiles } from '../actions3d/CCActionTiledGrid.js'
+import { FadeOutUpTiles } from '../actions3d/CCActionTiledGrid.js'
+import { fadeOutDownTiles } from '../actions3d/CCActionTiledGrid.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -28,32 +92,32 @@
  * @constant
  * @type Number
  */
-cc.SCENE_FADE = 4208917214;
+SCENE_FADE = 4208917214;
 
 /**
  * horizontal orientation Type where the Left is nearer
  * @constant
  * @type Number
  */
-cc.TRANSITION_ORIENTATION_LEFT_OVER = 0;
+TRANSITION_ORIENTATION_LEFT_OVER = 0;
 /**
  * horizontal orientation type where the Right is nearer
  * @constant
  * @type Number
  */
-cc.TRANSITION_ORIENTATION_RIGHT_OVER = 1;
+TRANSITION_ORIENTATION_RIGHT_OVER = 1;
 /**
  * vertical orientation type where the Up is nearer
  * @constant
  * @type Number
  */
-cc.TRANSITION_ORIENTATION_UP_OVER = 0;
+TRANSITION_ORIENTATION_UP_OVER = 0;
 /**
  * vertical orientation type where the Bottom is nearer
  * @constant
  * @type Number
  */
-cc.TRANSITION_ORIENTATION_DOWN_OVER = 1;
+TRANSITION_ORIENTATION_DOWN_OVER = 1;
 
 /**
  * @class
@@ -63,7 +127,7 @@ cc.TRANSITION_ORIENTATION_DOWN_OVER = 1;
  * @example
  * var trans = new TransitionScene(time,scene);
  */
-cc.TransitionScene = cc.Scene.extend(/** @lends cc.TransitionScene# */{
+TransitionScene = Scene.extend(/** @lends cc.TransitionScene# */{
     _inScene: null,
     _outScene: null,
     _duration: null,
@@ -78,7 +142,7 @@ cc.TransitionScene = cc.Scene.extend(/** @lends cc.TransitionScene# */{
      * @param {cc.Scene} scene the scene to transit with
      */
     ctor: function (t, scene) {
-        cc.Scene.prototype.ctor.call(this);
+        Scene.prototype.ctor.call(this);
         if (t !== undefined && scene !== undefined)
             this.initWithDuration(t, scene);
     },
@@ -87,12 +151,11 @@ cc.TransitionScene = cc.Scene.extend(/** @lends cc.TransitionScene# */{
     _setNewScene: function (dt) {
         this.unschedule(this._setNewScene);
         // Before replacing, save the "send cleanup to scene"
-        var director = cc.director;
-        this._isSendCleanupToScene = director.isSendCleanupToScene();
+this._isSendCleanupToScene = director.isSendCleanupToScene();
         director.runScene(this._inScene);
 
         // enable events while transitions
-        cc.eventManager.setEnabled(true);
+        eventManager.setEnabled(true);
 
         // issue #267
         this._outScene.visible = true;
@@ -114,7 +177,7 @@ cc.TransitionScene = cc.Scene.extend(/** @lends cc.TransitionScene# */{
             this._inScene.visit();
             this._outScene.visit();
         }
-        cc.Node.prototype.visit.call(this);
+        Node.prototype.visit.call(this);
     },
 
     /**
@@ -126,16 +189,16 @@ cc.TransitionScene = cc.Scene.extend(/** @lends cc.TransitionScene# */{
      * </p>
      */
     onEnter: function () {
-        cc.Node.prototype.onEnter.call(this);
+        Node.prototype.onEnter.call(this);
 
         // disable events while transitions
-        cc.eventManager.setEnabled(false);
+        eventManager.setEnabled(false);
 
         // outScene should not receive the onEnter callback
         // only the onExitTransitionDidStart
-        this._outScene._performRecursive(cc.Node._stateCallbackType.onExitTransitionDidStart);
+        this._outScene._performRecursive(Node._stateCallbackType.onExitTransitionDidStart);
 
-        this._inScene._performRecursive(cc.Node._stateCallbackType.onEnter);
+        this._inScene._performRecursive(Node._stateCallbackType.onEnter);
     },
 
     /**
@@ -147,26 +210,26 @@ cc.TransitionScene = cc.Scene.extend(/** @lends cc.TransitionScene# */{
      * </p>
      */
     onExit: function () {
-        cc.Node.prototype.onExit.call(this);
+        Node.prototype.onExit.call(this);
 
         // enable events while transitions
-        cc.eventManager.setEnabled(true);
+        eventManager.setEnabled(true);
 
-        this._outScene._performRecursive(cc.Node._stateCallbackType.onExit);
+        this._outScene._performRecursive(Node._stateCallbackType.onExit);
 
         // _inScene should not receive the onEnter callback
         // only the onEnterTransitionDidFinish
-        this._inScene._performRecursive(cc.Node._stateCallbackType.onEnterTransitionDidFinish);
+        this._inScene._performRecursive(Node._stateCallbackType.onEnterTransitionDidFinish);
     },
 
     /**
      * custom cleanup
      */
     cleanup: function () {
-        cc.Node.prototype.cleanup.call(this);
+        Node.prototype.cleanup.call(this);
 
         if (this._isSendCleanupToScene)
-            this._outScene._performRecursive(cc.Node._stateCallbackType.cleanup);
+            this._outScene._performRecursive(Node._stateCallbackType.cleanup);
     },
 
     /**
@@ -189,9 +252,9 @@ cc.TransitionScene = cc.Scene.extend(/** @lends cc.TransitionScene# */{
             });
             // retain
             this._inScene = scene;
-            this._outScene = cc.director.getRunningScene();
+            this._outScene = director.getRunningScene();
             if (!this._outScene) {
-                this._outScene = new cc.Scene();
+                this._outScene = new Scene();
                 this._outScene.init();
             }
 
@@ -245,8 +308,8 @@ cc.TransitionScene = cc.Scene.extend(/** @lends cc.TransitionScene# */{
  * @param {cc.Scene} scene the scene to transit with
  * @return {cc.TransitionScene|Null}
  */
-cc.TransitionScene.create = function (t, scene) {
-    return new cc.TransitionScene(t, scene);
+TransitionScene.create = function (t, scene) {
+    return new TransitionScene(t, scene);
 };
 
 /**
@@ -261,7 +324,7 @@ cc.TransitionScene.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionSceneOriented(time,scene,orientation);
  */
-cc.TransitionSceneOriented = cc.TransitionScene.extend(/** @lends cc.TransitionSceneOriented# */{
+TransitionSceneOriented = TransitionScene.extend(/** @lends cc.TransitionSceneOriented# */{
     _orientation: 0,
 
     /**
@@ -271,7 +334,7 @@ cc.TransitionSceneOriented = cc.TransitionScene.extend(/** @lends cc.TransitionS
      * @param {cc.TRANSITION_ORIENTATION_LEFT_OVER|cc.TRANSITION_ORIENTATION_RIGHT_OVER|cc.TRANSITION_ORIENTATION_UP_OVER|cc.TRANSITION_ORIENTATION_DOWN_OVER} orientation
      */
     ctor: function (t, scene, orientation) {
-        cc.TransitionScene.prototype.ctor.call(this);
+        TransitionScene.prototype.ctor.call(this);
         orientation != undefined && this.initWithDuration(t, scene, orientation);
     },
     /**
@@ -282,7 +345,7 @@ cc.TransitionSceneOriented = cc.TransitionScene.extend(/** @lends cc.TransitionS
      * @return {Boolean}
      */
     initWithDuration: function (t, scene, orientation) {
-        if (cc.TransitionScene.prototype.initWithDuration.call(this, t, scene)) {
+        if (TransitionScene.prototype.initWithDuration.call(this, t, scene)) {
             this._orientation = orientation;
         }
         return true;
@@ -297,8 +360,8 @@ cc.TransitionSceneOriented = cc.TransitionScene.extend(/** @lends cc.TransitionS
  * @param {cc.TRANSITION_ORIENTATION_LEFT_OVER|cc.TRANSITION_ORIENTATION_RIGHT_OVER|cc.TRANSITION_ORIENTATION_UP_OVER|cc.TRANSITION_ORIENTATION_DOWN_OVER} orientation
  * @return {cc.TransitionSceneOriented}
  */
-cc.TransitionSceneOriented.create = function (t, scene, orientation) {
-    return new cc.TransitionSceneOriented(t, scene, orientation);
+TransitionSceneOriented.create = function (t, scene, orientation) {
+    return new TransitionSceneOriented(t, scene, orientation);
 };
 
 /**
@@ -310,7 +373,7 @@ cc.TransitionSceneOriented.create = function (t, scene, orientation) {
  * @example
  * var trans = new cc.TransitionRotoZoom(t, scene);
  */
-cc.TransitionRotoZoom = cc.TransitionScene.extend(/** @lends cc.TransitionRotoZoom# */{
+TransitionRotoZoom = TransitionScene.extend(/** @lends cc.TransitionRotoZoom# */{
 
     /**
      * Constructor of TransitionRotoZoom
@@ -319,7 +382,7 @@ cc.TransitionRotoZoom = cc.TransitionScene.extend(/** @lends cc.TransitionRotoZo
      * @param {cc.Scene} scene
      */
     ctor: function (t, scene) {
-        cc.TransitionScene.prototype.ctor.call(this);
+        TransitionScene.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
     /**
@@ -327,7 +390,7 @@ cc.TransitionRotoZoom = cc.TransitionScene.extend(/** @lends cc.TransitionRotoZo
      * @override
      */
     onEnter: function () {
-        cc.TransitionScene.prototype.onEnter.call(this);
+        TransitionScene.prototype.onEnter.call(this);
 
         this._inScene.attr({
             scale: 0.001,
@@ -340,15 +403,15 @@ cc.TransitionRotoZoom = cc.TransitionScene.extend(/** @lends cc.TransitionRotoZo
             anchorY: 0.5
         });
 
-        var rotoZoom = cc.sequence(
-            cc.spawn(cc.scaleBy(this._duration / 2, 0.001),
-                cc.rotateBy(this._duration / 2, 360 * 2)),
-            cc.delayTime(this._duration / 2));
+        var rotoZoom = sequence(
+            spawn(scaleBy(this._duration / 2, 0.001),
+                rotateBy(this._duration / 2, 360 * 2)),
+            delayTime(this._duration / 2));
 
         this._outScene.runAction(rotoZoom);
         this._inScene.runAction(
-            cc.sequence(rotoZoom.reverse(),
-                cc.callFunc(this.finish, this)));
+            sequence(rotoZoom.reverse(),
+                callFunc(this.finish, this)));
     }
 });
 
@@ -359,8 +422,8 @@ cc.TransitionRotoZoom = cc.TransitionScene.extend(/** @lends cc.TransitionRotoZo
  * @param {cc.Scene} scene the scene to work with
  * @return {cc.TransitionRotoZoom}
  */
-cc.TransitionRotoZoom.create = function (t, scene) {
-    return new cc.TransitionRotoZoom(t, scene);
+TransitionRotoZoom.create = function (t, scene) {
+    return new TransitionRotoZoom(t, scene);
 };
 
 /**
@@ -372,22 +435,22 @@ cc.TransitionRotoZoom.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionJumpZoom(t, scene);
  */
-cc.TransitionJumpZoom = cc.TransitionScene.extend(/** @lends cc.TransitionJumpZoom# */{
+TransitionJumpZoom = TransitionScene.extend(/** @lends cc.TransitionJumpZoom# */{
     /**
      * Constructor of TransitionJumpZoom
      * @param {Number} t time in seconds
      * @param {cc.Scene} scene
      */
     ctor: function (t, scene) {
-        cc.TransitionScene.prototype.ctor.call(this);
+        TransitionScene.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
     /**
      * Custom on enter
      */
     onEnter: function () {
-        cc.TransitionScene.prototype.onEnter.call(this);
-        var winSize = cc.director.getWinSize();
+        TransitionScene.prototype.onEnter.call(this);
+        var winSize = director.getWinSize();
 
         this._inScene.attr({
             scale: 0.5,
@@ -399,16 +462,16 @@ cc.TransitionJumpZoom = cc.TransitionScene.extend(/** @lends cc.TransitionJumpZo
         this._outScene.anchorX = 0.5;
         this._outScene.anchorY = 0.5;
 
-        var jump = cc.jumpBy(this._duration / 4, cc.p(-winSize.width, 0), winSize.width / 4, 2);
-        var scaleIn = cc.scaleTo(this._duration / 4, 1.0);
-        var scaleOut = cc.scaleTo(this._duration / 4, 0.5);
+        var jump = jumpBy(this._duration / 4, p(-winSize.width, 0), winSize.width / 4, 2);
+        var scaleIn = scaleTo(this._duration / 4, 1.0);
+        var scaleOut = scaleTo(this._duration / 4, 0.5);
 
-        var jumpZoomOut = cc.sequence(scaleOut, jump);
-        var jumpZoomIn = cc.sequence(jump, scaleIn);
+        var jumpZoomOut = sequence(scaleOut, jump);
+        var jumpZoomIn = sequence(jump, scaleIn);
 
-        var delay = cc.delayTime(this._duration / 2);
+        var delay = delayTime(this._duration / 2);
         this._outScene.runAction(jumpZoomOut);
-        this._inScene.runAction(cc.sequence(delay, jumpZoomIn, cc.callFunc(this.finish, this)));
+        this._inScene.runAction(sequence(delay, jumpZoomIn, callFunc(this.finish, this)));
     }
 });
 
@@ -419,8 +482,8 @@ cc.TransitionJumpZoom = cc.TransitionScene.extend(/** @lends cc.TransitionJumpZo
  * @param {cc.Scene} scene
  * @return {cc.TransitionJumpZoom}
  */
-cc.TransitionJumpZoom.create = function (t, scene) {
-    return new cc.TransitionJumpZoom(t, scene);
+TransitionJumpZoom.create = function (t, scene) {
+    return new TransitionJumpZoom(t, scene);
 };
 
 /**
@@ -432,26 +495,26 @@ cc.TransitionJumpZoom.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionMoveInL(time,scene);
  */
-cc.TransitionMoveInL = cc.TransitionScene.extend(/** @lends cc.TransitionMoveInL# */{
+TransitionMoveInL = TransitionScene.extend(/** @lends cc.TransitionMoveInL# */{
     /**
      * Constructor of TransitionMoveInL
      * @param {Number} t time in seconds
      * @param {cc.Scene} scene
      */
     ctor: function (t, scene) {
-        cc.TransitionScene.prototype.ctor.call(this);
+        TransitionScene.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
     /**
      * Custom on enter
      */
     onEnter: function () {
-        cc.TransitionScene.prototype.onEnter.call(this);
+        TransitionScene.prototype.onEnter.call(this);
         this.initScenes();
 
         var action = this.action();
         this._inScene.runAction(
-            cc.sequence(this.easeActionWithAction(action), cc.callFunc(this.finish, this))
+            sequence(this.easeActionWithAction(action), callFunc(this.finish, this))
         );
     },
 
@@ -459,14 +522,14 @@ cc.TransitionMoveInL = cc.TransitionScene.extend(/** @lends cc.TransitionMoveInL
      * initializes the scenes
      */
     initScenes: function () {
-        this._inScene.setPosition(-cc.director.getWinSize().width, 0);
+        this._inScene.setPosition(-director.getWinSize().width, 0);
     },
 
     /**
      * returns the action that will be performed
      */
     action: function () {
-        return cc.moveTo(this._duration, cc.p(0, 0));
+        return moveTo(this._duration, p(0, 0));
     },
 
     /**
@@ -475,7 +538,7 @@ cc.TransitionMoveInL = cc.TransitionScene.extend(/** @lends cc.TransitionMoveInL
      * @return {cc.EaseOut}
      */
     easeActionWithAction: function (action) {
-        return new cc.EaseOut(action, 2.0);
+        return new EaseOut(action, 2.0);
     }
 });
 
@@ -486,8 +549,8 @@ cc.TransitionMoveInL = cc.TransitionScene.extend(/** @lends cc.TransitionMoveInL
  * @param {cc.Scene} scene
  * @return {cc.TransitionMoveInL}
  */
-cc.TransitionMoveInL.create = function (t, scene) {
-    return new cc.TransitionMoveInL(t, scene);
+TransitionMoveInL.create = function (t, scene) {
+    return new TransitionMoveInL(t, scene);
 };
 
 /**
@@ -499,21 +562,21 @@ cc.TransitionMoveInL.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionMoveInR(time,scene);
  */
-cc.TransitionMoveInR = cc.TransitionMoveInL.extend(/** @lends cc.TransitionMoveInR# */{
+TransitionMoveInR = TransitionMoveInL.extend(/** @lends cc.TransitionMoveInR# */{
     /**
      * Constructor of TransitionMoveInR
      * @param {Number} t time in seconds
      * @param {cc.Scene} scene
      */
     ctor: function (t, scene) {
-        cc.TransitionMoveInL.prototype.ctor.call(this);
+        TransitionMoveInL.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
     /**
      * Init function
      */
     initScenes: function () {
-        this._inScene.setPosition(cc.director.getWinSize().width, 0);
+        this._inScene.setPosition(director.getWinSize().width, 0);
     }
 });
 
@@ -524,8 +587,8 @@ cc.TransitionMoveInR = cc.TransitionMoveInL.extend(/** @lends cc.TransitionMoveI
  * @param {cc.Scene} scene
  * @return {cc.TransitionMoveInR}
  */
-cc.TransitionMoveInR.create = function (t, scene) {
-    return new cc.TransitionMoveInR(t, scene);
+TransitionMoveInR.create = function (t, scene) {
+    return new TransitionMoveInR(t, scene);
 };
 
 /**
@@ -537,21 +600,21 @@ cc.TransitionMoveInR.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionMoveInT(time,scene);
  */
-cc.TransitionMoveInT = cc.TransitionMoveInL.extend(/** @lends cc.TransitionMoveInT# */{
+TransitionMoveInT = TransitionMoveInL.extend(/** @lends cc.TransitionMoveInT# */{
     /**
      * Constructor of TransitionMoveInT
      * @param {Number} t time in seconds
      * @param {cc.Scene} scene
      */
     ctor: function (t, scene) {
-        cc.TransitionMoveInL.prototype.ctor.call(this);
+        TransitionMoveInL.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
     /**
      * init function
      */
     initScenes: function () {
-        this._inScene.setPosition(0, cc.director.getWinSize().height);
+        this._inScene.setPosition(0, director.getWinSize().height);
     }
 });
 
@@ -562,8 +625,8 @@ cc.TransitionMoveInT = cc.TransitionMoveInL.extend(/** @lends cc.TransitionMoveI
  * @param {cc.Scene} scene
  * @return {cc.TransitionMoveInT}
  */
-cc.TransitionMoveInT.create = function (t, scene) {
-    return new cc.TransitionMoveInT(t, scene);
+TransitionMoveInT.create = function (t, scene) {
+    return new TransitionMoveInT(t, scene);
 };
 
 /**
@@ -575,14 +638,14 @@ cc.TransitionMoveInT.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionMoveInB(time,scene);
  */
-cc.TransitionMoveInB = cc.TransitionMoveInL.extend(/** @lends cc.TransitionMoveInB# */{
+TransitionMoveInB = TransitionMoveInL.extend(/** @lends cc.TransitionMoveInB# */{
     /**
      * Constructor of TransitionMoveInB
      * @param {Number} t time in seconds
      * @param {cc.Scene} scene
      */
     ctor: function (t, scene) {
-        cc.TransitionMoveInL.prototype.ctor.call(this);
+        TransitionMoveInL.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
 
@@ -590,7 +653,7 @@ cc.TransitionMoveInB = cc.TransitionMoveInL.extend(/** @lends cc.TransitionMoveI
      * init function
      */
     initScenes: function () {
-        this._inScene.setPosition(0, -cc.director.getWinSize().height);
+        this._inScene.setPosition(0, -director.getWinSize().height);
     }
 });
 
@@ -601,8 +664,8 @@ cc.TransitionMoveInB = cc.TransitionMoveInL.extend(/** @lends cc.TransitionMoveI
  * @param {cc.Scene} scene
  * @return {cc.TransitionMoveInB}
  */
-cc.TransitionMoveInB.create = function (t, scene) {
-    return new cc.TransitionMoveInB(t, scene);
+TransitionMoveInB.create = function (t, scene) {
+    return new TransitionMoveInB(t, scene);
 };
 
 /**
@@ -613,7 +676,7 @@ cc.TransitionMoveInB.create = function (t, scene) {
  * @constant
  * @type Number
  */
-cc.ADJUST_FACTOR = 0.5;
+ADJUST_FACTOR = 0.5;
 
 /**
  * a transition that a new scene is slided from left
@@ -624,14 +687,14 @@ cc.ADJUST_FACTOR = 0.5;
  * @example
  * var trans = cc.TransitionSlideInL(time,scene);
  */
-cc.TransitionSlideInL = cc.TransitionScene.extend(/** @lends cc.TransitionSlideInL# */{
+TransitionSlideInL = TransitionScene.extend(/** @lends cc.TransitionSlideInL# */{
     /**
      * Constructor of TransitionSlideInL
      * @param {Number} t time in seconds
      * @param {cc.Scene} scene
      */
     ctor: function (t, scene) {
-        cc.TransitionScene.prototype.ctor.call(this);
+        TransitionScene.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
     _sceneOrder: function () {
@@ -642,13 +705,13 @@ cc.TransitionSlideInL = cc.TransitionScene.extend(/** @lends cc.TransitionSlideI
      * custom on enter
      */
     onEnter: function () {
-        cc.TransitionScene.prototype.onEnter.call(this);
+        TransitionScene.prototype.onEnter.call(this);
         this.initScenes();
 
         var inA = this.action();
         var outA = this.action();
 
-        var inAction = cc.sequence(this.easeActionWithAction(inA), cc.callFunc(this.finish, this));
+        var inAction = sequence(this.easeActionWithAction(inA), callFunc(this.finish, this));
         var outAction = this.easeActionWithAction(outA);
         this._inScene.runAction(inAction);
         this._outScene.runAction(outAction);
@@ -658,14 +721,14 @@ cc.TransitionSlideInL = cc.TransitionScene.extend(/** @lends cc.TransitionSlideI
      * initializes the scenes
      */
     initScenes: function () {
-        this._inScene.setPosition(-cc.director.getWinSize().width + cc.ADJUST_FACTOR, 0);
+        this._inScene.setPosition(-director.getWinSize().width + ADJUST_FACTOR, 0);
     },
     /**
      * returns the action that will be performed by the incoming and outgoing scene
      * @return {cc.MoveBy}
      */
     action: function () {
-        return cc.moveBy(this._duration, cc.p(cc.director.getWinSize().width - cc.ADJUST_FACTOR, 0));
+        return moveBy(this._duration, p(director.getWinSize().width - ADJUST_FACTOR, 0));
     },
 
     /**
@@ -673,7 +736,7 @@ cc.TransitionSlideInL = cc.TransitionScene.extend(/** @lends cc.TransitionSlideI
      * @return {*}
      */
     easeActionWithAction: function (action) {
-        return new cc.EaseInOut(action, 2.0);
+        return new EaseInOut(action, 2.0);
     }
 });
 
@@ -684,8 +747,8 @@ cc.TransitionSlideInL = cc.TransitionScene.extend(/** @lends cc.TransitionSlideI
  * @param {cc.Scene} scene
  * @return {cc.TransitionSlideInL}
  */
-cc.TransitionSlideInL.create = function (t, scene) {
-    return new cc.TransitionSlideInL(t, scene);
+TransitionSlideInL.create = function (t, scene) {
+    return new TransitionSlideInL(t, scene);
 };
 
 /**
@@ -697,14 +760,14 @@ cc.TransitionSlideInL.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionSlideInR(time,scene);
  */
-cc.TransitionSlideInR = cc.TransitionSlideInL.extend(/** @lends cc.TransitionSlideInR# */{
+TransitionSlideInR = TransitionSlideInL.extend(/** @lends cc.TransitionSlideInR# */{
     /**
      * Constructor of TransitionSlideInR
      * @param {Number} t time in seconds
      * @param {cc.Scene} scene
      */
     ctor: function (t, scene) {
-        cc.TransitionSlideInL.prototype.ctor.call(this);
+        TransitionSlideInL.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
     _sceneOrder: function () {
@@ -714,14 +777,14 @@ cc.TransitionSlideInR = cc.TransitionSlideInL.extend(/** @lends cc.TransitionSli
      * initializes the scenes
      */
     initScenes: function () {
-        this._inScene.setPosition(cc.director.getWinSize().width - cc.ADJUST_FACTOR, 0);
+        this._inScene.setPosition(director.getWinSize().width - ADJUST_FACTOR, 0);
     },
     /**
      *  returns the action that will be performed by the incoming and outgoing scene
      * @return {cc.MoveBy}
      */
     action: function () {
-        return cc.moveBy(this._duration, cc.p(-(cc.director.getWinSize().width - cc.ADJUST_FACTOR), 0));
+        return moveBy(this._duration, p(-(director.getWinSize().width - ADJUST_FACTOR), 0));
     }
 });
 
@@ -732,8 +795,8 @@ cc.TransitionSlideInR = cc.TransitionSlideInL.extend(/** @lends cc.TransitionSli
  * @param {cc.Scene} scene
  * @return {cc.TransitionSlideInR}
  */
-cc.TransitionSlideInR.create = function (t, scene) {
-    return new cc.TransitionSlideInR(t, scene);
+TransitionSlideInR.create = function (t, scene) {
+    return new TransitionSlideInR(t, scene);
 };
 
 /**
@@ -745,14 +808,14 @@ cc.TransitionSlideInR.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionSlideInB(time,scene);
  */
-cc.TransitionSlideInB = cc.TransitionSlideInL.extend(/** @lends cc.TransitionSlideInB# */{
+TransitionSlideInB = TransitionSlideInL.extend(/** @lends cc.TransitionSlideInB# */{
     /**
      * Constructor of TransitionSlideInB
      * @param {Number} t time in seconds
      * @param {cc.Scene} scene
      */
     ctor: function (t, scene) {
-        cc.TransitionSlideInL.prototype.ctor.call(this);
+        TransitionSlideInL.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
     _sceneOrder: function () {
@@ -763,7 +826,7 @@ cc.TransitionSlideInB = cc.TransitionSlideInL.extend(/** @lends cc.TransitionSli
      * initializes the scenes
      */
     initScenes: function () {
-        this._inScene.setPosition(0, -(cc.director.getWinSize().height - cc.ADJUST_FACTOR));
+        this._inScene.setPosition(0, -(director.getWinSize().height - ADJUST_FACTOR));
     },
 
     /**
@@ -771,7 +834,7 @@ cc.TransitionSlideInB = cc.TransitionSlideInL.extend(/** @lends cc.TransitionSli
      * @return {cc.MoveBy}
      */
     action: function () {
-        return cc.moveBy(this._duration, cc.p(0, cc.director.getWinSize().height - cc.ADJUST_FACTOR));
+        return moveBy(this._duration, p(0, director.getWinSize().height - ADJUST_FACTOR));
     }
 });
 
@@ -782,8 +845,8 @@ cc.TransitionSlideInB = cc.TransitionSlideInL.extend(/** @lends cc.TransitionSli
  * @param {cc.Scene} scene
  * @return {cc.TransitionSlideInB}
  */
-cc.TransitionSlideInB.create = function (t, scene) {
-    return new cc.TransitionSlideInB(t, scene);
+TransitionSlideInB.create = function (t, scene) {
+    return new TransitionSlideInB(t, scene);
 };
 
 /**
@@ -795,14 +858,14 @@ cc.TransitionSlideInB.create = function (t, scene) {
  *  @example
  *  var trans = new cc.TransitionSlideInT(time,scene);
  */
-cc.TransitionSlideInT = cc.TransitionSlideInL.extend(/** @lends cc.TransitionSlideInT# */{
+TransitionSlideInT = TransitionSlideInL.extend(/** @lends cc.TransitionSlideInT# */{
     /**
      * Constructor of TransitionSlideInT
      * @param {Number} t time in seconds
      * @param {cc.Scene} scene
      */
     ctor: function (t, scene) {
-        cc.TransitionSlideInL.prototype.ctor.call(this);
+        TransitionSlideInL.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
     _sceneOrder: function () {
@@ -813,7 +876,7 @@ cc.TransitionSlideInT = cc.TransitionSlideInL.extend(/** @lends cc.TransitionSli
      * initializes the scenes
      */
     initScenes: function () {
-        this._inScene.setPosition(0, cc.director.getWinSize().height - cc.ADJUST_FACTOR);
+        this._inScene.setPosition(0, director.getWinSize().height - ADJUST_FACTOR);
     },
 
     /**
@@ -821,7 +884,7 @@ cc.TransitionSlideInT = cc.TransitionSlideInL.extend(/** @lends cc.TransitionSli
      * @return {cc.MoveBy}
      */
     action: function () {
-        return cc.moveBy(this._duration, cc.p(0, -(cc.director.getWinSize().height - cc.ADJUST_FACTOR)));
+        return moveBy(this._duration, p(0, -(director.getWinSize().height - ADJUST_FACTOR)));
     }
 });
 
@@ -832,8 +895,8 @@ cc.TransitionSlideInT = cc.TransitionSlideInL.extend(/** @lends cc.TransitionSli
  * @param {cc.Scene} scene
  * @return {cc.TransitionSlideInT}
  */
-cc.TransitionSlideInT.create = function (t, scene) {
-    return new cc.TransitionSlideInT(t, scene);
+TransitionSlideInT.create = function (t, scene) {
+    return new TransitionSlideInT(t, scene);
 };
 
 /**
@@ -845,21 +908,21 @@ cc.TransitionSlideInT.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionShrinkGrow(time,scene);
  */
-cc.TransitionShrinkGrow = cc.TransitionScene.extend(/** @lends cc.TransitionShrinkGrow# */{
+TransitionShrinkGrow = TransitionScene.extend(/** @lends cc.TransitionShrinkGrow# */{
     /**
      * Constructor of TransitionShrinkGrow
      * @param {Number} t time in seconds
      * @param {cc.Scene} scene
      */
     ctor: function (t, scene) {
-        cc.TransitionScene.prototype.ctor.call(this);
+        TransitionScene.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
     /**
      * Custom on enter
      */
     onEnter: function () {
-        cc.TransitionScene.prototype.onEnter.call(this);
+        TransitionScene.prototype.onEnter.call(this);
 
         this._inScene.attr({
             scale: 0.001,
@@ -872,10 +935,10 @@ cc.TransitionShrinkGrow = cc.TransitionScene.extend(/** @lends cc.TransitionShri
             anchorY: 0.5
         });
 
-        var scaleOut = cc.scaleTo(this._duration, 0.01);
-        var scaleIn = cc.scaleTo(this._duration, 1.0);
+        var scaleOut = scaleTo(this._duration, 0.01);
+        var scaleIn = scaleTo(this._duration, 1.0);
 
-        this._inScene.runAction(cc.sequence(this.easeActionWithAction(scaleIn), cc.callFunc(this.finish, this)));
+        this._inScene.runAction(sequence(this.easeActionWithAction(scaleIn), callFunc(this.finish, this)));
         this._outScene.runAction(this.easeActionWithAction(scaleOut));
     },
 
@@ -884,7 +947,7 @@ cc.TransitionShrinkGrow = cc.TransitionScene.extend(/** @lends cc.TransitionShri
      * @return {cc.EaseOut}
      */
     easeActionWithAction: function (action) {
-        return new cc.EaseOut(action, 2.0);
+        return new EaseOut(action, 2.0);
     }
 });
 
@@ -895,8 +958,8 @@ cc.TransitionShrinkGrow = cc.TransitionScene.extend(/** @lends cc.TransitionShri
  * @param {cc.Scene} scene
  * @return {cc.TransitionShrinkGrow}
  */
-cc.TransitionShrinkGrow.create = function (t, scene) {
-    return new cc.TransitionShrinkGrow(t, scene);
+TransitionShrinkGrow.create = function (t, scene) {
+    return new TransitionShrinkGrow(t, scene);
 };
 
 /**
@@ -909,7 +972,7 @@ cc.TransitionShrinkGrow.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionFade(time,scene,color)
  */
-cc.TransitionFade = cc.TransitionScene.extend(/** @lends cc.TransitionFade# */{
+TransitionFade = TransitionScene.extend(/** @lends cc.TransitionFade# */{
     _color: null,
 
     /**
@@ -919,8 +982,8 @@ cc.TransitionFade = cc.TransitionScene.extend(/** @lends cc.TransitionFade# */{
      * @param {cc.TRANSITION_ORIENTATION_LEFT_OVER|cc.TRANSITION_ORIENTATION_RIGHT_OVER|cc.TRANSITION_ORIENTATION_UP_OVER|cc.TRANSITION_ORIENTATION_DOWN_OVER} o
      */
     ctor: function (t, scene, color) {
-        cc.TransitionScene.prototype.ctor.call(this);
-        this._color = cc.color();
+        TransitionScene.prototype.ctor.call(this);
+        this._color = color();
         scene && this.initWithDuration(t, scene, color);
     },
 
@@ -928,19 +991,19 @@ cc.TransitionFade = cc.TransitionScene.extend(/** @lends cc.TransitionFade# */{
      * custom on enter
      */
     onEnter: function () {
-        cc.TransitionScene.prototype.onEnter.call(this);
+        TransitionScene.prototype.onEnter.call(this);
 
-        var l = new cc.LayerColor(this._color);
+        var l = new LayerColor(this._color);
         this._inScene.visible = false;
 
-        this.addChild(l, 2, cc.SCENE_FADE);
-        var f = this.getChildByTag(cc.SCENE_FADE);
+        this.addChild(l, 2, SCENE_FADE);
+        var f = this.getChildByTag(SCENE_FADE);
 
-        var a = cc.sequence(
-            cc.fadeIn(this._duration / 2),
-            cc.callFunc(this.hideOutShowIn, this),
-            cc.fadeOut(this._duration / 2),
-            cc.callFunc(this.finish, this)
+        var a = sequence(
+            fadeIn(this._duration / 2),
+            callFunc(this.hideOutShowIn, this),
+            fadeOut(this._duration / 2),
+            callFunc(this.finish, this)
         );
         f.runAction(a);
     },
@@ -949,8 +1012,8 @@ cc.TransitionFade = cc.TransitionScene.extend(/** @lends cc.TransitionFade# */{
      * custom on exit
      */
     onExit: function () {
-        cc.TransitionScene.prototype.onExit.call(this);
-        this.removeChildByTag(cc.SCENE_FADE, false);
+        TransitionScene.prototype.onExit.call(this);
+        this.removeChildByTag(SCENE_FADE, false);
     },
 
     /**
@@ -961,8 +1024,8 @@ cc.TransitionFade = cc.TransitionScene.extend(/** @lends cc.TransitionFade# */{
      * @return {Boolean}
      */
     initWithDuration: function (t, scene, color) {
-        color = color || cc.color.BLACK;
-        if (cc.TransitionScene.prototype.initWithDuration.call(this, t, scene)) {
+        color = color || color.BLACK;
+        if (TransitionScene.prototype.initWithDuration.call(this, t, scene)) {
             this._color.r = color.r;
             this._color.g = color.g;
             this._color.b = color.b;
@@ -981,8 +1044,8 @@ cc.TransitionFade = cc.TransitionScene.extend(/** @lends cc.TransitionFade# */{
  * @param {cc.Color} color
  * @return {cc.TransitionFade}
  */
-cc.TransitionFade.create = function (t, scene, color) {
-    return new cc.TransitionFade(t, scene, color);
+TransitionFade.create = function (t, scene, color) {
+    return new TransitionFade(t, scene, color);
 };
 
 /**
@@ -994,30 +1057,30 @@ cc.TransitionFade.create = function (t, scene, color) {
  * @example
  * var trans = new cc.TransitionCrossFade(time,scene);
  */
-cc.TransitionCrossFade = cc.TransitionScene.extend(/** @lends cc.TransitionCrossFade# */{
+TransitionCrossFade = TransitionScene.extend(/** @lends cc.TransitionCrossFade# */{
     /**
      * Constructor of TransitionCrossFade
      * @param {Number} t time in seconds
      * @param {cc.Scene} scene
      */
     ctor: function (t, scene) {
-        cc.TransitionScene.prototype.ctor.call(this);
+        TransitionScene.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
     /**
      * custom on enter
      */
     onEnter: function () {
-        cc.TransitionScene.prototype.onEnter.call(this);
+        TransitionScene.prototype.onEnter.call(this);
 
         // create a transparent color layer
         // in which we are going to add our rendertextures
-        var color = cc.color(0, 0, 0, 0);
-        var winSize = cc.director.getWinSize();
-        var layer = new cc.LayerColor(color);
+        var color = color$cc(0, 0, 0, 0);
+        var winSize = director.getWinSize();
+        var layer = new LayerColor(color);
 
         // create the first render texture for inScene
-        var inTexture = new cc.RenderTexture(winSize.width, winSize.height);
+        var inTexture = new RenderTexture(winSize.width, winSize.height);
 
         inTexture.sprite.anchorX = 0.5;
         inTexture.sprite.anchorY = 0.5;
@@ -1034,7 +1097,7 @@ cc.TransitionCrossFade = cc.TransitionScene.extend(/** @lends cc.TransitionCross
         inTexture.end();
 
         // create the second render texture for outScene
-        var outTexture = new cc.RenderTexture(winSize.width, winSize.height);
+        var outTexture = new RenderTexture(winSize.width, winSize.height);
         outTexture.setPosition(winSize.width / 2, winSize.height / 2);
         outTexture.sprite.anchorX = outTexture.anchorX = 0.5;
         outTexture.sprite.anchorY = outTexture.anchorY = 0.5;
@@ -1044,8 +1107,8 @@ cc.TransitionCrossFade = cc.TransitionScene.extend(/** @lends cc.TransitionCross
         this._outScene.visit();
         outTexture.end();
 
-        inTexture.sprite.setBlendFunc(cc.ONE, cc.ONE);                                             // inScene will lay on background and will not be used with alpha
-        outTexture.sprite.setBlendFunc(cc.SRC_ALPHA, cc.ONE_MINUS_SRC_ALPHA);                      // we are going to blend outScene via alpha
+        inTexture.sprite.setBlendFunc(ONE, ONE);                                             // inScene will lay on background and will not be used with alpha
+        outTexture.sprite.setBlendFunc(SRC_ALPHA, ONE_MINUS_SRC_ALPHA);                      // we are going to blend outScene via alpha
 
         // add render textures to the layer
         layer.addChild(inTexture);
@@ -1056,24 +1119,24 @@ cc.TransitionCrossFade = cc.TransitionScene.extend(/** @lends cc.TransitionCross
         outTexture.sprite.opacity = 255;
 
         // create the blend action
-        var layerAction = cc.sequence(
-            cc.fadeTo(this._duration, 0), cc.callFunc(this.hideOutShowIn, this),
-            cc.callFunc(this.finish, this)
+        var layerAction = sequence(
+            fadeTo(this._duration, 0), callFunc(this.hideOutShowIn, this),
+            callFunc(this.finish, this)
         );
 
         // run the blend action
         outTexture.sprite.runAction(layerAction);
 
         // add the layer (which contains our two rendertextures) to the scene
-        this.addChild(layer, 2, cc.SCENE_FADE);
+        this.addChild(layer, 2, SCENE_FADE);
     },
 
     /**
      * custom on exit
      */
     onExit: function () {
-        this.removeChildByTag(cc.SCENE_FADE, false);
-        cc.TransitionScene.prototype.onExit.call(this);
+        this.removeChildByTag(SCENE_FADE, false);
+        TransitionScene.prototype.onExit.call(this);
     },
 });
 
@@ -1084,8 +1147,8 @@ cc.TransitionCrossFade = cc.TransitionScene.extend(/** @lends cc.TransitionCross
  * @param {cc.Scene} scene
  * @return {cc.TransitionCrossFade}
  */
-cc.TransitionCrossFade.create = function (t, scene) {
-    return new cc.TransitionCrossFade(t, scene);
+TransitionCrossFade.create = function (t, scene) {
+    return new TransitionCrossFade(t, scene);
 };
 
 /**
@@ -1097,7 +1160,7 @@ cc.TransitionCrossFade.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionTurnOffTiles(time,scene);
  */
-cc.TransitionTurnOffTiles = cc.TransitionScene.extend(/** @lends cc.TransitionTurnOffTiles# */{
+TransitionTurnOffTiles = TransitionScene.extend(/** @lends cc.TransitionTurnOffTiles# */{
     _gridProxy: null,
     /**
      * Constructor of TransitionCrossFade
@@ -1105,8 +1168,8 @@ cc.TransitionTurnOffTiles = cc.TransitionScene.extend(/** @lends cc.TransitionTu
      * @param {cc.Scene} scene
      */
     ctor: function (t, scene) {
-        cc.TransitionScene.prototype.ctor.call(this);
-        this._gridProxy = new cc.NodeGrid();
+        TransitionScene.prototype.ctor.call(this);
+        this._gridProxy = new NodeGrid();
         scene && this.initWithDuration(t, scene);
     },
 
@@ -1118,17 +1181,17 @@ cc.TransitionTurnOffTiles = cc.TransitionScene.extend(/** @lends cc.TransitionTu
      * custom on enter
      */
     onEnter: function () {
-        cc.TransitionScene.prototype.onEnter.call(this);
+        TransitionScene.prototype.onEnter.call(this);
         this._gridProxy.setTarget(this._outScene);
-        this._gridProxy._performRecursive(cc.Node._stateCallbackType.onEnter);
+        this._gridProxy._performRecursive(Node._stateCallbackType.onEnter);
 
-        var winSize = cc.director.getWinSize();
+        var winSize = director.getWinSize();
         var aspect = winSize.width / winSize.height;
         var x = 0 | (12 * aspect);
         var y = 12;
-        var toff = cc.turnOffTiles(this._duration, cc.size(x, y));
+        var toff = turnOffTiles(this._duration, size(x, y));
         var action = this.easeActionWithAction(toff);
-        this._gridProxy.runAction(cc.sequence(action, cc.callFunc(this.finish, this), cc.stopGrid()));
+        this._gridProxy.runAction(sequence(action, callFunc(this.finish, this), stopGrid()));
     },
 
     visit: function () {
@@ -1152,8 +1215,8 @@ cc.TransitionTurnOffTiles = cc.TransitionScene.extend(/** @lends cc.TransitionTu
  * @param {cc.Scene} scene
  * @return {cc.TransitionTurnOffTiles}
  */
-cc.TransitionTurnOffTiles.create = function (t, scene) {
-    return new cc.TransitionTurnOffTiles(t, scene);
+TransitionTurnOffTiles.create = function (t, scene) {
+    return new TransitionTurnOffTiles(t, scene);
 };
 
 /**
@@ -1165,7 +1228,7 @@ cc.TransitionTurnOffTiles.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionSplitCols(time,scene);
  */
-cc.TransitionSplitCols = cc.TransitionScene.extend(/** @lends cc.TransitionSplitCols# */{
+TransitionSplitCols = TransitionScene.extend(/** @lends cc.TransitionSplitCols# */{
     _gridProxy: null,
 
     _switchTargetToInscene: function () {
@@ -1178,32 +1241,32 @@ cc.TransitionSplitCols = cc.TransitionScene.extend(/** @lends cc.TransitionSplit
      * @param {cc.Scene} scene
      */
     ctor: function (t, scene) {
-        cc.TransitionScene.prototype.ctor.call(this);
-        this._gridProxy = new cc.NodeGrid();
+        TransitionScene.prototype.ctor.call(this);
+        this._gridProxy = new NodeGrid();
         scene && this.initWithDuration(t, scene);
     },
     /**
      * custom on enter
      */
     onEnter: function () {
-        cc.TransitionScene.prototype.onEnter.call(this);
+        TransitionScene.prototype.onEnter.call(this);
         //this._inScene.visible = false;
         this._gridProxy.setTarget(this._outScene);
-        this._gridProxy._performRecursive(cc.Node._stateCallbackType.onEnter);
+        this._gridProxy._performRecursive(Node._stateCallbackType.onEnter);
 
         var split = this.action();
-        var seq = cc.sequence(
-            split, cc.callFunc(this._switchTargetToInscene, this), split.reverse());
+        var seq = sequence(
+            split, callFunc(this._switchTargetToInscene, this), split.reverse());
 
         this._gridProxy.runAction(
-            cc.sequence(this.easeActionWithAction(seq), cc.callFunc(this.finish, this), cc.stopGrid())
+            sequence(this.easeActionWithAction(seq), callFunc(this.finish, this), stopGrid())
         );
     },
 
     onExit: function () {
         this._gridProxy.setTarget(null);
-        this._gridProxy._performRecursive(cc.Node._stateCallbackType.onExit);
-        cc.TransitionScene.prototype.onExit.call(this);
+        this._gridProxy._performRecursive(Node._stateCallbackType.onExit);
+        TransitionScene.prototype.onExit.call(this);
     },
 
     visit: function () {
@@ -1215,14 +1278,14 @@ cc.TransitionSplitCols = cc.TransitionScene.extend(/** @lends cc.TransitionSplit
      * @return {cc.EaseInOut}
      */
     easeActionWithAction: function (action) {
-        return new cc.EaseInOut(action, 3.0);
+        return new EaseInOut(action, 3.0);
     },
 
     /**
      * @return {*}
      */
     action: function () {
-        return cc.splitCols(this._duration / 2.0, 3);
+        return splitCols(this._duration / 2.0, 3);
     }
 });
 
@@ -1233,8 +1296,8 @@ cc.TransitionSplitCols = cc.TransitionScene.extend(/** @lends cc.TransitionSplit
  * @param {cc.Scene} scene
  * @return {cc.TransitionSplitCols}
  */
-cc.TransitionSplitCols.create = function (t, scene) {
-    return new cc.TransitionSplitCols(t, scene);
+TransitionSplitCols.create = function (t, scene) {
+    return new TransitionSplitCols(t, scene);
 };
 
 /**
@@ -1246,7 +1309,7 @@ cc.TransitionSplitCols.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionSplitRows(time,scene);
  */
-cc.TransitionSplitRows = cc.TransitionSplitCols.extend(/** @lends cc.TransitionSplitRows# */{
+TransitionSplitRows = TransitionSplitCols.extend(/** @lends cc.TransitionSplitRows# */{
 
     /**
      * Constructor of TransitionSplitRows
@@ -1254,14 +1317,14 @@ cc.TransitionSplitRows = cc.TransitionSplitCols.extend(/** @lends cc.TransitionS
      * @param {cc.Scene} scene
      */
     ctor: function (t, scene) {
-        cc.TransitionSplitCols.prototype.ctor.call(this);
+        TransitionSplitCols.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
     /**
      * @return {*}
      */
     action: function () {
-        return cc.splitRows(this._duration / 2.0, 3);
+        return splitRows(this._duration / 2.0, 3);
     }
 });
 
@@ -1272,8 +1335,8 @@ cc.TransitionSplitRows = cc.TransitionSplitCols.extend(/** @lends cc.TransitionS
  * @param {cc.Scene} scene
  * @return {cc.TransitionSplitRows}
  */
-cc.TransitionSplitRows.create = function (t, scene) {
-    return new cc.TransitionSplitRows(t, scene);
+TransitionSplitRows.create = function (t, scene) {
+    return new TransitionSplitRows(t, scene);
 };
 
 /**
@@ -1285,7 +1348,7 @@ cc.TransitionSplitRows.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionFadeTR(time,scene);
  */
-cc.TransitionFadeTR = cc.TransitionScene.extend(/** @lends cc.TransitionFadeTR# */{
+TransitionFadeTR = TransitionScene.extend(/** @lends cc.TransitionFadeTR# */{
     _gridProxy: null,
     /**
      * Constructor of TransitionFadeTR
@@ -1293,8 +1356,8 @@ cc.TransitionFadeTR = cc.TransitionScene.extend(/** @lends cc.TransitionFadeTR# 
      * @param {cc.Scene} scene
      */
     ctor: function (t, scene) {
-        cc.TransitionScene.prototype.ctor.call(this);
-        this._gridProxy = new cc.NodeGrid();
+        TransitionScene.prototype.ctor.call(this);
+        this._gridProxy = new NodeGrid();
         scene && this.initWithDuration(t, scene);
     },
     _sceneOrder: function () {
@@ -1305,19 +1368,19 @@ cc.TransitionFadeTR = cc.TransitionScene.extend(/** @lends cc.TransitionFadeTR# 
      * Custom on enter
      */
     onEnter: function () {
-        cc.TransitionScene.prototype.onEnter.call(this);
+        TransitionScene.prototype.onEnter.call(this);
 
         this._gridProxy.setTarget(this._outScene);
-        this._gridProxy._performRecursive(cc.Node._stateCallbackType.onEnter);
+        this._gridProxy._performRecursive(Node._stateCallbackType.onEnter);
 
-        var winSize = cc.director.getWinSize();
+        var winSize = director.getWinSize();
         var aspect = winSize.width / winSize.height;
         var x = 0 | (12 * aspect);
         var y = 12;
 
-        var action = this.actionWithSize(cc.size(x, y));
+        var action = this.actionWithSize(size(x, y));
         this._gridProxy.runAction(
-            cc.sequence(this.easeActionWithAction(action), cc.callFunc(this.finish, this), cc.stopGrid())
+            sequence(this.easeActionWithAction(action), callFunc(this.finish, this), stopGrid())
         );
     },
 
@@ -1339,7 +1402,7 @@ cc.TransitionFadeTR = cc.TransitionScene.extend(/** @lends cc.TransitionFadeTR# 
      * @return {*}
      */
     actionWithSize: function (size) {
-        return cc.fadeOutTRTiles(this._duration, size);
+        return fadeOutTRTiles(this._duration, size);
     }
 });
 
@@ -1350,8 +1413,8 @@ cc.TransitionFadeTR = cc.TransitionScene.extend(/** @lends cc.TransitionFadeTR# 
  * @param {cc.Scene} scene
  * @return {cc.TransitionFadeTR}
  */
-cc.TransitionFadeTR.create = function (t, scene) {
-    return new cc.TransitionFadeTR(t, scene);
+TransitionFadeTR.create = function (t, scene) {
+    return new TransitionFadeTR(t, scene);
 };
 
 /**
@@ -1363,14 +1426,14 @@ cc.TransitionFadeTR.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionFadeBL(time,scene)
  */
-cc.TransitionFadeBL = cc.TransitionFadeTR.extend(/** @lends cc.TransitionFadeBL# */{
+TransitionFadeBL = TransitionFadeTR.extend(/** @lends cc.TransitionFadeBL# */{
     /**
      * Constructor of TransitionFadeBL
      * @param {Number} t time in seconds
      * @param {cc.Scene} scene
      */
     ctor: function (t, scene) {
-        cc.TransitionFadeTR.prototype.ctor.call(this);
+        TransitionFadeTR.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
 
@@ -1379,7 +1442,7 @@ cc.TransitionFadeBL = cc.TransitionFadeTR.extend(/** @lends cc.TransitionFadeBL#
      * @return {*}
      */
     actionWithSize: function (size) {
-        return cc.fadeOutBLTiles(this._duration, size);
+        return fadeOutBLTiles(this._duration, size);
     }
 });
 
@@ -1390,8 +1453,8 @@ cc.TransitionFadeBL = cc.TransitionFadeTR.extend(/** @lends cc.TransitionFadeBL#
  * @param {cc.Scene} scene
  * @return {cc.TransitionFadeBL}
  */
-cc.TransitionFadeBL.create = function (t, scene) {
-    return new cc.TransitionFadeBL(t, scene);
+TransitionFadeBL.create = function (t, scene) {
+    return new TransitionFadeBL(t, scene);
 };
 
 /**
@@ -1403,7 +1466,7 @@ cc.TransitionFadeBL.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionFadeUp(time,scene);
  */
-cc.TransitionFadeUp = cc.TransitionFadeTR.extend(/** @lends cc.TransitionFadeUp# */{
+TransitionFadeUp = TransitionFadeTR.extend(/** @lends cc.TransitionFadeUp# */{
 
     /**
      * Constructor of TransitionFadeUp
@@ -1412,7 +1475,7 @@ cc.TransitionFadeUp = cc.TransitionFadeTR.extend(/** @lends cc.TransitionFadeUp#
      * @param {cc.Scene} scene
      */
     ctor: function (t, scene) {
-        cc.TransitionFadeTR.prototype.ctor.call(this);
+        TransitionFadeTR.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
 
@@ -1421,7 +1484,7 @@ cc.TransitionFadeUp = cc.TransitionFadeTR.extend(/** @lends cc.TransitionFadeUp#
      * @return {cc.FadeOutUpTiles}
      */
     actionWithSize: function (size) {
-        return new cc.FadeOutUpTiles(this._duration, size);
+        return new FadeOutUpTiles(this._duration, size);
     }
 });
 
@@ -1432,8 +1495,8 @@ cc.TransitionFadeUp = cc.TransitionFadeTR.extend(/** @lends cc.TransitionFadeUp#
  * @param {cc.Scene} scene
  * @return {cc.TransitionFadeUp}
  */
-cc.TransitionFadeUp.create = function (t, scene) {
-    return new cc.TransitionFadeUp(t, scene);
+TransitionFadeUp.create = function (t, scene) {
+    return new TransitionFadeUp(t, scene);
 };
 
 /**
@@ -1445,7 +1508,7 @@ cc.TransitionFadeUp.create = function (t, scene) {
  * @example
  * var trans = new cc.TransitionFadeDown(time,scene);
  */
-cc.TransitionFadeDown = cc.TransitionFadeTR.extend(/** @lends cc.TransitionFadeDown# */{
+TransitionFadeDown = TransitionFadeTR.extend(/** @lends cc.TransitionFadeDown# */{
 
     /**
      * Constructor of TransitionFadeDown
@@ -1453,7 +1516,7 @@ cc.TransitionFadeDown = cc.TransitionFadeTR.extend(/** @lends cc.TransitionFadeD
      * @param {cc.Scene} scene
      */
     ctor: function (t, scene) {
-        cc.TransitionFadeTR.prototype.ctor.call(this);
+        TransitionFadeTR.prototype.ctor.call(this);
         scene && this.initWithDuration(t, scene);
     },
 
@@ -1462,7 +1525,7 @@ cc.TransitionFadeDown = cc.TransitionFadeTR.extend(/** @lends cc.TransitionFadeD
      * @return {*}
      */
     actionWithSize: function (size) {
-        return cc.fadeOutDownTiles(this._duration, size);
+        return fadeOutDownTiles(this._duration, size);
     }
 });
 
@@ -1473,6 +1536,6 @@ cc.TransitionFadeDown = cc.TransitionFadeTR.extend(/** @lends cc.TransitionFadeD
  * @param {cc.Scene} scene
  * @return {cc.TransitionFadeDown}
  */
-cc.TransitionFadeDown.create = function (t, scene) {
-    return new cc.TransitionFadeDown(t, scene);
+TransitionFadeDown.create = function (t, scene) {
+    return new TransitionFadeDown(t, scene);
 };

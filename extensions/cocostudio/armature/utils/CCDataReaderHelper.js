@@ -1,3 +1,19 @@
+import { director } from '../../../../CCBoot.js'
+import { arrayRemoveObject } from '../../../../cocos2d/core/platform/CCMacro.js'
+import { log } from '../../../../CCDebugger.js'
+import { degreesToRadians } from '../../../../cocos2d/core/platform/CCMacro.js'
+import { BLEND_SRC } from '../../../../cocos2d/core/platform/CCMacro.js'
+import { BLEND_DST } from '../../../../cocos2d/core/platform/CCMacro.js'
+import { SRC_ALPHA } from '../../../../cocos2d/core/platform/CCMacro.js'
+import { ONE } from '../../../../cocos2d/core/platform/CCMacro.js'
+import { DST_COLOR } from '../../../../cocos2d/core/platform/CCMacro.js'
+import { ONE_MINUS_SRC_ALPHA } from '../../../../cocos2d/core/platform/CCMacro.js'
+import { ONE_MINUS_DST_COLOR } from '../../../../cocos2d/core/platform/CCMacro.js'
+import { p } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { isFunction } from '../../../../src/runtime-state.js'
+import { loader } from '../../../../CCBoot.js'
+import { saxParser } from '../../../../cocos2d/core/platform/CCSAXParser.js'
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -186,7 +202,7 @@ ccs.dataReaderHelper = /** @lends ccs.dataReaderHelper# */{
         // Read content from file
         // Here the reader into the next process
 
-        var str = cc.path.extname(filePath).toLowerCase();
+        var str = path.extname(filePath).toLowerCase();
 
         var dataInfo = new ccs.DataInfo();
         dataInfo.filename = filePath;
@@ -233,7 +249,7 @@ ccs.dataReaderHelper = /** @lends ccs.dataReaderHelper# */{
             self._asyncRefCount--;
             self._asyncCallBack(selector,target, (self._asyncRefTotalCount - self._asyncRefCount) / self._asyncRefTotalCount);
         };
-        cc.director.getScheduler().schedule(fun, this, 0.1, false, 0, false, "armatrueDataHelper");
+        director.getScheduler().schedule(fun, this, 0.1, false, 0, false, "armatrueDataHelper");
     },
 
     /**
@@ -251,7 +267,7 @@ ccs.dataReaderHelper = /** @lends ccs.dataReaderHelper# */{
         }
 
         if (it !== locFileList[len])
-            cc.arrayRemoveObject(locFileList, configFile);
+            arrayRemoveObject(locFileList, configFile);
     },
 
     /**
@@ -261,7 +277,7 @@ ccs.dataReaderHelper = /** @lends ccs.dataReaderHelper# */{
      */
     addDataFromCache: function (skeleton, dataInfo) {
         if (!skeleton) {
-            cc.log("XML error  or  XML is empty.");
+            log("XML error  or  XML is empty.");
             return;
         }
         dataInfo.flashToolVersion = parseFloat(skeleton.getAttribute(ccs.CONST_VERSION));
@@ -824,10 +840,10 @@ ccs.dataReaderHelper = /** @lends ccs.dataReaderHelper# */{
             frameData.scaleY = parseFloat(scale_y);
         skew_x = frameXML.getAttribute(ccs.CONST_A_SKEW_X);
         if( skew_x != null )
-            frameData.skewX = cc.degreesToRadians(parseFloat(skew_x));
+            frameData.skewX = degreesToRadians(parseFloat(skew_x));
         skew_y = frameXML.getAttribute(ccs.CONST_A_SKEW_Y);
         if( skew_y != null )
-            frameData.skewY = cc.degreesToRadians(-parseFloat(skew_y));
+            frameData.skewY = degreesToRadians(-parseFloat(skew_y));
 
         duration = frameXML.getAttribute(ccs.CONST_A_DURATION);
         if( duration != null )
@@ -847,24 +863,24 @@ ccs.dataReaderHelper = /** @lends ccs.dataReaderHelper# */{
             var blendFunc = frameData.blendFunc;
             switch (blendType) {
                 case ccs.BLEND_TYPE_NORMAL:
-                    blendFunc.src = cc.BLEND_SRC;
-                    blendFunc.dst = cc.BLEND_DST;
+                    blendFunc.src = BLEND_SRC;
+                    blendFunc.dst = BLEND_DST;
                     break;
                 case ccs.BLEND_TYPE_ADD:
-                    blendFunc.src = cc.SRC_ALPHA;
-                    blendFunc.dst = cc.ONE;
+                    blendFunc.src = SRC_ALPHA;
+                    blendFunc.dst = ONE;
                     break;
                 case ccs.BLEND_TYPE_MULTIPLY:
-                    blendFunc.src = cc.DST_COLOR;
-                    blendFunc.dst = cc.ONE_MINUS_SRC_ALPHA;
+                    blendFunc.src = DST_COLOR;
+                    blendFunc.dst = ONE_MINUS_SRC_ALPHA;
                     break;
                 case ccs.BLEND_TYPE_SCREEN:
-                    blendFunc.src = cc.ONE;
-                    blendFunc.dst = cc.ONE_MINUS_DST_COLOR;
+                    blendFunc.src = ONE;
+                    blendFunc.dst = ONE_MINUS_DST_COLOR;
                     break;
                 default:
-                    frameData.blendFunc.src = cc.BLEND_SRC;
-                    frameData.blendFunc.dst = cc.BLEND_DST;
+                    frameData.blendFunc.src = BLEND_SRC;
+                    frameData.blendFunc.dst = BLEND_DST;
                     break;
             }
         }
@@ -917,8 +933,8 @@ ccs.dataReaderHelper = /** @lends ccs.dataReaderHelper# */{
             helpNode.skewY = parseFloat(parentFrameXml.getAttribute(ccs.CONST_A_SKEW_Y));
 
             helpNode.y = -helpNode.y;
-            helpNode.skewX = cc.degreesToRadians(helpNode.skewX);
-            helpNode.skewY = cc.degreesToRadians(-helpNode.skewY);
+            helpNode.skewX = degreesToRadians(helpNode.skewX);
+            helpNode.skewY = degreesToRadians(-helpNode.skewY);
             ccs.TransformHelp.transformFromParent(frameData, helpNode);
         }
         return frameData;
@@ -937,8 +953,8 @@ ccs.dataReaderHelper = /** @lends ccs.dataReaderHelper# */{
 
         frameData.tweenEasing = json[ccs.CONST_A_TWEEN_EASING] || ccs.TweenType.LINEAR;
         frameData.displayIndex = json[ccs.CONST_A_DISPLAY_INDEX];
-        var bd_src = json[ccs.CONST_A_BLEND_SRC] == null ? cc.BLEND_SRC : json[ccs.CONST_A_BLEND_SRC];
-        var bd_dst = json[ccs.CONST_A_BLEND_DST] == null ? cc.BLEND_DST : json[ccs.CONST_A_BLEND_DST];
+        var bd_src = json[ccs.CONST_A_BLEND_SRC] == null ? BLEND_SRC : json[ccs.CONST_A_BLEND_SRC];
+        var bd_dst = json[ccs.CONST_A_BLEND_DST] == null ? BLEND_DST : json[ccs.CONST_A_BLEND_DST];
         frameData.blendFunc.src = bd_src;
         frameData.blendFunc.dst = bd_dst;
         frameData.isTween = json[ccs.CONST_A_TWEEN_FRAME] == null ? true : json[ccs.CONST_A_TWEEN_FRAME];
@@ -1041,7 +1057,7 @@ ccs.dataReaderHelper = /** @lends ccs.dataReaderHelper# */{
         var vertexDataXML;
         for (var i = 0; i < vertexDatasXML.length; i++) {
             vertexDataXML = vertexDatasXML[i];
-            var vertex = cc.p(0, 0);
+            var vertex = p(0, 0);
             vertex.x = parseFloat(vertexDataXML.getAttribute(ccs.CONST_A_X)) || 0;
             vertex.y = parseFloat(vertexDataXML.getAttribute(ccs.CONST_A_Y)) || 0;
 
@@ -1064,7 +1080,7 @@ ccs.dataReaderHelper = /** @lends ccs.dataReaderHelper# */{
         var len = vertexPointList.length;
         for (var i = 0; i < len; i++) {
             var dic = vertexPointList[i];
-            var vertex = cc.p(0, 0);
+            var vertex = p(0, 0);
             vertex.x = dic[ccs.CONST_A_X] || 0;
             vertex.y = dic[ccs.CONST_A_Y] || 0;
             contourData.vertexList.push(vertex);
@@ -1173,7 +1189,7 @@ ccs.dataReaderHelper = /** @lends ccs.dataReaderHelper# */{
     },
 
     _asyncCallBack: function (selector, target, percent) {
-        if(selector && cc.isFunction(selector))
+        if(selector && isFunction(selector))
             selector.call(target, percent);
         if(target && selector && typeof selector === 'string')
             target[selector](percent);
@@ -1203,9 +1219,9 @@ ccs.dataReaderHelper = /** @lends ccs.dataReaderHelper# */{
         /*
          *  Need to get the full path of the xml file, or the Tiny XML can't find the xml at IOS
          */
-        var xmlStr = cc.loader.getRes(xml);
+        var xmlStr = loader.getRes(xml);
         if (!xmlStr) throw new Error("Please load the resource first : " + xml);
-        var skeletonXML = cc.saxParser.parse(xmlStr);
+        var skeletonXML = saxParser.parse(xmlStr);
         var skeleton = skeletonXML.documentElement;
         if (skeleton)
             this.addDataFromCache(skeleton, dataInfo);
@@ -1217,7 +1233,7 @@ ccs.dataReaderHelper = /** @lends ccs.dataReaderHelper# */{
      * @param {ccs.DataInfo} dataInfo
      */
     addDataFromJson: function (filePath, dataInfo) {
-        var fileContent = cc.loader.getRes(filePath);
+        var fileContent = loader.getRes(filePath);
         this.addDataFromJsonCache(fileContent, dataInfo);
     }
 };

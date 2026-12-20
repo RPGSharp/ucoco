@@ -1,3 +1,15 @@
+import { p } from './cocoa/CCGeometry.js'
+export let DrawingPrimitiveWebGL
+import { Class } from './platform/CCClass.js'
+import { _renderContext } from '../../CCBoot.js'
+import { shaderCache } from '../shaders/CCShaderCache.js'
+import { SHADER_POSITION_UCOLOR } from './platform/CCMacro.js'
+import { GLProgramState } from '../shaders/CCGLProgramState.js'
+import { VERTEX_ATTRIB_POSITION } from './platform/CCMacro.js'
+import { incrementGLDraws } from './platform/CCMacro.js'
+import { cardinalSplineAt } from '../actions/CCActionCatmullRom.js'
+import { getControlPointAt } from '../actions/CCActionCatmullRom.js'
+import { contentScaleFactor } from './platform/CCMacro.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -29,7 +41,7 @@
  * @class
  * @extends cc.Class
  */
-cc.DrawingPrimitiveWebGL = cc.Class.extend(/** @lends cc.DrawingPrimitiveWebGL# */{
+DrawingPrimitiveWebGL = Class.extend(/** @lends cc.DrawingPrimitiveWebGL# */{
     _renderContext:null,
     _initialized:false,
     _shader: null,
@@ -43,7 +55,7 @@ cc.DrawingPrimitiveWebGL = cc.Class.extend(/** @lends cc.DrawingPrimitiveWebGL# 
      */
     ctor:function (ctx) {
         if (ctx == null)
-            ctx = cc._renderContext;
+            ctx = _renderContext;
 
         if (!ctx instanceof  WebGLRenderingContext)
             throw new Error("Can't initialise DrawingPrimitiveWebGL. context need is WebGLRenderingContext");
@@ -58,10 +70,10 @@ cc.DrawingPrimitiveWebGL = cc.Class.extend(/** @lends cc.DrawingPrimitiveWebGL# 
             //
             // Position and 1 color passed as a uniform (to similate glColor4ub )
             //
-            _t._shader = cc.shaderCache.programForKey(cc.SHADER_POSITION_UCOLOR);
+            _t._shader = shaderCache.programForKey(SHADER_POSITION_UCOLOR);
             _t._shader._addUniformLocation(this._colorLocation);
             _t._shader._addUniformLocation(this._pointSizeLocation);
-            _t._glProgramState = cc.GLProgramState.getOrCreateWithGLProgram(_t._shader);
+            _t._glProgramState = GLProgramState.getOrCreateWithGLProgram(_t._shader);
 
             _t._initialized = true;
         }
@@ -84,19 +96,19 @@ cc.DrawingPrimitiveWebGL = cc.Class.extend(/** @lends cc.DrawingPrimitiveWebGL# 
         var glContext = this._renderContext;
         this._glProgramState.apply();
         this._shader.setUniformForModelViewAndProjectionMatrixWithMat4();
-        glContext.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
+        glContext.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
         this._shader.setUniformLocationWith4fv(this._colorLocation, this._colorArray);
         this._shader.setUniformLocationWith1f(this._pointSizeLocation, this._pointSize);
 
         var pointBuffer = glContext.createBuffer();
         glContext.bindBuffer(glContext.ARRAY_BUFFER, pointBuffer);
         glContext.bufferData(glContext.ARRAY_BUFFER, new Float32Array([point.x, point.y]), glContext.STATIC_DRAW);
-        glContext.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 2, glContext.FLOAT, false, 0, 0);
+        glContext.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 2, glContext.FLOAT, false, 0, 0);
 
         glContext.drawArrays(glContext.POINTS, 0, 1);
         glContext.deleteBuffer(pointBuffer);
 
-        cc.incrementGLDraws(1);
+        incrementGLDraws(1);
     },
 
     /**
@@ -113,19 +125,19 @@ cc.DrawingPrimitiveWebGL = cc.Class.extend(/** @lends cc.DrawingPrimitiveWebGL# 
         var glContext = this._renderContext;
         this._glProgramState.apply();
         this._shader.setUniformForModelViewAndProjectionMatrixWithMat4();
-        glContext.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
+        glContext.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
         this._shader.setUniformLocationWith4fv(this._colorLocation, this._colorArray);
         this._shader.setUniformLocationWith1f(this._pointSizeLocation, this._pointSize);
 
         var pointBuffer = glContext.createBuffer();
         glContext.bindBuffer(glContext.ARRAY_BUFFER, pointBuffer);
         glContext.bufferData(glContext.ARRAY_BUFFER, this._pointsToTypeArray(points), glContext.STATIC_DRAW);
-        glContext.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 2, glContext.FLOAT, false, 0, 0);
+        glContext.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 2, glContext.FLOAT, false, 0, 0);
 
         glContext.drawArrays(glContext.POINTS, 0, points.length);
         glContext.deleteBuffer(pointBuffer);
 
-        cc.incrementGLDraws(1);
+        incrementGLDraws(1);
     },
 
     _pointsToTypeArray:function (points) {
@@ -148,18 +160,18 @@ cc.DrawingPrimitiveWebGL = cc.Class.extend(/** @lends cc.DrawingPrimitiveWebGL# 
         var glContext = this._renderContext;
         this._glProgramState.apply();
         this._shader.setUniformForModelViewAndProjectionMatrixWithMat4();
-        glContext.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
+        glContext.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
         this._shader.setUniformLocationWith4fv(this._colorLocation, this._colorArray);
 
         var pointBuffer = glContext.createBuffer();
         glContext.bindBuffer(glContext.ARRAY_BUFFER, pointBuffer);
         glContext.bufferData(glContext.ARRAY_BUFFER, this._pointsToTypeArray([origin, destination]), glContext.STATIC_DRAW);
-        glContext.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 2, glContext.FLOAT, false, 0, 0);
+        glContext.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 2, glContext.FLOAT, false, 0, 0);
 
         glContext.drawArrays(glContext.LINES, 0, 2);
         glContext.deleteBuffer(pointBuffer);
 
-        cc.incrementGLDraws(1);
+        incrementGLDraws(1);
     },
 
     /**
@@ -168,10 +180,10 @@ cc.DrawingPrimitiveWebGL = cc.Class.extend(/** @lends cc.DrawingPrimitiveWebGL# 
      * @param {cc.Point} destination
      */
     drawRect:function (origin, destination) {
-        this.drawLine(cc.p(origin.x, origin.y), cc.p(destination.x, origin.y));
-        this.drawLine(cc.p(destination.x, origin.y), cc.p(destination.x, destination.y));
-        this.drawLine(cc.p(destination.x, destination.y), cc.p(origin.x, destination.y));
-        this.drawLine(cc.p(origin.x, destination.y), cc.p(origin.x, origin.y));
+        this.drawLine(p(origin.x, origin.y), p(destination.x, origin.y));
+        this.drawLine(p(destination.x, origin.y), p(destination.x, destination.y));
+        this.drawLine(p(destination.x, destination.y), p(origin.x, destination.y));
+        this.drawLine(p(origin.x, destination.y), p(origin.x, origin.y));
     },
 
     /**
@@ -183,9 +195,9 @@ cc.DrawingPrimitiveWebGL = cc.Class.extend(/** @lends cc.DrawingPrimitiveWebGL# 
     drawSolidRect:function (origin, destination, color) {
         var vertices = [
             origin,
-            cc.p(destination.x, origin.y),
+            p(destination.x, origin.y),
             destination,
-            cc.p(origin.x, destination.y)
+            p(origin.x, destination.y)
         ];
 
         this.drawSolidPoly(vertices, 4, color);
@@ -203,13 +215,13 @@ cc.DrawingPrimitiveWebGL = cc.Class.extend(/** @lends cc.DrawingPrimitiveWebGL# 
         var glContext = this._renderContext;
         this._glProgramState.apply();
         this._shader.setUniformForModelViewAndProjectionMatrixWithMat4();
-        glContext.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
+        glContext.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
         this._shader.setUniformLocationWith4fv(this._colorLocation, this._colorArray);
 
         var pointBuffer = glContext.createBuffer();
         glContext.bindBuffer(glContext.ARRAY_BUFFER, pointBuffer);
         glContext.bufferData(glContext.ARRAY_BUFFER, this._pointsToTypeArray(vertices), glContext.STATIC_DRAW);
-        glContext.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 2, glContext.FLOAT, false, 0, 0);
+        glContext.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 2, glContext.FLOAT, false, 0, 0);
 
         if (closePolygon)
             glContext.drawArrays(glContext.LINE_LOOP, 0, vertices.length);
@@ -217,7 +229,7 @@ cc.DrawingPrimitiveWebGL = cc.Class.extend(/** @lends cc.DrawingPrimitiveWebGL# 
             glContext.drawArrays(glContext.LINE_STRIP, 0, vertices.length);
         glContext.deleteBuffer(pointBuffer);
 
-        cc.incrementGLDraws(1);
+        incrementGLDraws(1);
     },
 
     /**
@@ -234,17 +246,17 @@ cc.DrawingPrimitiveWebGL = cc.Class.extend(/** @lends cc.DrawingPrimitiveWebGL# 
         var glContext = this._renderContext;
         this._glProgramState.apply();
         this._shader.setUniformForModelViewAndProjectionMatrixWithMat4();
-        glContext.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
+        glContext.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
         this._shader.setUniformLocationWith4fv(this._colorLocation, this._colorArray);
 
         var pointBuffer = glContext.createBuffer();
         glContext.bindBuffer(glContext.ARRAY_BUFFER, pointBuffer);
         glContext.bufferData(glContext.ARRAY_BUFFER, this._pointsToTypeArray(poli), glContext.STATIC_DRAW);
-        glContext.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 2, glContext.FLOAT, false, 0, 0);
+        glContext.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 2, glContext.FLOAT, false, 0, 0);
         glContext.drawArrays(glContext.TRIANGLE_FAN, 0, poli.length);
         glContext.deleteBuffer(pointBuffer);
 
-        cc.incrementGLDraws(1);
+        incrementGLDraws(1);
     },
 
     /**
@@ -282,18 +294,18 @@ cc.DrawingPrimitiveWebGL = cc.Class.extend(/** @lends cc.DrawingPrimitiveWebGL# 
         var glContext = this._renderContext;
         this._glProgramState.apply();
         this._shader.setUniformForModelViewAndProjectionMatrixWithMat4();
-        glContext.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
+        glContext.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
         this._shader.setUniformLocationWith4fv(this._colorLocation, this._colorArray);
 
         var pointBuffer = glContext.createBuffer();
         glContext.bindBuffer(glContext.ARRAY_BUFFER, pointBuffer);
         glContext.bufferData(glContext.ARRAY_BUFFER, vertices, glContext.STATIC_DRAW);
-        glContext.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 2, glContext.FLOAT, false, 0, 0);
+        glContext.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 2, glContext.FLOAT, false, 0, 0);
 
         glContext.drawArrays(glContext.LINE_STRIP, 0, segments + additionalSegment);
         glContext.deleteBuffer(pointBuffer);
 
-        cc.incrementGLDraws(1);
+        incrementGLDraws(1);
     },
 
     /**
@@ -320,18 +332,18 @@ cc.DrawingPrimitiveWebGL = cc.Class.extend(/** @lends cc.DrawingPrimitiveWebGL# 
         var glContext = this._renderContext;
         this._glProgramState.apply();
         this._shader.setUniformForModelViewAndProjectionMatrixWithMat4();
-        glContext.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
+        glContext.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
         this._shader.setUniformLocationWith4fv(this._colorLocation, this._colorArray);
 
         var pointBuffer = glContext.createBuffer();
         glContext.bindBuffer(glContext.ARRAY_BUFFER, pointBuffer);
         glContext.bufferData(glContext.ARRAY_BUFFER, vertices, glContext.STATIC_DRAW);
-        glContext.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 2, glContext.FLOAT, false, 0, 0);
+        glContext.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 2, glContext.FLOAT, false, 0, 0);
 
         glContext.drawArrays(glContext.LINE_STRIP, 0, segments + 1);
         glContext.deleteBuffer(pointBuffer);
 
-        cc.incrementGLDraws(1);
+        incrementGLDraws(1);
     },
 
     /**
@@ -359,17 +371,17 @@ cc.DrawingPrimitiveWebGL = cc.Class.extend(/** @lends cc.DrawingPrimitiveWebGL# 
         var glContext = this._renderContext;
         this._glProgramState.apply();
         this._shader.setUniformForModelViewAndProjectionMatrixWithMat4();
-        glContext.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
+        glContext.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
         this._shader.setUniformLocationWith4fv(this._colorLocation, this._colorArray);
 
         var pointBuffer = glContext.createBuffer();
         glContext.bindBuffer(glContext.ARRAY_BUFFER, pointBuffer);
         glContext.bufferData(glContext.ARRAY_BUFFER, vertices, glContext.STATIC_DRAW);
-        glContext.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 2, glContext.FLOAT, false, 0, 0);
+        glContext.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 2, glContext.FLOAT, false, 0, 0);
         glContext.drawArrays(glContext.LINE_STRIP, 0, segments + 1);
         glContext.deleteBuffer(pointBuffer);
 
-        cc.incrementGLDraws(1);
+        incrementGLDraws(1);
     },
 
     /**
@@ -404,11 +416,11 @@ cc.DrawingPrimitiveWebGL = cc.Class.extend(/** @lends cc.DrawingPrimitiveWebGL# 
                 lt = (dt - deltaT * p) / deltaT;
             }
 
-            var newPos = cc.cardinalSplineAt(
-                cc.getControlPointAt(config, p - 1),
-                cc.getControlPointAt(config, p),
-                cc.getControlPointAt(config, p + 1),
-                cc.getControlPointAt(config, p + 2),
+            var newPos = cardinalSplineAt(
+                getControlPointAt(config, p - 1),
+                getControlPointAt(config, p),
+                getControlPointAt(config, p + 1),
+                getControlPointAt(config, p + 2),
                 tension, lt);
             // Interpolate
 
@@ -419,17 +431,17 @@ cc.DrawingPrimitiveWebGL = cc.Class.extend(/** @lends cc.DrawingPrimitiveWebGL# 
         var glContext = this._renderContext;
         this._glProgramState.apply();
         this._shader.setUniformForModelViewAndProjectionMatrixWithMat4();
-        glContext.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
+        glContext.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
         this._shader.setUniformLocationWith4fv(this._colorLocation, this._colorArray);
 
         var pointBuffer = glContext.createBuffer();
         glContext.bindBuffer(glContext.ARRAY_BUFFER, pointBuffer);
         glContext.bufferData(glContext.ARRAY_BUFFER, vertices, glContext.STATIC_DRAW);
-        glContext.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 2, glContext.FLOAT, false, 0, 0);
+        glContext.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 2, glContext.FLOAT, false, 0, 0);
         glContext.drawArrays(glContext.LINE_STRIP, 0, segments + 1);
         glContext.deleteBuffer(pointBuffer);
 
-        cc.incrementGLDraws(1);
+        incrementGLDraws(1);
     },
 
     /**
@@ -451,7 +463,7 @@ cc.DrawingPrimitiveWebGL = cc.Class.extend(/** @lends cc.DrawingPrimitiveWebGL# 
      * @param {Number} pointSize
      */
     setPointSize:function (pointSize) {
-        this._pointSize = pointSize * cc.contentScaleFactor();
+        this._pointSize = pointSize * contentScaleFactor();
     },
 
     /**

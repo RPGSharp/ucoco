@@ -1,3 +1,9 @@
+import { affineTransformMake } from '../../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { affineTransformInvert } from '../../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { affineTransformConcat } from '../../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { pointApplyAffineTransform } from '../../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { p } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -30,10 +36,10 @@
  */
 ccs.TransformHelp = ccs.TransformHelp || ccs.Class.extend({});
 
-ccs.TransformHelp.helpMatrix1 = cc.affineTransformMake(1, 0, 0, 1, 0, 0);
-ccs.TransformHelp.helpMatrix2 = cc.affineTransformMake(1, 0, 0, 1, 0, 0);
-ccs.TransformHelp.helpPoint1 = cc.p(0, 0);
-ccs.TransformHelp.helpPoint2 = cc.p(0, 0);
+ccs.TransformHelp.helpMatrix1 = affineTransformMake(1, 0, 0, 1, 0, 0);
+ccs.TransformHelp.helpMatrix2 = affineTransformMake(1, 0, 0, 1, 0, 0);
+ccs.TransformHelp.helpPoint1 = p(0, 0);
+ccs.TransformHelp.helpPoint2 = p(0, 0);
 ccs.TransformHelp.helpParentNode = {};
 
 /**
@@ -47,8 +53,8 @@ ccs.TransformHelp.transformFromParent = function (bone, parentNode) {
     this.nodeToMatrix(bone, this.helpMatrix1);
     this.nodeToMatrix(parentNode, this.helpMatrix2);
 
-    this.helpMatrix2 = cc.affineTransformInvert(this.helpMatrix2);
-    this.helpMatrix1 = cc.affineTransformConcat(this.helpMatrix1, this.helpMatrix2);
+    this.helpMatrix2 = affineTransformInvert(this.helpMatrix2);
+    this.helpMatrix1 = affineTransformConcat(this.helpMatrix1, this.helpMatrix2);
 
     this.matrixToNode(this.helpMatrix1, bone);
 };
@@ -57,7 +63,7 @@ ccs.TransformHelp.transformToParent = function(node, parentNode){
     this.nodeToMatrix(node, this.helpMatrix1);
     this.nodeToMatrix(parentNode, this.helpMatrix2);
 
-    this.helpMatrix1 = cc.affineTransformConcat(this.helpMatrix1, this.helpMatrix2);
+    this.helpMatrix1 = affineTransformConcat(this.helpMatrix1, this.helpMatrix2);
 
     this.matrixToNode(this.helpMatrix1, node);
 };
@@ -74,8 +80,8 @@ ccs.TransformHelp.transformFromParentWithoutScale = function(node, parentNode){
     this.nodeToMatrix(node, this.helpMatrix1);
     this.nodeToMatrix(this.helpParentNode, this.helpMatrix2);
 
-    this.helpMatrix2 = cc.affineTransformInvert(this.helpMatrix2);
-    this.helpMatrix1 = cc.affineTransformConcat(this.helpMatrix1, this.helpMatrix2);
+    this.helpMatrix2 = affineTransformInvert(this.helpMatrix2);
+    this.helpMatrix1 = affineTransformConcat(this.helpMatrix1, this.helpMatrix2);
 
     this.matrixToNode(this.helpMatrix1, node);
 };
@@ -90,7 +96,7 @@ ccs.TransformHelp.transformToParentWithoutScale = function(node, parentNode){
     this.nodeToMatrix(node, this.helpMatrix1);
     this.nodeToMatrix(this.helpParentNode, this.helpMatrix2);
 
-    this.helpMatrix1 = cc.affineTransformConcat(this.helpMatrix1, this.helpMatrix2);
+    this.helpMatrix1 = affineTransformConcat(this.helpMatrix1, this.helpMatrix2);
 
     this.matrixToNode(this.helpMatrix1, node);
 
@@ -133,13 +139,13 @@ ccs.TransformHelp.matrixToNode = function (matrix, node) {
      */
     this.helpPoint1.x = 0;
     this.helpPoint1.y = 1;
-    this.helpPoint1 = cc.pointApplyAffineTransform(this.helpPoint1, matrix);
+    this.helpPoint1 = pointApplyAffineTransform(this.helpPoint1, matrix);
     this.helpPoint1.x -= matrix.tx;
     this.helpPoint1.y -= matrix.ty;
 
     this.helpPoint2.x = 1;
     this.helpPoint2.y = 0;
-    this.helpPoint2 = cc.pointApplyAffineTransform(this.helpPoint2, matrix);
+    this.helpPoint2 = pointApplyAffineTransform(this.helpPoint2, matrix);
     this.helpPoint2.x -= matrix.tx;
     this.helpPoint2.y -= matrix.ty;
 

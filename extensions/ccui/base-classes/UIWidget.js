@@ -1,3 +1,23 @@
+import { Class } from '../../../cocos2d/core/platform/CCClass.js'
+import { KEY } from '../../../cocos2d/core/platform/CCCommon.js'
+import { EventListener } from '../../../cocos2d/core/event-manager/CCEventListener.js'
+import { eventManager } from '../../../cocos2d/core/event-manager/CCEventManager.js'
+import { ProtectedNode } from './CCProtectedNode.js'
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { size } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { EventFocus } from '../../../cocos2d/core/event-manager/CCEvent.js'
+import { rect } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { rectContainsPoint } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { log } from '../../../CCDebugger.js'
+import { arrayRemoveObject } from '../../../cocos2d/core/platform/CCMacro.js'
+import { shaderCache } from '../../../cocos2d/shaders/CCShaderCache.js'
+import { SHADER_SPRITE_POSITION_TEXTURECOLOR } from '../../../cocos2d/core/platform/CCMacro.js'
+import { SHADER_SPRITE_POSITION_TEXTURECOLOR_GRAY } from '../../../cocos2d/core/platform/CCMacro.js'
+import { _renderType } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -23,7 +43,7 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-ccui._FocusNavigationController = cc.Class.extend({
+ccui._FocusNavigationController = Class.extend({
     _keyboardListener: null,
     _firstFocusedWidget: null,
     _enableFocusNavigation: false,
@@ -46,16 +66,16 @@ ccui._FocusNavigationController = cc.Class.extend({
 
     _onKeyPressed: function (keyCode, event) {
         if (this._enableFocusNavigation && this._firstFocusedWidget) {
-            if (keyCode === cc.KEY.dpadDown) {
+            if (keyCode === KEY.dpadDown) {
                 this._firstFocusedWidget = this._firstFocusedWidget.findNextFocusedWidget(ccui.Widget.DOWN, this._firstFocusedWidget);
             }
-            if (keyCode === cc.KEY.dpadUp) {
+            if (keyCode === KEY.dpadUp) {
                 this._firstFocusedWidget = this._firstFocusedWidget.findNextFocusedWidget(ccui.Widget.UP, this._firstFocusedWidget);
             }
-            if (keyCode === cc.KEY.dpadLeft) {
+            if (keyCode === KEY.dpadLeft) {
                 this._firstFocusedWidget = this._firstFocusedWidget.findNextFocusedWidget(ccui.Widget.LEFT, this._firstFocusedWidget);
             }
-            if (keyCode === cc.KEY.dpadRight) {
+            if (keyCode === KEY.dpadRight) {
                 this._firstFocusedWidget = this._firstFocusedWidget.findNextFocusedWidget(ccui.Widget.RIGHT, this._firstFocusedWidget);
             }
         }
@@ -63,17 +83,17 @@ ccui._FocusNavigationController = cc.Class.extend({
 
     _addKeyboardEventListener: function () {
         if (!this._keyboardListener) {
-            this._keyboardListener = cc.EventListener.create({
-                event: cc.EventListener.KEYBOARD,
+            this._keyboardListener = EventListener.create({
+                event: EventListener.KEYBOARD,
                 onKeyReleased: this._onKeyPressed.bind(this)
             });
-            cc.eventManager.addListener(this._keyboardListener, this._keyboardEventPriority);
+            eventManager.addListener(this._keyboardListener, this._keyboardEventPriority);
         }
     },
 
     _removeKeyboardEventListener: function () {
         if (this._keyboardListener) {
-            cc.eventManager.removeEventListener(this._keyboardListener);
+            eventManager.removeEventListener(this._keyboardListener);
             this._keyboardListener = null;
         }
     }
@@ -160,18 +180,18 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      * @function
      */
     ctor: function () {
-        cc.ProtectedNode.prototype.ctor.call(this);
+        ProtectedNode.prototype.ctor.call(this);
         this._brightStyle = ccui.Widget.BRIGHT_STYLE_NONE;
-        this._touchBeganPosition = cc.p(0, 0);
-        this._touchMovePosition = cc.p(0, 0);
-        this._touchEndPosition = cc.p(0, 0);
+        this._touchBeganPosition = p(0, 0);
+        this._touchMovePosition = p(0, 0);
+        this._touchEndPosition = p(0, 0);
         this._widgetType = ccui.Widget.TYPE_WIDGET;
-        this._customSize = cc.size(0, 0);
+        this._customSize = size(0, 0);
         this._layoutParameterDictionary = {};
         this._sizeType = ccui.Widget.SIZE_ABSOLUTE;
-        this._sizePercent = cc.p(0, 0);
+        this._sizePercent = p(0, 0);
         this._positionType = ccui.Widget.POSITION_ABSOLUTE;
-        this._positionPercent = cc.p(0, 0);
+        this._positionPercent = p(0, 0);
         this._nodes = [];
         this._layoutParameterType = ccui.LayoutParameter.NONE;
         ccui.Widget.prototype.init.call(this);
@@ -188,7 +208,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
 
         this.onFocusChanged = this.onFocusChange;
         this.onNextFocusedWidget = null;
-        this.setAnchorPoint(cc.p(0.5, 0.5));
+        this.setAnchorPoint(p(0.5, 0.5));
 
         this.ignoreContentAdaptWithSize(true);
         return true;
@@ -201,12 +221,12 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
     onEnter: function () {
         var locListener = this._touchListener;
         if (locListener && !locListener._isRegistered() && this._touchEnabled)
-            cc.eventManager.addListener(locListener, this);
+            eventManager.addListener(locListener, this);
         if(!this._usingLayoutComponent)
             this.updateSizeAndPosition();
         if (this._sizeDirty)
             this._onSizeChanged();
-        cc.ProtectedNode.prototype.onEnter.call(this);
+        ProtectedNode.prototype.onEnter.call(this);
     },
 
     /**
@@ -215,7 +235,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      */
     onExit: function () {
         this.unscheduleUpdate();
-        cc.ProtectedNode.prototype.onExit.call(this);
+        ProtectedNode.prototype.onExit.call(this);
     },
 
     _getOrCreateLayoutComponent: function(){
@@ -349,7 +369,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      * @override
      */
     setContentSize: function(contentSize, height){
-        cc.Node.prototype.setContentSize.call(this, contentSize, height);
+        Node.prototype.setContentSize.call(this, contentSize, height);
 
         var locWidth = this._contentSize.width;
         var locHeight = this._contentSize.height;
@@ -379,7 +399,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
         if (w === this._contentSize.width) {
             return;
         }
-        cc.Node.prototype._setWidth.call(this, w);
+        Node.prototype._setWidth.call(this, w);
         this._customSize.width = w;
         if(this._unifySize){
             //unify size logic
@@ -404,7 +424,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
             return;
         }
 
-        cc.Node.prototype._setHeight.call(this, h);
+        Node.prototype._setHeight.call(this, h);
         this._customSize.height = h;
         if(this._unifySize){
             //unify size logic
@@ -510,7 +530,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
                 this._sizePercent.y = (parentSize.height > 0) ? this._customSize.height / parentSize.height : 0;
                 break;
             case ccui.Widget.SIZE_PERCENT:
-                var cSize = cc.size(parentSize.width * this._sizePercent.x, parentSize.height * this._sizePercent.y);
+                var cSize = size(parentSize.width * this._sizePercent.x, parentSize.height * this._sizePercent.y);
                 if (this._ignoreSize)
                     this.setContentSize(this.getVirtualRendererSize());
                 else
@@ -533,7 +553,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
                 }
                 break;
             case ccui.Widget.POSITION_PERCENT:
-                absPos = cc.p(parentSize.width * this._positionPercent.x, parentSize.height * this._positionPercent.y);
+                absPos = p(parentSize.width * this._positionPercent.x, parentSize.height * this._positionPercent.y);
                 break;
             default:
                 break;
@@ -597,7 +617,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      * @returns {cc.Size}
      */
     getCustomSize: function () {
-        return cc.size(this._customSize);
+        return size(this._customSize);
     },
 
     /**
@@ -605,7 +625,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      * @returns {cc.Size}
      */
     getLayoutSize: function () {
-        return cc.size(this._contentSize);
+        return size(this._contentSize);
     },
 
     /**
@@ -631,7 +651,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      * @returns {cc.Point} world position of ccui.Widget.
      */
     getWorldPosition: function () {
-        return this.convertToWorldSpace(cc.p(this._anchorPoint.x * this._contentSize.width, this._anchorPoint.y * this._contentSize.height));
+        return this.convertToWorldSpace(p(this._anchorPoint.x * this._contentSize.width, this._anchorPoint.y * this._contentSize.height));
     },
 
     /**
@@ -646,7 +666,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      * Gets the content size of widget.  Content size is widget's texture size.
      */
     getVirtualRendererSize: function () {
-        return cc.size(this._contentSize);
+        return size(this._contentSize);
     },
 
     /**
@@ -675,16 +695,16 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
         this._touchEnabled = enable;                                  //TODO need consider remove and re-add.
         if (this._touchEnabled) {
             if (!this._touchListener)
-                this._touchListener = cc.EventListener.create({
-                    event: cc.EventListener.TOUCH_ONE_BY_ONE,
+                this._touchListener = EventListener.create({
+                    event: EventListener.TOUCH_ONE_BY_ONE,
                     swallowTouches: true,
                     onTouchBegan: this.onTouchBegan.bind(this),
                     onTouchMoved: this.onTouchMoved.bind(this),
                     onTouchEnded: this.onTouchEnded.bind(this)
                 });
-            cc.eventManager.addListener(this._touchListener, this);
+            eventManager.addListener(this._touchListener, this);
         } else {
-            cc.eventManager.removeListener(this._touchListener);
+            eventManager.removeListener(this._touchListener);
         }
     },
 
@@ -859,7 +879,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
                 widgetGetFocus.onFocusChanged(widgetLostFocus, widgetGetFocus);
             if (widgetLostFocus && widgetGetFocus.onFocusChanged)
                 widgetLostFocus.onFocusChanged(widgetLostFocus, widgetGetFocus);
-            cc.eventManager.dispatchEvent(new cc.EventFocus(widgetLostFocus, widgetGetFocus));
+            eventManager.dispatchEvent(new EventFocus(widgetLostFocus, widgetGetFocus));
         }
     },
 
@@ -1090,8 +1110,8 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      * @returns {boolean} true if the point is in widget's space, false otherwise.
      */
     hitTest: function (pt) {
-        var bb = cc.rect(0, 0, this._contentSize.width, this._contentSize.height);
-        return cc.rectContainsPoint(bb, this.convertToNodeSpace(pt));
+        var bb = rect(0, 0, this._contentSize.width, this._contentSize.height);
+        return rectContainsPoint(bb, this.convertToNodeSpace(pt));
     },
 
     /**
@@ -1164,7 +1184,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
             }
         }
 
-        cc.Node.prototype.setPosition.call(this, pos, posY);
+        Node.prototype.setPosition.call(this, pos, posY);
         //this._positionType = ccui.Widget.POSITION_ABSOLUTE;
     },
 
@@ -1180,7 +1200,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
             }
         }
 
-        cc.Node.prototype.setPositionX.call(this, x);
+        Node.prototype.setPositionX.call(this, x);
     },
     setPositionY: function (y) {
         if (this._running) {
@@ -1194,7 +1214,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
             }
         }
 
-        cc.Node.prototype.setPositionY.call(this, y);
+        Node.prototype.setPositionY.call(this, y);
     },
 
     /**
@@ -1212,7 +1232,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
             this._setXPercent(percent.x);
             this._setYPercent(percent.y);
         }
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
     _setXPercent: function (percent) {
         if (this._usingLayoutComponent){
@@ -1222,7 +1242,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
             return;
         }
         this._positionPercent.x = percent;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
     _setYPercent: function (percent) {
         if (this._usingLayoutComponent){
@@ -1232,7 +1252,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
             return;
         }
         this._positionPercent.y = percent;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     /**
@@ -1245,7 +1265,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
             this._positionPercent.x = component.getPositionPercentX();
             this._positionPercent.y = component.getPositionPercentY();
         }
-        return cc.p(this._positionPercent);
+        return p(this._positionPercent);
     },
 
     _getXPercent: function () {
@@ -1281,7 +1301,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
                 component.setPositionPercentYEnabled(true);
             }
         }
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     /**
@@ -1396,7 +1416,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      * @returns {cc.Point}
      */
     getTouchBeganPosition: function () {
-        return cc.p(this._touchBeganPosition);
+        return p(this._touchBeganPosition);
     },
 
     /**
@@ -1404,7 +1424,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      * @returns {cc.Point}
      */
     getTouchMovePosition: function () {
-        return cc.p(this._touchMovePosition);
+        return p(this._touchMovePosition);
     },
 
     /**
@@ -1412,7 +1432,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      * @returns {cc.Point}
      */
     getTouchEndPosition: function () {
-        return cc.p(this._touchEndPosition);
+        return p(this._touchEndPosition);
     },
 
     /**
@@ -1546,7 +1566,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      * @returns {number}
      */
     getLeftInParent: function () {
-        cc.log("getLeftInParent is deprecated. Please use getLeftBoundary instead.");
+        log("getLeftInParent is deprecated. Please use getLeftBoundary instead.");
         return this.getLeftBoundary();
     },
 
@@ -1556,7 +1576,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      * @returns {number}
      */
     getBottomInParent: function () {
-        cc.log("getBottomInParent is deprecated. Please use getBottomBoundary instead.");
+        log("getBottomInParent is deprecated. Please use getBottomBoundary instead.");
         return this.getBottomBoundary();
     },
 
@@ -1566,7 +1586,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      * @returns {number}
      */
     getRightInParent: function () {
-        cc.log("getRightInParent is deprecated. Please use getRightBoundary instead.");
+        log("getRightInParent is deprecated. Please use getRightBoundary instead.");
         return this.getRightBoundary();
     },
 
@@ -1576,7 +1596,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      * @returns {number}
      */
     getTopInParent: function () {
-        cc.log("getTopInParent is deprecated. Please use getTopBoundary instead.");
+        log("getTopInParent is deprecated. Please use getTopBoundary instead.");
         return this.getTopBoundary();
     },
 
@@ -1586,7 +1606,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      * @returns {cc.Point} the touch end point.
      */
     getTouchEndPos: function () {
-        cc.log("getTouchEndPos is deprecated. Please use getTouchEndPosition instead.");
+        log("getTouchEndPos is deprecated. Please use getTouchEndPosition instead.");
         return this.getTouchEndPosition();
     },
 
@@ -1596,7 +1616,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      * @returns {cc.Point} the touch move point.
      */
     getTouchMovePos: function () {
-        cc.log("getTouchMovePos is deprecated. Please use getTouchMovePosition instead.");
+        log("getTouchMovePos is deprecated. Please use getTouchMovePosition instead.");
         return this.getTouchMovePosition();
     },
 
@@ -1607,7 +1627,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      * @returns {Boolean}
      */
     clippingParentAreaContainPoint: function (pt) {
-        cc.log("clippingParentAreaContainPoint is deprecated. Please use isClippingParentContainsPoint instead.");
+        log("clippingParentAreaContainPoint is deprecated. Please use isClippingParentContainsPoint instead.");
         this.isClippingParentContainsPoint(pt);
     },
 
@@ -1617,7 +1637,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      * @returns {cc.Point} the touch began point.
      */
     getTouchStartPos: function () {
-        cc.log("getTouchStartPos is deprecated. Please use getTouchBeganPosition instead.");
+        log("getTouchStartPos is deprecated. Please use getTouchBeganPosition instead.");
         return this.getTouchBeganPosition();
     },
 
@@ -1648,10 +1668,10 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      */
     addNode: function (node, zOrder, tag) {
         if (node instanceof ccui.Widget) {
-            cc.log("Please use addChild to add a Widget.");
+            log("Please use addChild to add a Widget.");
             return;
         }
-        cc.Node.prototype.addChild.call(this, node, zOrder, tag);
+        Node.prototype.addChild.call(this, node, zOrder, tag);
         this._nodes.push(node);
     },
 
@@ -1688,16 +1708,16 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
      * @param {Boolean} cleanup
      */
     removeNode: function (node, cleanup) {
-        cc.Node.prototype.removeChild.call(this, node, cleanup);
-        cc.arrayRemoveObject(this._nodes, node);
+        Node.prototype.removeChild.call(this, node, cleanup);
+        arrayRemoveObject(this._nodes, node);
     },
 
     _getNormalGLProgram: function () {
-        return cc.shaderCache.programForKey(cc.SHADER_SPRITE_POSITION_TEXTURECOLOR);
+        return shaderCache.programForKey(SHADER_SPRITE_POSITION_TEXTURECOLOR);
     },
 
     _getGrayGLProgram: function () {
-        return cc.shaderCache.programForKey(cc.SHADER_SPRITE_POSITION_TEXTURECOLOR_GRAY);
+        return shaderCache.programForKey(SHADER_SPRITE_POSITION_TEXTURECOLOR_GRAY);
     },
 
     /**
@@ -1709,7 +1729,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
     removeNodeByTag: function (tag, cleanup) {
         var node = this.getChildByTag(tag);
         if (!node)
-            cc.log("cocos2d: removeNodeByTag(tag = %d): child not found!", tag);
+            log("cocos2d: removeNodeByTag(tag = %d): child not found!", tag);
         else
             this.removeChild(node, cleanup);
     },
@@ -1721,13 +1741,13 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
     removeAllNodes: function () {
         for (var i = 0; i < this._nodes.length; i++) {
             var node = this._nodes[i];
-            cc.Node.prototype.removeChild.call(this, node);
+            Node.prototype.removeChild.call(this, node);
         }
         this._nodes.length = 0;
     },
 
     _findLayout: function () {
-        cc.renderer.childrenOrderDirty = true;
+        renderer.childrenOrderDirty = true;
         var layout = this._parent;
         while (layout) {
             if (layout._doLayout) {
@@ -1769,12 +1789,12 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
     setScaleX: function (scaleX) {
         if (this._flippedX)
             scaleX = scaleX * -1;
-        cc.Node.prototype.setScaleX.call(this, scaleX);
+        Node.prototype.setScaleX.call(this, scaleX);
     },
     setScaleY: function (scaleY) {
         if (this._flippedY)
             scaleY = scaleY * -1;
-        cc.Node.prototype.setScaleY.call(this, scaleY);
+        Node.prototype.setScaleY.call(this, scaleY);
     },
     setScale: function (scaleX, scaleY) {
         if (scaleY === undefined)
@@ -1784,20 +1804,20 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
     },
 
     getScaleX: function () {
-        var originalScale = cc.Node.prototype.getScaleX.call(this);
+        var originalScale = Node.prototype.getScaleX.call(this);
         if (this._flippedX)
             originalScale = originalScale * -1.0;
         return originalScale;
     },
     getScaleY: function () {
-        var originalScale = cc.Node.prototype.getScaleY.call(this);
+        var originalScale = Node.prototype.getScaleY.call(this);
         if (this._flippedY)
             originalScale = originalScale * -1.0;
         return originalScale;
     },
     getScale: function () {
         if (this.getScaleX() !== this.getScaleY())
-            cc.log("Widget#scale. ScaleX != ScaleY. Don't know which one to return");
+            log("Widget#scale. ScaleX != ScaleY. Don't know which one to return");
         return this.getScaleX();
     },
 
@@ -1856,7 +1876,7 @@ ccui.Widget = ccui.ProtectedNode.extend(/** @lends ccui.Widget# */{
 
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL)
+        if (_renderType === game.RENDER_TYPE_WEBGL)
             return new ccui.Widget.WebGLRenderCmd(this);
         else
             return new ccui.Widget.CanvasRenderCmd(this);
@@ -1868,49 +1888,49 @@ var _p = ccui.Widget.prototype;
 // Extended properties
 /** @expose */
 _p.xPercent;
-cc.defineGetterSetter(_p, "xPercent", _p._getXPercent, _p._setXPercent);
+defineGetterSetter(_p, "xPercent", _p._getXPercent, _p._setXPercent);
 /** @expose */
 _p.yPercent;
-cc.defineGetterSetter(_p, "yPercent", _p._getYPercent, _p._setYPercent);
+defineGetterSetter(_p, "yPercent", _p._getYPercent, _p._setYPercent);
 /** @expose */
 _p.widthPercent;
-cc.defineGetterSetter(_p, "widthPercent", _p._getWidthPercent, _p._setWidthPercent);
+defineGetterSetter(_p, "widthPercent", _p._getWidthPercent, _p._setWidthPercent);
 /** @expose */
 _p.heightPercent;
-cc.defineGetterSetter(_p, "heightPercent", _p._getHeightPercent, _p._setHeightPercent);
+defineGetterSetter(_p, "heightPercent", _p._getHeightPercent, _p._setHeightPercent);
 /** @expose */
 _p.widgetParent;
-cc.defineGetterSetter(_p, "widgetParent", _p.getWidgetParent);
+defineGetterSetter(_p, "widgetParent", _p.getWidgetParent);
 /** @expose */
 _p.enabled;
-cc.defineGetterSetter(_p, "enabled", _p.isEnabled, _p.setEnabled);
+defineGetterSetter(_p, "enabled", _p.isEnabled, _p.setEnabled);
 /** @expose */
 _p.focused;
-cc.defineGetterSetter(_p, "focused", _p.isFocused, _p.setFocused);
+defineGetterSetter(_p, "focused", _p.isFocused, _p.setFocused);
 /** @expose */
 _p.sizeType;
-cc.defineGetterSetter(_p, "sizeType", _p.getSizeType, _p.setSizeType);
+defineGetterSetter(_p, "sizeType", _p.getSizeType, _p.setSizeType);
 /** @expose */
 _p.widgetType;
-cc.defineGetterSetter(_p, "widgetType", _p.getWidgetType);
+defineGetterSetter(_p, "widgetType", _p.getWidgetType);
 /** @expose */
 _p.touchEnabled;
-cc.defineGetterSetter(_p, "touchEnabled", _p.isTouchEnabled, _p.setTouchEnabled);
+defineGetterSetter(_p, "touchEnabled", _p.isTouchEnabled, _p.setTouchEnabled);
 /** @expose */
 _p.updateEnabled;
-cc.defineGetterSetter(_p, "updateEnabled", _p.isUpdateEnabled, _p.setUpdateEnabled);
+defineGetterSetter(_p, "updateEnabled", _p.isUpdateEnabled, _p.setUpdateEnabled);
 /** @expose */
 _p.bright;
-cc.defineGetterSetter(_p, "bright", _p.isBright, _p.setBright);
+defineGetterSetter(_p, "bright", _p.isBright, _p.setBright);
 /** @expose */
 _p.name;
-cc.defineGetterSetter(_p, "name", _p.getName, _p.setName);
+defineGetterSetter(_p, "name", _p.getName, _p.setName);
 /** @expose */
 _p.actionTag;
-cc.defineGetterSetter(_p, "actionTag", _p.getActionTag, _p.setActionTag);
+defineGetterSetter(_p, "actionTag", _p.getActionTag, _p.setActionTag);
 /** @expose */
 _p.opacity;
-cc.defineGetterSetter(_p, "opacity", _p.getOpacity, _p.setOpacity);
+defineGetterSetter(_p, "opacity", _p.getOpacity, _p.setOpacity);
 
 _p = null;
 

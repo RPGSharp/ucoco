@@ -1,3 +1,30 @@
+import '../vec3.js'
+import '../mat4.js'
+import './mat4stack.js'
+export let KM_GL_MODELVIEW
+export let KM_GL_PROJECTION
+export let KM_GL_TEXTURE
+export let modelview_matrix_stack
+export let projection_matrix_stack
+export let texture_matrix_stack
+export let current_stack
+export let lazyInitialize
+export let kmGLFreeAll
+export let kmGLPushMatrix
+export let kmGLPushMatrixWitMat4
+export let kmGLPopMatrix
+export let kmGLMatrixMode
+export let kmGLLoadIdentity
+export let kmGLLoadMatrix
+export let kmGLMultMatrix
+export let kmGLTranslatef
+export let kmGLRotatef
+export let kmGLScalef
+export let kmGLGetMatrix
+export let initialized
+import { math } from '../utility.js'
+import { director } from '../../../CCBoot.js'
+import { degreesToRadians } from '../../core/platform/CCMacro.js'
 /**
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -26,143 +53,143 @@
  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-(function (cc) {
-    cc.KM_GL_MODELVIEW = 0x1700;
-    cc.KM_GL_PROJECTION = 0x1701;
-    cc.KM_GL_TEXTURE = 0x1702;
+(function() {
+    KM_GL_MODELVIEW = 0x1700;
+    KM_GL_PROJECTION = 0x1701;
+    KM_GL_TEXTURE = 0x1702;
 
-    cc.modelview_matrix_stack = new cc.math.Matrix4Stack();
-    cc.projection_matrix_stack = new cc.math.Matrix4Stack();
-    cc.texture_matrix_stack = new cc.math.Matrix4Stack();
+    modelview_matrix_stack = new math.Matrix4Stack();
+    projection_matrix_stack = new math.Matrix4Stack();
+    texture_matrix_stack = new math.Matrix4Stack();
 
-    cc.current_stack = null;
+    current_stack = null;
     var initialized = false;
 
-    cc.lazyInitialize = function () {
+    lazyInitialize = function () {
         if (!initialized) {
-            var identity = new cc.math.Matrix4(); //Temporary identity matrix
+            var identity = new math.Matrix4(); //Temporary identity matrix
 
             //Initialize all 3 stacks
-            cc.modelview_matrix_stack.initialize();
-            cc.projection_matrix_stack.initialize();
-            cc.texture_matrix_stack.initialize();
+            modelview_matrix_stack.initialize();
+            projection_matrix_stack.initialize();
+            texture_matrix_stack.initialize();
 
-            cc.current_stack = cc.modelview_matrix_stack;
-            cc.initialized = true;
+            current_stack = modelview_matrix_stack;
+            initialized = true;
             identity.identity();
 
             //Make sure that each stack has the identity matrix
-            cc.modelview_matrix_stack.push(identity);
-            cc.projection_matrix_stack.push(identity);
-            cc.texture_matrix_stack.push(identity);
+            modelview_matrix_stack.push(identity);
+            projection_matrix_stack.push(identity);
+            texture_matrix_stack.push(identity);
         }
     };
 
-    cc.lazyInitialize();
+    lazyInitialize();
 
-    cc.kmGLFreeAll = function () {
+    kmGLFreeAll = function () {
         //Clear the matrix stacks
-        cc.modelview_matrix_stack.release();
-        cc.modelview_matrix_stack = null;
-        cc.projection_matrix_stack.release();
-        cc.projection_matrix_stack = null;
-        cc.texture_matrix_stack.release();
-        cc.texture_matrix_stack = null;
+        modelview_matrix_stack.release();
+        modelview_matrix_stack = null;
+        projection_matrix_stack.release();
+        projection_matrix_stack = null;
+        texture_matrix_stack.release();
+        texture_matrix_stack = null;
 
         //Delete the matrices
-        cc.initialized = false; //Set to uninitialized
-        cc.current_stack = null; //Set the current stack to point nowhere
+        initialized = false; //Set to uninitialized
+        current_stack = null; //Set the current stack to point nowhere
     };
 
-    cc.kmGLPushMatrix = function () {
-        cc.current_stack.push(cc.current_stack.top);
+    kmGLPushMatrix = function () {
+        current_stack.push(current_stack.top);
     };
 
-    cc.kmGLPushMatrixWitMat4 = function (saveMat) {
-        cc.current_stack.stack.push(cc.current_stack.top);
-        saveMat.assignFrom(cc.current_stack.top);
-        cc.current_stack.top = saveMat;
+    kmGLPushMatrixWitMat4 = function (saveMat) {
+        current_stack.stack.push(current_stack.top);
+        saveMat.assignFrom(current_stack.top);
+        current_stack.top = saveMat;
     };
 
-    cc.kmGLPopMatrix = function () {
+    kmGLPopMatrix = function () {
         //No need to lazy initialize, you shouldn't be popping first anyway!
         //cc.km_mat4_stack_pop(cc.current_stack, null);
-        cc.current_stack.top = cc.current_stack.stack.pop();
+        current_stack.top = current_stack.stack.pop();
     };
 
-    cc.kmGLMatrixMode = function (mode) {
+    kmGLMatrixMode = function (mode) {
         //cc.lazyInitialize();
         switch (mode) {
-            case cc.KM_GL_MODELVIEW:
-                cc.current_stack = cc.modelview_matrix_stack;
+            case KM_GL_MODELVIEW:
+                current_stack = modelview_matrix_stack;
                 break;
-            case cc.KM_GL_PROJECTION:
-                cc.current_stack = cc.projection_matrix_stack;
+            case KM_GL_PROJECTION:
+                current_stack = projection_matrix_stack;
                 break;
-            case cc.KM_GL_TEXTURE:
-                cc.current_stack = cc.texture_matrix_stack;
+            case KM_GL_TEXTURE:
+                current_stack = texture_matrix_stack;
                 break;
             default:
                 throw new Error("Invalid matrix mode specified");   //TODO: Proper error handling
                 break;
         }
-        cc.current_stack.lastUpdated = cc.director.getTotalFrames();
+        current_stack.lastUpdated = director.getTotalFrames();
     };
 
-    cc.kmGLLoadIdentity = function () {
+    kmGLLoadIdentity = function () {
         //cc.lazyInitialize();
-        cc.current_stack.top.identity(); //Replace the top matrix with the identity matrix
+        current_stack.top.identity(); //Replace the top matrix with the identity matrix
     };
 
-    cc.kmGLLoadMatrix = function (pIn) {
+    kmGLLoadMatrix = function (pIn) {
         //cc.lazyInitialize();
-        cc.current_stack.top.assignFrom(pIn);
+        current_stack.top.assignFrom(pIn);
     };
 
-    cc.kmGLMultMatrix = function (pIn) {
+    kmGLMultMatrix = function (pIn) {
         //cc.lazyInitialize();
-        cc.current_stack.top.multiply(pIn);
+        current_stack.top.multiply(pIn);
     };
 
-    var tempMatrix = new cc.math.Matrix4();    //an internal matrix
-    cc.kmGLTranslatef = function (x, y, z) {
+    var tempMatrix = new math.Matrix4();    //an internal matrix
+    kmGLTranslatef = function (x, y, z) {
         //Create a rotation matrix using translation
-        var translation = cc.math.Matrix4.createByTranslation(x, y, z, tempMatrix);
+        var translation = math.Matrix4.createByTranslation(x, y, z, tempMatrix);
 
         //Multiply the rotation matrix by the current matrix
-        cc.current_stack.top.multiply(translation);
+        current_stack.top.multiply(translation);
     };
 
-    var tempVector3 = new cc.math.Vec3();
-    cc.kmGLRotatef = function (angle, x, y, z) {
+    var tempVector3 = new math.Vec3();
+    kmGLRotatef = function (angle, x, y, z) {
         tempVector3.fill(x, y, z);
         //Create a rotation matrix using the axis and the angle
-        var rotation = cc.math.Matrix4.createByAxisAndAngle(tempVector3, cc.degreesToRadians(angle), tempMatrix);
+        var rotation = math.Matrix4.createByAxisAndAngle(tempVector3, degreesToRadians(angle), tempMatrix);
 
         //Multiply the rotation matrix by the current matrix
-        cc.current_stack.top.multiply(rotation);
+        current_stack.top.multiply(rotation);
     };
 
-    cc.kmGLScalef = function (x, y, z) {
-        var scaling = cc.math.Matrix4.createByScale(x, y, z, tempMatrix);
-        cc.current_stack.top.multiply(scaling);
+    kmGLScalef = function (x, y, z) {
+        var scaling = math.Matrix4.createByScale(x, y, z, tempMatrix);
+        current_stack.top.multiply(scaling);
     };
 
-    cc.kmGLGetMatrix = function (mode, pOut) {
+    kmGLGetMatrix = function (mode, pOut) {
         //cc.lazyInitialize();
         switch (mode) {
-            case cc.KM_GL_MODELVIEW:
-                pOut.assignFrom(cc.modelview_matrix_stack.top);
+            case KM_GL_MODELVIEW:
+                pOut.assignFrom(modelview_matrix_stack.top);
                 break;
-            case cc.KM_GL_PROJECTION:
-                pOut.assignFrom(cc.projection_matrix_stack.top);
+            case KM_GL_PROJECTION:
+                pOut.assignFrom(projection_matrix_stack.top);
                 break;
-            case cc.KM_GL_TEXTURE:
-                pOut.assignFrom(cc.texture_matrix_stack.top);
+            case KM_GL_TEXTURE:
+                pOut.assignFrom(texture_matrix_stack.top);
                 break;
             default:
                 throw new Error("Invalid matrix mode specified"); //TODO: Proper error handling
                 break;
         }
     };
-})(cc);
+})();

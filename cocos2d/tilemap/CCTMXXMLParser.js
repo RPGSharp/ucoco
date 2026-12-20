@@ -1,3 +1,35 @@
+import { Zlib } from '../compression/zlib.min.js'
+import { onLoaderReady } from '../../src/runtime-state.js'
+export let TMX_PROPERTY_NONE
+export let TMX_PROPERTY_MAP
+export let TMX_PROPERTY_LAYER
+export let TMX_PROPERTY_OBJECTGROUP
+export let TMX_PROPERTY_OBJECT
+export let TMX_PROPERTY_TILE
+export let TMX_TILE_HORIZONTAL_FLAG
+export let TMX_TILE_VERTICAL_FLAG
+export let TMX_TILE_DIAGONAL_FLAG
+export let TMX_TILE_FLIPPED_ALL
+export let TMX_TILE_FLIPPED_MASK
+export let TMXLayerInfo
+export let TMXTilesetInfo
+export let TMXMapInfo
+import { Class } from '../core/platform/CCClass.js'
+import { p } from '../core/cocoa/CCGeometry.js'
+import { size } from '../core/cocoa/CCGeometry.js'
+import { SAXParser } from '../core/platform/CCSAXParser.js'
+import { log } from '../../CCDebugger.js'
+import { TMX_ORIENTATION_ORTHO } from './CCTMXTiledMap.js'
+import { TMX_ORIENTATION_ISO } from './CCTMXTiledMap.js'
+import { TMX_ORIENTATION_HEX } from './CCTMXTiledMap.js'
+import { path } from '../../CCBoot.js'
+import { unzipBase64AsArray } from '../compression/ZipUtils.js'
+import { Codec } from '../compression/ZipUtils.js'
+import { uint8ArrayToUint32Array } from '../compression/base64.js'
+import { TMXObjectGroup } from './CCTMXObjectGroup.js'
+import { director } from '../../CCBoot.js'
+import { defineGetterSetter } from '../core/platform/CCClass.js'
+import { _txtLoader } from '../core/platform/CCLoaders.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -28,68 +60,68 @@
  * @constant
  * @type Number
  */
-cc.TMX_PROPERTY_NONE = 0;
+TMX_PROPERTY_NONE = 0;
 
 /**
  * @constant
  * @type Number
  */
-cc.TMX_PROPERTY_MAP = 1;
+TMX_PROPERTY_MAP = 1;
 
 /**
  * @constant
  * @type Number
  */
-cc.TMX_PROPERTY_LAYER = 2;
+TMX_PROPERTY_LAYER = 2;
 
 /**
  * @constant
  * @type Number
  */
-cc.TMX_PROPERTY_OBJECTGROUP = 3;
+TMX_PROPERTY_OBJECTGROUP = 3;
 
 /**
  * @constant
  * @type Number
  */
-cc.TMX_PROPERTY_OBJECT = 4;
+TMX_PROPERTY_OBJECT = 4;
 
 /**
  * @constant
  * @type Number
  */
-cc.TMX_PROPERTY_TILE = 5;
+TMX_PROPERTY_TILE = 5;
 
 /**
  * @constant
  * @type Number
  */
-cc.TMX_TILE_HORIZONTAL_FLAG = 0x80000000;
+TMX_TILE_HORIZONTAL_FLAG = 0x80000000;
 
 
 /**
  * @constant
  * @type Number
  */
-cc.TMX_TILE_VERTICAL_FLAG = 0x40000000;
+TMX_TILE_VERTICAL_FLAG = 0x40000000;
 
 /**
  * @constant
  * @type Number
  */
-cc.TMX_TILE_DIAGONAL_FLAG = 0x20000000;
+TMX_TILE_DIAGONAL_FLAG = 0x20000000;
 
 /**
  * @constant
  * @type Number
  */
-cc.TMX_TILE_FLIPPED_ALL = (cc.TMX_TILE_HORIZONTAL_FLAG | cc.TMX_TILE_VERTICAL_FLAG | cc.TMX_TILE_DIAGONAL_FLAG) >>> 0;
+TMX_TILE_FLIPPED_ALL = (TMX_TILE_HORIZONTAL_FLAG | TMX_TILE_VERTICAL_FLAG | TMX_TILE_DIAGONAL_FLAG) >>> 0;
 
 /**
  * @constant
  * @type Number
  */
-cc.TMX_TILE_FLIPPED_MASK = (~(cc.TMX_TILE_FLIPPED_ALL)) >>> 0;
+TMX_TILE_FLIPPED_MASK = (~(TMX_TILE_FLIPPED_ALL)) >>> 0;
 
 // Bits on the far end of the 32-bit global tile ID (GID's) are used for tile flags
 
@@ -106,7 +138,7 @@ cc.TMX_TILE_FLIPPED_MASK = (~(cc.TMX_TILE_FLIPPED_ALL)) >>> 0;
  *
  * @property {Array}    properties  - Properties of the layer info.
  */
-cc.TMXLayerInfo = cc.Class.extend(/** @lends cc.TMXLayerInfo# */{
+TMXLayerInfo = Class.extend(/** @lends cc.TMXLayerInfo# */{
     properties:null,
 
 	name:"",
@@ -129,7 +161,7 @@ cc.TMXLayerInfo = cc.Class.extend(/** @lends cc.TMXLayerInfo# */{
         this.ownTiles = true;
         this._minGID = 100000;
         this._maxGID = 0;
-        this.offset = cc.p(0,0);
+        this.offset = p(0,0);
     },
 
     /**
@@ -169,7 +201,7 @@ cc.TMXLayerInfo = cc.Class.extend(/** @lends cc.TMXLayerInfo# */{
  * @property {string} sourceImage - Filename containing the tiles (should be sprite sheet / texture atlas)
  * @property {cc.Size|null} imageSize - Size in pixels of the image
  */
-cc.TMXTilesetInfo = cc.Class.extend(/** @lends cc.TMXTilesetInfo# */{
+TMXTilesetInfo = Class.extend(/** @lends cc.TMXTilesetInfo# */{
 
     //Tileset name
     name:"",
@@ -191,8 +223,8 @@ cc.TMXTilesetInfo = cc.Class.extend(/** @lends cc.TMXTilesetInfo# */{
     imageSize:null,
 
     ctor:function () {
-        this._tileSize = cc.size(0, 0);
-        this.imageSize = cc.size(0, 0);
+        this._tileSize = size(0, 0);
+        this.imageSize = size(0, 0);
     },
 
     /**
@@ -201,10 +233,10 @@ cc.TMXTilesetInfo = cc.Class.extend(/** @lends cc.TMXTilesetInfo# */{
      * @return {cc.Rect}
      */
     rectForGID:function (gid, result) {
-        var rect = result || cc.rect(0, 0, 0, 0);
+        var rect = result || rect(0, 0, 0, 0);
         rect.width = this._tileSize.width;
         rect.height = this._tileSize.height;
-        gid &= cc.TMX_TILE_FLIPPED_MASK;
+        gid &= TMX_TILE_FLIPPED_MASK;
         gid = gid - parseInt(this.firstGid, 10);
         var max_x = parseInt((this.imageSize.width - this.margin * 2 + this.spacing) / (this._tileSize.width + this.spacing), 10);
         rect.x = parseInt((gid % max_x) * (this._tileSize.width + this.spacing) + this.margin, 10);
@@ -254,7 +286,7 @@ cc.TMXTilesetInfo = cc.Class.extend(/** @lends cc.TMXTilesetInfo# */{
  * var xmlStr = cc.loader.getRes(filePath);
  * var tmxMapInfo = new cc.TMXMapInfo(xmlStr, resources);
  */
-cc.TMXMapInfo = cc.SAXParser.extend(/** @lends cc.TMXMapInfo# */{
+TMXMapInfo = SAXParser.extend(/** @lends cc.TMXMapInfo# */{
 	properties:null,
     orientation:null,
 	parentElement:null,
@@ -281,9 +313,9 @@ cc.TMXMapInfo = cc.SAXParser.extend(/** @lends cc.TMXMapInfo# */{
      * @param {String} resourcePath  If tmxFile is a file name ,it is not required.If tmxFile is content string ,it is must required.
      */
     ctor:function (tmxFile, resourcePath) {
-        cc.SAXParser.prototype.ctor.apply(this);
-        this._mapSize = cc.size(0, 0);
-        this._tileSize = cc.size(0, 0);
+        SAXParser.prototype.ctor.apply(this);
+        this._mapSize = size(0, 0);
+        this._tileSize = size(0, 0);
         this._layers = [];
         this._tilesets = [];
         this._objectGroups = [];
@@ -319,7 +351,7 @@ cc.TMXMapInfo = cc.SAXParser.extend(/** @lends cc.TMXMapInfo# */{
      * @return {cc.Size}
      */
     getMapSize:function () {
-        return cc.size(this._mapSize.width,this._mapSize.height);
+        return size(this._mapSize.width,this._mapSize.height);
     },
 
     /**
@@ -349,7 +381,7 @@ cc.TMXMapInfo = cc.SAXParser.extend(/** @lends cc.TMXMapInfo# */{
      * @return {cc.Size}
      */
     getTileSize:function () {
-        return cc.size(this._tileSize.width, this._tileSize.height);
+        return size(this._tileSize.width, this._tileSize.height);
     },
 
     /**
@@ -530,7 +562,7 @@ cc.TMXMapInfo = cc.SAXParser.extend(/** @lends cc.TMXMapInfo# */{
      */
     parseXMLFile:function (tmxFile, isXmlString) {
         isXmlString = isXmlString || false;
-	    var xmlStr = isXmlString ? tmxFile : cc.loader.getRes(tmxFile);
+	    var xmlStr = isXmlString ? tmxFile : loader.getRes(tmxFile);
         if(!xmlStr) throw new Error("Please load the resource first : " + tmxFile);
 
         var mapXML = this._parseXML(xmlStr);
@@ -544,23 +576,23 @@ cc.TMXMapInfo = cc.SAXParser.extend(/** @lends cc.TMXMapInfo# */{
 
         if (map.nodeName === "map") {
             if (version !== "1.0" && version !== null)
-                cc.log("cocos2d: TMXFormat: Unsupported TMX version:" + version);
+                log("cocos2d: TMXFormat: Unsupported TMX version:" + version);
 
             if (orientationStr === "orthogonal")
-                this.orientation = cc.TMX_ORIENTATION_ORTHO;
+                this.orientation = TMX_ORIENTATION_ORTHO;
             else if (orientationStr === "isometric")
-                this.orientation = cc.TMX_ORIENTATION_ISO;
+                this.orientation = TMX_ORIENTATION_ISO;
             else if (orientationStr === "hexagonal")
-                this.orientation = cc.TMX_ORIENTATION_HEX;
+                this.orientation = TMX_ORIENTATION_HEX;
             else if (orientationStr !== null)
-                cc.log("cocos2d: TMXFomat: Unsupported orientation:" + orientationStr);
+                log("cocos2d: TMXFomat: Unsupported orientation:" + orientationStr);
 
-            var mapSize = cc.size(0, 0);
+            var mapSize = size(0, 0);
             mapSize.width = parseFloat(map.getAttribute('width'));
             mapSize.height = parseFloat(map.getAttribute('height'));
             this.setMapSize(mapSize);
 
-            mapSize = cc.size(0, 0);
+            mapSize = size(0, 0);
             mapSize.width = parseFloat(map.getAttribute('tilewidth'));
             mapSize.height = parseFloat(map.getAttribute('tileheight'));
             this.setTileSize(mapSize);
@@ -589,10 +621,10 @@ cc.TMXMapInfo = cc.SAXParser.extend(/** @lends cc.TMXMapInfo# */{
             var tsxName = selTileset.getAttribute('source');
             if (tsxName) {
                 //this._currentFirstGID = parseInt(selTileset.getAttribute('firstgid'));
-                var tsxPath = isXmlString ? cc.path.join(this._resources, tsxName) : cc.path.changeBasename(tmxFile, tsxName);
+                var tsxPath = isXmlString ? path.join(this._resources, tsxName) : path.changeBasename(tmxFile, tsxName);
                 this.parseXMLFile(tsxPath);
             } else {
-                var tileset = new cc.TMXTilesetInfo();
+                var tileset = new TMXTilesetInfo();
                 tileset.name = selTileset.getAttribute('name') || "";
                 //TODO need fix
                 //if(this._currentFirstGID === 0){
@@ -605,7 +637,7 @@ cc.TMXMapInfo = cc.SAXParser.extend(/** @lends cc.TMXMapInfo# */{
                 tileset.spacing = parseInt(selTileset.getAttribute('spacing')) || 0;
                 tileset.margin = parseInt(selTileset.getAttribute('margin')) || 0;
 
-                var tilesetSize = cc.size(0, 0);
+                var tilesetSize = size(0, 0);
                 tilesetSize.width = parseFloat(selTileset.getAttribute('tilewidth'));
                 tilesetSize.height = parseFloat(selTileset.getAttribute('tileheight'));
                 tileset._tileSize = tilesetSize;
@@ -650,10 +682,10 @@ cc.TMXMapInfo = cc.SAXParser.extend(/** @lends cc.TMXMapInfo# */{
                 var selLayer = layers[i];
                 var data = selLayer.getElementsByTagName('data')[0];
 
-                var layer = new cc.TMXLayerInfo();
+                var layer = new TMXLayerInfo();
                 layer.name = selLayer.getAttribute('name');
 
-                var layerSize = cc.size(0, 0);
+                var layerSize = size(0, 0);
                 layerSize.width = parseFloat(selLayer.getAttribute('width'));
                 layerSize.height = parseFloat(selLayer.getAttribute('height'));
                 layer._layerSize = layerSize;
@@ -667,7 +699,7 @@ cc.TMXMapInfo = cc.SAXParser.extend(/** @lends cc.TMXMapInfo# */{
                     layer._opacity = parseInt(255 * parseFloat(opacity));
                 else
                     layer._opacity = 255;
-                layer.offset = cc.p(parseFloat(selLayer.getAttribute('x')) || 0, parseFloat(selLayer.getAttribute('y')) || 0);
+                layer.offset = p(parseFloat(selLayer.getAttribute('x')) || 0, parseFloat(selLayer.getAttribute('y')) || 0);
 
                 var nodeValue = '';
                 for (j = 0; j < data.childNodes.length; j++) {
@@ -679,23 +711,23 @@ cc.TMXMapInfo = cc.SAXParser.extend(/** @lends cc.TMXMapInfo# */{
                 var compression = data.getAttribute('compression');
                 var encoding = data.getAttribute('encoding');
                 if(compression && compression !== "gzip" && compression !== "zlib"){
-                    cc.log("cc.TMXMapInfo.parseXMLFile(): unsupported compression method");
+                    log("cc.TMXMapInfo.parseXMLFile(): unsupported compression method");
                     return null;
                 }
                 var tiles;
                 switch (compression) {
                     case 'gzip':
-                        tiles = cc.unzipBase64AsArray(nodeValue, 4);
+                        tiles = unzipBase64AsArray(nodeValue, 4);
                         break;
                     case 'zlib':
-                        var inflator = new Zlib.Inflate(cc.Codec.Base64.decodeAsArray(nodeValue, 1));
-                        tiles = cc.uint8ArrayToUint32Array(inflator.decompress());
+                        var inflator = new Zlib.Inflate(Codec.Base64.decodeAsArray(nodeValue, 1));
+                        tiles = uint8ArrayToUint32Array(inflator.decompress());
                         break;
                     case null:
                     case '':
                         // Uncompressed
                         if (encoding === "base64")
-                            tiles = cc.Codec.Base64.decodeAsArray(nodeValue, 4);
+                            tiles = Codec.Base64.decodeAsArray(nodeValue, 4);
                         else if (encoding === "csv") {
                             tiles = [];
                             var csvTiles = nodeValue.split(',');
@@ -710,8 +742,8 @@ cc.TMXMapInfo = cc.SAXParser.extend(/** @lends cc.TMXMapInfo# */{
                         }
                         break;
                     default:
-                        if(this.layerAttrs === cc.TMXLayerInfo.ATTRIB_NONE)
-                            cc.log("cc.TMXMapInfo.parseXMLFile(): Only base64 and/or gzip/zlib maps are supported");
+                        if(this.layerAttrs === TMXLayerInfo.ATTRIB_NONE)
+                            log("cc.TMXMapInfo.parseXMLFile(): Only base64 and/or gzip/zlib maps are supported");
                         break;
                 }
                 if (tiles) {
@@ -736,9 +768,9 @@ cc.TMXMapInfo = cc.SAXParser.extend(/** @lends cc.TMXMapInfo# */{
         if (objectGroups) {
             for (i = 0; i < objectGroups.length; i++) {
                 var selGroup = objectGroups[i];
-                var objectGroup = new cc.TMXObjectGroup();
+                var objectGroup = new TMXObjectGroup();
                 objectGroup.groupName = selGroup.getAttribute('name');
-                objectGroup.setPositionOffset(cc.p(parseFloat(selGroup.getAttribute('x')) * this.getTileSize().width || 0,
+                objectGroup.setPositionOffset(p(parseFloat(selGroup.getAttribute('x')) * this.getTileSize().width || 0,
                     parseFloat(selGroup.getAttribute('y')) * this.getTileSize().height || 0));
 
                 var groupProps = selGroup.querySelectorAll("objectgroup > properties > property");
@@ -752,7 +784,7 @@ cc.TMXMapInfo = cc.SAXParser.extend(/** @lends cc.TMXMapInfo# */{
                 }
 
                 var objects = selGroup.querySelectorAll('object');
-                var getContentScaleFactor = cc.director.getContentScaleFactor();
+                var getContentScaleFactor = director.getContentScaleFactor();
                 if (objects) {
                     for (j = 0; j < objects.length; j++) {
                         var selObj = objects[j];
@@ -772,7 +804,7 @@ cc.TMXMapInfo = cc.SAXParser.extend(/** @lends cc.TMXMapInfo# */{
                         objectProp["x"] = (((selObj.getAttribute('x') || 0) | 0) + objectGroup.getPositionOffset().x) / getContentScaleFactor;
                         var y = ((selObj.getAttribute('y') || 0) | 0) + objectGroup.getPositionOffset().y / getContentScaleFactor;
                         // Correct y position. (Tiled uses Flipped, cocos2d uses Standard)
-                        objectProp["y"] = (parseInt(this.getMapSize().height * this.getTileSize().height) - y - objectProp["height"]) / cc.director.getContentScaleFactor();
+                        objectProp["y"] = (parseInt(this.getMapSize().height * this.getTileSize().height) - y - objectProp["height"]) / director.getContentScaleFactor();
 
                         objectProp["rotation"] = parseInt(selObj.getAttribute('rotation')) || 0;
 
@@ -894,27 +926,27 @@ cc.TMXMapInfo = cc.SAXParser.extend(/** @lends cc.TMXMapInfo# */{
         // tmp vars
         this.currentString = "";
         this.storingCharacters = false;
-        this.layerAttrs = cc.TMXLayerInfo.ATTRIB_NONE;
-        this.parentElement = cc.TMX_PROPERTY_NONE;
+        this.layerAttrs = TMXLayerInfo.ATTRIB_NONE;
+        this.parentElement = TMX_PROPERTY_NONE;
         this._currentFirstGID = 0;
     }
 });
 
-var _p = cc.TMXMapInfo.prototype;
+var _p = TMXMapInfo.prototype;
 
 // Extended properties
 /** @expose */
 _p.mapWidth;
-cc.defineGetterSetter(_p, "mapWidth", _p._getMapWidth, _p._setMapWidth);
+defineGetterSetter(_p, "mapWidth", _p._getMapWidth, _p._setMapWidth);
 /** @expose */
 _p.mapHeight;
-cc.defineGetterSetter(_p, "mapHeight", _p._getMapHeight, _p._setMapHeight);
+defineGetterSetter(_p, "mapHeight", _p._getMapHeight, _p._setMapHeight);
 /** @expose */
 _p.tileWidth;
-cc.defineGetterSetter(_p, "tileWidth", _p._getTileWidth, _p._setTileWidth);
+defineGetterSetter(_p, "tileWidth", _p._getTileWidth, _p._setTileWidth);
 /** @expose */
 _p.tileHeight;
-cc.defineGetterSetter(_p, "tileHeight", _p._getTileHeight, _p._setTileHeight);
+defineGetterSetter(_p, "tileHeight", _p._getTileHeight, _p._setTileHeight);
 
 
 /**
@@ -924,31 +956,33 @@ cc.defineGetterSetter(_p, "tileHeight", _p._getTileHeight, _p._setTileHeight);
  * @param {String} resourcePath  If tmxFile is a file name ,it is not required.If tmxFile is content string ,it is must required.
  * @return {cc.TMXMapInfo}
  */
-cc.TMXMapInfo.create = function (tmxFile, resourcePath) {
-    return new cc.TMXMapInfo(tmxFile, resourcePath);
+TMXMapInfo.create = function (tmxFile, resourcePath) {
+    return new TMXMapInfo(tmxFile, resourcePath);
 };
 
 
-cc.loader.register(["tmx", "tsx"], cc._txtLoader);
+onLoaderReady(function (loader) {
+loader.register(["tmx", "tsx"], _txtLoader);
+})
 
 
 /**
  * @constant
  * @type Number
  */
-cc.TMXLayerInfo.ATTRIB_NONE = 1 << 0;
+TMXLayerInfo.ATTRIB_NONE = 1 << 0;
 /**
  * @constant
  * @type Number
  */
-cc.TMXLayerInfo.ATTRIB_BASE64 = 1 << 1;
+TMXLayerInfo.ATTRIB_BASE64 = 1 << 1;
 /**
  * @constant
  * @type Number
  */
-cc.TMXLayerInfo.ATTRIB_GZIP = 1 << 2;
+TMXLayerInfo.ATTRIB_GZIP = 1 << 2;
 /**
  * @constant
  * @type Number
  */
-cc.TMXLayerInfo.ATTRIB_ZLIB = 1 << 3;
+TMXLayerInfo.ATTRIB_ZLIB = 1 << 3;

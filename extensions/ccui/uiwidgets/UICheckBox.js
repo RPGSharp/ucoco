@@ -1,3 +1,6 @@
+import { Sprite } from '../../../cocos2d/core/sprites/CCSprite.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -109,11 +112,11 @@ ccui.CheckBox = ccui.Widget.extend(/** @lends ccui.CheckBox# */{
     },
 
     _initRenderer: function () {
-        this._backGroundBoxRenderer = new cc.Sprite();
-        this._backGroundSelectedBoxRenderer = new cc.Sprite();
-        this._frontCrossRenderer = new cc.Sprite();
-        this._backGroundBoxDisabledRenderer = new cc.Sprite();
-        this._frontCrossDisabledRenderer = new cc.Sprite();
+        this._backGroundBoxRenderer = new Sprite();
+        this._backGroundSelectedBoxRenderer = new Sprite();
+        this._frontCrossRenderer = new Sprite();
+        this._backGroundBoxDisabledRenderer = new Sprite();
+        this._frontCrossDisabledRenderer = new Sprite();
 
         this.addProtectedChild(this._backGroundBoxRenderer, ccui.CheckBox.BOX_RENDERER_ZORDER, -1);
         this.addProtectedChild(this._backGroundSelectedBoxRenderer, ccui.CheckBox.BOX_SELECTED_RENDERER_ZORDER, -1);
@@ -652,7 +655,7 @@ var _p = ccui.CheckBox.prototype;
 // Extended properties
 /** @expose */
 _p.selected;
-cc.defineGetterSetter(_p, "selected", _p.isSelected, _p.setSelected);
+defineGetterSetter(_p, "selected", _p.isSelected, _p.setSelected);
 
 _p = null;
 

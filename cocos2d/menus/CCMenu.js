@@ -1,3 +1,18 @@
+import { winSize } from '../../CCBoot.js'
+export let MENU_STATE_WAITING
+export let MENU_STATE_TRACKING_TOUCH
+export let MENU_HANDLER_PRIORITY
+export let DEFAULT_PADDING
+export let Menu
+import { Layer } from '../core/layers/CCLayer.js'
+import { color } from '../core/platform/CCTypes.js'
+import { EventListener } from '../core/event-manager/CCEventListener.js'
+import { eventManager } from '../core/event-manager/CCEventManager.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { MenuItem } from './CCMenuItem.js'
+import { log } from '../../CCDebugger.js'
+import { director } from '../../CCBoot.js'
+import { rectContainsPoint } from '../core/cocoa/CCGeometry.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -28,22 +43,22 @@
  * @constant
  * @type Number
  */
-cc.MENU_STATE_WAITING = 0;
+MENU_STATE_WAITING = 0;
 /**
  * @constant
  * @type Number
  */
-cc.MENU_STATE_TRACKING_TOUCH = 1;
+MENU_STATE_TRACKING_TOUCH = 1;
 /**
  * @constant
  * @type Number
  */
-cc.MENU_HANDLER_PRIORITY = -128;
+MENU_HANDLER_PRIORITY = -128;
 /**
  * @constant
  * @type Number
  */
-cc.DEFAULT_PADDING = 5;
+DEFAULT_PADDING = 5;
 
 /**
  *<p> Features and Limitation:<br/>
@@ -55,7 +70,7 @@ cc.DEFAULT_PADDING = 5;
  * @example
  * var layer = new cc.Menu(menuitem1, menuitem2, menuitem3);
  */
-cc.Menu = cc.Layer.extend(/** @lends cc.Menu# */{
+Menu = Layer.extend(/** @lends cc.Menu# */{
     enabled: false,
 
     _selectedItem: null,
@@ -68,15 +83,15 @@ cc.Menu = cc.Layer.extend(/** @lends cc.Menu# */{
      * @param {...cc.MenuItem|null} menuItems
      */
     ctor: function (menuItems) {
-        cc.Layer.prototype.ctor.call(this);
-        this._color = cc.color.WHITE;
+        Layer.prototype.ctor.call(this);
+        this._color = color.WHITE;
         this.enabled = false;
         this._opacity = 255;
         this._selectedItem = null;
         this._state = -1;
 
-        this._touchListener = cc.EventListener.create({
-            event: cc.EventListener.TOUCH_ONE_BY_ONE,
+        this._touchListener = EventListener.create({
+            event: EventListener.TOUCH_ONE_BY_ONE,
             swallowTouches: true,
             onTouchBegan: this._onTouchBegan,
             onTouchMoved: this._onTouchMoved,
@@ -111,8 +126,8 @@ cc.Menu = cc.Layer.extend(/** @lends cc.Menu# */{
     onEnter: function () {
         var locListener = this._touchListener;
         if (!locListener._isRegistered())
-            cc.eventManager.addListener(locListener, this);
-        cc.Node.prototype.onEnter.call(this);
+            eventManager.addListener(locListener, this);
+        Node.prototype.onEnter.call(this);
     },
 
     /**
@@ -154,12 +169,11 @@ cc.Menu = cc.Layer.extend(/** @lends cc.Menu# */{
      * @return {Boolean}
      */
     initWithArray: function (arrayOfItems) {
-        if (cc.Layer.prototype.init.call(this)) {
+        if (Layer.prototype.init.call(this)) {
             this.enabled = true;
 
             // menu in the center of the screen
-            var winSize = cc.winSize;
-            this.setPosition(winSize.width / 2, winSize.height / 2);
+this.setPosition(winSize.width / 2, winSize.height / 2);
             this.setContentSize(winSize);
             this.setAnchorPoint(0.5, 0.5);
             this.ignoreAnchorPointForPosition(true);
@@ -170,7 +184,7 @@ cc.Menu = cc.Layer.extend(/** @lends cc.Menu# */{
             }
 
             this._selectedItem = null;
-            this._state = cc.MENU_STATE_WAITING;
+            this._state = MENU_STATE_WAITING;
 
             // enable cascade color and opacity on menus
             this.cascadeColor = true;
@@ -188,9 +202,9 @@ cc.Menu = cc.Layer.extend(/** @lends cc.Menu# */{
      * @param {Number|Null} [tag=] tag for the child
      */
     addChild: function (child, zOrder, tag) {
-        if (!(child instanceof cc.MenuItem))
+        if (!(child instanceof MenuItem))
             throw new Error("cc.Menu.addChild() : Menu only supports MenuItem objects as children");
-        cc.Layer.prototype.addChild.call(this, child, zOrder, tag);
+        Layer.prototype.addChild.call(this, child, zOrder, tag);
     },
 
     updateAlign: function () {
@@ -208,7 +222,7 @@ cc.Menu = cc.Layer.extend(/** @lends cc.Menu# */{
      * align items vertically with default padding
      */
     alignItemsVertically: function () {
-        this.alignItemsVerticallyWithPadding(cc.DEFAULT_PADDING);
+        this.alignItemsVerticallyWithPadding(DEFAULT_PADDING);
     },
 
     /**
@@ -238,7 +252,7 @@ cc.Menu = cc.Layer.extend(/** @lends cc.Menu# */{
      * align items horizontally with default padding
      */
     alignItemsHorizontally: function () {
-        this.alignItemsHorizontallyWithPadding(cc.DEFAULT_PADDING);
+        this.alignItemsHorizontallyWithPadding(DEFAULT_PADDING);
     },
 
     /**
@@ -274,7 +288,7 @@ cc.Menu = cc.Layer.extend(/** @lends cc.Menu# */{
      */
     alignItemsInColumns: function (/*Multiple Arguments*/) {
         if ((arguments.length > 0) && (arguments[arguments.length - 1] == null))
-            cc.log("parameters should not be ending with null in Javascript");
+            log("parameters should not be ending with null in Javascript");
 
         var i, rows = [];
         for (i = 0; i < arguments.length; i++) {
@@ -311,7 +325,7 @@ cc.Menu = cc.Layer.extend(/** @lends cc.Menu# */{
         }
         // check if too many rows/columns for available menu items
         //cc.assert(!columnsOccupied, "");    //?
-        var winSize = cc.director.getWinSize();
+        var winSize = director.getWinSize();
 
         row = 0;
         rowHeight = 0;
@@ -357,7 +371,7 @@ cc.Menu = cc.Layer.extend(/** @lends cc.Menu# */{
      */
     alignItemsInRows: function (/*Multiple arguments*/) {
         if ((arguments.length > 0) && (arguments[arguments.length - 1] == null))
-            cc.log("parameters should not be ending with null in Javascript");
+            log("parameters should not be ending with null in Javascript");
         var i, columns = [];
         for (i = 0; i < arguments.length; i++) {
             columns.push(arguments[i]);
@@ -406,7 +420,7 @@ cc.Menu = cc.Layer.extend(/** @lends cc.Menu# */{
         }
         // check if too many rows/columns for available menu items.
         //cc.assert(!rowsOccupied, "");
-        var winSize = cc.director.getWinSize();
+        var winSize = director.getWinSize();
 
         column = 0;
         columnWidth = 0;
@@ -450,19 +464,19 @@ cc.Menu = cc.Layer.extend(/** @lends cc.Menu# */{
     removeChild: function (child, cleanup) {
         if (child == null)
             return;
-        if (!(child instanceof cc.MenuItem)) {
-            cc.log("cc.Menu.removeChild():Menu only supports MenuItem objects as children");
+        if (!(child instanceof MenuItem)) {
+            log("cc.Menu.removeChild():Menu only supports MenuItem objects as children");
             return;
         }
 
         if (this._selectedItem === child)
             this._selectedItem = null;
-        cc.Node.prototype.removeChild.call(this, child, cleanup);
+        Node.prototype.removeChild.call(this, child, cleanup);
     },
 
     _onTouchBegan: function (touch, event) {
         var target = event.getCurrentTarget();
-        if (target._state !== cc.MENU_STATE_WAITING || !target._visible || !target.enabled)
+        if (target._state !== MENU_STATE_WAITING || !target._visible || !target.enabled)
             return false;
 
         for (var c = target.parent; c != null; c = c.parent) {
@@ -472,7 +486,7 @@ cc.Menu = cc.Layer.extend(/** @lends cc.Menu# */{
 
         target._selectedItem = target._itemForTouch(touch);
         if (target._selectedItem) {
-            target._state = cc.MENU_STATE_TRACKING_TOUCH;
+            target._state = MENU_STATE_TRACKING_TOUCH;
             target._selectedItem.selected();
             target._selectedItem.setNodeDirty();
             return true;
@@ -482,8 +496,8 @@ cc.Menu = cc.Layer.extend(/** @lends cc.Menu# */{
 
     _onTouchEnded: function (touch, event) {
         var target = event.getCurrentTarget();
-        if (target._state !== cc.MENU_STATE_TRACKING_TOUCH) {
-            cc.log("cc.Menu.onTouchEnded(): invalid state");
+        if (target._state !== MENU_STATE_TRACKING_TOUCH) {
+            log("cc.Menu.onTouchEnded(): invalid state");
             return;
         }
         if (target._selectedItem) {
@@ -491,26 +505,26 @@ cc.Menu = cc.Layer.extend(/** @lends cc.Menu# */{
             target._selectedItem.setNodeDirty();
             target._selectedItem.activate();
         }
-        target._state = cc.MENU_STATE_WAITING;
+        target._state = MENU_STATE_WAITING;
     },
 
     _onTouchCancelled: function (touch, event) {
         var target = event.getCurrentTarget();
-        if (target._state !== cc.MENU_STATE_TRACKING_TOUCH) {
-            cc.log("cc.Menu.onTouchCancelled(): invalid state");
+        if (target._state !== MENU_STATE_TRACKING_TOUCH) {
+            log("cc.Menu.onTouchCancelled(): invalid state");
             return;
         }
         if (target._selectedItem) {
             target._selectedItem.unselected();
             target._selectedItem.setNodeDirty();
         }
-        target._state = cc.MENU_STATE_WAITING;
+        target._state = MENU_STATE_WAITING;
     },
 
     _onTouchMoved: function (touch, event) {
         var target = event.getCurrentTarget();
-        if (target._state !== cc.MENU_STATE_TRACKING_TOUCH) {
-            cc.log("cc.Menu.onTouchMoved(): invalid state");
+        if (target._state !== MENU_STATE_TRACKING_TOUCH) {
+            log("cc.Menu.onTouchMoved(): invalid state");
             return;
         }
         var currentItem = target._itemForTouch(touch);
@@ -536,14 +550,14 @@ cc.Menu = cc.Layer.extend(/** @lends cc.Menu# */{
      * </p>
      */
     onExit: function () {
-        if (this._state === cc.MENU_STATE_TRACKING_TOUCH) {
+        if (this._state === MENU_STATE_TRACKING_TOUCH) {
             if (this._selectedItem) {
                 this._selectedItem.unselected();
                 this._selectedItem = null;
             }
-            this._state = cc.MENU_STATE_WAITING;
+            this._state = MENU_STATE_WAITING;
         }
-        cc.Node.prototype.onExit.call(this);
+        Node.prototype.onExit.call(this);
     },
     /**
      * only use for jsbinding
@@ -570,7 +584,7 @@ cc.Menu = cc.Layer.extend(/** @lends cc.Menu# */{
                     var r = locItemChild.rect();
                     r.x = 0;
                     r.y = 0;
-                    if (cc.rectContainsPoint(r, local))
+                    if (rectContainsPoint(r, local))
                         return locItemChild;
                 }
             }
@@ -579,7 +593,7 @@ cc.Menu = cc.Layer.extend(/** @lends cc.Menu# */{
     }
 });
 
-var _p = cc.Menu.prototype;
+var _p = Menu.prototype;
 
 // Extended properties
 /** @expose */
@@ -592,17 +606,17 @@ _p.enabled;
  * todo: need to use new
  * @return {cc.Menu}
  */
-cc.Menu.create = function (menuItems) {
+Menu.create = function (menuItems) {
     var argc = arguments.length;
     if ((argc > 0) && (arguments[argc - 1] == null))
-        cc.log("parameters should not be ending with null in Javascript");
+        log("parameters should not be ending with null in Javascript");
 
     var ret;
     if (argc === 0)
-        ret = new cc.Menu();
+        ret = new Menu();
     else if (argc === 1)
-        ret = new cc.Menu(menuItems);
+        ret = new Menu(menuItems);
     else
-        ret = new cc.Menu(Array.prototype.slice.call(arguments, 0));
+        ret = new Menu(Array.prototype.slice.call(arguments, 0));
     return ret;
 };

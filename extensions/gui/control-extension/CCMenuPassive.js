@@ -1,3 +1,10 @@
+export let Spacer
+export let MenuPassive
+import { Layer } from '../../../cocos2d/core/layers/CCLayer.js'
+import { color } from '../../../cocos2d/core/platform/CCTypes.js'
+import { director } from '../../../CCBoot.js'
+import { DEFAULT_PADDING } from '../../../cocos2d/menus/CCMenu.js'
+import { log } from '../../../CCDebugger.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -29,17 +36,17 @@
  * @class
  * @extends cc.Layer
  */
-cc.Spacer = cc.Layer.extend(/** @lends cc.Spacer */{});
+Spacer = Layer.extend(/** @lends cc.Spacer */{});
 
-cc.Spacer.verticalSpacer = function (space) {
-    var pRet = new cc.Spacer();
+Spacer.verticalSpacer = function (space) {
+    var pRet = new Spacer();
     pRet.init();
     pRet.setContentSize(0, space);
     return pRet;
 };
 
-cc.Spacer.horizontalSpacer = function (space) {
-    var pRet = new cc.Spacer();
+Spacer.horizontalSpacer = function (space) {
+    var pRet = new Spacer();
     pRet.init();
     pRet.setContentSize(space, 0);
     return pRet;
@@ -50,7 +57,7 @@ cc.Spacer.horizontalSpacer = function (space) {
  * @class
  * @extends cc.Layer
  */
-cc.MenuPassive = cc.Layer.extend(/** @lends cc.MenuPassive# */{
+MenuPassive = Layer.extend(/** @lends cc.MenuPassive# */{
 
     _color:null,
     _opacity:0,
@@ -62,7 +69,7 @@ cc.MenuPassive = cc.Layer.extend(/** @lends cc.MenuPassive# */{
     /** Color: conforms with CCRGBAProtocol protocol */
     getColor:function () {
         var locColor = this._color;
-        return cc.color(locColor.r, locColor.g, locColor.b, locColor.a);
+        return color(locColor.r, locColor.g, locColor.b, locColor.a);
     },
     setColor:function (color) {
         var locColor = this._color;
@@ -107,7 +114,7 @@ cc.MenuPassive = cc.Layer.extend(/** @lends cc.MenuPassive# */{
             //this.m_bIsTouchEnabled = false;
 
             // menu in the center of the screen
-            var winSize = cc.director.getWinSize();
+            var winSize = director.getWinSize();
 
             // Set the default anchor point
             this.ignoreAnchorPointForPosition(true);
@@ -133,7 +140,7 @@ cc.MenuPassive = cc.Layer.extend(/** @lends cc.MenuPassive# */{
 
     /** align items vertically */
     alignItemsVertically:function () {
-        this.alignItemsVerticallyWithPadding(cc.DEFAULT_PADDING);
+        this.alignItemsVerticallyWithPadding(DEFAULT_PADDING);
     },
 
     /** align items vertically with padding
@@ -167,7 +174,7 @@ cc.MenuPassive = cc.Layer.extend(/** @lends cc.MenuPassive# */{
 
     /** align items horizontally */
     alignItemsHorizontally:function () {
-        this.alignItemsHorizontallyWithPadding(cc.DEFAULT_PADDING);
+        this.alignItemsHorizontallyWithPadding(DEFAULT_PADDING);
     },
 
     /** align items horizontally with padding
@@ -217,14 +224,14 @@ cc.MenuPassive = cc.Layer.extend(/** @lends cc.MenuPassive# */{
             for (i = 0; i < this._children.length; i++) {
                 if (this._children[i]) {
                     if(row >= rows.length){
-                        cc.log("cc.MenuPassive.alignItemsInColumns(): invalid row index");
+                        log("cc.MenuPassive.alignItemsInColumns(): invalid row index");
                         continue;
                     }
 
                     rowColumns = rows[row];
                     // can not have zero columns on a row
                     if(!rowColumns) {
-                        cc.log("cc.MenuPassive.alignItemsInColumns(): can not have zero columns on a row");
+                        log("cc.MenuPassive.alignItemsInColumns(): can not have zero columns on a row");
                         continue;
                     }
 
@@ -246,7 +253,7 @@ cc.MenuPassive = cc.Layer.extend(/** @lends cc.MenuPassive# */{
         // check if too many rows/columns for available menu items
         //cc.assert(!columnsOccupied, "");            //?
 
-        var winSize = cc.director.getWinSize();
+        var winSize = director.getWinSize();
 
         row = 0;
         rowHeight = 0;
@@ -309,14 +316,14 @@ cc.MenuPassive = cc.Layer.extend(/** @lends cc.MenuPassive# */{
                 if (this._children[i]) {
                     // check if too many menu items for the amount of rows/columns
                     if(column >= columns.length){
-                        cc.log("cc.MenuPassive.alignItemsInRows(): invalid row index");
+                        log("cc.MenuPassive.alignItemsInRows(): invalid row index");
                         continue;
                     }
 
                     columnRows = columns[column];
                     // can't have zero rows on a column
                     if(!columnRows) {
-                        cc.log("cc.MenuPassive.alignItemsInColumns(): can't have zero rows on a column");
+                        log("cc.MenuPassive.alignItemsInColumns(): can't have zero rows on a column");
                         continue;
                     }
 
@@ -344,7 +351,7 @@ cc.MenuPassive = cc.Layer.extend(/** @lends cc.MenuPassive# */{
         // check if too many rows/columns for available menu items.
         //cc.assert(!rowsOccupied, "");      //?
 
-        var winSize = cc.director.getWinSize();
+        var winSize = director.getWinSize();
 
         column = 0;
         columnWidth = 0;
@@ -389,7 +396,7 @@ cc.MenuPassive = cc.Layer.extend(/** @lends cc.MenuPassive# */{
 });
 
 /** creates an empty CCMenu */
-cc.MenuPassive.create = function (item) {
+MenuPassive.create = function (item) {
     if (!item) {
         item = null;
     }
@@ -399,7 +406,7 @@ cc.MenuPassive.create = function (item) {
         argArr.push(arguments[i]);
     }
 
-    var pRet = new cc.MenuPassive();
+    var pRet = new MenuPassive();
     if (pRet && pRet.initWithItems(item, argArr)) {
         return pRet;
     }
@@ -410,6 +417,6 @@ cc.MenuPassive.create = function (item) {
  * other items. It is used for script, it can't init with undetermined
  * number of variables.
  */
-cc.MenuPassive.createWithItem = function (item) {
-    return cc.MenuPassive.create(item, null);
+MenuPassive.createWithItem = function (item) {
+    return MenuPassive.create(item, null);
 };

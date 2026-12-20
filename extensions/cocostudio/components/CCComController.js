@@ -1,3 +1,5 @@
+import { Component } from './CCComponent.js'
+import { ccs } from '../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -33,7 +35,7 @@ ccs.ComController = ccs.Component.extend(/** @lends ccs.ComController# */{
      * Construction of ccs.ComController.
      */
     ctor: function () {
-        cc.Component.prototype.ctor.call(this);
+        Component.prototype.ctor.call(this);
         this._name = "ComController";
         ccs.ComController.prototype.init.call(this);
     },

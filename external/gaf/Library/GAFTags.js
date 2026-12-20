@@ -1,3 +1,4 @@
+import { gaf } from '../GAFMacros.js'
 
 gaf.ReadSingleTag = function(stream){
     var tagId = stream.Ushort();

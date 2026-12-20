@@ -1,3 +1,14 @@
+export let AtlasNode
+import { Node } from './CCNode.js'
+import { BLEND_SRC } from '../platform/CCMacro.js'
+import { BLEND_DST } from '../platform/CCMacro.js'
+import { _renderType } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
+import { log } from '../../../CCDebugger.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { textureCache } from '../textures/CCTextureCache.js'
+import { defineGetterSetter } from '../platform/CCClass.js'
+import { EventHelper } from '../event-manager/CCEventHelper.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -47,7 +58,7 @@
  * @property {cc.TextureAtlas}  textureAtlas    - Texture atlas for cc.AtlasNode
  * @property {Number}           quadsToDraw     - Number of quads to draw
  */
-cc.AtlasNode = cc.Node.extend(/** @lends cc.AtlasNode# */{
+AtlasNode = Node.extend(/** @lends cc.AtlasNode# */{
     textureAtlas: null,
     quadsToDraw: 0,
 
@@ -79,17 +90,17 @@ cc.AtlasNode = cc.Node.extend(/** @lends cc.AtlasNode# */{
      * @param {Number} itemsToRender
      */
     ctor: function (tile, tileWidth, tileHeight, itemsToRender) {
-        cc.Node.prototype.ctor.call(this);
-        this._blendFunc = {src: cc.BLEND_SRC, dst: cc.BLEND_DST};
+        Node.prototype.ctor.call(this);
+        this._blendFunc = {src: BLEND_SRC, dst: BLEND_DST};
         this._ignoreContentScaleFactor = false;
         itemsToRender !== undefined && this.initWithTileFile(tile, tileWidth, tileHeight, itemsToRender);
     },
 
     _createRenderCmd: function(){
-        if(cc._renderType === cc.game.RENDER_TYPE_CANVAS)
-            this._renderCmd = new cc.AtlasNode.CanvasRenderCmd(this);
+        if(_renderType === game.RENDER_TYPE_CANVAS)
+            this._renderCmd = new AtlasNode.CanvasRenderCmd(this);
         else
-            this._renderCmd = new cc.AtlasNode.WebGLRenderCmd(this);
+            this._renderCmd = new AtlasNode.WebGLRenderCmd(this);
     },
 
     /**
@@ -98,7 +109,7 @@ cc.AtlasNode = cc.Node.extend(/** @lends cc.AtlasNode# */{
      * @function
      */
     updateAtlasValues: function () {
-        cc.log(cc._LogInfos.AtlasNode_updateAtlasValues);
+        log(_LogInfos.AtlasNode_updateAtlasValues);
     },
 
     /**
@@ -109,7 +120,7 @@ cc.AtlasNode = cc.Node.extend(/** @lends cc.AtlasNode# */{
     getColor: function () {
         if (this._opacityModifyRGB)
             return this._renderCmd._colorUnmodified;
-        return cc.Node.prototype.getColor.call(this);
+        return Node.prototype.getColor.call(this);
     },
 
     /**
@@ -204,7 +215,7 @@ cc.AtlasNode = cc.Node.extend(/** @lends cc.AtlasNode# */{
     initWithTileFile: function (tile, tileWidth, tileHeight, itemsToRender) {
         if (!tile)
             throw new Error("cc.AtlasNode.initWithTileFile(): title should not be null");
-        var texture = cc.textureCache.addImage(tile);
+        var texture = textureCache.addImage(tile);
         return this.initWithTexture(texture, tileWidth, tileHeight, itemsToRender);
     },
 
@@ -263,21 +274,21 @@ cc.AtlasNode = cc.Node.extend(/** @lends cc.AtlasNode# */{
 });
 
 
-var _p = cc.AtlasNode.prototype;
+var _p = AtlasNode.prototype;
 // Override properties
-cc.defineGetterSetter(_p, "opacity", _p.getOpacity, _p.setOpacity);
-cc.defineGetterSetter(_p, "color", _p.getColor, _p.setColor);
+defineGetterSetter(_p, "opacity", _p.getOpacity, _p.setOpacity);
+defineGetterSetter(_p, "color", _p.getColor, _p.setColor);
 
 // Extended properties
 /** @expose */
 _p.texture;
-cc.defineGetterSetter(_p, "texture", _p.getTexture, _p.setTexture);
+defineGetterSetter(_p, "texture", _p.getTexture, _p.setTexture);
 /** @expose */
 _p.textureAtlas;
 /** @expose */
 _p.quadsToDraw;
 
-cc.EventHelper.prototype.apply(_p);
+EventHelper.prototype.apply(_p);
 
 /**
  * Creates a cc.AtlasNode with an Atlas file the width and height of each item and the quantity of items to render
@@ -290,6 +301,6 @@ cc.EventHelper.prototype.apply(_p);
  * @param {Number} itemsToRender
  * @return {cc.AtlasNode}
  */
-cc.AtlasNode.create = function (tile, tileWidth, tileHeight, itemsToRender) {
-    return new cc.AtlasNode(tile, tileWidth, tileHeight, itemsToRender);
+AtlasNode.create = function (tile, tileWidth, tileHeight, itemsToRender) {
+    return new AtlasNode(tile, tileWidth, tileHeight, itemsToRender);
 };

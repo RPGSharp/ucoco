@@ -1,3 +1,19 @@
+export let LabelAtlas
+import { LabelBMFont } from './CCLabelBMFont.js'
+import { SpriteBatchNode } from '../core/sprites/CCSpriteBatchNode.js'
+import { p } from '../core/cocoa/CCGeometry.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
+import { loader } from '../../CCBoot.js'
+import { log } from '../../CCDebugger.js'
+import { path } from '../../CCBoot.js'
+import { contentScaleFactor } from '../core/platform/CCMacro.js'
+import { spriteFrameCache } from '../core/sprites/CCSpriteFrameCache.js'
+import { textureCache } from '../core/textures/CCTextureCache.js'
+import { Texture2D } from '../core/textures/CCTexture2D.js'
+import { TEXT_ALIGNMENT_LEFT } from '../core/platform/CCTypes.js'
+import { color } from '../core/platform/CCTypes.js'
+import { warn } from '../../CCDebugger.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -43,7 +59,7 @@
  * //creates the cc.LabelAtlas with a string, a fnt file
  * var myLabel = new cc.LabelAtlas('Text to display', 'CharMapFile.plist‘);
  */
-cc.LabelAtlas = cc.LabelBMFont.extend(/** @lends cc.LabelBMFont# */{
+LabelAtlas = LabelBMFont.extend(/** @lends cc.LabelBMFont# */{
     _className: "LabelAtlas",
 
     /**
@@ -61,19 +77,19 @@ cc.LabelAtlas = cc.LabelBMFont.extend(/** @lends cc.LabelBMFont# */{
      * @param {Number} [startCharMap=""]
      */
     ctor: function (strText, charMapFile, itemWidth, itemHeight, startCharMap) {
-        cc.SpriteBatchNode.prototype.ctor.call(this);
-        this._imageOffset = cc.p(0, 0);
+        SpriteBatchNode.prototype.ctor.call(this);
+        this._imageOffset = p(0, 0);
         this._cascadeColorEnabled = true;
         this._cascadeOpacityEnabled = true;
 
-        charMapFile && cc.LabelAtlas.prototype.initWithString.call(this, strText, charMapFile, itemWidth, itemHeight, startCharMap);
+        charMapFile && LabelAtlas.prototype.initWithString.call(this, strText, charMapFile, itemWidth, itemHeight, startCharMap);
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL)
-            return new cc.LabelBMFont.WebGLRenderCmd(this);
+        if (_renderType === game.RENDER_TYPE_WEBGL)
+            return new LabelBMFont.WebGLRenderCmd(this);
         else
-            return new cc.LabelBMFont.CanvasRenderCmd(this);
+            return new LabelBMFont.CanvasRenderCmd(this);
     },
 
     _createFntConfig: function (texture, itemWidth, itemHeight, startCharMap) {
@@ -126,14 +142,14 @@ cc.LabelAtlas = cc.LabelBMFont.extend(/** @lends cc.LabelBMFont# */{
         self._string = theString;
 
         if (itemWidth === undefined) {
-            var dict = cc.loader.getRes(charMapFile);
+            var dict = loader.getRes(charMapFile);
             if (parseInt(dict["version"], 10) !== 1) {
-                cc.log("cc.LabelAtlas.initWithString(): Unsupported version. Upgrade cocos2d version");
+                log("cc.LabelAtlas.initWithString(): Unsupported version. Upgrade cocos2d version");
                 return false;
             }
 
-            textureFilename = cc.path.changeBasename(charMapFile, dict["textureFilename"]);
-            var locScaleFactor = cc.contentScaleFactor();
+            textureFilename = path.changeBasename(charMapFile, dict["textureFilename"]);
+            var locScaleFactor = contentScaleFactor();
             width = parseInt(dict["itemWidth"], 10) / locScaleFactor;
             height = parseInt(dict["itemHeight"], 10) / locScaleFactor;
             startChar = String.fromCharCode(parseInt(dict["firstChar"], 10));
@@ -148,12 +164,12 @@ cc.LabelAtlas = cc.LabelBMFont.extend(/** @lends cc.LabelBMFont# */{
         if (charMapFile) {
             self._fntFile = "dummy_fnt_file:" + textureFilename;
             var spriteFrameBaseName = textureFilename;
-            var spriteFrame = cc.spriteFrameCache.getSpriteFrame(spriteFrameBaseName) || cc.spriteFrameCache.getSpriteFrame(cc.path.basename(spriteFrameBaseName));
+            var spriteFrame = spriteFrameCache.getSpriteFrame(spriteFrameBaseName) || spriteFrameCache.getSpriteFrame(path.basename(spriteFrameBaseName));
             if(spriteFrame) {
                 texture = spriteFrame.getTexture();
                 this._spriteFrame = spriteFrame;
             } else {
-                texture = cc.textureCache.addImage(textureFilename);
+                texture = textureCache.addImage(textureFilename);
             }
 
             var newConf = this._createFntConfig(texture, width, height, startChar);
@@ -173,19 +189,19 @@ cc.LabelAtlas = cc.LabelBMFont.extend(/** @lends cc.LabelBMFont# */{
                 }, self);
             }
         } else {
-            texture = new cc.Texture2D();
+            texture = new Texture2D();
             var image = new Image();
             texture.initWithElement(image);
             self._textureLoaded = false;
         }
 
         if (self.initWithTexture(texture, theString.length)) {
-            self._alignment = cc.TEXT_ALIGNMENT_LEFT;
-            self._imageOffset = cc.p(0, 0);
+            self._alignment = TEXT_ALIGNMENT_LEFT;
+            self._imageOffset = p(0, 0);
             self._width = -1;
 
             self._realOpacity = 255;
-            self._realColor = cc.color(255, 255, 255, 255);
+            self._realColor = color(255, 255, 255, 255);
 
             self._contentSize.width = 0;
             self._contentSize.height = 0;
@@ -197,7 +213,7 @@ cc.LabelAtlas = cc.LabelBMFont.extend(/** @lends cc.LabelBMFont# */{
     },
 
     setFntFile: function () {
-        cc.warn("setFntFile doesn't support with LabelAtlas.");
+        warn("setFntFile doesn't support with LabelAtlas.");
     }
 
 });
@@ -218,7 +234,7 @@ cc.LabelAtlas = cc.LabelBMFont.extend(/** @lends cc.LabelBMFont# */{
  * @param {Number} [startCharMap=""]
  * @return {cc.LabelAtlas} returns the LabelAtlas object on success
  */
-cc.LabelAtlas.create = function (strText, charMapFile, itemWidth, itemHeight, startCharMap) {
-    return new cc.LabelAtlas(strText, charMapFile, itemWidth, itemHeight, startCharMap);
+LabelAtlas.create = function (strText, charMapFile, itemWidth, itemHeight, startCharMap) {
+    return new LabelAtlas(strText, charMapFile, itemWidth, itemHeight, startCharMap);
 };
 

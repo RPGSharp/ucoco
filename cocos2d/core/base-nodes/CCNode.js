@@ -1,3 +1,37 @@
+import { rect as rect$cc } from '../cocoa/CCGeometry.js'
+import { p } from '../cocoa/CCGeometry.js'
+import { renderer } from '../../../CCBoot.js'
+import { director } from '../../../CCBoot.js'
+export let NODE_TAG_INVALID
+export let s_globalOrderOfArrival
+export let Node
+import { Class } from '../platform/CCClass.js'
+import { size } from '../cocoa/CCGeometry.js'
+import { affineTransformMakeIdentity } from '../cocoa/CCAffineTransform.js'
+import { ComponentContainer } from '../../../extensions/cocostudio/components/CCComponentContainer.js'
+import { color } from '../platform/CCTypes.js'
+import { eventManager } from '../event-manager/CCEventManager.js'
+import { log } from '../../../CCDebugger.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { _rectApplyAffineTransformIn } from '../cocoa/CCAffineTransform.js'
+import { assert } from '../../../src/runtime-state.js'
+import { arrayRemoveObject } from '../platform/CCMacro.js'
+import { ACTION_TAG_INVALID } from '../../actions/CCAction.js'
+import { REPEAT_FOREVER } from '../platform/CCMacro.js'
+import { affineTransformConcat } from '../cocoa/CCAffineTransform.js'
+import { affineTransformInvert } from '../cocoa/CCAffineTransform.js'
+import { pointApplyAffineTransform } from '../cocoa/CCAffineTransform.js'
+import { pSub } from '../support/CCPointExtension.js'
+import { pAdd } from '../support/CCPointExtension.js'
+import { affineTransformConcatIn } from '../cocoa/CCAffineTransform.js'
+import { rectApplyAffineTransform } from '../cocoa/CCAffineTransform.js'
+import { rectUnion } from '../cocoa/CCGeometry.js'
+import { _renderType } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
+import { isFunction } from '../../../src/runtime-state.js'
+import { _tmp } from '../platform/CCCommon.js'
+import { setNode } from '../../../src/runtime-state.js'
+import './BaseNodesPropertyDefine.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -29,12 +63,12 @@
  * @constant
  * @type Number
  */
-cc.NODE_TAG_INVALID = -1;
+NODE_TAG_INVALID = -1;
 
 /**
  * XXX: Yes, nodes might have a sort problem once every 15 days if the game runs at 60 FPS and each frame sprites are reordered.
  */
-cc.s_globalOrderOfArrival = 1;
+s_globalOrderOfArrival = 1;
 
 /**
  * <p>cc.Node is the root class of all node. Anything that gets drawn or contains things that get drawn is a cc.Node.<br/>
@@ -127,7 +161,7 @@ cc.s_globalOrderOfArrival = 1;
  * @property {cc.GLProgram}         shaderProgram       - The shader program currently used for this node
  * @property {Number}               glServerState       - The state of OpenGL server side
  */
-cc.Node = cc.Class.extend(/** @lends cc.Node# */{
+Node = Class.extend(/** @lends cc.Node# */{
     _localZOrder: 0,                                     ///< Local order (relative to its siblings) used to sort the node
     _globalZOrder: 0,                                    ///< Global order used to sort the node
     _vertexZ: 0.0,
@@ -156,7 +190,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
 
     // "whole screen" objects. like Scenes and Layers, should set _ignoreAnchorPointForPosition to true
     _ignoreAnchorPointForPosition: false,
-    tag: cc.NODE_TAG_INVALID,
+    tag: NODE_TAG_INVALID,
     // userData is always initialized as nil
     userData: null,
     userObject: null,
@@ -190,19 +224,16 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      */
     ctor: function () {
         var _t = this;
-        _t._anchorPoint = cc.p(0, 0);
-        _t._contentSize = cc.size(0, 0);
-        _t._position = cc.p(0, 0);
-        _t._normalizedPosition = cc.p(0, 0);
+        _t._anchorPoint = p(0, 0);
+        _t._contentSize = size(0, 0);
+        _t._position = p(0, 0);
+        _t._normalizedPosition = p(0, 0);
         _t._children = [];
-
-        var director = cc.director;
-
-        _t._additionalTransform = cc.affineTransformMakeIdentity();
-        if (cc.ComponentContainer) {
-            _t._componentContainer = new cc.ComponentContainer(_t);
+_t._additionalTransform = affineTransformMakeIdentity();
+        if (ComponentContainer) {
+            _t._componentContainer = new ComponentContainer(_t);
         }
-        this._realColor = cc.color(255, 255, 255, 255);
+        this._realColor = color(255, 255, 255, 255);
 
         this._renderCmd = this._createRenderCmd();
     },
@@ -258,7 +289,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      */
     setSkewX: function (newSkewX) {
         this._skewX = newSkewX;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     /**
@@ -288,7 +319,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      */
     setSkewY: function (newSkewY) {
         this._skewY = newSkewY;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     /**
@@ -312,7 +343,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
             this._parent.reorderChild(this, localZOrder);
         else
             this._localZOrder = localZOrder;
-        cc.eventManager._setDirtyForNode(this);
+        eventManager._setDirtyForNode(this);
     },
 
     //Helper function used by `setLocalZOrder`. Don't use it unless you know what you are doing.
@@ -336,7 +367,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @deprecated since 3.0, please use getLocalZOrder instead
      */
     getZOrder: function () {
-        cc.log(cc._LogInfos.Node_getZOrder);
+        log(_LogInfos.Node_getZOrder);
         return this.getLocalZOrder();
     },
 
@@ -354,7 +385,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @deprecated since 3.0, please use setLocalZOrder instead
      */
     setZOrder: function (z) {
-        cc.log(cc._LogInfos.Node_setZOrder);
+        log(_LogInfos.Node_setZOrder);
         this.setLocalZOrder(z);
     },
 
@@ -377,7 +408,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
     setGlobalZOrder: function (globalZOrder) {
         if (this._globalZOrder !== globalZOrder) {
             this._globalZOrder = globalZOrder;
-            cc.eventManager._setDirtyForNode(this);
+            eventManager._setDirtyForNode(this);
         }
     },
 
@@ -424,7 +455,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      */
     getRotation: function () {
         if (this._rotationX !== this._rotationY)
-            cc.log(cc._LogInfos.Node_getRotation);
+            log(_LogInfos.Node_getRotation);
         return this._rotationX;
     },
 
@@ -440,7 +471,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      */
     setRotation: function (newRotation) {
         this._rotationX = this._rotationY = newRotation;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     /**
@@ -465,7 +496,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      */
     setRotationX: function (rotationX) {
         this._rotationX = rotationX;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     /**
@@ -490,7 +521,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      */
     setRotationY: function (rotationY) {
         this._rotationY = rotationY;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     /**
@@ -501,7 +532,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      */
     getScale: function () {
         if (this._scaleX !== this._scaleY)
-            cc.log(cc._LogInfos.Node_getScale);
+            log(_LogInfos.Node_getScale);
         return this._scaleX;
     },
 
@@ -514,7 +545,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
     setScale: function (scale, scaleY) {
         this._scaleX = scale;
         this._scaleY = (scaleY || scaleY === 0) ? scaleY : scale;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     /**
@@ -536,7 +567,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      */
     setScaleX: function (newScaleX) {
         this._scaleX = newScaleX;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     /**
@@ -558,7 +589,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      */
     setScaleY: function (newScaleY) {
         this._scaleY = newScaleY;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     /**
@@ -589,7 +620,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
             locPosition.y = yValue;
         }
         this._usingNormalizedPosition = false;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     /**
@@ -611,7 +642,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
             locPosition.y = y;
         }
         this._normalizedPositionDirty = this._usingNormalizedPosition = true;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     /**
@@ -620,7 +651,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @return {cc.Point} The position (x,y) of the node in OpenGL coordinates
      */
     getPosition: function () {
-        return cc.p(this._position);
+        return p(this._position);
     },
 
     /**
@@ -628,7 +659,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @returns {cc.Point}
      */
     getNormalizedPosition: function(){
-        return cc.p(this._normalizedPosition);
+        return p(this._normalizedPosition);
     },
 
     /**
@@ -647,7 +678,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      */
     setPositionX: function (x) {
         this._position.x = x;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     /**
@@ -666,7 +697,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      */
     setPositionY: function (y) {
         this._position.y = y;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     /**
@@ -714,8 +745,8 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
         if (this._visible !== visible) {
             this._visible = visible;
             //if(visible)
-            this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
-            cc.renderer.childrenOrderDirty = true;
+            this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
+            renderer.childrenOrderDirty = true;
         }
     },
 
@@ -730,7 +761,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @return {cc.Point}  The anchor point of node.
      */
     getAnchorPoint: function () {
-        return cc.p(this._anchorPoint);
+        return p(this._anchorPoint);
     },
 
     /**
@@ -814,7 +845,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @return {cc.Size} The untransformed size of the node.
      */
     getContentSize: function () {
-        return cc.size(this._contentSize);
+        return size(this._contentSize);
     },
 
     /**
@@ -871,7 +902,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      */
     setParent: function (parent) {
         this._parent = parent;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     /**
@@ -898,7 +929,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
     ignoreAnchorPointForPosition: function (newValue) {
         if (newValue !== this._ignoreAnchorPointForPosition) {
             this._ignoreAnchorPointForPosition = newValue;
-            this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+            this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
         }
     },
 
@@ -1043,7 +1074,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @return {cc.ActionManager} A CCActionManager object.
      */
     getActionManager: function () {
-        return this._actionManager || cc.director.getActionManager();
+        return this._actionManager || director.getActionManager();
     },
 
     /**
@@ -1067,7 +1098,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @return {cc.Scheduler} A CCScheduler object.
      */
     getScheduler: function () {
-        return this._scheduler || cc.director.getScheduler();
+        return this._scheduler || director.getScheduler();
     },
 
     /**
@@ -1092,7 +1123,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @return {cc.Rect}
      */
     boundingBox: function () {
-        cc.log(cc._LogInfos.Node_boundingBox);
+        log(_LogInfos.Node_boundingBox);
         return this.getBoundingBox();
     },
 
@@ -1103,8 +1134,8 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @return {cc.Rect} The calculated bounding box of the node
      */
     getBoundingBox: function () {
-        var rect = cc.rect(0, 0, this._contentSize.width, this._contentSize.height);
-        return cc._rectApplyAffineTransformIn(rect, this.getNodeToParentTransform());
+        var rect = rect$cc(0, 0, this._contentSize.width, this._contentSize.height);
+        return _rectApplyAffineTransformIn(rect, this.getNodeToParentTransform());
     },
 
     /**
@@ -1117,7 +1148,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
         this.unscheduleAllCallbacks();
 
         // event
-        cc.eventManager.removeListeners(this);
+        eventManager.removeListeners(this);
     },
 
     // composition: GET
@@ -1147,7 +1178,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      */
     getChildByName: function (name) {
         if (!name) {
-            cc.log("Invalid name");
+            log("Invalid name");
             return null;
         }
 
@@ -1182,8 +1213,8 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
             name = "";
         }
 
-        cc.assert(child, cc._LogInfos.Node_addChild_3);
-        cc.assert(child._parent === null, "child already added. It can't be added again");
+        assert(child, _LogInfos.Node_addChild_3);
+        assert(child._parent === null, "child already added. It can't be added again");
 
         this._addChildHelper(child, localZOrder, tag, name, setTag);
     },
@@ -1199,19 +1230,19 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
             child.setName(name);
 
         child.setParent(this);
-        child.setOrderOfArrival(cc.s_globalOrderOfArrival++);
+        child.setOrderOfArrival(s_globalOrderOfArrival++);
 
         if (this._running) {
-            child._performRecursive(cc.Node._stateCallbackType.onEnter);
+            child._performRecursive(Node._stateCallbackType.onEnter);
             // prevent onEnterTransitionDidFinish to be called twice when a node is added in onEnter
             if (this._isTransitionFinished)
-                child._performRecursive(cc.Node._stateCallbackType.onEnterTransitionDidFinish);
+                child._performRecursive(Node._stateCallbackType.onEnterTransitionDidFinish);
         }
-        child._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        child._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
         if (this._cascadeColorEnabled)
-            child._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.colorDirty);
+            child._renderCmd.setDirtyFlag(Node._dirtyFlags.colorDirty);
         if (this._cascadeOpacityEnabled)
-            child._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.opacityDirty);
+            child._renderCmd.setDirtyFlag(Node._dirtyFlags.opacityDirty);
     },
 
     // composition: REMOVE
@@ -1238,7 +1269,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @param {Boolean} [cleanup=true] true if all actions and callbacks on this node should be removed, false otherwise.
      */
     removeFromParentAndCleanup: function (cleanup) {
-        cc.log(cc._LogInfos.Node_removeFromParentAndCleanup);
+        log(_LogInfos.Node_removeFromParentAndCleanup);
         this.removeFromParent(cleanup);
     },
 
@@ -1262,7 +1293,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
             this._detachChild(child, cleanup);
 
         //this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.visibleDirty);
-        cc.renderer.childrenOrderDirty = true;
+        renderer.childrenOrderDirty = true;
     },
 
     /**
@@ -1274,12 +1305,12 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @see cc.Node#removeChildByTag
      */
     removeChildByTag: function (tag, cleanup) {
-        if (tag === cc.NODE_TAG_INVALID)
-            cc.log(cc._LogInfos.Node_removeChildByTag);
+        if (tag === NODE_TAG_INVALID)
+            log(_LogInfos.Node_removeChildByTag);
 
         var child = this.getChildByTag(tag);
         if (!child)
-            cc.log(cc._LogInfos.Node_removeChildByTag_2, tag);
+            log(_LogInfos.Node_removeChildByTag_2, tag);
         else
             this.removeChild(child, cleanup);
     },
@@ -1308,13 +1339,13 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
                 var node = __children[i];
                 if (node) {
                     if (this._running) {
-                        node._performRecursive(cc.Node._stateCallbackType.onExitTransitionDidStart);
-                        node._performRecursive(cc.Node._stateCallbackType.onExit);
+                        node._performRecursive(Node._stateCallbackType.onExitTransitionDidStart);
+                        node._performRecursive(Node._stateCallbackType.onExit);
                     }
 
                     // If you don't do cleanup, the node's actions will not get removed and the
                     if (cleanup)
-                        node._performRecursive(cc.Node._stateCallbackType.cleanup);
+                        node._performRecursive(Node._stateCallbackType.cleanup);
 
                     // set parent nil at the end
                     node.parent = null;
@@ -1322,7 +1353,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
                 }
             }
             this._children.length = 0;
-            cc.renderer.childrenOrderDirty = true;
+            renderer.childrenOrderDirty = true;
         }
     },
 
@@ -1331,28 +1362,28 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
         //  -1st do onExit
         //  -2nd cleanup
         if (this._running) {
-            child._performRecursive(cc.Node._stateCallbackType.onExitTransitionDidStart);
-            child._performRecursive(cc.Node._stateCallbackType.onExit);
+            child._performRecursive(Node._stateCallbackType.onExitTransitionDidStart);
+            child._performRecursive(Node._stateCallbackType.onExit);
         }
 
         // If you don't do cleanup, the child's actions will not get removed and the
         if (doCleanup)
-            child._performRecursive(cc.Node._stateCallbackType.cleanup);
+            child._performRecursive(Node._stateCallbackType.cleanup);
 
         // set parent nil at the end
         child.parent = null;
         child._renderCmd.detachFromParent();
-        cc.arrayRemoveObject(this._children, child);
+        arrayRemoveObject(this._children, child);
     },
 
     _insertChild: function (child, z) {
-        cc.renderer.childrenOrderDirty = this._reorderChildDirty = true;
+        renderer.childrenOrderDirty = this._reorderChildDirty = true;
         this._children.push(child);
         child._setLocalZOrder(z);
     },
 
     setNodeDirty: function () {
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     /** Reorders a child according to a new z value. <br/>
@@ -1362,16 +1393,16 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @param {Number} zOrder Z order for drawing priority. Please refer to setZOrder(int)
      */
     reorderChild: function (child, zOrder) {
-        cc.assert(child, cc._LogInfos.Node_reorderChild);
+        assert(child, _LogInfos.Node_reorderChild);
         if (this._children.indexOf(child) === -1) {
-            cc.log(cc._LogInfos.Node_reorderChild_2);
+            log(_LogInfos.Node_reorderChild_2);
             return;
         }
-        cc.renderer.childrenOrderDirty = this._reorderChildDirty = true;
-        child.arrivalOrder = cc.s_globalOrderOfArrival;
-        cc.s_globalOrderOfArrival++;
+        renderer.childrenOrderDirty = this._reorderChildDirty = true;
+        child.arrivalOrder = s_globalOrderOfArrival;
+        s_globalOrderOfArrival++;
         child._setLocalZOrder(zOrder);
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.orderDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.orderDirty);
     },
 
     /**
@@ -1447,20 +1478,20 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
     },
 
     _performRecursive: function (callbackType) {
-        var nodeCallbackType = cc.Node._stateCallbackType;
+        var nodeCallbackType = Node._stateCallbackType;
         if (callbackType >= nodeCallbackType.max) {
             return;
         }
 
         var index = 0;
         var children, child, curr, i, len;
-        var stack = cc.Node._performStacks[cc.Node._performing];
+        var stack = Node._performStacks[Node._performing];
         if (!stack) {
             stack = [];
-            cc.Node._performStacks.push(stack);
+            Node._performStacks.push(stack);
         }
         stack.length = 0;
-        cc.Node._performing++;
+        Node._performing++;
         curr = stack[0] = this;
         while (curr) {
             // Walk through children
@@ -1506,7 +1537,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
                 break;
             }
         }
-        cc.Node._performing--;
+        Node._performing--;
     },
 
     /**
@@ -1555,7 +1586,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @return {cc.Action} An Action pointer
      */
     runAction: function (action) {
-        cc.assert(action, cc._LogInfos.Node_runAction);
+        assert(action, _LogInfos.Node_runAction);
 
         this.actionManager.addAction(action, this, !this._running);
         return action;
@@ -1584,8 +1615,8 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @param {Number} tag A tag that indicates the action to be removed.
      */
     stopActionByTag: function (tag) {
-        if (tag === cc.ACTION_TAG_INVALID) {
-            cc.log(cc._LogInfos.Node_stopActionByTag);
+        if (tag === ACTION_TAG_INVALID) {
+            log(_LogInfos.Node_stopActionByTag);
             return;
         }
         this.actionManager.removeActionByTag(tag, this);
@@ -1599,8 +1630,8 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @return {cc.Action} The action object with the given tag.
      */
     getActionByTag: function (tag) {
-        if (tag === cc.ACTION_TAG_INVALID) {
-            cc.log(cc._LogInfos.Node_getActionByTag);
+        if (tag === ACTION_TAG_INVALID) {
+            log(_LogInfos.Node_getActionByTag);
             return null;
         }
         return this.actionManager.getActionByTag(tag, this);
@@ -1670,27 +1701,27 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
             if (len === 1) {
                 //callback
                 interval = 0;
-                repeat = cc.REPEAT_FOREVER;
+                repeat = REPEAT_FOREVER;
                 delay = 0;
                 key = this.__instanceId;
             } else if (len === 2) {
                 if (typeof interval === "number") {
                     //callback, interval
-                    repeat = cc.REPEAT_FOREVER;
+                    repeat = REPEAT_FOREVER;
                     delay = 0;
                     key = this.__instanceId;
                 } else {
                     //callback, key
                     key = interval;
                     interval = 0;
-                    repeat = cc.REPEAT_FOREVER;
+                    repeat = REPEAT_FOREVER;
                     delay = 0;
                 }
             } else if (len === 3) {
                 if (typeof repeat === "string") {
                     //callback, interval, key
                     key = repeat;
-                    repeat = cc.REPEAT_FOREVER;
+                    repeat = REPEAT_FOREVER;
                 } else {
                     //callback, interval, repeat
                     key = this.__instanceId;
@@ -1705,19 +1736,19 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
             //selector, interval, repeat, delay
             if (len === 1) {
                 interval = 0;
-                repeat = cc.REPEAT_FOREVER;
+                repeat = REPEAT_FOREVER;
                 delay = 0;
             } else if (len === 2) {
-                repeat = cc.REPEAT_FOREVER;
+                repeat = REPEAT_FOREVER;
                 delay = 0;
             }
         }
 
-        cc.assert(callback, cc._LogInfos.Node_schedule);
-        cc.assert(interval >= 0, cc._LogInfos.Node_schedule_2);
+        assert(callback, _LogInfos.Node_schedule);
+        assert(interval >= 0, _LogInfos.Node_schedule_2);
 
         interval = interval || 0;
-        repeat = isNaN(repeat) ? cc.REPEAT_FOREVER : repeat;
+        repeat = isNaN(repeat) ? REPEAT_FOREVER : repeat;
         delay = delay || 0;
 
         this.scheduler.schedule(callback, this, interval, repeat, delay, !this._running, key);
@@ -1770,7 +1801,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @deprecated since v3.0, please use resume() instead
      */
     resumeSchedulerAndActions: function () {
-        cc.log(cc._LogInfos.Node_resumeSchedulerAndActions);
+        log(_LogInfos.Node_resumeSchedulerAndActions);
         this.resume();
     },
 
@@ -1781,7 +1812,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
     resume: function () {
         this.scheduler.resumeTarget(this);
         this.actionManager && this.actionManager.resumeTarget(this);
-        cc.eventManager.resumeTarget(this);
+        eventManager.resumeTarget(this);
     },
 
     /**
@@ -1791,7 +1822,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @function
      */
     pauseSchedulerAndActions: function () {
-        cc.log(cc._LogInfos.Node_pauseSchedulerAndActions);
+        log(_LogInfos.Node_pauseSchedulerAndActions);
         this.pause();
     },
 
@@ -1803,7 +1834,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
     pause: function () {
         this.scheduler.pauseTarget(this);
         this.actionManager && this.actionManager.pauseTarget(this);
-        cc.eventManager.pauseTarget(this);
+        eventManager.pauseTarget(this);
     },
 
     /**
@@ -1859,7 +1890,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
         if(additionalTransform === undefined)
             return this._additionalTransformDirty = false;
         this._additionalTransform = additionalTransform;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
         this._additionalTransformDirty = true;
     },
 
@@ -1889,7 +1920,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
     getNodeToWorldTransform: function () {
         var t = this.getNodeToParentTransform();
         for (var p = this._parent; p !== null; p = p.parent)
-            t = cc.affineTransformConcat(t, p.getNodeToParentTransform());
+            t = affineTransformConcat(t, p.getNodeToParentTransform());
         return t;
     },
 
@@ -1907,7 +1938,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @return {cc.AffineTransform}
      */
     getWorldToNodeTransform: function () {
-        return cc.affineTransformInvert(this.getNodeToWorldTransform());
+        return affineTransformInvert(this.getNodeToWorldTransform());
     },
 
     /**
@@ -1925,7 +1956,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @return {cc.Point}
      */
     convertToNodeSpace: function (worldPoint) {
-        return cc.pointApplyAffineTransform(worldPoint, this.getWorldToNodeTransform());
+        return pointApplyAffineTransform(worldPoint, this.getWorldToNodeTransform());
     },
 
     /**
@@ -1935,8 +1966,8 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @return {cc.Point}
      */
     convertToWorldSpace: function (nodePoint) {
-        nodePoint = nodePoint || cc.p(0, 0);
-        return cc.pointApplyAffineTransform(nodePoint, this.getNodeToWorldTransform());
+        nodePoint = nodePoint || p(0, 0);
+        return pointApplyAffineTransform(nodePoint, this.getNodeToWorldTransform());
     },
 
     /**
@@ -1947,7 +1978,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @return {cc.Point}
      */
     convertToNodeSpaceAR: function (worldPoint) {
-        return cc.pSub(this.convertToNodeSpace(worldPoint), this._renderCmd.getAnchorPointInPoints());
+        return pSub(this.convertToNodeSpace(worldPoint), this._renderCmd.getAnchorPointInPoints());
     },
 
     /**
@@ -1958,14 +1989,14 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @return {cc.Point}
      */
     convertToWorldSpaceAR: function (nodePoint) {
-        nodePoint = nodePoint || cc.p(0, 0);
-        var pt = cc.pAdd(nodePoint, this._renderCmd.getAnchorPointInPoints());
+        nodePoint = nodePoint || p(0, 0);
+        var pt = pAdd(nodePoint, this._renderCmd.getAnchorPointInPoints());
         return this.convertToWorldSpace(pt);
     },
 
     _convertToWindowSpace: function (nodePoint) {
         var worldPoint = this.convertToWorldSpace(nodePoint);
-        return cc.director.convertToUI(worldPoint);
+        return director.convertToUI(worldPoint);
     },
 
     /** convenience methods which take a cc.Touch instead of cc.Point
@@ -1985,7 +2016,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @return {cc.Point}
      */
     convertTouchToNodeSpaceAR: function (touch) {
-        var point = cc.director.convertToGL(touch.getLocation());
+        var point = director.convertToGL(touch.getLocation());
         return this.convertToNodeSpaceAR(point);
     },
 
@@ -2108,9 +2139,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
             cmd._propagateFlagsDown(parentCmd);
             return;
         }
-
-        var renderer = cc.renderer;
-        cmd.visit(parentCmd);
+cmd.visit(parentCmd);
 
         var i, children = this._children, len = children.length, child;
         if (len > 0) {
@@ -2170,7 +2199,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
         if (ancestor) {
             var T = {a: t.a, b: t.b, c: t.c, d: t.d, tx: t.tx, ty: t.ty};
             for (var p = this._parent; p != null && p != ancestor; p = p.getParent()) {
-                cc.affineTransformConcatIn(T, p.getNodeToParentTransform());
+                affineTransformConcatIn(T, p.getNodeToParentTransform());
             }
             return T;
         } else {
@@ -2272,9 +2301,9 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      * @return {cc.Rect}
      */
     getBoundingBoxToWorld: function () {
-        var rect = cc.rect(0, 0, this._contentSize.width, this._contentSize.height);
+        var rect = rect$cc(0, 0, this._contentSize.width, this._contentSize.height);
         var trans = this.getNodeToWorldTransform();
-        rect = cc.rectApplyAffineTransform(rect, trans);
+        rect = rectApplyAffineTransform(rect, trans);
 
         //query child's BoundingBox
         if (!this._children)
@@ -2286,16 +2315,16 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
             if (child && child._visible) {
                 var childRect = child._getBoundingBoxToCurrentNode(trans);
                 if (childRect)
-                    rect = cc.rectUnion(rect, childRect);
+                    rect = rectUnion(rect, childRect);
             }
         }
         return rect;
     },
 
     _getBoundingBoxToCurrentNode: function (parentTransform) {
-        var rect = cc.rect(0, 0, this._contentSize.width, this._contentSize.height);
-        var trans = (parentTransform === undefined) ? this.getNodeToParentTransform() : cc.affineTransformConcat(this.getNodeToParentTransform(), parentTransform);
-        rect = cc.rectApplyAffineTransform(rect, trans);
+        var rect = rect$cc(0, 0, this._contentSize.width, this._contentSize.height);
+        var trans = (parentTransform === undefined) ? this.getNodeToParentTransform() : affineTransformConcat(this.getNodeToParentTransform(), parentTransform);
+        rect = rectApplyAffineTransform(rect, trans);
 
         //query child's BoundingBox
         if (!this._children)
@@ -2307,7 +2336,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
             if (child && child._visible) {
                 var childRect = child._getBoundingBoxToCurrentNode(trans);
                 if (childRect)
-                    rect = cc.rectUnion(rect, childRect);
+                    rect = rectUnion(rect, childRect);
             }
         }
         return rect;
@@ -2339,7 +2368,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      */
     setOpacity: function (opacity) {
         this._realOpacity = opacity;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.opacityDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.opacityDirty);
     },
 
     /**
@@ -2380,7 +2409,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      */
     getColor: function () {
         var locRealColor = this._realColor;
-        return cc.color(locRealColor.r, locRealColor.g, locRealColor.b, locRealColor.a);
+        return color(locRealColor.r, locRealColor.g, locRealColor.b, locRealColor.a);
     },
 
     /**
@@ -2405,7 +2434,7 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
         locRealColor.r = color.r;
         locRealColor.g = color.g;
         locRealColor.b = color.b;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.colorDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.colorDirty);
     },
 
     /**
@@ -2457,10 +2486,10 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_CANVAS)
-            return new cc.Node.CanvasRenderCmd(this);
+        if (_renderType === game.RENDER_TYPE_CANVAS)
+            return new Node.CanvasRenderCmd(this);
         else
-            return new cc.Node.WebGLRenderCmd(this);
+            return new Node.WebGLRenderCmd(this);
     },
 
     /** Search the children of the receiving node to perform processing for nodes which share a name.
@@ -2490,8 +2519,8 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
      *
      */
     enumerateChildren: function (name, callback) {
-        cc.assert(name && name.length != 0, "Invalid name");
-        cc.assert(callback != null, "Invalid callback function");
+        assert(name && name.length != 0, "Invalid name");
+        assert(callback != null, "Invalid callback function");
 
         var length = name.length;
         var subStrStartPos = 0;
@@ -2578,17 +2607,19 @@ cc.Node = cc.Class.extend(/** @lends cc.Node# */{
     }
 });
 
+setNode(Node)
+
 /**
  * Allocates and initializes a node.
  * @deprecated since v3.0, please use new construction instead.
  * @see cc.Node
  * @return {cc.Node}
  */
-cc.Node.create = function () {
-    return new cc.Node();
+Node.create = function () {
+    return new Node();
 };
 
-cc.Node._stateCallbackType = {
+Node._stateCallbackType = {
     onEnter: 1,
     onExit: 2,
     cleanup: 3,
@@ -2596,9 +2627,15 @@ cc.Node._stateCallbackType = {
     onExitTransitionDidStart: 5,
     max: 6
 };
-cc.Node._performStacks = [[]];
-cc.Node._performing = 0;
+Node._performStacks = [[]];
+Node._performing = 0;
 
-cc.assert(cc.isFunction(cc._tmp.PrototypeCCNode), cc._LogInfos.MissingFile, "BaseNodesPropertyDefine.js");
-cc._tmp.PrototypeCCNode();
-delete cc._tmp.PrototypeCCNode;
+assert(isFunction(_tmp.PrototypeCCNode), _LogInfos.MissingFile, "BaseNodesPropertyDefine.js");
+_tmp.PrototypeCCNode();
+delete _tmp.PrototypeCCNode;
+
+export function incSGlobalOrderOfArrival(step) {
+  const old = s_globalOrderOfArrival
+  s_globalOrderOfArrival += step === undefined ? 1 : step
+  return old
+}

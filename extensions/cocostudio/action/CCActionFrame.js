@@ -1,3 +1,43 @@
+import { log } from '../../../CCDebugger.js'
+import { easeSineIn } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeSineOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeSineInOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeQuadraticActionIn } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeQuadraticActionOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeQuadraticActionInOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeCubicActionIn } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeCubicActionOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeCubicActionInOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeQuarticActionIn } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeQuarticActionOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeQuarticActionInOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeQuinticActionIn } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeQuinticActionOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeQuinticActionInOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeExponentialIn } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeExponentialOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeExponentialInOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeCircleActionIn } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeCircleActionOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeCircleActionInOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeElasticIn } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeElasticOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeElasticInOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeBackIn } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeBackOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeBackInOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeBounceIn } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeBounceOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { easeBounceInOut } from '../../../cocos2d/actions/CCActionEase.js'
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { moveTo } from '../../../cocos2d/actions/CCActionInterval.js'
+import { scaleTo } from '../../../cocos2d/actions/CCActionInterval.js'
+import { rotateTo } from '../../../cocos2d/actions/CCActionInterval.js'
+import { rotateBy } from '../../../cocos2d/actions/CCActionInterval.js'
+import { fadeTo } from '../../../cocos2d/actions/CCActionInterval.js'
+import { color } from '../../../cocos2d/core/platform/CCTypes.js'
+import { tintTo } from '../../../cocos2d/actions/CCActionInterval.js'
+import { ccs } from '../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -149,7 +189,7 @@ ccs.ActionFrame = ccs.Class.extend(/** @lends ccs.ActionFrame# */{
      * @returns {null}
      */
     getAction: function (duration, srcFrame) {
-        cc.log("Need a definition of <getAction> for ActionFrame");
+        log("Need a definition of <getAction> for ActionFrame");
         return null;
     },
 
@@ -167,94 +207,94 @@ ccs.ActionFrame = ccs.Class.extend(/** @lends ccs.ActionFrame# */{
                 resultAction = action;
                 break;
             case ccs.FrameEaseType.SINE_EASEIN:
-                resultAction = action.easing(cc.easeSineIn());
+                resultAction = action.easing(easeSineIn());
                 break;
             case ccs.FrameEaseType.SINE_EASEOUT:
-                resultAction = action.easing(cc.easeSineOut());
+                resultAction = action.easing(easeSineOut());
                 break;
             case ccs.FrameEaseType.SINE_EASEINOUT:
-                resultAction = action.easing(cc.easeSineInOut());
+                resultAction = action.easing(easeSineInOut());
                 break;
             case ccs.FrameEaseType.QUAD_EASEIN:
-                resultAction = action.easing(cc.easeQuadraticActionIn());
+                resultAction = action.easing(easeQuadraticActionIn());
                 break;
             case ccs.FrameEaseType.QUAD_EASEOUT:
-                resultAction = action.easing(cc.easeQuadraticActionOut());
+                resultAction = action.easing(easeQuadraticActionOut());
                 break;
             case ccs.FrameEaseType.QUAD_EASEINOUT:
-                resultAction = action.easing(cc.easeQuadraticActionInOut());
+                resultAction = action.easing(easeQuadraticActionInOut());
                 break;
             case ccs.FrameEaseType.CUBIC_EASEIN:
-                resultAction = action.easing(cc.easeCubicActionIn());
+                resultAction = action.easing(easeCubicActionIn());
                 break;
             case ccs.FrameEaseType.CUBIC_EASEOUT:
-                resultAction = action.easing(cc.easeCubicActionOut());
+                resultAction = action.easing(easeCubicActionOut());
                 break;
             case ccs.FrameEaseType.CUBIC_EASEINOUT:
-                resultAction = action.easing(cc.easeCubicActionInOut());
+                resultAction = action.easing(easeCubicActionInOut());
                 break;
             case ccs.FrameEaseType.QUART_EASEIN:
-                resultAction = action.easing(cc.easeQuarticActionIn());
+                resultAction = action.easing(easeQuarticActionIn());
                 break;
             case ccs.FrameEaseType.QUART_EASEOUT:
-                resultAction = action.easing(cc.easeQuarticActionOut());
+                resultAction = action.easing(easeQuarticActionOut());
                 break;
             case ccs.FrameEaseType.QUART_EASEINOUT:
-                resultAction = action.easing(cc.easeQuarticActionInOut());
+                resultAction = action.easing(easeQuarticActionInOut());
                 break;
             case ccs.FrameEaseType.QUINT_EASEIN:
-                resultAction = action.easing(cc.easeQuinticActionIn());
+                resultAction = action.easing(easeQuinticActionIn());
                 break;
             case ccs.FrameEaseType.QUINT_EASEOUT:
-                resultAction = action.easing(cc.easeQuinticActionOut());
+                resultAction = action.easing(easeQuinticActionOut());
                 break;
             case ccs.FrameEaseType.QUINT_EASEINOUT:
-                resultAction = action.easing(cc.easeQuinticActionInOut());
+                resultAction = action.easing(easeQuinticActionInOut());
                 break;
             case ccs.FrameEaseType.EXPO_EASEIN:
-                resultAction = action.easing(cc.easeExponentialIn());
+                resultAction = action.easing(easeExponentialIn());
                 break;
             case ccs.FrameEaseType.EXPO_EASEOUT:
-                resultAction = action.easing(cc.easeExponentialOut());
+                resultAction = action.easing(easeExponentialOut());
                 break;
             case ccs.FrameEaseType.EXPO_EASEINOUT:
-                resultAction = action.easing(cc.easeExponentialInOut());
+                resultAction = action.easing(easeExponentialInOut());
                 break;
             case ccs.FrameEaseType.CIRC_EASEIN:
-                resultAction = action.easing(cc.easeCircleActionIn());
+                resultAction = action.easing(easeCircleActionIn());
                 break;
             case ccs.FrameEaseType.CIRC_EASEOUT:
-                resultAction = action.easing(cc.easeCircleActionOut());
+                resultAction = action.easing(easeCircleActionOut());
                 break;
             case ccs.FrameEaseType.CIRC_EASEINOUT:
-                resultAction = action.easing(cc.easeCircleActionInOut());
+                resultAction = action.easing(easeCircleActionInOut());
                 break;
             case ccs.FrameEaseType.ELASTIC_EASEIN:
-                resultAction = action.easing(cc.easeElasticIn());
+                resultAction = action.easing(easeElasticIn());
                 break;
             case ccs.FrameEaseType.ELASTIC_EASEOUT:
-                resultAction = action.easing(cc.easeElasticOut());
+                resultAction = action.easing(easeElasticOut());
                 break;
             case ccs.FrameEaseType.ELASTIC_EASEINOUT:
-                resultAction = action.easing(cc.easeElasticInOut());
+                resultAction = action.easing(easeElasticInOut());
                 break;
             case ccs.FrameEaseType.BACK_EASEIN:
-                resultAction = action.easing(cc.easeBackIn());
+                resultAction = action.easing(easeBackIn());
                 break;
             case ccs.FrameEaseType.BACK_EASEOUT:
-                resultAction = action.easing(cc.easeBackOut());
+                resultAction = action.easing(easeBackOut());
                 break;
             case ccs.FrameEaseType.BACK_EASEINOUT:
-                resultAction = action.easing(cc.easeBackInOut());
+                resultAction = action.easing(easeBackInOut());
                 break;
             case ccs.FrameEaseType.BOUNCE_EASEIN:
-                resultAction = action.easing(cc.easeBounceIn());
+                resultAction = action.easing(easeBounceIn());
                 break;
             case ccs.FrameEaseType.BOUNCE_EASEOUT:
-                resultAction = action.easing(cc.easeBounceOut());
+                resultAction = action.easing(easeBounceOut());
                 break;
             case ccs.FrameEaseType.BOUNCE_EASEINOUT:
-                resultAction = action.easing(cc.easeBounceInOut());
+                resultAction = action.easing(easeBounceInOut());
                 break;
         }
 
@@ -292,7 +332,7 @@ ccs.ActionMoveFrame = ccs.ActionFrame.extend(/** @lends ccs.ActionMoveFrame# */{
      */
     ctor: function () {
         ccs.ActionFrame.prototype.ctor.call(this);
-        this._position = cc.p(0, 0);
+        this._position = p(0, 0);
         this.frameType = ccs.FRAME_TYPE_MOVE;
     },
 
@@ -325,7 +365,7 @@ ccs.ActionMoveFrame = ccs.ActionFrame.extend(/** @lends ccs.ActionMoveFrame# */{
      * @returns {cc.MoveTo}
      */
     getAction: function (duration) {
-        return this._getEasingAction(cc.moveTo(duration, this._position));
+        return this._getEasingAction(moveTo(duration, this._position));
     }
 });
 
@@ -385,7 +425,7 @@ ccs.ActionScaleFrame = ccs.ActionFrame.extend(/** @lends ccs.ActionScaleFrame# *
      * @returns {cc.ScaleTo}
      */
     getAction: function (duration) {
-        return this._getEasingAction(cc.scaleTo(duration, this._scaleX, this._scaleY));
+        return this._getEasingAction(scaleTo(duration, this._scaleX, this._scaleY));
     }
 });
 
@@ -429,13 +469,13 @@ ccs.ActionRotationFrame = ccs.ActionFrame.extend(/** @lends ccs.ActionRotationFr
      */
     getAction: function (duration, srcFrame) {
         if(srcFrame === undefined)
-            return this._getEasingAction(cc.rotateTo(duration, this._rotation));
+            return this._getEasingAction(rotateTo(duration, this._rotation));
         else {
-            if (!(srcFrame instanceof cc.ActionRotationFrame))
+            if (!(srcFrame instanceof ActionRotationFrame))
                 return this.getAction(duration);
             else{
                 var diffRotation = this._rotation - srcFrame._rotation;
-                return this._getEasingAction(cc.rotateBy(duration,diffRotation));
+                return this._getEasingAction(rotateBy(duration,diffRotation));
             }
         }
     }
@@ -479,7 +519,7 @@ ccs.ActionFadeFrame = ccs.ActionFrame.extend(/** @lends ccs.ActionFadeFrame# */{
      * @returns {cc.FadeTo}
      */
     getAction: function (duration) {
-        return this._getEasingAction(cc.fadeTo(duration, this._opacity));
+        return this._getEasingAction(fadeTo(duration, this._opacity));
     }
 });
 
@@ -495,7 +535,7 @@ ccs.ActionTintFrame = ccs.ActionFrame.extend(/** @lends ccs.ActionTintFrame# */{
      */
     ctor: function () {
         ccs.ActionFrame.prototype.ctor.call(this);
-        this._color = cc.color(255, 255, 255, 255);
+        this._color = color(255, 255, 255, 255);
         this.frameType = ccs.FRAME_TYPE_TINT;
     },
 
@@ -516,7 +556,7 @@ ccs.ActionTintFrame = ccs.ActionFrame.extend(/** @lends ccs.ActionTintFrame# */{
      */
     getColor: function () {
         var locColor = this._color;
-        return cc.color(locColor.r, locColor.g, locColor.b, locColor.a);
+        return color(locColor.r, locColor.g, locColor.b, locColor.a);
     },
 
     /**
@@ -525,6 +565,6 @@ ccs.ActionTintFrame = ccs.ActionFrame.extend(/** @lends ccs.ActionTintFrame# */{
      * @returns {cc.TintTo}
      */
     getAction: function (duration) {
-        return this._getEasingAction(cc.tintTo(duration, this._color.r, this._color.g, this._color.b));
+        return this._getEasingAction(tintTo(duration, this._color.r, this._color.g, this._color.b));
     }
 });

@@ -1,3 +1,19 @@
+export let ACTION_TAG_INVALID
+export let Action
+export let FiniteTimeAction
+export let Speed
+export let speed
+export let Follow
+export let follow
+export let action
+import { Class } from '../core/platform/CCClass.js'
+import { log } from '../../CCDebugger.js'
+import { Rect } from '../core/cocoa/CCGeometry.js'
+import { _rectEqualToZero } from '../core/cocoa/CCGeometry.js'
+import { director } from '../../CCBoot.js'
+import { p } from '../core/cocoa/CCGeometry.js'
+import { pMult } from '../core/support/CCPointExtension.js'
+import { clampf } from '../core/support/CCPointExtension.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -29,7 +45,7 @@
  * @type {Number}
  * @default
  */
-cc.ACTION_TAG_INVALID = -1;
+ACTION_TAG_INVALID = -1;
 
 /**
  * Base class for cc.Action objects.
@@ -41,11 +57,11 @@ cc.ACTION_TAG_INVALID = -1;
  * @property {cc.Node}  originalTarget  - The original target of the action.
  * @property {Number}   tag             - The tag of the action, can be used to find the action.
  */
-cc.Action = cc.Class.extend(/** @lends cc.Action# */{
+Action = Class.extend(/** @lends cc.Action# */{
     //***********variables*************
     originalTarget: null,
     target: null,
-    tag: cc.ACTION_TAG_INVALID,
+    tag: ACTION_TAG_INVALID,
 
     //**************Public Functions***********
 
@@ -55,7 +71,7 @@ cc.Action = cc.Class.extend(/** @lends cc.Action# */{
     ctor: function () {
         this.originalTarget = null;
         this.target = null;
-        this.tag = cc.ACTION_TAG_INVALID;
+        this.tag = ACTION_TAG_INVALID;
     },
 
     /**
@@ -66,7 +82,7 @@ cc.Action = cc.Class.extend(/** @lends cc.Action# */{
      * @return {cc.Action}
      */
     copy: function () {
-        cc.log("copy is deprecated. Please use clone instead.");
+        log("copy is deprecated. Please use clone instead.");
         return this.clone();
     },
 
@@ -77,7 +93,7 @@ cc.Action = cc.Class.extend(/** @lends cc.Action# */{
      * @return {cc.Action}
      */
     clone: function () {
-        var action = new cc.Action();
+        var action = new Action();
         action.originalTarget = null;
         action.target = null;
         action.tag = this.tag;
@@ -118,7 +134,7 @@ cc.Action = cc.Class.extend(/** @lends cc.Action# */{
      * @param {Number} dt
      */
     step: function (dt) {
-        cc.log("[Action step]. override me");
+        log("[Action step]. override me");
     },
 
     /**
@@ -127,7 +143,7 @@ cc.Action = cc.Class.extend(/** @lends cc.Action# */{
      * @param {Number}  dt
      */
     update: function (dt) {
-        cc.log("[Action update]. override me");
+        log("[Action update]. override me");
     },
 
     /**
@@ -212,8 +228,8 @@ cc.Action = cc.Class.extend(/** @lends cc.Action# */{
  * // return {cc.Action}
  * var action = cc.action();
  */
-cc.action = function () {
-    return new cc.Action();
+action = function () {
+    return new Action();
 };
 
 /**
@@ -224,7 +240,7 @@ cc.action = function () {
  * @static
  * @returns {cc.Action}
  */
-cc.Action.create = cc.action;
+Action.create = action;
 
 
 /**
@@ -237,7 +253,7 @@ cc.Action.create = cc.action;
  * @class
  * @extends cc.Action
  */
-cc.FiniteTimeAction = cc.Action.extend(/** @lends cc.FiniteTimeAction# */{
+FiniteTimeAction = Action.extend(/** @lends cc.FiniteTimeAction# */{
     // duration in seconds
     _duration: 0,
 
@@ -245,7 +261,7 @@ cc.FiniteTimeAction = cc.Action.extend(/** @lends cc.FiniteTimeAction# */{
      * Constructor function, override it to extend the construction behavior, remember to call "this._super()" in the extended "ctor" function.
      */
     ctor: function () {
-        cc.Action.prototype.ctor.call(this);
+        Action.prototype.ctor.call(this);
         this._duration = 0;
     },
 
@@ -277,7 +293,7 @@ cc.FiniteTimeAction = cc.Action.extend(/** @lends cc.FiniteTimeAction# */{
      * @return {?cc.Action}
      */
     reverse: function () {
-        cc.log("cocos2d: FiniteTimeAction#reverse: Implement me");
+        log("cocos2d: FiniteTimeAction#reverse: Implement me");
         return null;
     },
 
@@ -288,7 +304,7 @@ cc.FiniteTimeAction = cc.Action.extend(/** @lends cc.FiniteTimeAction# */{
      * @return {cc.FiniteTimeAction}
      */
     clone: function () {
-        return new cc.FiniteTimeAction();
+        return new FiniteTimeAction();
     }
 });
 
@@ -303,7 +319,7 @@ cc.FiniteTimeAction = cc.Action.extend(/** @lends cc.FiniteTimeAction# */{
  * @param {cc.ActionInterval} action
  * @param {Number} speed
  */
-cc.Speed = cc.Action.extend(/** @lends cc.Speed# */{
+Speed = Action.extend(/** @lends cc.Speed# */{
     _speed: 0.0,
     _innerAction: null,
 
@@ -313,7 +329,7 @@ cc.Speed = cc.Action.extend(/** @lends cc.Speed# */{
      * @param {Number} speed
      */
     ctor: function (action, speed) {
-        cc.Action.prototype.ctor.call(this);
+        Action.prototype.ctor.call(this);
         this._speed = 0;
         this._innerAction = null;
 
@@ -362,7 +378,7 @@ cc.Speed = cc.Action.extend(/** @lends cc.Speed# */{
      * @returns {cc.Speed}
      */
     clone: function () {
-        var action = new cc.Speed();
+        var action = new Speed();
         action.initWithAction(this._innerAction.clone(), this._speed);
         return action;
     },
@@ -373,7 +389,7 @@ cc.Speed = cc.Action.extend(/** @lends cc.Speed# */{
      * @param {cc.Node} target
      */
     startWithTarget: function (target) {
-        cc.Action.prototype.startWithTarget.call(this, target);
+        Action.prototype.startWithTarget.call(this, target);
         this._innerAction.startWithTarget(target);
     },
 
@@ -382,7 +398,7 @@ cc.Speed = cc.Action.extend(/** @lends cc.Speed# */{
      */
     stop: function () {
         this._innerAction.stop();
-        cc.Action.prototype.stop.call(this);
+        Action.prototype.stop.call(this);
     },
 
     /**
@@ -414,7 +430,7 @@ cc.Speed = cc.Action.extend(/** @lends cc.Speed# */{
      * @return {cc.Speed}
      */
     reverse: function () {
-        return new cc.Speed(this._innerAction.reverse(), this._speed);
+        return new Speed(this._innerAction.reverse(), this._speed);
     },
 
     /**
@@ -445,8 +461,8 @@ cc.Speed = cc.Action.extend(/** @lends cc.Speed# */{
  * @param {Number} speed
  * @return {cc.Speed}
  */
-cc.speed = function (action, speed) {
-    return new cc.Speed(action, speed);
+speed = function (action, speed) {
+    return new Speed(action, speed);
 };
 
 /**
@@ -459,7 +475,7 @@ cc.speed = function (action, speed) {
  * @static
  * @deprecated since v3.0 please use cc.speed() instead.
  */
-cc.Speed.create = cc.speed;
+Speed.create = speed;
 
 /**
  * cc.Follow is an action that "follows" a node.
@@ -490,7 +506,7 @@ cc.Speed.create = cc.speed;
  * @class
  * @extends cc.Action
  */
-cc.Follow = cc.Action.extend(/** @lends cc.Follow# */{
+Follow = Action.extend(/** @lends cc.Follow# */{
     // node to follow
     _followedNode: null,
     // whether camera should be limited to certain area
@@ -515,7 +531,7 @@ cc.Follow = cc.Action.extend(/** @lends cc.Follow# */{
      * @param {cc.Rect} rect
      */
     ctor: function (followedNode, rect) {
-        cc.Action.prototype.ctor.call(this);
+        Action.prototype.ctor.call(this);
         this._followedNode = null;
         this._boundarySet = false;
 
@@ -527,7 +543,7 @@ cc.Follow = cc.Action.extend(/** @lends cc.Follow# */{
         this.rightBoundary = 0.0;
         this.topBoundary = 0.0;
         this.bottomBoundary = 0.0;
-        this._worldRect = cc.rect(0, 0, 0, 0);
+        this._worldRect = rect(0, 0, 0, 0);
 
         if (followedNode)
             rect ? this.initWithTarget(followedNode, rect)
@@ -541,9 +557,9 @@ cc.Follow = cc.Action.extend(/** @lends cc.Follow# */{
      * @return {cc.Follow}
      */
     clone: function () {
-        var action = new cc.Follow();
+        var action = new Follow();
         var locRect = this._worldRect;
-        var rect = new cc.Rect(locRect.x, locRect.y, locRect.width, locRect.height);
+        var rect = new Rect(locRect.x, locRect.y, locRect.width, locRect.height);
         action.initWithTarget(this._followedNode, rect);
         return action;
     },
@@ -578,17 +594,17 @@ cc.Follow = cc.Action.extend(/** @lends cc.Follow# */{
             throw new Error("cc.Follow.initWithAction(): followedNode must be non nil");
 
         var _this = this;
-        rect = rect || cc.rect(0, 0, 0, 0);
+        rect = rect || rect(0, 0, 0, 0);
         _this._followedNode = followedNode;
         _this._worldRect = rect;
 
-        _this._boundarySet = !cc._rectEqualToZero(rect);
+        _this._boundarySet = !_rectEqualToZero(rect);
 
         _this._boundaryFullyCovered = false;
 
-        var winSize = cc.director.getWinSize();
-        _this._fullScreenSize = cc.p(winSize.width, winSize.height);
-        _this._halfScreenSize = cc.pMult(_this._fullScreenSize, 0.5);
+        var winSize = director.getWinSize();
+        _this._fullScreenSize = p(winSize.width, winSize.height);
+        _this._halfScreenSize = pMult(_this._fullScreenSize, 0.5);
 
         if (_this._boundarySet) {
             _this.leftBoundary = -((rect.x + rect.width) - _this._fullScreenSize.x);
@@ -633,7 +649,7 @@ cc.Follow = cc.Action.extend(/** @lends cc.Follow# */{
             if (this._boundaryFullyCovered)
                 return;
 
-            this.target.setPosition(cc.clampf(tempPosX, this.leftBoundary, this.rightBoundary), cc.clampf(tempPosY, this.bottomBoundary, this.topBoundary));
+            this.target.setPosition(clampf(tempPosX, this.leftBoundary, this.rightBoundary), clampf(tempPosY, this.bottomBoundary, this.topBoundary));
         } else {
             this.target.setPosition(tempPosX, tempPosY);
         }
@@ -653,7 +669,7 @@ cc.Follow = cc.Action.extend(/** @lends cc.Follow# */{
      */
     stop: function () {
         this.target = null;
-        cc.Action.prototype.stop.call(this);
+        Action.prototype.stop.call(this);
     }
 });
 
@@ -677,8 +693,8 @@ cc.Follow = cc.Action.extend(/** @lends cc.Follow# */{
  * var followAction = cc.follow(sprite);
  * this.runAction(followAction);
  */
-cc.follow = function (followedNode, rect) {
-    return new cc.Follow(followedNode, rect);
+follow = function (followedNode, rect) {
+    return new Follow(followedNode, rect);
 };
 
 /**
@@ -691,4 +707,4 @@ cc.follow = function (followedNode, rect) {
  * @static
  * @deprecated since v3.0 please cc.follow() instead.
  */
-cc.Follow.create = cc.follow;
+Follow.create = follow;

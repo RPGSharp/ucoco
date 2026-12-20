@@ -1,3 +1,18 @@
+import { renderer, winSize } from '../../../CCBoot.js'
+export let Layer
+export let LayerColor
+export let LayerGradient
+export let LayerMultiplex
+import { Node } from '../base-nodes/CCNode.js'
+import { _renderType } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
+import { BlendFunc } from '../platform/CCTypes.js'
+import { director } from '../../../CCBoot.js'
+import { color } from '../platform/CCTypes.js'
+import { defineGetterSetter } from '../platform/CCClass.js'
+import { p } from '../cocoa/CCGeometry.js'
+import { log } from '../../../CCDebugger.js'
+import { _LogInfos } from '../../../CCDebugger.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -29,17 +44,17 @@
  * @class
  * @extends cc.Node
  */
-cc.Layer = cc.Node.extend(/** @lends cc.Layer# */{
+Layer = Node.extend(/** @lends cc.Layer# */{
     _className: "Layer",
 
     /**
      * <p>Constructor of cc.Layer, override it to extend the construction behavior, remember to call "this._super()" in the extended "ctor" function.</p>
      */
     ctor: function () {
-        cc.Node.prototype.ctor.call(this);
+        Node.prototype.ctor.call(this);
         this._ignoreAnchorPointForPosition = true;
         this.setAnchorPoint(0.5, 0.5);
-        this.setContentSize(cc.winSize);
+        this.setContentSize(winSize);
         this._cascadeColorEnabled = false;
         this._cascadeOpacityEnabled = false;
     },
@@ -82,9 +97,7 @@ cc.Layer = cc.Node.extend(/** @lends cc.Layer# */{
             cmd._propagateFlagsDown(parentCmd);
             return;
         }
-
-        var renderer = cc.renderer;
-        cmd.visit(parentCmd);
+cmd.visit(parentCmd);
 
         if (cmd._isBaked) {
             renderer.pushRenderCommand(cmd);
@@ -119,15 +132,15 @@ cc.Layer = cc.Node.extend(/** @lends cc.Layer# */{
     },
 
     addChild: function (child, localZOrder, tag) {
-        cc.Node.prototype.addChild.call(this, child, localZOrder, tag);
+        Node.prototype.addChild.call(this, child, localZOrder, tag);
         this._renderCmd._bakeForAddChild(child);
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_CANVAS)
-            return new cc.Layer.CanvasRenderCmd(this);
+        if (_renderType === game.RENDER_TYPE_CANVAS)
+            return new Layer.CanvasRenderCmd(this);
         else
-            return new cc.Layer.WebGLRenderCmd(this);
+            return new Layer.WebGLRenderCmd(this);
     }
 });
 
@@ -137,8 +150,8 @@ cc.Layer = cc.Node.extend(/** @lends cc.Layer# */{
  * @see cc.Layer
  * @return {cc.Layer|Null}
  */
-cc.Layer.create = function () {
-    return new cc.Layer();
+Layer.create = function () {
+    return new Layer();
 };
 
 /**
@@ -163,7 +176,7 @@ cc.Layer.create = function () {
  * //create a yellow box, 200 by 200 in size
  * var yellowBox = new cc.LayerColor(cc.color(255,255,0,255), 200, 200);
  */
-cc.LayerColor = cc.Layer.extend(/** @lends cc.LayerColor# */{
+LayerColor = Layer.extend(/** @lends cc.LayerColor# */{
     _blendFunc: null,
     _className: "LayerColor",
 
@@ -222,9 +235,9 @@ cc.LayerColor = cc.Layer.extend(/** @lends cc.LayerColor# */{
      * @param {Number} [height=]
      */
     ctor: function (color, width, height) {
-        cc.Layer.prototype.ctor.call(this);
-        this._blendFunc = cc.BlendFunc._alphaNonPremultiplied();
-        cc.LayerColor.prototype.init.call(this, color, width, height);
+        Layer.prototype.ctor.call(this);
+        this._blendFunc = BlendFunc._alphaNonPremultiplied();
+        LayerColor.prototype.init.call(this, color, width, height);
     },
 
     /**
@@ -235,8 +248,8 @@ cc.LayerColor = cc.Layer.extend(/** @lends cc.LayerColor# */{
      * @return {Boolean}
      */
     init: function (color, width, height) {
-        var winSize = cc.director.getWinSize();
-        color = color || cc.color(0, 0, 0, 255);
+        var winSize = director.getWinSize();
+        color = color || color(0, 0, 0, 255);
         width = width === undefined ? winSize.width : width;
         height = height === undefined ? winSize.height : height;
 
@@ -245,9 +258,9 @@ cc.LayerColor = cc.Layer.extend(/** @lends cc.LayerColor# */{
         locRealColor.g = color.g;
         locRealColor.b = color.b;
         this._realOpacity = color.a;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.colorDirty | cc.Node._dirtyFlags.opacityDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.colorDirty | Node._dirtyFlags.opacityDirty);
 
-        cc.LayerColor.prototype.setContentSize.call(this, width, height);
+        LayerColor.prototype.setContentSize.call(this, width, height);
         return true;
     },
 
@@ -259,14 +272,12 @@ cc.LayerColor = cc.Layer.extend(/** @lends cc.LayerColor# */{
             cmd._propagateFlagsDown(parentCmd);
             return;
         }
-
-        var renderer = cc.renderer;
-        cmd.visit(parentCmd);
+cmd.visit(parentCmd);
 
         if (cmd._isBaked) {
             renderer.pushRenderCommand(cmd._bakeRenderCmd);
             //the bakeSprite is drawing
-            cmd._bakeSprite._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+            cmd._bakeSprite._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
             cmd._bakeSprite.visit(this);
         }
         else {
@@ -316,10 +327,10 @@ cc.LayerColor = cc.Layer.extend(/** @lends cc.LayerColor# */{
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_CANVAS)
-            return new cc.LayerColor.CanvasRenderCmd(this);
+        if (_renderType === game.RENDER_TYPE_CANVAS)
+            return new LayerColor.CanvasRenderCmd(this);
         else
-            return new cc.LayerColor.WebGLRenderCmd(this);
+            return new LayerColor.WebGLRenderCmd(this);
     }
 });
 
@@ -332,15 +343,15 @@ cc.LayerColor = cc.Layer.extend(/** @lends cc.LayerColor# */{
  * @param {Number|Null} [height=]
  * @return {cc.LayerColor}
  */
-cc.LayerColor.create = function (color, width, height) {
-    return new cc.LayerColor(color, width, height);
+LayerColor.create = function (color, width, height) {
+    return new LayerColor(color, width, height);
 };
 
 //LayerColor - Getter Setter
 (function () {
-    var proto = cc.LayerColor.prototype;
-    cc.defineGetterSetter(proto, "width", proto._getWidth, proto._setWidth);
-    cc.defineGetterSetter(proto, "height", proto._getHeight, proto._setHeight);
+    var proto = LayerColor.prototype;
+    defineGetterSetter(proto, "width", proto._getWidth, proto._setWidth);
+    defineGetterSetter(proto, "height", proto._getHeight, proto._setHeight);
 })();
 
 /**
@@ -376,7 +387,7 @@ cc.LayerColor.create = function (color, width, height) {
  * @property {Number}   vector                  - Direction vector of the color gradient
  * @property {Number}   compressedInterpolation  - Indicate whether or not the interpolation will be compressed
  */
-cc.LayerGradient = cc.LayerColor.extend(/** @lends cc.LayerGradient# */{
+LayerGradient = LayerColor.extend(/** @lends cc.LayerGradient# */{
     _endColor: null,
     _startOpacity: 255,
     _endOpacity: 255,
@@ -402,20 +413,20 @@ cc.LayerGradient = cc.LayerColor.extend(/** @lends cc.LayerGradient# */{
      *
      */
     ctor: function (start, end, v, stops) {
-        cc.LayerColor.prototype.ctor.call(this);
-        this._endColor = cc.color(0, 0, 0, 255);
-        this._alongVector = cc.p(0, -1);
+        LayerColor.prototype.ctor.call(this);
+        this._endColor = color(0, 0, 0, 255);
+        this._alongVector = p(0, -1);
         this._startOpacity = 255;
         this._endOpacity = 255;
 
         if (stops && stops instanceof Array) {
             this._colorStops = stops;
-            stops.splice(0, 0, {p: 0, color: start || cc.color.BLACK});
-            stops.push({p: 1, color: end || cc.color.BLACK});
+            stops.splice(0, 0, {p: 0, color: start || color.BLACK});
+            stops.push({p: 1, color: end || color.BLACK});
         } else
-            this._colorStops = [{p: 0, color: start || cc.color.BLACK}, {p: 1, color: end || cc.color.BLACK}];
+            this._colorStops = [{p: 0, color: start || color.BLACK}, {p: 1, color: end || color.BLACK}];
 
-        cc.LayerGradient.prototype.init.call(this, start, end, v, stops);
+        LayerGradient.prototype.init.call(this, start, end, v, stops);
     },
 
     /**
@@ -427,9 +438,9 @@ cc.LayerGradient = cc.LayerColor.extend(/** @lends cc.LayerGradient# */{
      * @return {Boolean}
      */
     init: function (start, end, v, stops) {
-        start = start || cc.color(0, 0, 0, 255);
-        end = end || cc.color(0, 0, 0, 255);
-        v = v || cc.p(0, -1);
+        start = start || color(0, 0, 0, 255);
+        end = end || color(0, 0, 0, 255);
+        v = v || p(0, -1);
         var _t = this;
 
         // Initializes the CCLayer with a gradient between start and end in the direction of v.
@@ -444,8 +455,8 @@ cc.LayerGradient = cc.LayerColor.extend(/** @lends cc.LayerGradient# */{
         _t._alongVector = v;
         _t._compressedInterpolation = true;
 
-        cc.LayerColor.prototype.init.call(_t, cc.color(start.r, start.g, start.b, 255));
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.colorDirty | cc.Node._dirtyFlags.opacityDirty | cc.Node._dirtyFlags.gradientDirty);
+        LayerColor.prototype.init.call(_t, color(start.r, start.g, start.b, 255));
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.colorDirty | Node._dirtyFlags.opacityDirty | Node._dirtyFlags.gradientDirty);
         return true;
     },
 
@@ -455,17 +466,17 @@ cc.LayerGradient = cc.LayerColor.extend(/** @lends cc.LayerGradient# */{
      * @param {Number} [height] The untransformed size's height of the LayerGradient.
      */
     setContentSize: function (size, height) {
-        cc.LayerColor.prototype.setContentSize.call(this, size, height);
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.gradientDirty);
+        LayerColor.prototype.setContentSize.call(this, size, height);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.gradientDirty);
     },
 
     _setWidth: function (width) {
-        cc.LayerColor.prototype._setWidth.call(this, width);
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.gradientDirty);
+        LayerColor.prototype._setWidth.call(this, width);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.gradientDirty);
     },
     _setHeight: function (height) {
-        cc.LayerColor.prototype._setHeight.call(this, height);
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.gradientDirty);
+        LayerColor.prototype._setHeight.call(this, height);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.gradientDirty);
     },
 
     /**
@@ -473,7 +484,7 @@ cc.LayerGradient = cc.LayerColor.extend(/** @lends cc.LayerGradient# */{
      * @return {cc.Color}
      */
     getStartColor: function () {
-        return cc.color(this._realColor);
+        return color(this._realColor);
     },
 
     /**
@@ -517,7 +528,7 @@ cc.LayerGradient = cc.LayerColor.extend(/** @lends cc.LayerGradient# */{
             selColor.g = color.g;
             selColor.b = color.b;
         }
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.colorDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.colorDirty);
     },
 
     /**
@@ -525,7 +536,7 @@ cc.LayerGradient = cc.LayerColor.extend(/** @lends cc.LayerGradient# */{
      * @return {cc.Color}
      */
     getEndColor: function () {
-        return cc.color(this._endColor);
+        return color(this._endColor);
     },
 
     /**
@@ -538,7 +549,7 @@ cc.LayerGradient = cc.LayerColor.extend(/** @lends cc.LayerGradient# */{
         var stops = this._colorStops;
         if (stops && stops.length > 0)
             stops[0].color.a = o;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.opacityDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.opacityDirty);
     },
 
     /**
@@ -558,7 +569,7 @@ cc.LayerGradient = cc.LayerColor.extend(/** @lends cc.LayerGradient# */{
         var stops = this._colorStops;
         if (stops && stops.length > 0)
             stops[stops.length - 1].color.a = o;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.opacityDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.opacityDirty);
     },
 
     /**
@@ -576,7 +587,7 @@ cc.LayerGradient = cc.LayerColor.extend(/** @lends cc.LayerGradient# */{
     setVector: function (Var) {
         this._alongVector.x = Var.x;
         this._alongVector.y = Var.y;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.gradientDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.gradientDirty);
     },
 
     /**
@@ -584,7 +595,7 @@ cc.LayerGradient = cc.LayerColor.extend(/** @lends cc.LayerGradient# */{
      * @return {cc.Point}
      */
     getVector: function () {
-        return cc.p(this._alongVector.x, this._alongVector.y);
+        return p(this._alongVector.x, this._alongVector.y);
     },
 
     /**
@@ -601,7 +612,7 @@ cc.LayerGradient = cc.LayerColor.extend(/** @lends cc.LayerGradient# */{
      */
     setCompressedInterpolation: function (compress) {
         this._compressedInterpolation = compress;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.gradientDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.gradientDirty);
     },
 
     /**
@@ -631,14 +642,14 @@ cc.LayerGradient = cc.LayerColor.extend(/** @lends cc.LayerGradient# */{
     setColorStops: function (colorStops) {
         this._colorStops = colorStops;
         //todo need update  the start color and end color
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.colorDirty | cc.Node._dirtyFlags.opacityDirty | cc.Node._dirtyFlags.gradientDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.colorDirty | Node._dirtyFlags.opacityDirty | Node._dirtyFlags.gradientDirty);
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_CANVAS)
-            return new cc.LayerGradient.CanvasRenderCmd(this);
+        if (_renderType === game.RENDER_TYPE_CANVAS)
+            return new LayerGradient.CanvasRenderCmd(this);
         else
-            return new cc.LayerGradient.WebGLRenderCmd(this);
+            return new LayerGradient.WebGLRenderCmd(this);
     }
 });
 
@@ -652,31 +663,31 @@ cc.LayerGradient = cc.LayerColor.extend(/** @lends cc.LayerGradient# */{
  * @param {Array|NULL} stops
  * @return {cc.LayerGradient}
  */
-cc.LayerGradient.create = function (start, end, v, stops) {
-    return new cc.LayerGradient(start, end, v, stops);
+LayerGradient.create = function (start, end, v, stops) {
+    return new LayerGradient(start, end, v, stops);
 };
 //LayerGradient - Getter Setter
 (function () {
-    var proto = cc.LayerGradient.prototype;
+    var proto = LayerGradient.prototype;
     // Extended properties
     /** @expose */
     proto.startColor;
-    cc.defineGetterSetter(proto, "startColor", proto.getStartColor, proto.setStartColor);
+    defineGetterSetter(proto, "startColor", proto.getStartColor, proto.setStartColor);
     /** @expose */
     proto.endColor;
-    cc.defineGetterSetter(proto, "endColor", proto.getEndColor, proto.setEndColor);
+    defineGetterSetter(proto, "endColor", proto.getEndColor, proto.setEndColor);
     /** @expose */
     proto.startOpacity;
-    cc.defineGetterSetter(proto, "startOpacity", proto.getStartOpacity, proto.setStartOpacity);
+    defineGetterSetter(proto, "startOpacity", proto.getStartOpacity, proto.setStartOpacity);
     /** @expose */
     proto.endOpacity;
-    cc.defineGetterSetter(proto, "endOpacity", proto.getEndOpacity, proto.setEndOpacity);
+    defineGetterSetter(proto, "endOpacity", proto.getEndOpacity, proto.setEndOpacity);
     /** @expose */
     proto.vector;
-    cc.defineGetterSetter(proto, "vector", proto.getVector, proto.setVector);
+    defineGetterSetter(proto, "vector", proto.getVector, proto.setVector);
     /** @expose */
     proto.colorStops;
-    cc.defineGetterSetter(proto, "colorStops", proto.getColorStops, proto.setColorStops);
+    defineGetterSetter(proto, "colorStops", proto.getColorStops, proto.setColorStops);
 })();
 
 /**
@@ -691,7 +702,7 @@ cc.LayerGradient.create = function (start, end, v, stops) {
  * // Example
  * var multiLayer = new cc.LayerMultiple(layer1, layer2, layer3);//any number of layers
  */
-cc.LayerMultiplex = cc.Layer.extend(/** @lends cc.LayerMultiplex# */{
+LayerMultiplex = Layer.extend(/** @lends cc.LayerMultiplex# */{
     _enabledLayer: 0,
     _layers: null,
     _className: "LayerMultiplex",
@@ -701,11 +712,11 @@ cc.LayerMultiplex = cc.Layer.extend(/** @lends cc.LayerMultiplex# */{
      * @param {Array} layers an array of cc.Layer
      */
     ctor: function (layers) {
-        cc.Layer.prototype.ctor.call(this);
+        Layer.prototype.ctor.call(this);
         if (layers instanceof Array)
-            cc.LayerMultiplex.prototype.initWithLayers.call(this, layers);
+            LayerMultiplex.prototype.initWithLayers.call(this, layers);
         else
-            cc.LayerMultiplex.prototype.initWithLayers.call(this, Array.prototype.slice.call(arguments));
+            LayerMultiplex.prototype.initWithLayers.call(this, Array.prototype.slice.call(arguments));
     },
 
     /**
@@ -715,7 +726,7 @@ cc.LayerMultiplex = cc.Layer.extend(/** @lends cc.LayerMultiplex# */{
      */
     initWithLayers: function (layers) {
         if ((layers.length > 0) && (layers[layers.length - 1] == null))
-            cc.log(cc._LogInfos.LayerMultiplex_initWithLayers);
+            log(_LogInfos.LayerMultiplex_initWithLayers);
 
         this._layers = layers;
         this._enabledLayer = 0;
@@ -730,7 +741,7 @@ cc.LayerMultiplex = cc.Layer.extend(/** @lends cc.LayerMultiplex# */{
      */
     switchTo: function (n) {
         if (n >= this._layers.length) {
-            cc.log(cc._LogInfos.LayerMultiplex_switchTo);
+            log(_LogInfos.LayerMultiplex_switchTo);
             return;
         }
 
@@ -746,7 +757,7 @@ cc.LayerMultiplex = cc.Layer.extend(/** @lends cc.LayerMultiplex# */{
      */
     switchToAndReleaseMe: function (n) {
         if (n >= this._layers.length) {
-            cc.log(cc._LogInfos.LayerMultiplex_switchToAndReleaseMe);
+            log(_LogInfos.LayerMultiplex_switchToAndReleaseMe);
             return;
         }
 
@@ -764,7 +775,7 @@ cc.LayerMultiplex = cc.Layer.extend(/** @lends cc.LayerMultiplex# */{
      */
     addLayer: function (layer) {
         if (!layer) {
-            cc.log(cc._LogInfos.LayerMultiplex_addLayer);
+            log(_LogInfos.LayerMultiplex_addLayer);
             return;
         }
         this._layers.push(layer);
@@ -777,6 +788,6 @@ cc.LayerMultiplex = cc.Layer.extend(/** @lends cc.LayerMultiplex# */{
  * @see cc.LayerMultiplex
  * @return {cc.LayerMultiplex|Null}
  */
-cc.LayerMultiplex.create = function (/*Multiple Arguments*/) {
-    return new cc.LayerMultiplex(Array.prototype.slice.call(arguments));
+LayerMultiplex.create = function (/*Multiple Arguments*/) {
+    return new LayerMultiplex(Array.prototype.slice.call(arguments));
 };

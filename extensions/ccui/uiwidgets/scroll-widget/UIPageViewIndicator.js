@@ -1,3 +1,9 @@
+import { ProtectedNode } from '../../base-classes/CCProtectedNode.js'
+import { color } from '../../../../cocos2d/core/platform/CCTypes.js'
+import { p } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { Sprite } from '../../../../cocos2d/core/sprites/CCSprite.js'
+import { defineGetterSetter } from '../../../../cocos2d/core/platform/CCClass.js'
+import { ccui } from '../../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2015 Neo Kim (neo.kim@neofect.com)
  Copyright (c) 2015 Nikita Besshaposhnikov (nikita.besshaposhnikov@gmail.com)
@@ -48,12 +54,12 @@ ccui.PageViewIndicator = ccui.ProtectedNode.extend(/** @lends ccui.PageViewIndic
      * Constructor of ccui.PageViewIndicator. override it to extend the construction behavior, remember to call "this._super()" in the extended "ctor" function.
      */
     ctor: function () {
-        cc.ProtectedNode.prototype.ctor.call(this);
+        ProtectedNode.prototype.ctor.call(this);
 
         this._direction = ccui.ScrollView.DIR_HORIZONTAL;
         this._indexNodes = [];
         this._spaceBetweenIndexNodes = ccui.PageViewIndicator.SPACE_BETWEEN_INDEX_NODES_DEFAULT;
-        this._indexNodesColor = cc.color.WHITE;
+        this._indexNodesColor = color.WHITE;
 
         this._currentIndexNode = ccui.helper._createSpriteFromBase64(ccui.PageViewIndicator.CIRCLE_IMAGE, ccui.PageViewIndicator.CIRCLE_IMAGE_KEY);
         this._currentIndexNode.setVisible(false);
@@ -116,10 +122,10 @@ ccui.PageViewIndicator = ccui.ProtectedNode.extend(/** @lends ccui.PageViewIndic
         for (var i = 0; i < this._indexNodes.length; ++i) {
             var position;
             if (horizontal) {
-                position = cc.p(posValue, indexNodeSize.height / 2.0);
+                position = p(posValue, indexNodeSize.height / 2.0);
             }
             else {
-                position = cc.p(indexNodeSize.width / 2.0, -posValue);
+                position = p(indexNodeSize.width / 2.0, -posValue);
             }
             this._indexNodes[i].setPosition(position);
             posValue += sizeValue + this._spaceBetweenIndexNodes;
@@ -180,7 +186,7 @@ ccui.PageViewIndicator = ccui.ProtectedNode.extend(/** @lends ccui.PageViewIndic
      */
     getIndexNodesColor: function () {
         var locRealColor = this._indexNodesColor;
-        return cc.color(locRealColor.r, locRealColor.g, locRealColor.b, locRealColor.a);
+        return color(locRealColor.r, locRealColor.g, locRealColor.b, locRealColor.a);
     },
 
     /**
@@ -250,7 +256,7 @@ ccui.PageViewIndicator = ccui.ProtectedNode.extend(/** @lends ccui.PageViewIndic
             indexNode = ccui.helper._createSpriteFromBase64(ccui.PageViewIndicator.CIRCLE_IMAGE, ccui.PageViewIndicator.CIRCLE_IMAGE_KEY);
         }
         else {
-            indexNode = new cc.Sprite();
+            indexNode = new Sprite();
             switch (this._indexNodesTexType) {
                 case ccui.Widget.LOCAL_TEXTURE:
                     indexNode.initWithFile(this._indexNodesTextureFile);
@@ -296,7 +302,7 @@ var _p = ccui.PageViewIndicator.prototype;
 // Extended properties
 /** @expose */
 _p.spaceBetweenIndexNodes;
-cc.defineGetterSetter(_p, "spaceBetweenIndexNodes", _p.getSpaceBetweenIndexNodes, _p.setSpaceBetweenIndexNodes);
+defineGetterSetter(_p, "spaceBetweenIndexNodes", _p.getSpaceBetweenIndexNodes, _p.setSpaceBetweenIndexNodes);
 /**
  * @ignore
  */

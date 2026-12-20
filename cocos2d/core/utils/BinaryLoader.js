@@ -1,3 +1,6 @@
+export let _convertResponseBodyToText
+import { loader } from '../../../CCBoot.js'
+import { log } from '../../../CCDebugger.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -32,18 +35,18 @@
  * @param {Function} [cb]
  */
 
-cc.loader.loadBinary = function (url, cb) {
+loader.loadBinary = function (url, cb) {
     var self = this;
     var xhr = this.getXMLHttpRequest(),
         errInfo = "load " + url + " failed!";
     xhr.open("GET", url, true);
     xhr.responseType = 'arraybuffer';
-    if (cc.loader.loadBinary._IEFilter) {
+    if (loader.loadBinary._IEFilter) {
         // IE-specific logic here
         xhr.setRequestHeader("Accept-Charset", "x-user-defined");
         xhr.onreadystatechange = function () {
             if (xhr.readyState === 4 && xhr.status === 200) {
-                var fileContents = cc._convertResponseBodyToText(xhr["responseBody"]);
+                var fileContents = _convertResponseBodyToText(xhr["responseBody"]);
                 cb(null, self._str2Uint8Array(fileContents));
             } else cb(errInfo);
         };
@@ -56,9 +59,9 @@ cc.loader.loadBinary = function (url, cb) {
     xhr.send(null);
 };
 
-cc.loader.loadBinary._IEFilter = (/msie/i.test(navigator.userAgent) && !/opera/i.test(navigator.userAgent) && window.IEBinaryToArray_ByteStr && window.IEBinaryToArray_ByteStr_Last);
+loader.loadBinary._IEFilter = (/msie/i.test(navigator.userAgent) && !/opera/i.test(navigator.userAgent) && window.IEBinaryToArray_ByteStr && window.IEBinaryToArray_ByteStr_Last);
 
-cc.loader._str2Uint8Array = function (strData) {
+loader._str2Uint8Array = function (strData) {
     if (!strData)
         return null;
 
@@ -75,22 +78,22 @@ cc.loader._str2Uint8Array = function (strData) {
  * @param {String} url
  * @return {Uint8Array}
  */
-cc.loader.loadBinarySync = function (url) {
+loader.loadBinarySync = function (url) {
     var self = this;
     var req = this.getXMLHttpRequest();
     req.timeout = 0;
     var errInfo = "load " + url + " failed!";
     req.open('GET', url, false);
     var arrayInfo = null;
-    if (cc.loader.loadBinary._IEFilter) {
+    if (loader.loadBinary._IEFilter) {
         req.setRequestHeader("Accept-Charset", "x-user-defined");
         req.send(null);
         if (req.status !== 200) {
-            cc.log(errInfo);
+            log(errInfo);
             return null;
         }
 
-        var fileContents = cc._convertResponseBodyToText(req["responseBody"]);
+        var fileContents = _convertResponseBodyToText(req["responseBody"]);
         if (fileContents) {
             arrayInfo = self._str2Uint8Array(fileContents);
         }
@@ -99,7 +102,7 @@ cc.loader.loadBinarySync = function (url) {
             req.overrideMimeType('text\/plain; charset=x-user-defined');
         req.send(null);
         if (req.status !== 200) {
-            cc.log(errInfo);
+            log(errInfo);
             return null;
         }
 
@@ -111,7 +114,7 @@ cc.loader.loadBinarySync = function (url) {
 //Compatibility with IE9
 window.Uint8Array = window.Uint8Array || window.Array;
 
-if (cc.loader.loadBinary._IEFilter) {
+if (loader.loadBinary._IEFilter) {
     var IEBinaryToArray_ByteStr_Script =
         "<!-- IEBinaryToArray_ByteStr -->\r\n" +
             //"<script type='text/vbscript'>\r\n" +
@@ -137,7 +140,7 @@ if (cc.loader.loadBinary._IEFilter) {
     document.body.appendChild(myVBScript);
 
     // helper to convert from responseBody to a "responseText" like thing
-    cc._convertResponseBodyToText = function (binary) {
+    _convertResponseBodyToText = function (binary) {
         var byteMapping = {};
         for (var i = 0; i < 256; i++) {
             for (var j = 0; j < 256; j++) {

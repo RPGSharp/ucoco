@@ -1,3 +1,4 @@
+import { math } from './utility.js'
 /**
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -26,8 +27,8 @@
  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-(function(cc){
-    cc.math.Vec2 = function (x, y) {
+(function() {
+    math.Vec2 = function (x, y) {
         if(y === undefined){
             this.x = x.x;
             this.y = x.y;
@@ -37,18 +38,18 @@
         }
     };
 
-    var proto = cc.math.Vec2.prototype;
+    var proto = math.Vec2.prototype;
     proto.fill = function(x, y){   // = cc.kmVec2Fill
         this.x = x;
         this.y = y;
     };
 
     proto.length = function(){   // = cc.kmVec2Length
-        return Math.sqrt(cc.math.square(this.x) + cc.math.square(this.y));
+        return Math.sqrt(math.square(this.x) + math.square(this.y));
     };
 
     proto.lengthSq = function(){   // = cc.kmVec2LengthSq
-        return cc.math.square(this.x) + cc.math.square(this.y);
+        return math.square(this.x) + math.square(this.y);
     };
 
     proto.normalize = function(){  // = cc.kmVec2Normalize
@@ -58,7 +59,7 @@
         return this;
     };
 
-    cc.math.Vec2.add = function (pOut, pV1, pV2) {     // = cc.kmVec2Add
+    math.Vec2.add = function (pOut, pV1, pV2) {     // = cc.kmVec2Add
         pOut.x = pV1.x + pV2.x;
         pOut.y = pV1.y + pV2.y;
         return pOut
@@ -74,7 +75,7 @@
         return this.x * vec.x + this.y * vec.y;
     };
 
-    cc.math.Vec2.subtract = function (pOut, pV1, pV2) {      // = cc.kmVec2Subtract
+    math.Vec2.subtract = function (pOut, pV1, pV2) {      // = cc.kmVec2Subtract
         pOut.x = pV1.x - pV2.x;
         pOut.y = pV1.y - pV2.y;
         return pOut;
@@ -93,7 +94,7 @@
         return this;
     };
 
-    cc.math.Vec2.scale = function (pOut, pIn, s) {  // = cc.kmVec2Scale
+    math.Vec2.scale = function (pOut, pIn, s) {  // = cc.kmVec2Scale
         pOut.x = pIn.x * s;
         pOut.y = pIn.y * s;
         return pOut;
@@ -106,8 +107,8 @@
     };
 
     proto.equals = function (vec) {    // = cc.kmVec2AreEqual
-        return (this.x < vec.x + cc.math.EPSILON && this.x > vec.x - cc.math.EPSILON) &&
-            (this.y < vec.y + cc.math.EPSILON && this.y > vec.y - cc.math.EPSILON);
+        return (this.x < vec.x + math.EPSILON && this.x > vec.x - math.EPSILON) &&
+            (this.y < vec.y + math.EPSILON && this.y > vec.y - math.EPSILON);
     };
-})(cc);
+})();
 

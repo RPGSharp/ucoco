@@ -1,3 +1,11 @@
+export let ControlPotentiometer
+import { Control } from './CCControl.js'
+import { Sprite } from '../../../cocos2d/core/sprites/CCSprite.js'
+import { ProgressTimer } from '../../../cocos2d/progress-timer/CCProgressTimer.js'
+import { CONTROL_EVENT_VALUECHANGED } from './CCControl.js'
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { color } from '../../../cocos2d/core/platform/CCTypes.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
 /**
  * Copyright (c) 2008-2010 Ricardo Quesada
  * Copyright (c) 2011-2012 cocos2d-x.org
@@ -40,7 +48,7 @@
  * @property {cc.Sprite}        thumbSprite     - The thumb sprite of the potentionmeter
  * @property {cc.Point}         prevLocation    - The previous location of the potentionmeter
  */
-cc.ControlPotentiometer = cc.Control.extend(/** @lends cc.ControlPotentiometer# */{
+ControlPotentiometer = Control.extend(/** @lends cc.ControlPotentiometer# */{
     _thumbSprite:null,
     _progressTimer:null,
     _previousLocation:null,
@@ -55,16 +63,16 @@ cc.ControlPotentiometer = cc.Control.extend(/** @lends cc.ControlPotentiometer# 
     _className:"ControlPotentiometer",
 
     ctor:function (backgroundFile, progressFile, thumbFile) {
-        cc.Control.prototype.ctor.call(this);
+        Control.prototype.ctor.call(this);
         if (thumbFile != undefined) {
             // Prepare track for potentiometer
-            var backgroundSprite = new cc.Sprite(backgroundFile);
+            var backgroundSprite = new Sprite(backgroundFile);
 
             // Prepare thumb for potentiometer
-            var thumbSprite = new cc.Sprite(thumbFile);
+            var thumbSprite = new Sprite(thumbFile);
 
             // Prepare progress for potentiometer
-            var progressTimer = new cc.ProgressTimer(new cc.Sprite(progressFile));
+            var progressTimer = new ProgressTimer(new Sprite(progressFile));
             this.initWithTrackSprite_ProgressTimer_ThumbSprite(backgroundSprite, progressTimer, thumbSprite);
         }
     },
@@ -121,7 +129,7 @@ cc.ControlPotentiometer = cc.Control.extend(/** @lends cc.ControlPotentiometer# 
         this._progressTimer.setPercentage(percent * 100.0);
         this._thumbSprite.setRotation(percent * 360.0);
 
-        this.sendActionsForControlEvents(cc.CONTROL_EVENT_VALUECHANGED);
+        this.sendActionsForControlEvents(CONTROL_EVENT_VALUECHANGED);
     },
 
     getValue:function () {
@@ -183,7 +191,7 @@ cc.ControlPotentiometer = cc.Control.extend(/** @lends cc.ControlPotentiometer# 
     },
 
     onTouchEnded:function (touch, event) {
-        this.potentiometerEnded(cc.p(0, 0));
+        this.potentiometerEnded(p(0, 0));
     },
 
     /**
@@ -221,7 +229,7 @@ cc.ControlPotentiometer = cc.Control.extend(/** @lends cc.ControlPotentiometer# 
 
     potentiometerBegan:function (location) {
         this.setSelected(true);
-        this.getThumbSprite().setColor(cc.color.GRAY);
+        this.getThumbSprite().setColor(color.GRAY);
     },
 
     potentiometerMoved:function (location) {
@@ -241,7 +249,7 @@ cc.ControlPotentiometer = cc.Control.extend(/** @lends cc.ControlPotentiometer# 
     },
 
     potentiometerEnded:function (location) {
-        this.getThumbSprite().setColor(cc.color.WHITE);
+        this.getThumbSprite().setColor(color.WHITE);
         this.setSelected(false);
     },
     setThumbSprite:function (sprite) {
@@ -264,27 +272,27 @@ cc.ControlPotentiometer = cc.Control.extend(/** @lends cc.ControlPotentiometer# 
     }
 });
 
-var _p = cc.ControlPotentiometer.prototype;
+var _p = ControlPotentiometer.prototype;
 
 // Extended properties
 /** @expose */
 _p.value;
-cc.defineGetterSetter(_p, "value", _p.getValue, _p.setValue);
+defineGetterSetter(_p, "value", _p.getValue, _p.setValue);
 /** @expose */
 _p.minValue;
-cc.defineGetterSetter(_p, "minValue", _p.getMinimumValue, _p.setMinimumValue);
+defineGetterSetter(_p, "minValue", _p.getMinimumValue, _p.setMinimumValue);
 /** @expose */
 _p.maxValue;
-cc.defineGetterSetter(_p, "maxValue", _p.getMaximumValue, _p.setMaximumValue);
+defineGetterSetter(_p, "maxValue", _p.getMaximumValue, _p.setMaximumValue);
 /** @expose */
 _p.progressTimer;
-cc.defineGetterSetter(_p, "progressTimer", _p.getProgressTimer, _p.setProgressTimer);
+defineGetterSetter(_p, "progressTimer", _p.getProgressTimer, _p.setProgressTimer);
 /** @expose */
 _p.thumbSprite;
-cc.defineGetterSetter(_p, "thumbSprite", _p.getThumbSprite, _p.setThumbSprite);
+defineGetterSetter(_p, "thumbSprite", _p.getThumbSprite, _p.setThumbSprite);
 /** @expose */
 _p.prevLocation;
-cc.defineGetterSetter(_p, "prevLocation", _p.getPreviousLocation, _p.setPreviousLocation);
+defineGetterSetter(_p, "prevLocation", _p.getPreviousLocation, _p.setPreviousLocation);
 
 _p = null;
 
@@ -295,6 +303,6 @@ _p = null;
  * @param thumbFile
  * @returns {ControlPotentiometer}
  */
-cc.ControlPotentiometer.create = function (backgroundFile, progressFile, thumbFile) {
-    return new cc.ControlPotentiometer(backgroundFile, progressFile, thumbFile);
+ControlPotentiometer.create = function (backgroundFile, progressFile, thumbFile) {
+    return new ControlPotentiometer(backgroundFile, progressFile, thumbFile);
 };

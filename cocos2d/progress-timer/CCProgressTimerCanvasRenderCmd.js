@@ -1,3 +1,10 @@
+import { ProgressTimer } from './CCProgressTimer.js'
+import { rect } from '../core/cocoa/CCGeometry.js'
+import { p } from '../core/cocoa/CCGeometry.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { _renderContext } from '../../CCBoot.js'
+import { g_NumberOfDraws, incGNumberOfDraws } from '../core/CCDirector.js'
+import { size } from '../core/cocoa/CCGeometry.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -26,13 +33,13 @@
  * cc.ProgressTimer's rendering objects of Canvas
  */
 (function () {
-    cc.ProgressTimer.CanvasRenderCmd = function (renderableObject) {
+    ProgressTimer.CanvasRenderCmd = function (renderableObject) {
         this._rootCtor(renderableObject);
         this._needDraw = true;
 
         this._PI180 = Math.PI / 180;
-        this._barRect = cc.rect(0, 0, 0, 0);
-        this._origin = cc.p(0, 0);
+        this._barRect = rect(0, 0, 0, 0);
+        this._origin = p(0, 0);
         this._radius = 0;
         this._startAngle = 270;
         this._endAngle = 270;
@@ -40,11 +47,11 @@
         this._canUseDirtyRegion = true;
     };
 
-    var proto = cc.ProgressTimer.CanvasRenderCmd.prototype = Object.create(cc.Node.CanvasRenderCmd.prototype);
-    proto.constructor = cc.ProgressTimer.CanvasRenderCmd;
+    var proto = ProgressTimer.CanvasRenderCmd.prototype = Object.create(Node.CanvasRenderCmd.prototype);
+    proto.constructor = ProgressTimer.CanvasRenderCmd;
 
     proto.rendering = function (ctx, scaleX, scaleY) {
-        var wrapper = ctx || cc._renderContext, context = wrapper.getContext(), node = this._node, locSprite = node._sprite;
+        var wrapper = ctx || _renderContext, context = wrapper.getContext(), node = this._node, locSprite = node._sprite;
         var locTextureCoord = locSprite._renderCmd._textureCoord, alpha = locSprite._renderCmd._displayedOpacity / 255;
 
         if (locTextureCoord.width === 0 || locTextureCoord.height === 0)
@@ -73,13 +80,13 @@
         }
 
         //clip
-        if (node._type === cc.ProgressTimer.TYPE_BAR) {
+        if (node._type === ProgressTimer.TYPE_BAR) {
             var locBarRect = this._barRect;
             context.beginPath();
             context.rect(locBarRect.x, locBarRect.y, locBarRect.width, locBarRect.height);
             context.clip();
             context.closePath();
-        } else if (node._type === cc.ProgressTimer.TYPE_RADIAL) {
+        } else if (node._type === ProgressTimer.TYPE_RADIAL) {
             var locOriginX = this._origin.x;
             var locOriginY = this._origin.y;
             context.beginPath();
@@ -102,7 +109,7 @@
                 locX, locY, locWidth, locHeight);
         }
         wrapper.restore();
-        cc.g_NumberOfDraws++;
+        incGNumberOfDraws();
     };
 
     proto.releaseData = function () {
@@ -112,13 +119,13 @@
     };
 
     proto._updateProgress = function () {
-        this.setDirtyFlag(cc.Node._dirtyFlags.contentDirty);
+        this.setDirtyFlag(Node._dirtyFlags.contentDirty);
         var node = this._node;
         var locSprite = node._sprite;
         var sw = locSprite.width, sh = locSprite.height;
         var locMidPoint = node._midPoint;
 
-        if (node._type === cc.ProgressTimer.TYPE_RADIAL) {
+        if (node._type === ProgressTimer.TYPE_RADIAL) {
             this._radius = Math.round(Math.sqrt(sw * sw + sh * sh));
             var locStartAngle, locEndAngle, locCounterClockWise = false, locOrigin = this._origin;
             locOrigin.x = sw * locMidPoint.x;
@@ -155,11 +162,11 @@
             var percentageF = node._percentage / 100;
             var locBarRect = this._barRect;
 
-            var drewSize = cc.size((sw * (1 - locBarChangeRate.x)), (sh * (1 - locBarChangeRate.y)));
-            var drawingSize = cc.size((sw - drewSize.width) * percentageF, (sh - drewSize.height) * percentageF);
-            var currentDrawSize = cc.size(drewSize.width + drawingSize.width, drewSize.height + drawingSize.height);
+            var drewSize = size((sw * (1 - locBarChangeRate.x)), (sh * (1 - locBarChangeRate.y)));
+            var drawingSize = size((sw - drewSize.width) * percentageF, (sh - drewSize.height) * percentageF);
+            var currentDrawSize = size(drewSize.width + drawingSize.width, drewSize.height + drawingSize.height);
 
-            var startPoint = cc.p(sw * locMidPoint.x, sh * locMidPoint.y);
+            var startPoint = p(sw * locMidPoint.x, sh * locMidPoint.y);
 
             var needToLeft = startPoint.x - currentDrawSize.width / 2;
             if ((locMidPoint.x > 0.5) && (currentDrawSize.width / 2 >= sw - startPoint.x))
@@ -201,7 +208,7 @@
         var node = this._node;
         if (!node._sprite)
             return;
-        var flags = cc.Node._dirtyFlags, locFlag = this._dirtyFlag;
+        var flags = Node._dirtyFlags, locFlag = this._dirtyFlag;
         var parentNode = parentCmd ? parentCmd._node : null;
 
         if (parentNode && parentNode._cascadeColorEnabled && (parentCmd._dirtyFlag & flags.colorDirty))
@@ -251,7 +258,7 @@
         var node = this._node;
         if (!node._sprite)
             return;
-        var flags = cc.Node._dirtyFlags, locFlag = this._dirtyFlag;
+        var flags = Node._dirtyFlags, locFlag = this._dirtyFlag;
         var spriteCmd = node._sprite._renderCmd;
         var spriteFlag = spriteCmd._dirtyFlag;
 
@@ -279,7 +286,7 @@
             this.transform(this.getParentRenderCmd(), true);
         }
         if(locFlag & flags.contentDirty) {
-            this._notifyRegionStatus && this._notifyRegionStatus(cc.Node.CanvasRenderCmd.RegionStatus.Dirty);
+            this._notifyRegionStatus && this._notifyRegionStatus(Node.CanvasRenderCmd.RegionStatus.Dirty);
         }
         this._dirtyFlag = 0;
     };

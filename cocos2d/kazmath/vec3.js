@@ -1,3 +1,5 @@
+export let kmVec3
+import { math } from './utility.js'
 /**
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -26,7 +28,7 @@
  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-(function(cc) {
+(function() {
     /**
      * A 3d vector.
      * @class
@@ -35,7 +37,7 @@
      * @param {number} [z]
      */
 
-    cc.math.Vec3 = cc.kmVec3 = function (x, y, z) {
+    math.Vec3 = kmVec3 = function (x, y, z) {
         if(x && y === undefined){
             this.x = x.x;
             this.y = x.y;
@@ -47,11 +49,11 @@
         }
     };
 
-    cc.math.vec3 = function(x, y, z){
-        return new cc.math.Vec3(x, y, z);
+    math.vec3 = function(x, y, z){
+        return new math.Vec3(x, y, z);
     };
 
-    var _p = cc.math.Vec3.prototype;
+    var _p = math.Vec3.prototype;
 
     _p.fill = function (x, y, z) {    // =cc.kmVec3Fill
         if (x && y === undefined) {
@@ -67,11 +69,11 @@
     };
 
     _p.length = function () {     //=cc.kmVec3Length
-        return Math.sqrt(cc.math.square(this.x) + cc.math.square(this.y) + cc.math.square(this.z));
+        return Math.sqrt(math.square(this.x) + math.square(this.y) + math.square(this.z));
     };
 
     _p.lengthSq = function () {   //=cc.kmVec3LengthSq
-        return cc.math.square(this.x) + cc.math.square(this.y) + cc.math.square(this.z)
+        return math.square(this.x) + math.square(this.y) + math.square(this.z)
     };
 
     _p.normalize = function () {  //= cc.kmVec3Normalize
@@ -136,7 +138,7 @@
          b = (a×M)T
          Out = 1⁄bw(bx, by, bz)
          */
-        var v = new cc.math.Vec4(this.x, this.y, this.z, 1.0);
+        var v = new math.Vec4(this.x, this.y, this.z, 1.0);
         v.transform(mat4);
         this.x = v.x / v.w;
         this.y = v.y / v.w;
@@ -152,7 +154,7 @@
     };
 
     _p.equals = function(vec){    // = cc.kmVec3AreEqual
-        var EPSILON = cc.math.EPSILON;
+        var EPSILON = math.EPSILON;
         return (this.x < (vec.x + EPSILON) && this.x > (vec.x - EPSILON)) &&
             (this.y < (vec.y + EPSILON) && this.y > (vec.y - EPSILON)) &&
             (this.z < (vec.z + EPSILON) && this.z > (vec.z - EPSILON));
@@ -160,7 +162,7 @@
 
     _p.inverseTransform = function(mat4){   //= cc.kmVec3InverseTransform
         var mat = mat4.mat;
-        var v1 = new cc.math.Vec3(this.x - mat[12], this.y - mat[13], this.z - mat[14]);
+        var v1 = new math.Vec3(this.x - mat[12], this.y - mat[13], this.z - mat[14]);
         this.x = v1.x * mat[0] + v1.y * mat[1] + v1.z * mat[2];
         this.y = v1.x * mat[4] + v1.y * mat[5] + v1.z * mat[6];
         this.z = v1.x * mat[8] + v1.y * mat[9] + v1.z * mat[10];
@@ -184,7 +186,7 @@
          return this;
     };
 
-    cc.math.Vec3.zero = function(vec){   // = cc.kmVec3Zero
+    math.Vec3.zero = function(vec){   // = cc.kmVec3Zero
         vec.x = vec.y = vec.z = 0.0;
         return vec;
     };
@@ -196,4 +198,4 @@
         tyArr[2] = this.z;
         return tyArr;
     };
-})(cc);
+})();

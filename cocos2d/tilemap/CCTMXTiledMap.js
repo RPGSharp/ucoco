@@ -1,3 +1,13 @@
+export let TMX_ORIENTATION_ORTHO
+export let TMX_ORIENTATION_HEX
+export let TMX_ORIENTATION_ISO
+export let TMXTiledMap
+import { Node } from '../core/base-nodes/CCNode.js'
+import { TMXMapInfo } from './CCTMXXMLParser.js'
+import { log } from '../../CCDebugger.js'
+import { TMXLayer } from './CCTMXLayer.js'
+import { TMX_TILE_FLIPPED_MASK } from './CCTMXXMLParser.js'
+import { defineGetterSetter } from '../core/platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -29,7 +39,7 @@
  * @constant
  * @type Number
  */
-cc.TMX_ORIENTATION_ORTHO = 0;
+TMX_ORIENTATION_ORTHO = 0;
 
 /**
  * Hexagonal orientation
@@ -37,14 +47,14 @@ cc.TMX_ORIENTATION_ORTHO = 0;
  * @type Number
  */
 
-cc.TMX_ORIENTATION_HEX = 1;
+TMX_ORIENTATION_HEX = 1;
 
 /**
  * Isometric orientation
  * @constant
  * @type Number
  */
-cc.TMX_ORIENTATION_ISO = 2;
+TMX_ORIENTATION_ISO = 2;
 
 /**
  * <p>cc.TMXTiledMap knows how to parse and render a TMX map.</p>
@@ -121,7 +131,7 @@ cc.TMX_ORIENTATION_ISO = 2;
  * var xmlStr = cc.loader.getRes(filePath);
  * var tmxTiledMap = new cc.TMXTiledMap(xmlStr, resources);
  */
-cc.TMXTiledMap = cc.Node.extend(/** @lends cc.TMXTiledMap# */{
+TMXTiledMap = Node.extend(/** @lends cc.TMXTiledMap# */{
 	properties: null,
 	mapOrientation: null,
 	objectGroups: null,
@@ -140,9 +150,9 @@ cc.TMXTiledMap = cc.Node.extend(/** @lends cc.TMXTiledMap# */{
      * @param {String} resourcePath   If tmxFile is a file name ,it is not required.If tmxFile is content string ,it is must required.
      */
     ctor:function(tmxFile,resourcePath){
-        cc.Node.prototype.ctor.call(this);
-        this._mapSize = cc.size(0, 0);
-        this._tileSize = cc.size(0, 0);
+        Node.prototype.ctor.call(this);
+        this._mapSize = size(0, 0);
+        this._tileSize = size(0, 0);
 
         if(resourcePath !== undefined){
             this.initWithXML(tmxFile,resourcePath);
@@ -156,7 +166,7 @@ cc.TMXTiledMap = cc.Node.extend(/** @lends cc.TMXTiledMap# */{
      * @return {cc.Size}
      */
     getMapSize:function () {
-        return cc.size(this._mapSize.width, this._mapSize.height);
+        return size(this._mapSize.width, this._mapSize.height);
     },
 
     /**
@@ -186,7 +196,7 @@ cc.TMXTiledMap = cc.Node.extend(/** @lends cc.TMXTiledMap# */{
      * @return {cc.Size}
      */
     getTileSize:function () {
-        return cc.size(this._tileSize.width, this._tileSize.height);
+        return size(this._tileSize.width, this._tileSize.height);
     },
 
     /**
@@ -273,13 +283,13 @@ cc.TMXTiledMap = cc.Node.extend(/** @lends cc.TMXTiledMap# */{
             throw new Error("cc.TMXTiledMap.initWithTMXFile(): tmxFile should be non-null or non-empty string.");
 	    this.width = 0;
 	    this.height = 0;
-        var mapInfo = new cc.TMXMapInfo(tmxFile);
+        var mapInfo = new TMXMapInfo(tmxFile);
         if (!mapInfo)
             return false;
 
         var locTilesets = mapInfo.getTilesets();
         if(!locTilesets || locTilesets.length === 0)
-            cc.log("cc.TMXTiledMap.initWithTMXFile(): Map not found. Please check the filename.");
+            log("cc.TMXTiledMap.initWithTMXFile(): Map not found. Please check the filename.");
         this._buildWithMapInfo(mapInfo);
         return true;
     },
@@ -294,10 +304,10 @@ cc.TMXTiledMap = cc.Node.extend(/** @lends cc.TMXTiledMap# */{
         this.width = 0;
 	    this.height = 0;
 
-        var mapInfo = new cc.TMXMapInfo(tmxString, resourcePath);
+        var mapInfo = new TMXMapInfo(tmxString, resourcePath);
         var locTilesets = mapInfo.getTilesets();
         if(!locTilesets || locTilesets.length === 0)
-            cc.log("cc.TMXTiledMap.initWithXML(): Map not found. Please check the filename.");
+            log("cc.TMXTiledMap.initWithXML(): Map not found. Please check the filename.");
         this._buildWithMapInfo(mapInfo);
         return true;
     },
@@ -336,7 +346,7 @@ cc.TMXTiledMap = cc.Node.extend(/** @lends cc.TMXTiledMap# */{
         var retArr = [], locChildren = this._children;
         for(var i = 0, len = locChildren.length;i< len;i++){
             var layer = locChildren[i];
-            if(layer && layer instanceof cc.TMXLayer)
+            if(layer && layer instanceof TMXLayer)
                 retArr.push(layer);
         }
         return retArr;
@@ -396,7 +406,7 @@ cc.TMXTiledMap = cc.Node.extend(/** @lends cc.TMXTiledMap# */{
      * @deprecated
      */
     propertiesForGID:function (GID) {
-        cc.log("propertiesForGID is deprecated. Please use getPropertiesForGID instead.");
+        log("propertiesForGID is deprecated. Please use getPropertiesForGID instead.");
         return this.getPropertiesForGID[GID];
     },
 
@@ -411,7 +421,7 @@ cc.TMXTiledMap = cc.Node.extend(/** @lends cc.TMXTiledMap# */{
 
     _parseLayer:function (layerInfo, mapInfo) {
         var tileset = this._tilesetForLayer(layerInfo, mapInfo);
-        var layer = new cc.TMXLayer(tileset, layerInfo, mapInfo);
+        var layer = new TMXLayer(tileset, layerInfo, mapInfo);
         // tell the layerinfo to release the ownership of the tiles map.
         layerInfo.ownTiles = false;
         return layer;
@@ -431,7 +441,7 @@ cc.TMXTiledMap = cc.Node.extend(/** @lends cc.TMXTiledMap# */{
                             if (gid !== 0) {
                                 // Optimization: quick return
                                 // if the layer is invalid (more than 1 tileset per layer) an cc.assert will be thrown later
-                                if (((gid & cc.TMX_TILE_FLIPPED_MASK)>>>0) >= tileset.firstGid) {
+                                if (((gid & TMX_TILE_FLIPPED_MASK)>>>0) >= tileset.firstGid) {
                                     return tileset;
                                 }
                             }
@@ -443,26 +453,26 @@ cc.TMXTiledMap = cc.Node.extend(/** @lends cc.TMXTiledMap# */{
         }
 
         // If all the tiles are 0, return empty tileset
-        cc.log("cocos2d: Warning: TMX Layer " + layerInfo.name + " has no tiles");
+        log("cocos2d: Warning: TMX Layer " + layerInfo.name + " has no tiles");
         return null;
     }
 });
 
-var _p = cc.TMXTiledMap.prototype;
+var _p = TMXTiledMap.prototype;
 
 // Extended properties
 /** @expose */
 _p.mapWidth;
-cc.defineGetterSetter(_p, "mapWidth", _p._getMapWidth, _p._setMapWidth);
+defineGetterSetter(_p, "mapWidth", _p._getMapWidth, _p._setMapWidth);
 /** @expose */
 _p.mapHeight;
-cc.defineGetterSetter(_p, "mapHeight", _p._getMapHeight, _p._setMapHeight);
+defineGetterSetter(_p, "mapHeight", _p._getMapHeight, _p._setMapHeight);
 /** @expose */
 _p.tileWidth;
-cc.defineGetterSetter(_p, "tileWidth", _p._getTileWidth, _p._setTileWidth);
+defineGetterSetter(_p, "tileWidth", _p._getTileWidth, _p._setTileWidth);
 /** @expose */
 _p.tileHeight;
-cc.defineGetterSetter(_p, "tileHeight", _p._getTileHeight, _p._setTileHeight);
+defineGetterSetter(_p, "tileHeight", _p._getTileHeight, _p._setTileHeight);
 
 
 /**
@@ -473,6 +483,6 @@ cc.defineGetterSetter(_p, "tileHeight", _p._getTileHeight, _p._setTileHeight);
  * @param {String} resourcePath   If tmxFile is a file name ,it is not required.If tmxFile is content string ,it is must required.
  * @return {cc.TMXTiledMap|undefined}
  */
-cc.TMXTiledMap.create = function (tmxFile,resourcePath) {
-    return new cc.TMXTiledMap(tmxFile,resourcePath);
+TMXTiledMap.create = function (tmxFile,resourcePath) {
+    return new TMXTiledMap(tmxFile,resourcePath);
 };

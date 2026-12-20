@@ -1,3 +1,28 @@
+export let CONTROL_EVENT_TOTAL_NUMBER
+export let CONTROL_EVENT_TOUCH_DOWN
+export let CONTROL_EVENT_TOUCH_DRAG_INSIDE
+export let CONTROL_EVENT_TOUCH_DRAG_OUTSIDE
+export let CONTROL_EVENT_TOUCH_DRAG_ENTER
+export let CONTROL_EVENT_TOUCH_DRAG_EXIT
+export let CONTROL_EVENT_TOUCH_UP_INSIDE
+export let CONTROL_EVENT_TOUCH_UP_OUTSIDE
+export let CONTROL_EVENT_TOUCH_CANCEL
+export let CONTROL_EVENT_VALUECHANGED
+export let CONTROL_STATE_NORMAL
+export let CONTROL_STATE_HIGHLIGHTED
+export let CONTROL_STATE_DISABLED
+export let CONTROL_STATE_SELECTED
+export let CONTROL_STATE_INITIAL
+export let Control
+import { Layer } from '../../../cocos2d/core/layers/CCLayer.js'
+import { color } from '../../../cocos2d/core/platform/CCTypes.js'
+import { EventListener } from '../../../cocos2d/core/event-manager/CCEventListener.js'
+import { eventManager } from '../../../cocos2d/core/event-manager/CCEventManager.js'
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { rectContainsPoint } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { Invocation } from './CCInvocation.js'
+import { arrayRemoveObject } from '../../../cocos2d/core/platform/CCMacro.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
 /**
  * Copyright (c) 2008-2010 Ricardo Quesada
  * Copyright (c) 2011-2012 cocos2d-x.org
@@ -26,25 +51,25 @@
  */
 
 /** Number of kinds of control event. */
-cc.CONTROL_EVENT_TOTAL_NUMBER = 9;
+CONTROL_EVENT_TOTAL_NUMBER = 9;
 
 /** Kinds of possible events for the control objects. */
-cc.CONTROL_EVENT_TOUCH_DOWN = 1 << 0;    // A touch-down event in the control.
-cc.CONTROL_EVENT_TOUCH_DRAG_INSIDE = 1 << 1;    // An event where a finger is dragged inside the bounds of the control.
-cc.CONTROL_EVENT_TOUCH_DRAG_OUTSIDE = 1 << 2;    // An event where a finger is dragged just outside the bounds of the control.
-cc.CONTROL_EVENT_TOUCH_DRAG_ENTER = 1 << 3;    // An event where a finger is dragged into the bounds of the control.
-cc.CONTROL_EVENT_TOUCH_DRAG_EXIT = 1 << 4;    // An event where a finger is dragged from within a control to outside its bounds.
-cc.CONTROL_EVENT_TOUCH_UP_INSIDE = 1 << 5;    // A touch-up event in the control where the finger is inside the bounds of the control.
-cc.CONTROL_EVENT_TOUCH_UP_OUTSIDE = 1 << 6;    // A touch-up event in the control where the finger is outside the bounds of the control.
-cc.CONTROL_EVENT_TOUCH_CANCEL = 1 << 7;    // A system event canceling the current touches for the control.
-cc.CONTROL_EVENT_VALUECHANGED = 1 << 8;    // A touch dragging or otherwise manipulating a control; causing it to emit a series of different values.
+CONTROL_EVENT_TOUCH_DOWN = 1 << 0;    // A touch-down event in the control.
+CONTROL_EVENT_TOUCH_DRAG_INSIDE = 1 << 1;    // An event where a finger is dragged inside the bounds of the control.
+CONTROL_EVENT_TOUCH_DRAG_OUTSIDE = 1 << 2;    // An event where a finger is dragged just outside the bounds of the control.
+CONTROL_EVENT_TOUCH_DRAG_ENTER = 1 << 3;    // An event where a finger is dragged into the bounds of the control.
+CONTROL_EVENT_TOUCH_DRAG_EXIT = 1 << 4;    // An event where a finger is dragged from within a control to outside its bounds.
+CONTROL_EVENT_TOUCH_UP_INSIDE = 1 << 5;    // A touch-up event in the control where the finger is inside the bounds of the control.
+CONTROL_EVENT_TOUCH_UP_OUTSIDE = 1 << 6;    // A touch-up event in the control where the finger is outside the bounds of the control.
+CONTROL_EVENT_TOUCH_CANCEL = 1 << 7;    // A system event canceling the current touches for the control.
+CONTROL_EVENT_VALUECHANGED = 1 << 8;    // A touch dragging or otherwise manipulating a control; causing it to emit a series of different values.
 
 /** The possible state for a control.  */
-cc.CONTROL_STATE_NORMAL = 1 << 0; // The normal; or default state of a control梩hat is; enabled but neither selected nor highlighted.
-cc.CONTROL_STATE_HIGHLIGHTED = 1 << 1; // Highlighted state of a control. A control enters this state when a touch down; drag inside or drag enter is performed. You can retrieve and set this value through the highlighted property.
-cc.CONTROL_STATE_DISABLED = 1 << 2; // Disabled state of a control. This state indicates that the control is currently disabled. You can retrieve and set this value through the enabled property.
-cc.CONTROL_STATE_SELECTED = 1 << 3;  // Selected state of a control. This state indicates that the control is currently selected. You can retrieve and set this value through the selected property.
-cc.CONTROL_STATE_INITIAL = 1 << 3;
+CONTROL_STATE_NORMAL = 1 << 0; // The normal; or default state of a control梩hat is; enabled but neither selected nor highlighted.
+CONTROL_STATE_HIGHLIGHTED = 1 << 1; // Highlighted state of a control. A control enters this state when a touch down; drag inside or drag enter is performed. You can retrieve and set this value through the highlighted property.
+CONTROL_STATE_DISABLED = 1 << 2; // Disabled state of a control. This state indicates that the control is currently disabled. You can retrieve and set this value through the enabled property.
+CONTROL_STATE_SELECTED = 1 << 3;  // Selected state of a control. This state indicates that the control is currently selected. You can retrieve and set this value through the selected property.
+CONTROL_STATE_INITIAL = 1 << 3;
 
 /**
  * CCControl is inspired by the UIControl API class from the UIKit library of
@@ -62,7 +87,7 @@ cc.CONTROL_STATE_INITIAL = 1 << 3;
  * @property {Boolean}  selected    - Indicate whether the control node is selected
  * @property {Boolean}  highlighted - Indicate whether the control node is highlighted
  */
-cc.Control = cc.Layer.extend(/** @lends cc.Control# */{
+Control = Layer.extend(/** @lends cc.Control# */{
     _isOpacityModifyRGB: false,
     _hasVisibleParents: false,
     _touchListener: null,
@@ -83,7 +108,7 @@ cc.Control = cc.Layer.extend(/** @lends cc.Control# */{
     },
 
     /** The current control state constant. */
-    _state: cc.CONTROL_STATE_NORMAL,
+    _state: CONTROL_STATE_NORMAL,
     getState: function () {
         return this._state;
     },
@@ -100,7 +125,7 @@ cc.Control = cc.Layer.extend(/** @lends cc.Control# */{
      */
     setEnabled: function (enabled) {
         this._enabled = enabled;
-        this._state = enabled ? cc.CONTROL_STATE_NORMAL : cc.CONTROL_STATE_DISABLED;
+        this._state = enabled ? CONTROL_STATE_NORMAL : CONTROL_STATE_DISABLED;
 
         this.needsLayout();
     },
@@ -142,20 +167,20 @@ cc.Control = cc.Layer.extend(/** @lends cc.Control# */{
     },
 
     ctor: function () {
-        cc.Layer.prototype.ctor.call(this);
+        Layer.prototype.ctor.call(this);
         this._dispatchTable = {};
-        this._color = cc.color.WHITE;
+        this._color = color.WHITE;
     },
 
     init: function () {
         // Initialise instance variables
-        this._state = cc.CONTROL_STATE_NORMAL;
+        this._state = CONTROL_STATE_NORMAL;
         this._enabled = true;
         this._selected = false;
         this._highlighted = false;
 
-        var listener = cc.EventListener.create({
-            event: cc.EventListener.TOUCH_ONE_BY_ONE,
+        var listener = EventListener.create({
+            event: EventListener.TOUCH_ONE_BY_ONE,
             swallowTouches: true
         });
         if (this.onTouchBegan)
@@ -173,8 +198,8 @@ cc.Control = cc.Layer.extend(/** @lends cc.Control# */{
     onEnter: function () {
         var locListener = this._touchListener;
         if (!locListener._isRegistered())
-            cc.eventManager.addListener(locListener, this);
-        cc.Node.prototype.onEnter.call(this);
+            eventManager.addListener(locListener, this);
+        Node.prototype.onEnter.call(this);
     },
 
     /**
@@ -184,7 +209,7 @@ cc.Control = cc.Layer.extend(/** @lends cc.Control# */{
      */
     sendActionsForControlEvents: function (controlEvents) {
         // For each control events
-        for (var i = 0, len = cc.CONTROL_EVENT_TOTAL_NUMBER; i < len; i++) {
+        for (var i = 0, len = CONTROL_EVENT_TOTAL_NUMBER; i < len; i++) {
             // If the given controlEvents bitmask contains the curent event
             if ((controlEvents & (1 << i))) {
                 // Call invocations
@@ -211,7 +236,7 @@ cc.Control = cc.Layer.extend(/** @lends cc.Control# */{
      */
     addTargetWithActionForControlEvents: function (target, action, controlEvents) {
         // For each control events
-        for (var i = 0, len = cc.CONTROL_EVENT_TOTAL_NUMBER; i < len; i++) {
+        for (var i = 0, len = CONTROL_EVENT_TOTAL_NUMBER; i < len; i++) {
             // If the given controlEvents bit mask contains the current event
             if ((controlEvents & (1 << i)))
                 this._addTargetWithActionForControlEvent(target, action, 1 << i);
@@ -227,7 +252,7 @@ cc.Control = cc.Layer.extend(/** @lends cc.Control# */{
      */
     removeTargetWithActionForControlEvents: function (target, action, controlEvents) {
         // For each control events
-        for (var i = 0, len = cc.CONTROL_EVENT_TOTAL_NUMBER; i < len; i++) {
+        for (var i = 0, len = CONTROL_EVENT_TOTAL_NUMBER; i < len; i++) {
             // If the given controlEvents bitmask contains the current event
             if ((controlEvents & (1 << i)))
                 this._removeTargetWithActionForControlEvent(target, action, 1 << i);
@@ -253,7 +278,7 @@ cc.Control = cc.Layer.extend(/** @lends cc.Control# */{
     isTouchInside: function (touch) {
         var touchLocation = touch.getLocation(); // Get the touch position
         touchLocation = this.getParent().convertToNodeSpace(touchLocation);
-        return cc.rectContainsPoint(this.getBoundingBox(), touchLocation);
+        return rectContainsPoint(this.getBoundingBox(), touchLocation);
     },
 
     /**
@@ -301,7 +326,7 @@ cc.Control = cc.Layer.extend(/** @lends cc.Control# */{
      */
     _addTargetWithActionForControlEvent: function (target, action, controlEvent) {
         // Create the invocation object
-        var invocation = new cc.Invocation(target, action, controlEvent);
+        var invocation = new Invocation(target, action, controlEvent);
 
         // Add the invocation into the dispatch list for the given control event
         var eventInvocationList = this._dispatchListforControlEvent(controlEvent);
@@ -337,7 +362,7 @@ cc.Control = cc.Layer.extend(/** @lends cc.Control# */{
                     shouldBeRemoved = (shouldBeRemoved && (action === invocation.getAction()));
                 // Remove the corresponding invocation object
                 if (shouldBeRemoved)
-                    cc.arrayRemoveObject(eventInvocationList, invocation);
+                    arrayRemoveObject(eventInvocationList, invocation);
                 else
                     i++;
             }
@@ -351,26 +376,26 @@ cc.Control = cc.Layer.extend(/** @lends cc.Control# */{
     }
 });
 
-var _p = cc.Control.prototype;
+var _p = Control.prototype;
 
 // Extended properties
 /** @expose */
 _p.state;
-cc.defineGetterSetter(_p, "state", _p.getState);
+defineGetterSetter(_p, "state", _p.getState);
 /** @expose */
 _p.enabled;
-cc.defineGetterSetter(_p, "enabled", _p.isEnabled, _p.setEnabled);
+defineGetterSetter(_p, "enabled", _p.isEnabled, _p.setEnabled);
 /** @expose */
 _p.selected;
-cc.defineGetterSetter(_p, "selected", _p.isSelected, _p.setSelected);
+defineGetterSetter(_p, "selected", _p.isSelected, _p.setSelected);
 /** @expose */
 _p.highlighted;
-cc.defineGetterSetter(_p, "highlighted", _p.isHighlighted, _p.setHighlighted);
+defineGetterSetter(_p, "highlighted", _p.isHighlighted, _p.setHighlighted);
 
 _p = null;
 
-cc.Control.create = function () {
-    var retControl = new cc.Control();
+Control.create = function () {
+    var retControl = new Control();
     if (retControl && retControl.init())
         return retControl;
     return null;

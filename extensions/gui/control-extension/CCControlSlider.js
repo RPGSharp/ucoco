@@ -1,3 +1,14 @@
+export let SLIDER_MARGIN_H
+export let SLIDER_MARGIN_V
+export let ControlSlider
+import { Control } from './CCControl.js'
+import { Sprite } from '../../../cocos2d/core/sprites/CCSprite.js'
+import { CONTROL_EVENT_VALUECHANGED } from './CCControl.js'
+import { rectContainsPoint } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { ControlUtils } from './CCControlUtils.js'
+import { color } from '../../../cocos2d/core/platform/CCTypes.js'
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
 /**
  *
  * Copyright (c) 2008-2010 Ricardo Quesada
@@ -32,8 +43,8 @@
 /**
  * @ignore
  */
-cc.SLIDER_MARGIN_H = 24;
-cc.SLIDER_MARGIN_V = 8;
+SLIDER_MARGIN_H = 24;
+SLIDER_MARGIN_V = 8;
 
 /**
  * ControlSlider: Slider ui component.
@@ -49,7 +60,7 @@ cc.SLIDER_MARGIN_V = 8;
  * @property {cc.Sprite}    progressSprite      - <@readonly> The background sprite
  * @property {cc.Sprite}    backgroundSprite    - <@readonly> The overlay sprite
  */
-cc.ControlSlider = cc.Control.extend(/** @lends cc.ControlSlider# */{
+ControlSlider = Control.extend(/** @lends cc.ControlSlider# */{
     _value:0,
     _minimumValue:0,
     _maximumValue:0,
@@ -62,16 +73,16 @@ cc.ControlSlider = cc.Control.extend(/** @lends cc.ControlSlider# */{
     _className:"ControlSlider",
 
     ctor:function (bgFile, progressFile, thumbFile) {
-        cc.Control.prototype.ctor.call(this);
+        Control.prototype.ctor.call(this);
         if (thumbFile != undefined) {
             // Prepare background for slider
-            var bgSprite = new cc.Sprite(bgFile);
+            var bgSprite = new Sprite(bgFile);
 
             // Prepare progress for slider
-            var progressSprite = new cc.Sprite(progressFile);
+            var progressSprite = new Sprite(progressFile);
 
             // Prepare thumb (menuItem) for slider
-            var thumbSprite = new cc.Sprite(thumbFile);
+            var thumbSprite = new Sprite(thumbFile);
 
             this.initWithSprites(bgSprite, progressSprite, thumbSprite);
         }
@@ -86,7 +97,7 @@ cc.ControlSlider = cc.Control.extend(/** @lends cc.ControlSlider# */{
         value = Math.min(value, this._maximumValue);
         this._value = value;
         this.needsLayout();
-        this.sendActionsForControlEvents(cc.CONTROL_EVENT_VALUECHANGED);
+        this.sendActionsForControlEvents(CONTROL_EVENT_VALUECHANGED);
     },
 
     getMinimumValue:function () {
@@ -118,7 +129,7 @@ cc.ControlSlider = cc.Control.extend(/** @lends cc.ControlSlider# */{
         rect.width += this._thumbSprite.getContentSize().width;
         rect.x -= this._thumbSprite.getContentSize().width / 2;
 
-        return cc.rectContainsPoint(rect, touchLocation);
+        return rectContainsPoint(rect, touchLocation);
     },
     locationFromTouch:function (touch) {
         var touchLocation = touch.getLocation();                      // Get the touch position
@@ -166,7 +177,7 @@ cc.ControlSlider = cc.Control.extend(/** @lends cc.ControlSlider# */{
      * @param {cc.Sprite} thumbSprite         CCMenuItem, that is used as a thumb.
      */
     initWithSprites:function (backgroundSprite, progressSprite, thumbSprite) {
-        if (cc.Control.prototype.init.call(this)) {
+        if (Control.prototype.init.call(this)) {
             this.ignoreAnchorPointForPosition(false);
 
             this._backgroundSprite = backgroundSprite;
@@ -174,7 +185,7 @@ cc.ControlSlider = cc.Control.extend(/** @lends cc.ControlSlider# */{
             this._thumbSprite = thumbSprite;
 
             // Defines the content size
-            var maxRect = cc.ControlUtils.CCRectUnion(backgroundSprite.getBoundingBox(), thumbSprite.getBoundingBox());
+            var maxRect = ControlUtils.CCRectUnion(backgroundSprite.getBoundingBox(), thumbSprite.getBoundingBox());
             this.setContentSize(maxRect.width, maxRect.height);
 
             // Add the slider background
@@ -201,7 +212,7 @@ cc.ControlSlider = cc.Control.extend(/** @lends cc.ControlSlider# */{
     },
 
     setEnabled:function (enabled) {
-        cc.Control.prototype.setEnabled.call(this, enabled);
+        Control.prototype.setEnabled.call(this, enabled);
         if (this._thumbSprite) {
             this._thumbSprite.setOpacity(enabled ? 255 : 128);
         }
@@ -209,7 +220,7 @@ cc.ControlSlider = cc.Control.extend(/** @lends cc.ControlSlider# */{
 
     sliderBegan:function (location) {
         this.setSelected(true);
-        this._thumbSprite.setColor(cc.color.GRAY);
+        this._thumbSprite.setColor(color.GRAY);
         this.setValue(this.valueForLocation(location));
     },
     sliderMoved:function (location) {
@@ -219,7 +230,7 @@ cc.ControlSlider = cc.Control.extend(/** @lends cc.ControlSlider# */{
         if (this.isSelected()) {
             this.setValue(this.valueForLocation(this._thumbSprite.getPosition()));
         }
-        this._thumbSprite.setColor(cc.color.WHITE);
+        this._thumbSprite.setColor(color.WHITE);
         this.setSelected(false);
     },
 
@@ -229,8 +240,8 @@ cc.ControlSlider = cc.Control.extend(/** @lends cc.ControlSlider# */{
 
         if (touchLocation.x < 0) {
             touchLocation.x = 0;
-        } else if (touchLocation.x > this._backgroundSprite.getContentSize().width + cc.SLIDER_MARGIN_H) {
-            touchLocation.x = this._backgroundSprite.getContentSize().width + cc.SLIDER_MARGIN_H;
+        } else if (touchLocation.x > this._backgroundSprite.getContentSize().width + SLIDER_MARGIN_H) {
+            touchLocation.x = this._backgroundSprite.getContentSize().width + SLIDER_MARGIN_H;
         }
         return touchLocation;
     },
@@ -248,7 +259,7 @@ cc.ControlSlider = cc.Control.extend(/** @lends cc.ControlSlider# */{
         this.sliderMoved(location);
     },
     onTouchEnded:function (touch, event) {
-        this.sliderEnded(cc.p(0,0));
+        this.sliderEnded(p(0,0));
     },
     needsLayout:function(){
         var percent = (this._value - this._minimumValue) / (this._maximumValue - this._minimumValue);
@@ -256,7 +267,7 @@ cc.ControlSlider = cc.Control.extend(/** @lends cc.ControlSlider# */{
 
         // Stretches content proportional to newLevel
         var textureRect = this._progressSprite.getTextureRect();
-        textureRect = cc.rect(textureRect.x, textureRect.y, this._thumbSprite.getPositionX(), textureRect.height);
+        textureRect = rect(textureRect.x, textureRect.y, this._thumbSprite.getPositionX(), textureRect.height);
         this._progressSprite.setTextureRect(textureRect, this._progressSprite.isTextureRectRotated());
         this._thumbSprite._renderCmd.transform(this._renderCmd);
     },
@@ -267,33 +278,33 @@ cc.ControlSlider = cc.Control.extend(/** @lends cc.ControlSlider# */{
     }
 });
 
-var _p = cc.ControlSlider.prototype;
+var _p = ControlSlider.prototype;
 
 // Extended properties
 /** @expose */
 _p.value;
-cc.defineGetterSetter(_p, "value", _p.getValue, _p.setValue);
+defineGetterSetter(_p, "value", _p.getValue, _p.setValue);
 /** @expose */
 _p.minValue;
-cc.defineGetterSetter(_p, "minValue", _p.getMinimumValue, _p.setMinimumValue);
+defineGetterSetter(_p, "minValue", _p.getMinimumValue, _p.setMinimumValue);
 /** @expose */
 _p.maxValue;
-cc.defineGetterSetter(_p, "maxValue", _p.getMaximumValue, _p.setMaximumValue);
+defineGetterSetter(_p, "maxValue", _p.getMaximumValue, _p.setMaximumValue);
 /** @expose */
 _p.minAllowedValue;
-cc.defineGetterSetter(_p, "minAllowedValue", _p.getMinimumAllowedValue, _p.setMinimumAllowedValue);
+defineGetterSetter(_p, "minAllowedValue", _p.getMinimumAllowedValue, _p.setMinimumAllowedValue);
 /** @expose */
 _p.maxAllowedValue;
-cc.defineGetterSetter(_p, "maxAllowedValue", _p.getMaximumAllowedValue, _p.setMaximumAllowedValue);
+defineGetterSetter(_p, "maxAllowedValue", _p.getMaximumAllowedValue, _p.setMaximumAllowedValue);
 /** @expose */
 _p.thumbSprite;
-cc.defineGetterSetter(_p, "thumbSprite", _p.getThumbSprite);
+defineGetterSetter(_p, "thumbSprite", _p.getThumbSprite);
 /** @expose */
 _p.progressSprite;
-cc.defineGetterSetter(_p, "progressSprite", _p.getProgressSprite);
+defineGetterSetter(_p, "progressSprite", _p.getProgressSprite);
 /** @expose */
 _p.backgroundSprite;
-cc.defineGetterSetter(_p, "backgroundSprite", _p.getBackgroundSprite);
+defineGetterSetter(_p, "backgroundSprite", _p.getBackgroundSprite);
 
 _p = null;
 
@@ -303,6 +314,6 @@ _p = null;
  * @deprecated
  * @see cc.ControlSlider
  */
-cc.ControlSlider.create = function (bgFile, progressFile, thumbFile) {
-    return new cc.ControlSlider(bgFile, progressFile, thumbFile);
+ControlSlider.create = function (bgFile, progressFile, thumbFile) {
+    return new ControlSlider(bgFile, progressFile, thumbFile);
 };

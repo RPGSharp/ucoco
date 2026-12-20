@@ -1,3 +1,13 @@
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { size } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { rect } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { rectGetMinX } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { rectGetMinY } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { rectGetMaxX } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { rectGetMaxY } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { rectApplyAffineTransform } from '../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { renderer } from '../../../CCBoot.js'
+import { ccs } from '../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2015-2016 Chukong Technologies Inc.
 
@@ -34,9 +44,9 @@ ccs.SkeletonNode = (function () {
     var BoneNode = ccs.BoneNode;
 
     var type = {
-        p: cc.p,
-        size: cc.size,
-        rect: cc.rect
+        p: p,
+        size: size,
+        rect: rect
     };
 
     var SkeletonNode = BoneNode.extend(/** @lends ccs.SkeletonNode# */{
@@ -110,38 +120,38 @@ ccs.SkeletonNode = (function () {
             var boundingBox = this.getVisibleSkinsRect();
             var first = true;
             if (boundingBox.x !== 0 || boundingBox.y !== 0 || boundingBox.width !== 0 || boundingBox.height !== 0) {
-                minx = cc.rectGetMinX(boundingBox);
-                miny = cc.rectGetMinY(boundingBox);
-                maxx = cc.rectGetMaxX(boundingBox);
-                maxy = cc.rectGetMaxY(boundingBox);
+                minx = rectGetMinX(boundingBox);
+                miny = rectGetMinY(boundingBox);
+                maxx = rectGetMaxX(boundingBox);
+                maxy = rectGetMaxY(boundingBox);
                 first = false;
             }
             var allBones = this.getAllSubBones();
             for (var bone, i = 0; i < allBones.length; i++) {
                 bone = allBones[i];
-                var r = cc.rectApplyAffineTransform(bone.getVisibleSkinsRect(), bone.getNodeToParentTransform(bone.getRootSkeletonNode()));
+                var r = rectApplyAffineTransform(bone.getVisibleSkinsRect(), bone.getNodeToParentTransform(bone.getRootSkeletonNode()));
                 if (r.x === 0 && r.y === 0 && r.width === 0 && r.height === 0)
                     continue;
 
                 if (first) {
-                    minx = cc.rectGetMinX(r);
-                    miny = cc.rectGetMinY(r);
-                    maxx = cc.rectGetMaxX(r);
-                    maxy = cc.rectGetMaxY(r);
+                    minx = rectGetMinX(r);
+                    miny = rectGetMinY(r);
+                    maxx = rectGetMaxX(r);
+                    maxy = rectGetMaxY(r);
 
                     first = false;
                 } else {
-                    minx = Math.min(cc.rectGetMinX(r), minx);
-                    miny = Math.min(cc.rectGetMinY(r), miny);
-                    maxx = Math.max(cc.rectGetMaxX(r), maxx);
-                    maxy = Math.max(cc.rectGetMaxY(r), maxy);
+                    minx = Math.min(rectGetMinX(r), minx);
+                    miny = Math.min(rectGetMinY(r), miny);
+                    maxx = Math.max(rectGetMaxX(r), maxx);
+                    maxy = Math.max(rectGetMaxY(r), maxy);
                 }
             }
             boundingBox.x = minx;
             boundingBox.y = miny;
             boundingBox.width = maxx - minx;
             boundingBox.height = maxy - miny;
-            return cc.rectApplyAffineTransform(boundingBox, this.getNodeToParentTransform());
+            return rectApplyAffineTransform(boundingBox, this.getNodeToParentTransform());
         },
 
         _visit: function (parentCmd) {
@@ -174,7 +184,7 @@ ccs.SkeletonNode = (function () {
             if (cmd._debug)
                 for (i = 0; i < subOrderedAllBones.length; i++) {
                     subOrderedBoneCmd = subOrderedAllBones[i]._renderCmd;
-                    cc.renderer.pushRenderCommand(subOrderedBoneCmd._drawNode._renderCmd);
+                    renderer.pushRenderCommand(subOrderedBoneCmd._drawNode._renderCmd);
                 }
             cmd._dirtyFlag = 0;
         },

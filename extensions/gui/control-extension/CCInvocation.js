@@ -1,3 +1,6 @@
+export let Invocation
+import { Class } from '../../../cocos2d/core/platform/CCClass.js'
+import { isString } from '../../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -29,7 +32,7 @@
  * @class
  * @extends cc.Class
  */
-cc.Invocation = cc.Class.extend(/** @lends cc.Invocation# */{
+Invocation = Class.extend(/** @lends cc.Invocation# */{
     _action:null,
     _target:null,
     _controlEvent:null,
@@ -54,7 +57,7 @@ cc.Invocation = cc.Class.extend(/** @lends cc.Invocation# */{
 
     invoke:function(sender){
         if (this._target && this._action) {
-            if (cc.isString(this._action)) {
+            if (isString(this._action)) {
                 this._target[this._action](sender, this._controlEvent);
             } else{
                 this._action.call(this._target, sender, this._controlEvent);

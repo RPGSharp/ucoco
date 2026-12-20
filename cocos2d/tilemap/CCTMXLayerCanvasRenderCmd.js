@@ -1,3 +1,17 @@
+import { TMXLayer } from './CCTMXLayer.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { renderer } from '../../CCBoot.js'
+import { director } from '../../CCBoot.js'
+import { winSize } from '../../CCBoot.js'
+import { _renderContext } from '../../CCBoot.js'
+import { TMX_ORIENTATION_ORTHO } from './CCTMXTiledMap.js'
+import { TMX_TILE_FLIPPED_MASK } from './CCTMXXMLParser.js'
+import { TMX_ORIENTATION_ISO } from './CCTMXTiledMap.js'
+import { TMX_ORIENTATION_HEX } from './CCTMXTiledMap.js'
+import { TMX_TILE_DIAGONAL_FLAG } from './CCTMXXMLParser.js'
+import { TMX_TILE_HORIZONTAL_FLAG } from './CCTMXXMLParser.js'
+import { TMX_TILE_VERTICAL_FLAG } from './CCTMXXMLParser.js'
+import { g_NumberOfDraws, incGNumberOfDraws } from '../core/CCDirector.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -23,16 +37,16 @@
  ****************************************************************************/
 
 (function () {
-    cc.TMXLayer.CanvasRenderCmd = function (renderable) {
+    TMXLayer.CanvasRenderCmd = function (renderable) {
         this._rootCtor(renderable);
         this._needDraw = true;
     };
 
-    var proto = cc.TMXLayer.CanvasRenderCmd.prototype = Object.create(cc.Node.CanvasRenderCmd.prototype);
-    proto.constructor = cc.TMXLayer.CanvasRenderCmd;
+    var proto = TMXLayer.CanvasRenderCmd.prototype = Object.create(Node.CanvasRenderCmd.prototype);
+    proto.constructor = TMXLayer.CanvasRenderCmd;
 
     proto.visit = function (parentCmd) {
-        var node = this._node, renderer = cc.renderer;
+        var node = this._node;
 
         parentCmd = parentCmd || this.getParentRenderCmd();
         if (parentCmd) {
@@ -98,12 +112,12 @@
 
         var maptw = node._mapTileSize.width,
             mapth = node._mapTileSize.height,
-            tilew = node.tileset._tileSize.width / cc.director._contentScaleFactor,
-            tileh = node.tileset._tileSize.height / cc.director._contentScaleFactor,
+            tilew = node.tileset._tileSize.width / director._contentScaleFactor,
+            tileh = node.tileset._tileSize.height / director._contentScaleFactor,
             extw = tilew - maptw,
             exth = tileh - mapth,
-            winw = cc.winSize.width,
-            winh = cc.winSize.height,
+            winw = winSize.width,
+            winh = winSize.height,
             rows = node._layerSize.height,
             cols = node._layerSize.width,
             grids = node._texGrids,
@@ -115,12 +129,12 @@
             mapx = ox * a + oy * c + wt.tx,
             mapy = ox * b + oy * d + wt.ty;
 
-        var wrapper = ctx || cc._renderContext, context = wrapper.getContext();
+        var wrapper = ctx || _renderContext, context = wrapper.getContext();
 
         // Culling
         var startCol = 0, startRow = 0,
             maxCol = cols, maxRow = rows;
-        if (!hasRotation && layerOrientation === cc.TMX_ORIENTATION_ORTHO) {
+        if (!hasRotation && layerOrientation === TMX_ORIENTATION_ORTHO) {
             startCol = Math.floor(-(mapx - extw * a) / (maptw * a));
             startRow = Math.floor((mapy - exth * d + mapth * rows * d - winh) / (mapth * d));
             maxCol = Math.ceil((winw - mapx + extw * a) / (maptw * a));
@@ -134,7 +148,7 @@
 
         var i, row, col, colOffset = startRow * cols, z,
             gid, grid, tex, cmd,
-            mask = cc.TMX_TILE_FLIPPED_MASK,
+            mask = TMX_TILE_FLIPPED_MASK,
             top, left, bottom, right, dw = tilew, dh = tileh,
             w = tilew * a, h = tileh * d, gt, gl, gb, gr,
             flippedX = false, flippedY = false;
@@ -181,15 +195,15 @@
                 }
 
                 switch (layerOrientation) {
-                case cc.TMX_ORIENTATION_ORTHO:
+                case TMX_ORIENTATION_ORTHO:
                     left = col * maptw;
                     bottom = -(rows - row - 1) * mapth;
                     break;
-                case cc.TMX_ORIENTATION_ISO:
+                case TMX_ORIENTATION_ISO:
                     left = maptw / 2 * ( cols + col - row - 1);
                     bottom = -mapth / 2 * ( rows * 2 - col - row - 2);
                     break;
-                case cc.TMX_ORIENTATION_HEX:
+                case TMX_ORIENTATION_HEX:
                     left = col * maptw * 3 / 4;
                     bottom = -(rows - row - 1) * mapth + ((col % 2 === 1) ? (-mapth / 2) : 0);
                     break;
@@ -197,7 +211,7 @@
                 right = left + tilew;
                 top = bottom - tileh;
                 // TMX_ORIENTATION_ISO trim
-                if (!hasRotation && layerOrientation === cc.TMX_ORIENTATION_ISO) {
+                if (!hasRotation && layerOrientation === TMX_ORIENTATION_ISO) {
                     gb = -mapy + bottom * d;
                     if (gb < -winh - h) {
                         col += Math.floor((-winh - gb) * 2 / h) - 1;
@@ -217,9 +231,9 @@
                 }
 
                 // Rotation and Flip
-                if (gid > cc.TMX_TILE_DIAGONAL_FLAG) {
-                    flippedX = (gid & cc.TMX_TILE_HORIZONTAL_FLAG) >>> 0;
-                    flippedY = (gid & cc.TMX_TILE_VERTICAL_FLAG) >>> 0;
+                if (gid > TMX_TILE_DIAGONAL_FLAG) {
+                    flippedX = (gid & TMX_TILE_HORIZONTAL_FLAG) >>> 0;
+                    flippedY = (gid & TMX_TILE_VERTICAL_FLAG) >>> 0;
                 }
 
                 if (flippedX) {
@@ -241,7 +255,7 @@
                 if (flippedY) {
                     context.scale(1, -1);
                 }
-                cc.g_NumberOfDraws++;
+                incGNumberOfDraws();
             }
             colOffset += cols;
         }

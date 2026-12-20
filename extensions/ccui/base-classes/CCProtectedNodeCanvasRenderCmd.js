@@ -1,3 +1,8 @@
+import { ProtectedNode } from './CCProtectedNode.js'
+import { Color } from '../../../cocos2d/core/platform/CCTypes.js'
+import { color } from '../../../cocos2d/core/platform/CCTypes.js'
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { inject } from '../../../cocos2d/core/platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -23,7 +28,7 @@
  ****************************************************************************/
 
 (function () {
-    cc.ProtectedNode.RenderCmd = {
+    ProtectedNode.RenderCmd = {
         _updateDisplayColor: function (parentColor) {
             var node = this._node;
             var locDispColor = this._displayedColor, locRealColor = node._realColor;
@@ -32,7 +37,7 @@
                 locDispColor.r = locRealColor.r;
                 locDispColor.g = locRealColor.g;
                 locDispColor.b = locRealColor.b;
-                var whiteColor = new cc.Color(255, 255, 255, 255);
+                var whiteColor = new Color(255, 255, 255, 255);
                 selChildren = node._children;
                 for (i = 0, len = selChildren.length; i < len; i++) {
                     item = selChildren[i];
@@ -46,7 +51,7 @@
                     if (locParent && locParent._cascadeColorEnabled)
                         parentColor = locParent.getDisplayedColor();
                     else
-                        parentColor = cc.color.WHITE;
+                        parentColor = color.WHITE;
                 }
                 locDispColor.r = 0 | (locRealColor.r * parentColor.r / 255.0);
                 locDispColor.g = 0 | (locRealColor.g * parentColor.g / 255.0);
@@ -70,7 +75,7 @@
                     }
                 }
             }
-            this._dirtyFlag = this._dirtyFlag & cc.Node._dirtyFlags.colorDirty ^ this._dirtyFlag;
+            this._dirtyFlag = this._dirtyFlag & Node._dirtyFlags.colorDirty ^ this._dirtyFlag;
         },
 
         _updateDisplayOpacity: function (parentOpacity) {
@@ -112,13 +117,13 @@
                     }
                 }
             }
-            this._dirtyFlag = this._dirtyFlag & cc.Node._dirtyFlags.opacityDirty ^ this._dirtyFlag;
+            this._dirtyFlag = this._dirtyFlag & Node._dirtyFlags.opacityDirty ^ this._dirtyFlag;
         },
 
         _changeProtectedChild: function (child) {
             var cmd = child._renderCmd,
                 dirty = cmd._dirtyFlag,
-                flags = cc.Node._dirtyFlags;
+                flags = Node._dirtyFlags;
 
             if (this._dirtyFlag & flags.colorDirty)
                 dirty |= flags.colorDirty;
@@ -138,16 +143,16 @@
         }
     };
 
-    cc.ProtectedNode.CanvasRenderCmd = function (renderable) {
+    ProtectedNode.CanvasRenderCmd = function (renderable) {
         this._rootCtor(renderable);
         this._cachedParent = null;
         this._cacheDirty = false;
     };
 
-    var proto = cc.ProtectedNode.CanvasRenderCmd.prototype = Object.create(cc.Node.CanvasRenderCmd.prototype);
-    cc.inject(cc.ProtectedNode.RenderCmd, proto);
-    proto.constructor = cc.ProtectedNode.CanvasRenderCmd;
-    proto._pNodeCmdCtor = cc.ProtectedNode.CanvasRenderCmd;
+    var proto = ProtectedNode.CanvasRenderCmd.prototype = Object.create(Node.CanvasRenderCmd.prototype);
+    inject(ProtectedNode.RenderCmd, proto);
+    proto.constructor = ProtectedNode.CanvasRenderCmd;
+    proto._pNodeCmdCtor = ProtectedNode.CanvasRenderCmd;
 
     proto.transform = function (parentCmd, recursive) {
         var node = this._node;

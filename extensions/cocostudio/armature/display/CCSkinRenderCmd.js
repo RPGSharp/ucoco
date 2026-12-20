@@ -1,3 +1,10 @@
+import { Node } from '../../../../cocos2d/core/base-nodes/CCNode.js'
+import { affineTransformConcatIn } from '../../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { affineTransformConcat } from '../../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { pointApplyAffineTransform } from '../../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { Sprite } from '../../../../cocos2d/core/sprites/CCSprite.js'
+import { inject } from '../../../../cocos2d/core/platform/CCClass.js'
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -36,12 +43,12 @@
                 pt = parentCmd ? parentCmd._worldTransform : null,
                 t = this._transform,
                 wt = this._worldTransform,
-                dirty = this._dirtyFlag & cc.Node._dirtyFlags.transformDirty;
+                dirty = this._dirtyFlag & Node._dirtyFlags.transformDirty;
 
             if (dirty || pt) {
                 this.originTransform();
-                cc.affineTransformConcatIn(this._transform, node.bone.getNodeToArmatureTransform());
-                this._dirtyFlag &= ~cc.Node._dirtyFlags.transformDirty;
+                affineTransformConcatIn(this._transform, node.bone.getNodeToArmatureTransform());
+                this._dirtyFlag &= ~Node._dirtyFlags.transformDirty;
             }
 
             if (pt) {
@@ -78,20 +85,20 @@
             var rwtm = this._realWorldTM;
             if (rwtm) {
                 rwtm.a = t.a; rwtm.b = t.b; rwtm.c = t.c; rwtm.d = t.d; rwtm.tx = t.tx; rwtm.ty = t.ty;
-                cc.affineTransformConcatIn(rwtm, this._node.bone.getArmature()._renderCmd._worldTransform);
+                affineTransformConcatIn(rwtm, this._node.bone.getArmature()._renderCmd._worldTransform);
             }
         },
 
         getNodeToWorldTransform: function () {
-            return cc.affineTransformConcat(this._transform, this._node.bone.getArmature().getNodeToWorldTransform());
+            return affineTransformConcat(this._transform, this._node.bone.getArmature().getNodeToWorldTransform());
         },
 
         getNodeToWorldTransformAR: function () {
             var displayTransform = this._transform, node = this._node;
-            this._anchorPointInPoints = cc.pointApplyAffineTransform(this._anchorPointInPoints, displayTransform);
+            this._anchorPointInPoints = pointApplyAffineTransform(this._anchorPointInPoints, displayTransform);
             displayTransform.tx = this._anchorPointInPoints.x;
             displayTransform.ty = this._anchorPointInPoints.y;
-            return cc.affineTransformConcat(displayTransform, node.bone.getArmature().getNodeToWorldTransform());
+            return affineTransformConcat(displayTransform, node.bone.getArmature().getNodeToWorldTransform());
         }
     };
 
@@ -100,8 +107,8 @@
         this._realWorldTM = {a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0};
     };
 
-    var proto = ccs.Skin.CanvasRenderCmd.prototype = Object.create(cc.Sprite.CanvasRenderCmd.prototype);
-    cc.inject(ccs.Skin.RenderCmd, proto);
+    var proto = ccs.Skin.CanvasRenderCmd.prototype = Object.create(Sprite.CanvasRenderCmd.prototype);
+    inject(ccs.Skin.RenderCmd, proto);
 
     proto.constructor = ccs.Skin.CanvasRenderCmd;
 
@@ -110,7 +117,7 @@
         this._currentRegion = this._oldRegion;
         this._oldRegion = temp;
         //hittest will call the transform, and set region flag to DirtyDouble, and the changes need to be considered for rendering
-        if (cc.Node.CanvasRenderCmd.RegionStatus.DirtyDouble === this._regionFlag && (!this._currentRegion.isEmpty())) {
+        if (Node.CanvasRenderCmd.RegionStatus.DirtyDouble === this._regionFlag && (!this._currentRegion.isEmpty())) {
             this._oldRegion.union(this._currentRegion);
         }
         this._currentRegion.updateRegion(this.getLocalBB(), this._realWorldTM);
@@ -120,7 +127,7 @@
         this._spriteCmdCtor(renderable);
     };
 
-    proto = ccs.Skin.WebGLRenderCmd.prototype = Object.create(cc.Sprite.WebGLRenderCmd.prototype);
-    cc.inject(ccs.Skin.RenderCmd, proto);
+    proto = ccs.Skin.WebGLRenderCmd.prototype = Object.create(Sprite.WebGLRenderCmd.prototype);
+    inject(ccs.Skin.RenderCmd, proto);
     proto.constructor = ccs.Skin.WebGLRenderCmd;
 })();

@@ -1,3 +1,6 @@
+export let TMXObjectGroup
+import { Class } from '../core/platform/CCClass.js'
+import { p } from '../core/cocoa/CCGeometry.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -32,7 +35,7 @@
  * @property {Array}    properties  - Properties from the group. They can be added using tilemap editors
  * @property {String}   groupName   - Name of the group
  */
-cc.TMXObjectGroup = cc.Class.extend(/** @lends cc.TMXObjectGroup# */{
+TMXObjectGroup = Class.extend(/** @lends cc.TMXObjectGroup# */{
 	properties: null,
     groupName: "",
 
@@ -46,7 +49,7 @@ cc.TMXObjectGroup = cc.Class.extend(/** @lends cc.TMXObjectGroup# */{
      */
     ctor:function () {
         this.groupName = "";
-        this._positionOffset = cc.p(0,0);
+        this._positionOffset = p(0,0);
         this.properties = [];
         this._objects = [];
     },
@@ -56,7 +59,7 @@ cc.TMXObjectGroup = cc.Class.extend(/** @lends cc.TMXObjectGroup# */{
      * @return {cc.Point}
      */
     getPositionOffset:function () {
-        return cc.p(this._positionOffset);
+        return p(this._positionOffset);
     },
 
     /**

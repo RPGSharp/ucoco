@@ -1,3 +1,26 @@
+import { rect as rect$cc } from '../core/cocoa/CCGeometry.js'
+import { ParticleSystem } from './CCParticleSystem.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { _renderContext } from '../../CCBoot.js'
+import { degreesToRadians } from '../core/platform/CCMacro.js'
+import { math } from '../kazmath/utility.js'
+import { glBindTexture2D } from '../shaders/CCGLStateCache.js'
+import { glBlendFuncForParticle } from '../shaders/CCGLStateCache.js'
+import { VERTEX_ATTRIB_POSITION } from '../core/platform/CCMacro.js'
+import { VERTEX_ATTRIB_COLOR } from '../core/platform/CCMacro.js'
+import { VERTEX_ATTRIB_TEX_COORDS } from '../core/platform/CCMacro.js'
+import { contentScaleFactor } from '../core/platform/CCMacro.js'
+import { FIX_ARTIFACTS_BY_STRECHING_TEXEL } from '../core/platform/CCConfig.js'
+import { V3F_C4B_T2F_QuadZero } from '../core/platform/CCTypes.js'
+import { V3F_C4B_T2F_Quad } from '../core/platform/CCTypes.js'
+import { Particle } from './CCParticleSystem.js'
+import { log } from '../../CCDebugger.js'
+import { SRC_ALPHA } from '../core/platform/CCMacro.js'
+import { ONE_MINUS_SRC_ALPHA } from '../core/platform/CCMacro.js'
+import { BLEND_SRC } from '../core/platform/CCMacro.js'
+import { BLEND_DST } from '../core/platform/CCMacro.js'
+import { shaderCache } from '../shaders/CCShaderCache.js'
+import { SHADER_POSITION_TEXTURECOLOR } from '../core/platform/CCMacro.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -26,7 +49,7 @@
     /**
      * ParticleSystem's WebGL render command
      */
-    cc.ParticleSystem.WebGLRenderCmd = function (renderable) {
+    ParticleSystem.WebGLRenderCmd = function (renderable) {
         this._rootCtor(renderable);
         this._needDraw = true;
 
@@ -37,8 +60,8 @@
         this._indices = [];
         this._quadsArrayBuffer = null;
     };
-    var proto = cc.ParticleSystem.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
-    proto.constructor = cc.ParticleSystem.WebGLRenderCmd;
+    var proto = ParticleSystem.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
+    proto.constructor = ParticleSystem.WebGLRenderCmd;
 
     proto.getDrawMode = function () {
     };
@@ -74,7 +97,7 @@
                 node._batchNode.textureAtlas._copyQuadsToTextureAtlas(this._quads, node.atlasIndex);
 
                 //delete buffer
-                cc._renderContext.deleteBuffer(this._buffersVBO[1]);     //where is re-bindBuffer code?
+                _renderContext.deleteBuffer(this._buffersVBO[1]);     //where is re-bindBuffer code?
             }
         }
     };
@@ -140,7 +163,7 @@
             var x2 = size_2, y2 = size_2;
             var x = newPosition.x, y = newPosition.y;
 
-            var rad = -cc.degreesToRadians(particle.rotation);
+            var rad = -degreesToRadians(particle.rotation);
             var cr = Math.cos(rad), sr = Math.sin(rad);
             var ax = x1 * cr - y1 * sr + x;
             var ay = x1 * sr + y1 * cr + y;
@@ -190,10 +213,10 @@
         if (!node._texture)
             return;
 
-        var gl = ctx || cc._renderContext;
+        var gl = ctx || _renderContext;
 
         if (!this._matrix) {
-            this._matrix = new cc.math.Matrix4();
+            this._matrix = new math.Matrix4();
             this._matrix.identity();
         }
         var wt = this._worldTransform;
@@ -206,20 +229,20 @@
 
         this._glProgramState.apply(this._matrix);
 
-        cc.glBindTexture2D(node._texture);
-        cc.glBlendFuncForParticle(node._blendFunc.src, node._blendFunc.dst);
+        glBindTexture2D(node._texture);
+        glBlendFuncForParticle(node._blendFunc.src, node._blendFunc.dst);
 
         //
         // Using VBO without VAO
         //
-        gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
-        gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_COLOR);
-        gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_TEX_COORDS);
+        gl.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
+        gl.enableVertexAttribArray(VERTEX_ATTRIB_COLOR);
+        gl.enableVertexAttribArray(VERTEX_ATTRIB_TEX_COORDS);
 
         gl.bindBuffer(gl.ARRAY_BUFFER, this._buffersVBO[0]);
-        gl.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 3, gl.FLOAT, false, 24, 0);               // vertices
-        gl.vertexAttribPointer(cc.VERTEX_ATTRIB_COLOR, 4, gl.UNSIGNED_BYTE, true, 24, 12);          // colors
-        gl.vertexAttribPointer(cc.VERTEX_ATTRIB_TEX_COORDS, 2, gl.FLOAT, false, 24, 16);            // tex coords
+        gl.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 3, gl.FLOAT, false, 24, 0);               // vertices
+        gl.vertexAttribPointer(VERTEX_ATTRIB_COLOR, 4, gl.UNSIGNED_BYTE, true, 24, 12);          // colors
+        gl.vertexAttribPointer(VERTEX_ATTRIB_TEX_COORDS, 2, gl.FLOAT, false, 24, 16);            // tex coords
 
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this._buffersVBO[1]);
         gl.drawElements(gl.TRIANGLES, node._particleIdx * 6, gl.UNSIGNED_SHORT, 0);
@@ -228,9 +251,9 @@
     proto.initTexCoordsWithRect = function (pointRect) {
         var node = this._node;
         var texture = node.texture;
-        var scaleFactor = cc.contentScaleFactor();
+        var scaleFactor = contentScaleFactor();
         // convert to pixels coords
-        var rect = cc.rect(
+        var rect = rect$cc(
             pointRect.x * scaleFactor,
             pointRect.y * scaleFactor,
             pointRect.width * scaleFactor,
@@ -245,7 +268,7 @@
         }
 
         var left, bottom, right, top;
-        if (cc.FIX_ARTIFACTS_BY_STRECHING_TEXEL) {
+        if (FIX_ARTIFACTS_BY_STRECHING_TEXEL) {
             left = (rect.x * 2 + 1) / (wide * 2);
             bottom = (rect.y * 2 + 1) / (high * 2);
             right = left + (rect.width * 2 - 2) / (wide * 2);
@@ -276,7 +299,7 @@
 
         for (var i = start; i < end; i++) {
             if (!quads[i])
-                quads[i] = cc.V3F_C4B_T2F_QuadZero();
+                quads[i] = V3F_C4B_T2F_QuadZero();
 
             // bottom-left vertex:
             var selQuad = quads[i];
@@ -299,7 +322,7 @@
         // If we are setting the total numer of particles to a number higher
         // than what is allocated, we need to allocate new arrays
         if (tp > node._allocatedParticles) {
-            var quadSize = cc.V3F_C4B_T2F_Quad.BYTES_PER_ELEMENT;
+            var quadSize = V3F_C4B_T2F_Quad.BYTES_PER_ELEMENT;
             // Allocate new memory
             this._indices = new Uint16Array(tp * 6);
             var locQuadsArrayBuffer = new ArrayBuffer(tp * quadSize);
@@ -310,8 +333,8 @@
             var locQuads = this._quads;
             locQuads.length = 0;
             for (var j = 0; j < tp; j++) {
-                locParticles[j] = new cc.Particle();
-                locQuads[j] = new cc.V3F_C4B_T2F_Quad(null, null, null, null, locQuadsArrayBuffer, j * quadSize);
+                locParticles[j] = new Particle();
+                locQuads[j] = new V3F_C4B_T2F_Quad(null, null, null, null, locQuadsArrayBuffer, j * quadSize);
             }
             node._allocatedParticles = tp;
             node._totalParticles = tp;
@@ -328,7 +351,7 @@
 
             //set the texture coord
             if (node._texture) {
-                this.initTexCoordsWithRect(cc.rect(0, 0, node._texture.width, node._texture.height));
+                this.initTexCoordsWithRect(rect(0, 0, node._texture.width, node._texture.height));
             }
         } else
             node._totalParticles = tp;
@@ -343,7 +366,7 @@
 
     proto._setupVBO = function () {
         var node = this;
-        var gl = cc._renderContext;
+        var gl = _renderContext;
 
         //gl.deleteBuffer(this._buffersVBO[0]);
         this._buffersVBO[0] = gl.createBuffer();
@@ -361,11 +384,11 @@
         var node = this._node;
         //cc.assert((!this._quads && !this._indices), "Memory already allocated");
         if (node._batchNode) {
-            cc.log("cc.ParticleSystem._allocMemory(): Memory should not be allocated when not using batchNode");
+            log("cc.ParticleSystem._allocMemory(): Memory should not be allocated when not using batchNode");
             return false;
         }
 
-        var quadSize = cc.V3F_C4B_T2F_Quad.BYTES_PER_ELEMENT;
+        var quadSize = V3F_C4B_T2F_Quad.BYTES_PER_ELEMENT;
         var totalParticles = node._totalParticles;
         var locQuads = this._quads;
         locQuads.length = 0;
@@ -373,9 +396,9 @@
         var locQuadsArrayBuffer = new ArrayBuffer(quadSize * totalParticles);
 
         for (var i = 0; i < totalParticles; i++)
-            locQuads[i] = new cc.V3F_C4B_T2F_Quad(null, null, null, null, locQuadsArrayBuffer, i * quadSize);
+            locQuads[i] = new V3F_C4B_T2F_Quad(null, null, null, null, locQuadsArrayBuffer, i * quadSize);
         if (!locQuads || !this._indices) {
-            cc.log("cocos2d: Particle system: not enough memory");
+            log("cocos2d: Particle system: not enough memory");
             return false;
         }
         this._quadsArrayBuffer = locQuadsArrayBuffer;
@@ -383,7 +406,7 @@
     };
 
     proto.postStep = function () {
-        var gl = cc._renderContext;
+        var gl = _renderContext;
         gl.bindBuffer(gl.ARRAY_BUFFER, this._buffersVBO[0]);
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._quadsArrayBuffer);
     };
@@ -391,11 +414,11 @@
     proto._setBlendAdditive = function () {
         var locBlendFunc = this._node._blendFunc;
         if (this._texture && !this._texture.hasPremultipliedAlpha()) {
-            locBlendFunc.src = cc.SRC_ALPHA;
-            locBlendFunc.dst = cc.ONE_MINUS_SRC_ALPHA;
+            locBlendFunc.src = SRC_ALPHA;
+            locBlendFunc.dst = ONE_MINUS_SRC_ALPHA;
         } else {
-            locBlendFunc.src = cc.BLEND_SRC;
-            locBlendFunc.dst = cc.BLEND_DST;
+            locBlendFunc.src = BLEND_SRC;
+            locBlendFunc.dst = BLEND_DST;
         }
     };
 
@@ -407,7 +430,7 @@
         this.initIndices(totalParticles);
         this._setupVBO();
 
-        this._shaderProgram = cc.shaderCache.programForKey(cc.SHADER_POSITION_TEXTURECOLOR);
+        this._shaderProgram = shaderCache.programForKey(SHADER_POSITION_TEXTURECOLOR);
     };
 
     proto._updateDeltaColor = function (selParticle, dt) {

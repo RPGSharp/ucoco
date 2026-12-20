@@ -1,3 +1,6 @@
+import { renderer } from '../../../../CCBoot.js'
+import { _renderContext } from '../../../../CCBoot.js'
+import { ccui } from '../../system/CocosGUI.js'
 (function () {
     if (!ccui.ProtectedNode.WebGLRenderCmd)
         return;
@@ -12,9 +15,9 @@
 
     proto.rendering = function (ctx) {
         var currentID = this._node.__instanceId,
-            locCmds = cc.renderer._cacheToBufferCmds[currentID],
+            locCmds = renderer._cacheToBufferCmds[currentID],
             i, len, checkNode, cmd,
-            context = ctx || cc._renderContext;
+            context = ctx || _renderContext;
         if (!locCmds) {
             return;
         }
@@ -31,15 +34,15 @@
                 continue;
 
             if (cmd.uploadData) {
-                cc.renderer._uploadBufferData(cmd);
+                renderer._uploadBufferData(cmd);
             }
             else {
                 if (cmd._batchingSize > 0) {
-                    cc.renderer._batchRendering();
+                    renderer._batchRendering();
                 }
                 cmd.rendering(context);
             }
-            cc.renderer._batchRendering();
+            renderer._batchRendering();
         }
     };
 })();

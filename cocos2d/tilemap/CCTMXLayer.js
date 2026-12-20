@@ -1,3 +1,28 @@
+export let TMXLayer
+import { SpriteBatchNode } from '../core/sprites/CCSpriteBatchNode.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
+import { textureCache } from '../core/textures/CCTextureCache.js'
+import { pointPixelsToPoints } from '../core/platform/CCMacro.js'
+import { sizePixelsToPoints } from '../core/platform/CCMacro.js'
+import { log } from '../../CCDebugger.js'
+import { rectPixelsToPoints } from '../core/platform/CCMacro.js'
+import { Sprite } from '../core/sprites/CCSprite.js'
+import { TMX_TILE_FLIPPED_MASK } from './CCTMXXMLParser.js'
+import { p } from '../core/cocoa/CCGeometry.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { renderer } from '../../CCBoot.js'
+import { TMX_TILE_FLIPPED_ALL } from './CCTMXXMLParser.js'
+import { TMX_ORIENTATION_ORTHO } from './CCTMXTiledMap.js'
+import { TMX_ORIENTATION_ISO } from './CCTMXTiledMap.js'
+import { TMX_ORIENTATION_HEX } from './CCTMXTiledMap.js'
+import { shaderCache } from '../shaders/CCShaderCache.js'
+import { SHADER_SPRITE_POSITION_TEXTURECOLORALPHATEST } from '../core/platform/CCMacro.js'
+import { UNIFORM_ALPHA_TEST_VALUE_S } from '../core/platform/CCMacro.js'
+import { TMX_TILE_DIAGONAL_FLAG } from './CCTMXXMLParser.js'
+import { TMX_TILE_HORIZONTAL_FLAG } from './CCTMXXMLParser.js'
+import { TMX_TILE_VERTICAL_FLAG } from './CCTMXXMLParser.js'
+import { defineGetterSetter } from '../core/platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -55,7 +80,7 @@
  * @property {Number}               tileWidth           - Width of a tile
  * @property {Number}               tileHeight          - Height of a tile
  */
-cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
+TMXLayer = SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
     tiles: null,
     tileset: null,
     layerOrientation: null,
@@ -92,11 +117,11 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
      * @param {cc.TMXMapInfo} mapInfo
      */
     ctor:function (tilesetInfo, layerInfo, mapInfo) {
-        cc.SpriteBatchNode.prototype.ctor.call(this);
+        SpriteBatchNode.prototype.ctor.call(this);
         this._descendants = [];
 
-        this._layerSize = cc.size(0, 0);
-        this._mapTileSize = cc.size(0, 0);
+        this._layerSize = size(0, 0);
+        this._mapTileSize = size(0, 0);
         this._spriteTiles = {};
 
         if(mapInfo !== undefined)
@@ -104,10 +129,10 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
     },
 
     _createRenderCmd: function(){
-        if(cc._renderType === cc.game.RENDER_TYPE_CANVAS)
-            return new cc.TMXLayer.CanvasRenderCmd(this);
+        if(_renderType === game.RENDER_TYPE_CANVAS)
+            return new TMXLayer.CanvasRenderCmd(this);
         else
-            return new cc.TMXLayer.WebGLRenderCmd(this);
+            return new TMXLayer.WebGLRenderCmd(this);
     },
 
     _fillTextureGrids: function (tileset, texId) {
@@ -198,7 +223,7 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
             var i, len = tilesets.length, tileset, tex;
             for (i = 0; i < len; ++i) {
                 tileset = tilesets[i];
-                tex = cc.textureCache.addImage(tileset.sourceImage);
+                tex = textureCache.addImage(tileset.sourceImage);
                 this._textures.push(tex);
                 this._fillTextureGrids(tileset, i);
                 if (tileset === tilesetInfo) {
@@ -209,12 +234,12 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
 
         // offset (after layer orientation is set);
         var offset = this._calculateLayerOffset(layerInfo.offset);
-        this.setPosition(cc.pointPixelsToPoints(offset));
+        this.setPosition(pointPixelsToPoints(offset));
 
         // Parse cocos2d properties
         this._parseInternalProperties();
 
-        this.setContentSize(cc.sizePixelsToPoints(cc.size(this._layerSize.width * this._mapTileSize.width,
+        this.setContentSize(sizePixelsToPoints(size(this._layerSize.width * this._mapTileSize.width,
             this._layerSize.height * this._mapTileSize.height)));
         this._useAutomaticVertexZ = false;
         this._vertexZvalue = 0;
@@ -226,7 +251,7 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
      * @return {cc.Size}
      */
     getLayerSize:function () {
-        return cc.size(this._layerSize.width, this._layerSize.height);
+        return size(this._layerSize.width, this._layerSize.height);
     },
 
     /**
@@ -256,7 +281,7 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
      * @return {cc.Size}
      */
     getMapTileSize:function () {
-        return cc.size(this._mapTileSize.width,this._mapTileSize.height);
+        return size(this._mapTileSize.width,this._mapTileSize.height);
     },
 
     /**
@@ -403,7 +428,7 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
             throw new Error("cc.TMXLayer.getTileAt(): invalid position");
         }
         if (!this.tiles) {
-            cc.log("cc.TMXLayer.getTileAt(): TMXLayer: the tiles map has been released");
+            log("cc.TMXLayer.getTileAt(): TMXLayer: the tiles map has been released");
             return null;
         }
 
@@ -420,9 +445,9 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
         if (!tile) {
             var rect = this._texGrids[gid];
             var tex = this._textures[rect.texId];
-            rect = cc.rectPixelsToPoints(rect);
+            rect = rectPixelsToPoints(rect);
 
-            tile = new cc.Sprite(tex, rect);
+            tile = new Sprite(tex, rect);
             tile.setPosition(this.getPositionAt(x, y));
             var vertexZ = this._vertexZForPos(x, y);
             tile.setVertexZ(vertexZ);
@@ -455,7 +480,7 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
             throw new Error("cc.TMXLayer.getTileGIDAt(): invalid position");
         }
         if (!this.tiles) {
-            cc.log("cc.TMXLayer.getTileGIDAt(): TMXLayer: the tiles map has been released");
+            log("cc.TMXLayer.getTileGIDAt(): TMXLayer: the tiles map has been released");
             return null;
         }
 
@@ -463,7 +488,7 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
         // Bits on the far end of the 32-bit global tile ID are used for tile flags
         var tile = this.tiles[idx];
 
-        return (tile & cc.TMX_TILE_FLIPPED_MASK) >>> 0;
+        return (tile & TMX_TILE_FLIPPED_MASK) >>> 0;
     },
     // XXX: deprecated
     // tileGIDAt:getTileGIDAt,
@@ -483,7 +508,7 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
         }
         var pos;
         if (flags !== undefined) {
-            pos = cc.p(posOrX, flagsOrY);
+            pos = p(posOrX, flagsOrY);
         } else {
             pos = posOrX;
             flags = flagsOrY;
@@ -492,11 +517,11 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
             throw new Error("cc.TMXLayer.setTileGID(): invalid position");
         }
         if (!this.tiles) {
-            cc.log("cc.TMXLayer.setTileGID(): TMXLayer: the tiles map has been released");
+            log("cc.TMXLayer.setTileGID(): TMXLayer: the tiles map has been released");
             return;
         }
         if (gid !== 0 && gid < this.tileset.firstGid) {
-            cc.log( "cc.TMXLayer.setTileGID(): invalid gid:" + gid);
+            log( "cc.TMXLayer.setTileGID(): invalid gid:" + gid);
             return;
         }
 
@@ -517,7 +542,7 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
                 if (sprite) {
                     var rect = this._texGrids[gid];
                     var tex = this._textures[rect.texId];
-                    rect = cc.rectPixelsToPoints(rect);
+                    rect = rectPixelsToPoints(rect);
                     sprite.setTexture(tex);
                     sprite.setTextureRect(rect, false);
                     if (flags != null)
@@ -532,10 +557,10 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
     },
 
     addChild: function (child, localZOrder, tag) {
-        cc.Node.prototype.addChild.call(this, child, localZOrder, tag);
+        Node.prototype.addChild.call(this, child, localZOrder, tag);
         if (tag !== undefined) {
             this._spriteTiles[tag] = child;
-            child._vertexZ = this._vertexZ + cc.renderer.assignedZStep * tag / this.tiles.length;
+            child._vertexZ = this._vertexZ + renderer.assignedZStep * tag / this.tiles.length;
             // child._renderCmd._needDraw = false;
         }
     },
@@ -545,7 +570,7 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
             this._spriteTiles[child.tag] = null;
             // child._renderCmd._needDraw = true;
         }
-        cc.Node.prototype.removeChild.call(this, child, cleanup);
+        Node.prototype.removeChild.call(this, child, cleanup);
     },
 
     /**
@@ -558,11 +583,11 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
         if(!pos)
             throw new Error("cc.TMXLayer.getTileFlagsAt(): pos should be non-null");
         if(y !== undefined)
-            pos = cc.p(pos, y);
+            pos = p(pos, y);
         if(pos.x >= this._layerSize.width || pos.y >= this._layerSize.height || pos.x < 0 || pos.y < 0)
             throw new Error("cc.TMXLayer.getTileFlagsAt(): invalid position");
         if(!this.tiles){
-            cc.log("cc.TMXLayer.getTileFlagsAt(): TMXLayer: the tiles map has been released");
+            log("cc.TMXLayer.getTileFlagsAt(): TMXLayer: the tiles map has been released");
             return null;
         }
 
@@ -570,7 +595,7 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
         // Bits on the far end of the 32-bit global tile ID are used for tile flags
         var tile = this.tiles[idx];
 
-        return (tile & cc.TMX_TILE_FLIPPED_ALL) >>> 0;
+        return (tile & TMX_TILE_FLIPPED_ALL) >>> 0;
     },
     // XXX: deprecated
     // tileFlagAt:getTileFlagsAt,
@@ -585,13 +610,13 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
             throw new Error("cc.TMXLayer.removeTileAt(): pos should be non-null");
         }
         if (y !== undefined) {
-            pos = cc.p(pos, y);
+            pos = p(pos, y);
         }
         if (pos.x >= this._layerSize.width || pos.y >= this._layerSize.height || pos.x < 0 || pos.y < 0) {
             throw new Error("cc.TMXLayer.removeTileAt(): invalid position");
         }
         if (!this.tiles) {
-            cc.log("cc.TMXLayer.removeTileAt(): TMXLayer: the tiles map has been released");
+            log("cc.TMXLayer.removeTileAt(): TMXLayer: the tiles map has been released");
             return;
         }
 
@@ -617,53 +642,53 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
      */
     getPositionAt:function (pos, y) {
         if (y !== undefined)
-            pos = cc.p(pos, y);
-        var ret = cc.p(0,0);
+            pos = p(pos, y);
+        var ret = p(0,0);
         switch (this.layerOrientation) {
-            case cc.TMX_ORIENTATION_ORTHO:
+            case TMX_ORIENTATION_ORTHO:
                 ret = this._positionForOrthoAt(pos);
                 break;
-            case cc.TMX_ORIENTATION_ISO:
+            case TMX_ORIENTATION_ISO:
                 ret = this._positionForIsoAt(pos);
                 break;
-            case cc.TMX_ORIENTATION_HEX:
+            case TMX_ORIENTATION_HEX:
                 ret = this._positionForHexAt(pos);
                 break;
         }
-        return cc.pointPixelsToPoints(ret);
+        return pointPixelsToPoints(ret);
     },
     // XXX: Deprecated. For backward compatibility only
     // positionAt:getPositionAt,
 
     _positionForIsoAt:function (pos) {
-        return cc.p(this._mapTileSize.width / 2 * ( this._layerSize.width + pos.x - pos.y - 1),
+        return p(this._mapTileSize.width / 2 * ( this._layerSize.width + pos.x - pos.y - 1),
             this._mapTileSize.height / 2 * (( this._layerSize.height * 2 - pos.x - pos.y) - 2));
     },
 
     _positionForOrthoAt:function (pos) {
-        return cc.p(pos.x * this._mapTileSize.width,
+        return p(pos.x * this._mapTileSize.width,
             (this._layerSize.height - pos.y - 1) * this._mapTileSize.height);
     },
 
     _positionForHexAt:function (pos) {
         var diffY = (pos.x % 2 === 1) ? (-this._mapTileSize.height / 2) : 0;
-        return cc.p(pos.x * this._mapTileSize.width * 3 / 4,
+        return p(pos.x * this._mapTileSize.width * 3 / 4,
             (this._layerSize.height - pos.y - 1) * this._mapTileSize.height + diffY);
     },
 
     _calculateLayerOffset:function (pos) {
-        var ret = cc.p(0,0);
+        var ret = p(0,0);
         switch (this.layerOrientation) {
-            case cc.TMX_ORIENTATION_ORTHO:
-                ret = cc.p(pos.x * this._mapTileSize.width, -pos.y * this._mapTileSize.height);
+            case TMX_ORIENTATION_ORTHO:
+                ret = p(pos.x * this._mapTileSize.width, -pos.y * this._mapTileSize.height);
                 break;
-            case cc.TMX_ORIENTATION_ISO:
-                ret = cc.p((this._mapTileSize.width / 2) * (pos.x - pos.y),
+            case TMX_ORIENTATION_ISO:
+                ret = p((this._mapTileSize.width / 2) * (pos.x - pos.y),
                     (this._mapTileSize.height / 2 ) * (-pos.x - pos.y));
                 break;
-            case cc.TMX_ORIENTATION_HEX:
+            case TMX_ORIENTATION_HEX:
                 if(pos.x !== 0 || pos.y !== 0)
-                    cc.log("offset for hexagonal map not implemented yet");
+                    log("offset for hexagonal map not implemented yet");
                 break;
         }
         return ret;
@@ -692,11 +717,11 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
                 if (alphaFuncVal)
                     alphaFuncValue = parseFloat(alphaFuncVal);
 
-                if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {        //todo: need move to WebGL render cmd
-                    this.shaderProgram = cc.shaderCache.programForKey(cc.SHADER_SPRITE_POSITION_TEXTURECOLORALPHATEST);
+                if (_renderType === game.RENDER_TYPE_WEBGL) {        //todo: need move to WebGL render cmd
+                    this.shaderProgram = shaderCache.programForKey(SHADER_SPRITE_POSITION_TEXTURECOLORALPHATEST);
                     // NOTE: alpha test shader is hard-coded to use the equivalent of a glAlphaFunc(GL_GREATER) comparison
                     this.shaderProgram.use();
-                    this.shaderProgram.setUniformLocationWith1f(cc.UNIFORM_ALPHA_TEST_VALUE_S, alphaFuncValue);
+                    this.shaderProgram.setUniformLocationWith1f(UNIFORM_ALPHA_TEST_VALUE_S, alphaFuncValue);
                 }
             } else
                 this._vertexZvalue = parseInt(vertexz, 10);
@@ -715,18 +740,18 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
         sprite.setRotation(0.0);
 
         // Rotation in tiled is achieved using 3 flipped states, flipping across the horizontal, vertical, and diagonal axes of the tiles.
-        if ((gid & cc.TMX_TILE_DIAGONAL_FLAG) >>> 0) {
+        if ((gid & TMX_TILE_DIAGONAL_FLAG) >>> 0) {
             // put the anchor in the middle for ease of rotation.
             sprite.setAnchorPoint(0.5, 0.5);
             sprite.setPosition(posInPixel.x + sprite.width/2, posInPixel.y + sprite.height/2);
 
-            var flag = (gid & (cc.TMX_TILE_HORIZONTAL_FLAG | cc.TMX_TILE_VERTICAL_FLAG) >>> 0) >>> 0;
+            var flag = (gid & (TMX_TILE_HORIZONTAL_FLAG | TMX_TILE_VERTICAL_FLAG) >>> 0) >>> 0;
             // handle the 4 diagonally flipped states.
-            if (flag === cc.TMX_TILE_HORIZONTAL_FLAG)
+            if (flag === TMX_TILE_HORIZONTAL_FLAG)
                 sprite.setRotation(90);
-            else if (flag === cc.TMX_TILE_VERTICAL_FLAG)
+            else if (flag === TMX_TILE_VERTICAL_FLAG)
                 sprite.setRotation(270);
-            else if (flag === (cc.TMX_TILE_VERTICAL_FLAG | cc.TMX_TILE_HORIZONTAL_FLAG) >>> 0) {
+            else if (flag === (TMX_TILE_VERTICAL_FLAG | TMX_TILE_HORIZONTAL_FLAG) >>> 0) {
                 sprite.setRotation(90);
                 sprite.setFlippedX(true);
             } else {
@@ -734,10 +759,10 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
                 sprite.setFlippedX(true);
             }
         } else {
-            if ((gid & cc.TMX_TILE_HORIZONTAL_FLAG) >>> 0) {
+            if ((gid & TMX_TILE_HORIZONTAL_FLAG) >>> 0) {
                 sprite.setFlippedX(true);
             }
-            if ((gid & cc.TMX_TILE_VERTICAL_FLAG) >>> 0) {
+            if ((gid & TMX_TILE_VERTICAL_FLAG) >>> 0) {
                 sprite.setFlippedY(true);
             }
         }
@@ -752,18 +777,18 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
         var maxVal = 0;
         if (this._useAutomaticVertexZ) {
             switch (this.layerOrientation) {
-                case cc.TMX_ORIENTATION_ISO:
+                case TMX_ORIENTATION_ISO:
                     maxVal = this._layerSize.width + this._layerSize.height;
                     ret = -(maxVal - (x + y));
                     break;
-                case cc.TMX_ORIENTATION_ORTHO:
+                case TMX_ORIENTATION_ORTHO:
                     ret = -(this._layerSize.height - y);
                     break;
-                case cc.TMX_ORIENTATION_HEX:
-                    cc.log("TMX Hexa zOrder not supported");
+                case TMX_ORIENTATION_HEX:
+                    log("TMX Hexa zOrder not supported");
                     break;
                 default:
-                    cc.log("TMX invalid value");
+                    log("TMX invalid value");
                     break;
             }
         } else {
@@ -773,21 +798,21 @@ cc.TMXLayer = cc.SpriteBatchNode.extend(/** @lends cc.TMXLayer# */{
     }
 });
 
-var _p = cc.TMXLayer.prototype;
+var _p = TMXLayer.prototype;
 
 // Extended properties
 /** @expose */
 _p.layerWidth;
-cc.defineGetterSetter(_p, "layerWidth", _p._getLayerWidth, _p._setLayerWidth);
+defineGetterSetter(_p, "layerWidth", _p._getLayerWidth, _p._setLayerWidth);
 /** @expose */
 _p.layerHeight;
-cc.defineGetterSetter(_p, "layerHeight", _p._getLayerHeight, _p._setLayerHeight);
+defineGetterSetter(_p, "layerHeight", _p._getLayerHeight, _p._setLayerHeight);
 /** @expose */
 _p.tileWidth;
-cc.defineGetterSetter(_p, "tileWidth", _p._getTileWidth, _p._setTileWidth);
+defineGetterSetter(_p, "tileWidth", _p._getTileWidth, _p._setTileWidth);
 /** @expose */
 _p.tileHeight;
-cc.defineGetterSetter(_p, "tileHeight", _p._getTileHeight, _p._setTileHeight);
+defineGetterSetter(_p, "tileHeight", _p._getTileHeight, _p._setTileHeight);
 
 
 /**
@@ -798,6 +823,6 @@ cc.defineGetterSetter(_p, "tileHeight", _p._getTileHeight, _p._setTileHeight);
  * @param {cc.TMXMapInfo} mapInfo
  * @return {cc.TMXLayer|Null}
  */
-cc.TMXLayer.create = function (tilesetInfo, layerInfo, mapInfo) {
-    return new cc.TMXLayer(tilesetInfo, layerInfo, mapInfo);
+TMXLayer.create = function (tilesetInfo, layerInfo, mapInfo) {
+    return new TMXLayer(tilesetInfo, layerInfo, mapInfo);
 };

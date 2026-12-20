@@ -1,3 +1,9 @@
+import { p } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { pLength } from '../../../../cocos2d/core/support/CCPointExtension.js'
+import { pSub } from '../../../../cocos2d/core/support/CCPointExtension.js'
+import { color } from '../../../../cocos2d/core/platform/CCTypes.js'
+import { assert } from '../../../../src/runtime-state.js'
+import { ccui } from '../../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -53,7 +59,7 @@ ccui.PageView = ccui.ListView.extend(/** @lends ccui.PageView# */{
         ccui.ListView.prototype.ctor.call(this);
 
         this._childFocusCancelOffset = 5;
-        this._indicatorPositionAsAnchorPoint = cc.p(0.5, 0.1);
+        this._indicatorPositionAsAnchorPoint = p(0.5, 0.1);
         this._pageViewEventListener = null;
         this._pageViewEventSelector = null;
 
@@ -118,7 +124,7 @@ ccui.PageView = ccui.ListView.extend(/** @lends ccui.PageView# */{
      * @param {number} idx A given index in the PageView. Index start from 0 to pageCount -1.
      */
     scrollToItem: function (idx) {
-        ccui.ListView.prototype.scrollToItem.call(this, idx, cc.p(0.5, 0.5), cc.p(0.5, 0.5));
+        ccui.ListView.prototype.scrollToItem.call(this, idx, p(0.5, 0.5), p(0.5, 0.5));
     },
 
     /**
@@ -151,10 +157,10 @@ ccui.PageView = ccui.ListView.extend(/** @lends ccui.PageView# */{
     setDirection: function (direction) {
         ccui.ListView.prototype.setDirection.call(this, direction);
         if (direction === ccui.ScrollView.DIR_HORIZONTAL) {
-            this._indicatorPositionAsAnchorPoint = cc.p(0.5, 0.1);
+            this._indicatorPositionAsAnchorPoint = p(0.5, 0.1);
         }
         else if (direction === ccui.ScrollView.DIR_VERTICAL) {
-            this._indicatorPositionAsAnchorPoint = cc.p(0.1, 0.5);
+            this._indicatorPositionAsAnchorPoint = p(0.1, 0.5);
         }
 
         if (this._indicator) {
@@ -228,7 +234,7 @@ ccui.PageView = ccui.ListView.extend(/** @lends ccui.PageView# */{
             var contentSize = this.getContentSize();
             var posX = contentSize.width * this._indicatorPositionAsAnchorPoint.x;
             var posY = contentSize.height * this._indicatorPositionAsAnchorPoint.y;
-            this._indicator.setPosition(cc.p(posX, posY));
+            this._indicator.setPosition(p(posX, posY));
         }
     },
 
@@ -242,14 +248,14 @@ ccui.PageView = ccui.ListView.extend(/** @lends ccui.PageView# */{
         var touchMoveVelocity = this._flattenVectorByDirection(this._calculateTouchMoveVelocity());
 
         var INERTIA_THRESHOLD = 500;
-        if (cc.pLength(touchMoveVelocity) < INERTIA_THRESHOLD) {
+        if (pLength(touchMoveVelocity) < INERTIA_THRESHOLD) {
             this._startMagneticScroll();
         }
         else {
             // Handle paging by inertia force.
             var currentPage = this.getItem(this._curPageIdx);
-            var destination = this._calculateItemDestination(cc.p(0.5, 0.5), currentPage, cc.p(0.5, 0.5));
-            var deltaToCurrentPage = cc.pSub(destination, this.getInnerContainerPosition());
+            var destination = this._calculateItemDestination(p(0.5, 0.5), currentPage, p(0.5, 0.5));
+            var deltaToCurrentPage = pSub(destination, this.getInnerContainerPosition());
             deltaToCurrentPage = this._flattenVectorByDirection(deltaToCurrentPage);
 
             // If the direction of displacement to current page and the direction of touch are same, just start magnetic scroll to the current page.
@@ -311,7 +317,7 @@ ccui.PageView = ccui.ListView.extend(/** @lends ccui.PageView# */{
      * @param {number} index A given index in PageView. Index start from 0 to pageCount -1.
      */
     setCurrentPageIndex: function (index) {
-        this.jumpToItem(index, cc.p(0.5, 0.5), cc.p(0.5, 0.5));
+        this.jumpToItem(index, p(0.5, 0.5), p(0.5, 0.5));
     },
 
     /**
@@ -405,7 +411,7 @@ ccui.PageView = ccui.ListView.extend(/** @lends ccui.PageView# */{
             this._indicator = new ccui.PageViewIndicator();
             this._indicator.setDirection(this.getDirection());
             this.addProtectedChild(this._indicator, 10000);
-            this.setIndicatorSelectedIndexColor(cc.color(100, 100, 255));
+            this.setIndicatorSelectedIndexColor(color(100, 100, 255));
             this._refreshIndicatorPosition();
         }
     },
@@ -453,7 +459,7 @@ ccui.PageView = ccui.ListView.extend(/** @lends ccui.PageView# */{
      * @returns {cc.Point}
      */
     getIndicatorPosition: function () {
-        cc.assert(this._indicator !== null, "");
+        assert(this._indicator !== null, "");
         return this._indicator.getPosition();
     },
 
@@ -472,7 +478,7 @@ ccui.PageView = ccui.ListView.extend(/** @lends ccui.PageView# */{
      * @returns {number}
      */
     getIndicatorSpaceBetweenIndexNodes: function () {
-        cc.assert(this._indicator !== null, "");
+        assert(this._indicator !== null, "");
         return this._indicator.getSpaceBetweenIndexNodes();
     },
 
@@ -491,7 +497,7 @@ ccui.PageView = ccui.ListView.extend(/** @lends ccui.PageView# */{
      * @returns {cc.Color}
      */
     getIndicatorSelectedIndexColor: function () {
-        cc.assert(this._indicator !== null, "");
+        assert(this._indicator !== null, "");
         return this._indicator.getSelectedIndexColor();
     },
 
@@ -510,7 +516,7 @@ ccui.PageView = ccui.ListView.extend(/** @lends ccui.PageView# */{
      * @returns {cc.Color}
      */
     getIndicatorIndexNodesColor: function () {
-        cc.assert(this._indicator !== null, "");
+        assert(this._indicator !== null, "");
         return this._indicator.getIndexNodesColor();
     },
 
@@ -530,7 +536,7 @@ ccui.PageView = ccui.ListView.extend(/** @lends ccui.PageView# */{
      * @returns {Number}
      */
     getIndicatorIndexNodesScale: function () {
-        cc.assert(this._indicator !== null, "");
+        assert(this._indicator !== null, "");
         return this._indicator.getIndexNodesScale();
     },
 

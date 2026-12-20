@@ -1,3 +1,5 @@
+import { PhysicsSprite } from './CCPhysicsSprite.js'
+import { Sprite } from '../core/sprites/CCSprite.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -26,15 +28,15 @@
  * cc.PhysicsSprite's rendering objects of WebGL
  */
 (function () {
-    cc.PhysicsSprite.WebGLRenderCmd = function (renderableObject) {
+    PhysicsSprite.WebGLRenderCmd = function (renderableObject) {
         this._spriteCmdCtor(renderableObject);
         this._needDraw = true;
     };
 
-    var proto = cc.PhysicsSprite.WebGLRenderCmd.prototype = Object.create(cc.Sprite.WebGLRenderCmd.prototype);
-    proto.constructor = cc.PhysicsSprite.WebGLRenderCmd;
+    var proto = PhysicsSprite.WebGLRenderCmd.prototype = Object.create(Sprite.WebGLRenderCmd.prototype);
+    proto.constructor = PhysicsSprite.WebGLRenderCmd;
 
-    proto.spUploadData = cc.Sprite.WebGLRenderCmd.prototype.uploadData;
+    proto.spUploadData = Sprite.WebGLRenderCmd.prototype.uploadData;
 
     proto.uploadData = function (f32buffer, ui32buffer, vertexDataOffset) {
         //  This is a special class

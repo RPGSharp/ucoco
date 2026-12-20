@@ -1,3 +1,7 @@
+import { LabelBMFont } from './CCLabelBMFont.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { size } from '../core/cocoa/CCGeometry.js'
+import { rect } from '../core/cocoa/CCGeometry.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -31,16 +35,16 @@
  ****************************************************************************/
 
 (function () {
-    cc.LabelBMFont.CanvasRenderCmd = function (renderableObject) {
+    LabelBMFont.CanvasRenderCmd = function (renderableObject) {
         this._rootCtor(renderableObject);
     };
 
-    var proto = cc.LabelBMFont.CanvasRenderCmd.prototype = Object.create(cc.Node.CanvasRenderCmd.prototype);
-    proto.constructor = cc.LabelBMFont.CanvasRenderCmd;
+    var proto = LabelBMFont.CanvasRenderCmd.prototype = Object.create(Node.CanvasRenderCmd.prototype);
+    proto.constructor = LabelBMFont.CanvasRenderCmd;
 
     proto._updateCharTexture = function (fontChar, rect, key) {
         if (key === 32) {
-            fontChar.setTextureRect(rect, false, cc.size(0, 0));
+            fontChar.setTextureRect(rect, false, size(0, 0));
         } else {
             // updating previous sprite
             fontChar.setTextureRect(rect, false);
@@ -52,9 +56,9 @@
     proto._updateCharColorAndOpacity = function (fontChar) {
         // Color MUST be set before opacity, since opacity might change color if OpacityModifyRGB is on
         fontChar._displayedColor = this._displayedColor;
-        fontChar._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.colorDirty);
+        fontChar._renderCmd.setDirtyFlag(Node._dirtyFlags.colorDirty);
         fontChar._displayedOpacity = this._displayedOpacity;
-        fontChar._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.opacityDirty);
+        fontChar._renderCmd.setDirtyFlag(Node._dirtyFlags.opacityDirty);
     };
 
     proto.setTexture = function (texture) {
@@ -81,7 +85,7 @@
         var oTexture = node._texture,
             oElement = oTexture.getHtmlElementObj();
         var disColor = this._displayedColor;
-        var textureRect = cc.rect(0, 0, oElement.width, oElement.height);
+        var textureRect = rect(0, 0, oElement.width, oElement.height);
         if (texture && contentSize.width > 0) {
             if (!oElement)
                 return;
@@ -91,11 +95,11 @@
     };
 
     proto._updateChildrenDisplayedOpacity = function (locChild) {
-        cc.Node.prototype.updateDisplayedOpacity.call(locChild, this._displayedOpacity);
+        Node.prototype.updateDisplayedOpacity.call(locChild, this._displayedOpacity);
     };
 
     proto._updateChildrenDisplayedColor = function (locChild) {
-        cc.Node.prototype.updateDisplayedColor.call(locChild, this._displayedColor);
+        Node.prototype.updateDisplayedColor.call(locChild, this._displayedColor);
     };
 
 })();

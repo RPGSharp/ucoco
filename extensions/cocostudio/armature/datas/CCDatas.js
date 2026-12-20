@@ -1,3 +1,8 @@
+import { color } from '../../../../cocos2d/core/platform/CCTypes.js'
+import { BlendFunc } from '../../../../cocos2d/core/platform/CCTypes.js'
+import { BLEND_SRC } from '../../../../cocos2d/core/platform/CCMacro.js'
+import { BLEND_DST } from '../../../../cocos2d/core/platform/CCMacro.js'
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -243,7 +248,7 @@ ccs.BaseData = ccs.Class.extend(/** @lends ccs.BaseData# */{
      * @returns {cc.Color}
      */
     getColor:function(){
-        return cc.color(this.r, this.g, this.b, this.a);
+        return color(this.r, this.g, this.b, this.a);
     },
 
     /**
@@ -557,7 +562,7 @@ ccs.FrameData = ccs.BaseData.extend(/** @lends ccs.FrameData# */{
             this.event = "";
             this.sound = "";
             this.soundEffect = "";
-            this.blendFunc = new cc.BlendFunc(cc.BLEND_SRC, cc.BLEND_DST);
+            this.blendFunc = new BlendFunc(BLEND_SRC, BLEND_DST);
             this.frameID = 0;
             this.isTween = true;
         },

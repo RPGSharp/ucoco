@@ -1,24 +1,35 @@
+import { Sprite } from '../../../cocos2d/core/sprites/CCSprite.js'
+import { color } from '../../../cocos2d/core/platform/CCTypes.js'
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { colorEqual } from '../../../cocos2d/core/platform/CCTypes.js'
+import { _renderContext } from '../../../CCBoot.js'
+import { g_NumberOfDraws, incGNumberOfDraws } from '../../../cocos2d/core/CCDirector.js'
+import { sys } from '../../../CCBoot.js'
+import { Texture2D } from '../../../cocos2d/core/textures/CCTexture2D.js'
+import { textureCache } from '../../../cocos2d/core/textures/CCTextureCache.js'
+import { rect } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { gaf } from '../GAFMacros.js'
 
 (function() {
     gaf.Sprite.CanvasRenderCmd = function (renderable) {
-        cc.Sprite.CanvasRenderCmd.call(this, renderable);
+        Sprite.CanvasRenderCmd.call(this, renderable);
         this._hasTintMult = false;
         this._hasTintOffset = false;
         this._hasCtx = false;
-        this._tintMult = cc.color(255,255,255,255);
-        this._tintOffset = cc.color(0,0,0,0);
+        this._tintMult = color(255,255,255,255);
+        this._tintOffset = color(0,0,0,0);
         this._textureDirty = false;
     };
-    var proto = gaf.Sprite.CanvasRenderCmd.prototype = Object.create(cc.Sprite.CanvasRenderCmd.prototype);
+    var proto = gaf.Sprite.CanvasRenderCmd.prototype = Object.create(Sprite.CanvasRenderCmd.prototype);
     proto.constructor = gaf.Sprite.CanvasRenderCmd;
 
     proto._disableCtx = function(){
         this._hasTintOffset = false;
         this._hasCtx = false;
         this._textureDirty = true;
-        this.setDirtyFlag(cc.Node._dirtyFlags.colorDirty);
-        this._tintMult = cc.color(255,255,255,255);
-        this._tintOffset = cc.color(0,0,0,0);
+        this.setDirtyFlag(Node._dirtyFlags.colorDirty);
+        this._tintMult = color(255,255,255,255);
+        this._tintOffset = color(0,0,0,0);
     };
 
     proto._enableCtx = function(){
@@ -38,7 +49,7 @@
         }
 
         // Check Tint multiplicator
-        var multDirty = !cc.colorEqual(this._tintMult, tintMult);
+        var multDirty = !colorEqual(this._tintMult, tintMult);
         if(multDirty)
         {
             this._node.setColor(tintMult);
@@ -70,7 +81,7 @@
         this._textureDirty = multDirty || offfsetDirty;
         if(this._textureDirty)
         {
-            this.setDirtyFlag(cc.Node._dirtyFlags.colorDirty);
+            this.setDirtyFlag(Node._dirtyFlags.colorDirty);
         }
 
 
@@ -88,7 +99,7 @@
             || !node._texture._textureLoaded)) || alpha === 0)
             return;
 
-        var wrapper = ctx || cc._renderContext,
+        var wrapper = ctx || _renderContext,
             context = wrapper.getContext();
         var locX = node._offsetPosition.x,
             locHeight = node._rect.height,
@@ -125,10 +136,10 @@
 
         if(node._flippedX || node._flippedY)
             wrapper.restore();
-        cc.g_NumberOfDraws++;
+        incGNumberOfDraws();
     };
 
-    if(cc.sys._supportCanvasNewBlendModes){
+    if(sys._supportCanvasNewBlendModes){
         proto._updateColor = function () {
             var displayedColor = this._displayedColor, node = this._node;
             this._hasTintMult |= (displayedColor.r !== 255 || displayedColor.g !== 255 || displayedColor.b !== 255);
@@ -158,8 +169,8 @@
                     this._colorized = true;
                     if (this._hasTintOffset || this._hasCtx) displayedColor = this._tintMult;
 
-                    locElement = cc.Sprite.CanvasRenderCmd._generateTintImageWithMultiply(this._originalTexture._htmlElementObj, displayedColor, locRect);
-                    locTexture = new cc.Texture2D();
+                    locElement = Sprite.CanvasRenderCmd._generateTintImageWithMultiply(this._originalTexture._htmlElementObj, displayedColor, locRect);
+                    locTexture = new Texture2D();
                     locTexture.initWithElement(locElement);
                     locTexture.handleLoadedTexture();
                     node.texture = locTexture;
@@ -169,17 +180,17 @@
             locTexture = node._texture;
             if(this._hasTintOffset)
             {
-                var cacheTextureForColor = cc.textureCache.getTextureColors(this._originalTexture.getHtmlElementObj());
+                var cacheTextureForColor = textureCache.getTextureColors(this._originalTexture.getHtmlElementObj());
                 if (locTexture && locRect.validRect && this._originalTexture) {
                     locElement = locTexture.getHtmlElementObj();
                     if (!locElement)
                         return;
                     if(this._colorized)
-                        var texRect = cc.rect(0,0,locRect.width, locRect.height);
+                        var texRect = rect(0,0,locRect.width, locRect.height);
                     else
                         texRect = locRect;
                     locElement = this._gafGenerateTintImage(node.texture._htmlElementObj, texRect, cacheTextureForColor, this._tintOffset, locRect);
-                    locTexture = new cc.Texture2D();
+                    locTexture = new Texture2D();
                     locTexture.initWithElement(locElement);
                     locTexture.handleLoadedTexture();
                     node.texture = locTexture;
@@ -192,7 +203,7 @@
 
         proto._gafGenerateTintImage = function(texture, texRect, tintedImgCache, color, rect, renderCanvas){
             if (!rect)
-                rect = cc.rect(0, 0, texture.width, texture.height);
+                rect = rect(0, 0, texture.width, texture.height);
 
             // Create a new buffer if required
             var w = Math.min(rect.width, tintedImgCache[0].width);

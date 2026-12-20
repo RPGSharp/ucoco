@@ -1,3 +1,45 @@
+export let BuilderAnimationManagerDelegate
+export let BuilderAnimationManager
+export let BuilderSetSpriteFrame
+export let BuilderRotateTo
+export let BuilderRotateXTo
+export let BuilderRotateYTo
+export let BuilderSoundEffect
+import { p } from '../../cocos2d/core/cocoa/CCGeometry.js'
+import { Class } from '../../cocos2d/core/platform/CCClass.js'
+import { size } from '../../cocos2d/core/cocoa/CCGeometry.js'
+import { _Dictionary } from '../../cocos2d/core/platform/CCTypes.js'
+import { delayTime } from '../../cocos2d/actions/CCActionInterval.js'
+import { log } from '../../CCDebugger.js'
+import { callFunc } from '../../cocos2d/actions/CCActionInstant.js'
+import { sequence } from '../../cocos2d/actions/CCActionInterval.js'
+import { BuilderReader } from './CCBReader.js'
+import { isString } from '../../CCBoot.js'
+import { fadeTo } from '../../cocos2d/actions/CCActionInterval.js'
+import { tintTo } from '../../cocos2d/actions/CCActionInterval.js'
+import { show } from '../../cocos2d/actions/CCActionInstant.js'
+import { hide } from '../../cocos2d/actions/CCActionInstant.js'
+import { getAbsolutePosition } from './CCBRelativePositioning.js'
+import { moveTo } from '../../cocos2d/actions/CCActionInterval.js'
+import { scaleTo } from '../../cocos2d/actions/CCActionInterval.js'
+import { skewTo } from '../../cocos2d/actions/CCActionInterval.js'
+import { BuilderKeyframe } from './CCBKeyframe.js'
+import { setRelativeScale } from './CCBRelativePositioning.js'
+import { easeIn } from '../../cocos2d/actions/CCActionEase.js'
+import { easeOut } from '../../cocos2d/actions/CCActionEase.js'
+import { easeInOut } from '../../cocos2d/actions/CCActionEase.js'
+import { easeBackIn } from '../../cocos2d/actions/CCActionEase.js'
+import { easeBackOut } from '../../cocos2d/actions/CCActionEase.js'
+import { easeBackInOut } from '../../cocos2d/actions/CCActionEase.js'
+import { easeBounceIn } from '../../cocos2d/actions/CCActionEase.js'
+import { easeBounceOut } from '../../cocos2d/actions/CCActionEase.js'
+import { easeBounceInOut } from '../../cocos2d/actions/CCActionEase.js'
+import { easeElasticIn } from '../../cocos2d/actions/CCActionEase.js'
+import { easeElasticOut } from '../../cocos2d/actions/CCActionEase.js'
+import { easeElasticInOut } from '../../cocos2d/actions/CCActionEase.js'
+import { ActionInstant } from '../../cocos2d/actions/CCActionInstant.js'
+import { ActionInterval } from '../../cocos2d/actions/CCActionInterval.js'
+import { audioEngine } from '../../cocos2d/audio/CCAudio.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -26,14 +68,14 @@
 
 (function () {
 
-var _pos = cc.p();
+var _pos = p();
 
-cc.BuilderAnimationManagerDelegate = cc.Class.extend({
+BuilderAnimationManagerDelegate = Class.extend({
     completedAnimationSequenceNamed: function (name) {
     }
 });
 
-cc.BuilderAnimationManager = cc.Class.extend({
+BuilderAnimationManager = Class.extend({
     _sequences: null,
     _nodeSequences: null,
     _baseValues: null,
@@ -61,14 +103,14 @@ cc.BuilderAnimationManager = cc.Class.extend({
     _jsControlled: false,
 
     ctor: function () {
-        this._rootContainerSize = cc.size(0, 0);
+        this._rootContainerSize = size(0, 0);
         this.init();
     },
 
     init: function () {
         this._sequences = [];
-        this._nodeSequences = new cc._Dictionary();
-        this._baseValues = new cc._Dictionary();
+        this._nodeSequences = new _Dictionary();
+        this._baseValues = new _Dictionary();
 
         this._documentOutletNames = [];
         this._documentOutletNodes = [];
@@ -171,7 +213,7 @@ cc.BuilderAnimationManager = cc.Class.extend({
         return this._rootContainerSize;
     },
     setRootContainerSize: function (rootContainerSize) {
-        this._rootContainerSize = cc.size(rootContainerSize.width, rootContainerSize.height);
+        this._rootContainerSize = size(rootContainerSize.width, rootContainerSize.height);
     },
 
     getDelegate: function () {
@@ -200,7 +242,7 @@ cc.BuilderAnimationManager = cc.Class.extend({
     setBaseValue: function (value, node, propName) {
         var props = this._baseValues.objectForKey(node);
         if (!props) {
-            props = new cc._Dictionary();
+            props = new _Dictionary();
             this._baseValues.setObject(props, node);
         }
         props.setObject(value, propName);
@@ -236,7 +278,7 @@ cc.BuilderAnimationManager = cc.Class.extend({
             var timeSinceLastKeyframe = keyframe.getTime() - lastKeyframeTime;
             lastKeyframeTime = keyframe.getTime();
             if (timeSinceLastKeyframe > 0) {
-                actions.push(cc.delayTime(timeSinceLastKeyframe));
+                actions.push(delayTime(timeSinceLastKeyframe));
             }
 
             var keyVal = keyframe.getValue();
@@ -263,11 +305,11 @@ cc.BuilderAnimationManager = cc.Class.extend({
                         if (target.onResolveCCBCCCallFuncSelector != null)
                             selCallFunc = target.onResolveCCBCCCallFuncSelector(target, selectorName);
                         if (selCallFunc === 0)
-                            cc.log("Skipping selector '" + selectorName + "' since no CCBSelectorResolver is present.");
+                            log("Skipping selector '" + selectorName + "' since no CCBSelectorResolver is present.");
                         else
-                            actions.push(cc.callFunc(selCallFunc, target));
+                            actions.push(callFunc(selCallFunc, target));
                     } else {
-                        cc.log("Unexpected empty selector.");
+                        log("Unexpected empty selector.");
                     }
                 }
             }
@@ -275,7 +317,7 @@ cc.BuilderAnimationManager = cc.Class.extend({
         if (actions.length < 1)
             return null;
 
-        return cc.sequence(actions);
+        return sequence(actions);
     },
     getActionForSoundChannel: function (channel) {
         var lastKeyframeTime = 0;
@@ -289,19 +331,19 @@ cc.BuilderAnimationManager = cc.Class.extend({
             var timeSinceLastKeyframe = keyframe.getTime() - lastKeyframeTime;
             lastKeyframeTime = keyframe.getTime();
             if (timeSinceLastKeyframe > 0) {
-                actions.push(cc.delayTime(timeSinceLastKeyframe));
+                actions.push(delayTime(timeSinceLastKeyframe));
             }
 
             var keyVal = keyframe.getValue();
-            var soundFile = cc.BuilderReader.getResourcePath() + keyVal[0];
+            var soundFile = BuilderReader.getResourcePath() + keyVal[0];
             var pitch = parseFloat(keyVal[1]), pan = parseFloat(keyVal[2]), gain = parseFloat(keyVal[3]);
-            actions.push(cc.BuilderSoundEffect.create(soundFile, pitch, pan, gain));
+            actions.push(BuilderSoundEffect.create(soundFile, pitch, pan, gain));
         }
 
         if (actions.length < 1)
             return null;
 
-        return cc.sequence(actions);
+        return sequence(actions);
     },
 
     runAnimationsForSequenceNamed: function (name) {
@@ -356,8 +398,8 @@ cc.BuilderAnimationManager = cc.Class.extend({
 
         // Make callback at end of sequence
         var seq = this._getSequence(nSeqId);
-        var completeAction = cc.sequence(cc.delayTime(seq.getDuration() + tweenDuration),
-            cc.callFunc(this._sequenceCompleted, this));
+        var completeAction = sequence(delayTime(seq.getDuration() + tweenDuration),
+            callFunc(this._sequenceCompleted, this));
         this._rootNode.runAction(completeAction);
 
         // Playback callbacks and sounds
@@ -384,7 +426,7 @@ cc.BuilderAnimationManager = cc.Class.extend({
     runAnimations: function (name, tweenDuration) {
         tweenDuration = tweenDuration || 0;
         var nSeqId;
-        if (cc.isString(name))
+        if (isString(name))
             nSeqId = this._getSequenceId(name);
         else
             nSeqId = name;
@@ -441,25 +483,25 @@ cc.BuilderAnimationManager = cc.Class.extend({
         var getArr, type, getValueArr, x, y;
 
         if (propName === "rotation") {
-            return cc.BuilderRotateTo.create(duration, keyframe1.getValue());
+            return BuilderRotateTo.create(duration, keyframe1.getValue());
         } else if (propName === "rotationX") {
-            return cc.BuilderRotateXTo.create(duration, keyframe1.getValue());
+            return BuilderRotateXTo.create(duration, keyframe1.getValue());
         } else if (propName === "rotationY") {
-            return cc.BuilderRotateYTo.create(duration, keyframe1.getValue());
+            return BuilderRotateYTo.create(duration, keyframe1.getValue());
         } else if (propName === "opacity") {
-            return cc.fadeTo(duration, keyframe1.getValue());
+            return fadeTo(duration, keyframe1.getValue());
         } else if (propName === "color") {
             var selColor = keyframe1.getValue();
-            return cc.tintTo(duration, selColor.r, selColor.g, selColor.b);
+            return tintTo(duration, selColor.r, selColor.g, selColor.b);
         } else if (propName === "visible") {
             var isVisible = keyframe1.getValue();
             if (isVisible) {
-                return cc.sequence(cc.delayTime(duration), cc.show());
+                return sequence(delayTime(duration), show());
             } else {
-                return cc.sequence(cc.delayTime(duration), cc.hide());
+                return sequence(delayTime(duration), hide());
             }
         } else if (propName === "displayFrame") {
-            return cc.sequence(cc.delayTime(duration), cc.BuilderSetSpriteFrame.create(keyframe1.getValue()));
+            return sequence(delayTime(duration), BuilderSetSpriteFrame.create(keyframe1.getValue()));
         } else if (propName === "position") {
             getArr = this._getBaseValue(node, propName);
             type = getArr[2];
@@ -471,9 +513,9 @@ cc.BuilderAnimationManager = cc.Class.extend({
 
             var containerSize = this.getContainerSize(node.getParent());
 
-            var absPos = cc.getAbsolutePosition(x, y, type, containerSize, propName);
+            var absPos = getAbsolutePosition(x, y, type, containerSize, propName);
 
-            return cc.moveTo(duration, absPos);
+            return moveTo(duration, absPos);
         } else if (propName === "scale") {
             getArr = this._getBaseValue(node, propName);
             type = getArr[2];
@@ -485,20 +527,20 @@ cc.BuilderAnimationManager = cc.Class.extend({
 
             if (type === CCB_SCALETYPE_MULTIPLY_RESOLUTION) {
                 //TODO need to test
-                var resolutionScale = cc.BuilderReader.getResolutionScale();
+                var resolutionScale = BuilderReader.getResolutionScale();
                 x *= resolutionScale;
                 y *= resolutionScale;
             }
 
-            return cc.scaleTo(duration, x, y);
+            return scaleTo(duration, x, y);
         } else if (propName === "skew") {
             //get relative position
             getValueArr = keyframe1.getValue();
             x = getValueArr[0];
             y = getValueArr[1];
-            return cc.skewTo(duration, x, y);
+            return skewTo(duration, x, y);
         } else {
-            cc.log("BuilderReader: Failed to create animation for property: " + propName);
+            log("BuilderReader: Failed to create animation for property: " + propName);
         }
         return null;
     },
@@ -506,7 +548,7 @@ cc.BuilderAnimationManager = cc.Class.extend({
     _setAnimatedProperty: function (propName, node, value, tweenDuration) {
         if (tweenDuration > 0) {
             // Create a fake keyframe to generate the action from
-            var kf1 = new cc.BuilderKeyframe();
+            var kf1 = new BuilderKeyframe();
             kf1.setValue(value);
             kf1.setTime(tweenDuration);
             kf1.setEasingType(CCB_KEYFRAME_EASING_LINEAR);
@@ -523,7 +565,7 @@ cc.BuilderAnimationManager = cc.Class.extend({
 
                 x = value[0];
                 y = value[1];
-                cc.getAbsolutePosition(x, y, nType, this.getContainerSize(node.getParent()), propName, _pos);
+                getAbsolutePosition(x, y, nType, this.getContainerSize(node.getParent()), propName, _pos);
                 node._position.x = _pos.x;
                 node._position.y = _pos.y;
             } else if (propName === "scale") {
@@ -533,7 +575,7 @@ cc.BuilderAnimationManager = cc.Class.extend({
                 x = value[0];
                 y = value[1];
 
-                cc.setRelativeScale(node, x, y, nType, propName);
+                setRelativeScale(node, x, y, nType, propName);
             } else if (propName === "skew") {
                 x = value[0];
                 y = value[1];
@@ -560,7 +602,7 @@ cc.BuilderAnimationManager = cc.Class.extend({
                     value = value || false;
                     node.setVisible(value);
                 } else {
-                    cc.log("unsupported property name is " + propName);
+                    log("unsupported property name is " + propName);
                     return;
                 }
             }
@@ -575,7 +617,7 @@ cc.BuilderAnimationManager = cc.Class.extend({
             // Use base value (no animation)
             var baseValue = this._getBaseValue(node, seqProp.getName());
             if (!baseValue)
-                cc.log("cc.BuilderAnimationManager._setFirstFrame(): No baseValue found for property");
+                log("cc.BuilderAnimationManager._setFirstFrame(): No baseValue found for property");
             this._setAnimatedProperty(seqProp.getName(), node, baseValue, tweenDuration);
         } else {
             // Use first keyframe
@@ -588,31 +630,31 @@ cc.BuilderAnimationManager = cc.Class.extend({
         if (easingType === CCB_KEYFRAME_EASING_LINEAR || easingType === CCB_KEYFRAME_EASING_INSTANT) {
             return action;
         } else if (easingType === CCB_KEYFRAME_EASING_CUBIC_IN) {
-            return action.easing(cc.easeIn(easingOpt));
+            return action.easing(easeIn(easingOpt));
         } else if (easingType === CCB_KEYFRAME_EASING_CUBIC_OUT) {
-            return action.easing(cc.easeOut(easingOpt));
+            return action.easing(easeOut(easingOpt));
         } else if (easingType === CCB_KEYFRAME_EASING_CUBIC_INOUT) {
-            return action.easing(cc.easeInOut(easingOpt));
+            return action.easing(easeInOut(easingOpt));
         } else if (easingType === CCB_KEYFRAME_EASING_BACK_IN) {
-            return action.easing(cc.easeBackIn());
+            return action.easing(easeBackIn());
         } else if (easingType === CCB_KEYFRAME_EASING_BACK_OUT) {
-            return action.easing(cc.easeBackOut());
+            return action.easing(easeBackOut());
         } else if (easingType === CCB_KEYFRAME_EASING_BACK_INOUT) {
-            return action.easing(cc.easeBackInOut());
+            return action.easing(easeBackInOut());
         } else if (easingType === CCB_KEYFRAME_EASING_BOUNCE_IN) {
-            return action.easing(cc.easeBounceIn());
+            return action.easing(easeBounceIn());
         } else if (easingType === CCB_KEYFRAME_EASING_BOUNCE_OUT) {
-            return action.easing(cc.easeBounceOut());
+            return action.easing(easeBounceOut());
         } else if (easingType === CCB_KEYFRAME_EASING_BOUNCE_INOUT) {
-            return action.easing(cc.easeBounceInOut());
+            return action.easing(easeBounceInOut());
         } else if (easingType === CCB_KEYFRAME_EASING_ELASTIC_IN) {
-            return action.easing(cc.easeElasticIn(easingOpt));
+            return action.easing(easeElasticIn(easingOpt));
         } else if (easingType === CCB_KEYFRAME_EASING_ELASTIC_OUT) {
-            return action.easing(cc.easeElasticOut(easingOpt));
+            return action.easing(easeElasticOut(easingOpt));
         } else if (easingType === CCB_KEYFRAME_EASING_ELASTIC_INOUT) {
-            return action.easing(cc.easeElasticInOut(easingOpt));
+            return action.easing(easeElasticInOut(easingOpt));
         } else {
-            cc.log("BuilderReader: Unknown easing type " + easingType);
+            log("BuilderReader: Unknown easing type " + easingType);
             return action;
         }
     },
@@ -629,7 +671,7 @@ cc.BuilderAnimationManager = cc.Class.extend({
             var timeFirst = keyframeFirst.getTime() + tweenDuration;
 
             if (timeFirst > 0) {
-                actions.push(cc.delayTime(timeFirst));
+                actions.push(delayTime(timeFirst));
             }
 
             for (var i = 0; i < numKeyframes - 1; ++i) {
@@ -644,7 +686,7 @@ cc.BuilderAnimationManager = cc.Class.extend({
                 }
             }
 
-            node.runAction(cc.sequence(actions));
+            node.runAction(sequence(actions));
         }
     },
 
@@ -673,7 +715,7 @@ cc.BuilderAnimationManager = cc.Class.extend({
 });
 
 
-cc.BuilderSetSpriteFrame = cc.ActionInstant.extend({
+BuilderSetSpriteFrame = ActionInstant.extend({
     _spriteFrame: null,
 
     initWithSpriteFrame: function (spriteFrame) {
@@ -685,8 +727,8 @@ cc.BuilderSetSpriteFrame = cc.ActionInstant.extend({
     }
 });
 
-cc.BuilderSetSpriteFrame.create = function (spriteFrame) {
-    var ret = new cc.BuilderSetSpriteFrame();
+BuilderSetSpriteFrame.create = function (spriteFrame) {
+    var ret = new BuilderSetSpriteFrame();
     if (ret) {
         if (ret.initWithSpriteFrame(spriteFrame))
             return ret;
@@ -697,13 +739,13 @@ cc.BuilderSetSpriteFrame.create = function (spriteFrame) {
 //
 // cc.BuilderRotateTo
 //
-cc.BuilderRotateTo = cc.ActionInterval.extend({
+BuilderRotateTo = ActionInterval.extend({
     _startAngle: 0,
     _dstAngle: 0,
     _diffAngle: 0,
 
     initWithDuration: function (duration, angle) {
-        if (cc.ActionInterval.prototype.initWithDuration.call(this, duration)) {
+        if (ActionInterval.prototype.initWithDuration.call(this, duration)) {
             this._dstAngle = angle;
             return true;
         } else {
@@ -715,14 +757,14 @@ cc.BuilderRotateTo = cc.ActionInterval.extend({
     },
 
     startWithTarget: function (node) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, node);
+        ActionInterval.prototype.startWithTarget.call(this, node);
         this._startAngle = this.target.getRotation();
         this._diffAngle = this._dstAngle - this._startAngle;
     }
 });
 
-cc.BuilderRotateTo.create = function (duration, angle) {
-    var ret = new cc.BuilderRotateTo();
+BuilderRotateTo.create = function (duration, angle) {
+    var ret = new BuilderRotateTo();
     if (ret) {
         if (ret.initWithDuration(duration, angle))
             return ret;
@@ -733,39 +775,39 @@ cc.BuilderRotateTo.create = function (duration, angle) {
 //
 // cc.BuilderRotateXTo
 //
-cc.BuilderRotateXTo = cc.ActionInterval.extend({
+BuilderRotateXTo = ActionInterval.extend({
     // TODO: rotationX is not implemented in HTML5
 });
 
-cc.BuilderRotateXTo.create = function (duration, angle) {
+BuilderRotateXTo.create = function (duration, angle) {
     throw new Error("rotationX has not been implemented in cocos2d-html5");
 };
 
 //
 // cc.BuilderRotateYTo
 //
-cc.BuilderRotateYTo = cc.ActionInterval.extend({
+BuilderRotateYTo = ActionInterval.extend({
     // TODO: rotationX is not implemented in HTML5
 });
 
-cc.BuilderRotateYTo.create = function (duration, angle) {
+BuilderRotateYTo.create = function (duration, angle) {
     throw new Error("rotationY has not been implemented in cocos2d-html5");
 };
 
 //
 // cc.BuilderSoundEffect
 //
-cc.BuilderSoundEffect = cc.ActionInstant.extend({
+BuilderSoundEffect = ActionInstant.extend({
     init: function (file) {
         this._file = file;
         return true;
     },
     update: function (dt) {
-        cc.audioEngine.playEffect(this._file);
+        audioEngine.playEffect(this._file);
     }
 });
-cc.BuilderSoundEffect.create = function (file, pitch, pan, gain) {
-    var ret = new cc.BuilderSoundEffect();
+BuilderSoundEffect.create = function (file, pitch, pan, gain) {
+    var ret = new BuilderSoundEffect();
     if (ret && ret.init(file)) {
         return ret;
     }

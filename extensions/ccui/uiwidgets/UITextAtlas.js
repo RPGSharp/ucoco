@@ -1,3 +1,8 @@
+import { LabelAtlas } from '../../../cocos2d/labels/CCLabelAtlas.js'
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { log } from '../../../CCDebugger.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -60,8 +65,8 @@ ccui.TextAtlas = ccui.Widget.extend(/** @lends ccui.TextAtlas# */{
     },
 
     _initRenderer: function () {
-        this._labelAtlasRenderer = new cc.LabelAtlas();
-        this._labelAtlasRenderer.setAnchorPoint(cc.p(0.5, 0.5));
+        this._labelAtlasRenderer = new LabelAtlas();
+        this._labelAtlasRenderer.setAnchorPoint(p(0.5, 0.5));
         this.addProtectedChild(this._labelAtlasRenderer, ccui.TextAtlas.RENDERER_ZORDER, -1);
 
         this._labelAtlasRenderer.addEventListener('load', function () {
@@ -116,7 +121,7 @@ ccui.TextAtlas = ccui.Widget.extend(/** @lends ccui.TextAtlas# */{
      * @param {String} value
      */
     setStringValue: function (value) {
-        cc.log("Please use the setString");
+        log("Please use the setString");
         this.setString(value);
     },
 
@@ -126,7 +131,7 @@ ccui.TextAtlas = ccui.Widget.extend(/** @lends ccui.TextAtlas# */{
      * @returns {String}
      */
     getStringValue: function () {
-        cc.log("Please use the getString");
+        log("Please use the getString");
         return this.getString();
     },
 
@@ -215,7 +220,7 @@ var _p = ccui.TextAtlas.prototype;
 // Extended properties
 /** @expose */
 _p.string;
-cc.defineGetterSetter(_p, "string", _p.getString, _p.setString);
+defineGetterSetter(_p, "string", _p.getString, _p.setString);
 
 _p = null;
 

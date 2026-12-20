@@ -1,3 +1,20 @@
+export let ParticleFire
+export let ParticleFireworks
+export let ParticleSun
+export let ParticleGalaxy
+export let ParticleFlower
+export let ParticleMeteor
+export let ParticleSpiral
+export let ParticleExplosion
+export let ParticleSmoke
+export let ParticleSnow
+export let ParticleRain
+import { ParticleSystem } from './CCParticleSystem.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
+import { p } from '../core/cocoa/CCGeometry.js'
+import { director } from '../../CCBoot.js'
+import { color } from '../core/platform/CCTypes.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -32,14 +49,14 @@
  * @example
  * var emitter = new cc.ParticleFire();
  */
-cc.ParticleFire = cc.ParticleSystem.extend(/** @lends cc.ParticleFire# */{
+ParticleFire = ParticleSystem.extend(/** @lends cc.ParticleFire# */{
     /**
      * <p>The cc.ParticleFire's constructor. <br/>
      * This function will automatically be invoked when you create a node using new construction: "var node = new cc.ParticleFire()".<br/>
      * Override it to extend its behavior, remember to call "this._super()" in the extended "ctor" function.</p>
      */
     ctor:function () {
-        cc.ParticleSystem.prototype.ctor.call(this, (cc._renderType === cc.game.RENDER_TYPE_WEBGL) ? 300 : 150);
+        ParticleSystem.prototype.ctor.call(this, (_renderType === game.RENDER_TYPE_WEBGL) ? 300 : 150);
     },
 
     /**
@@ -48,16 +65,16 @@ cc.ParticleFire = cc.ParticleSystem.extend(/** @lends cc.ParticleFire# */{
      * @return {Boolean}
      */
     initWithTotalParticles:function (numberOfParticles) {
-        if (cc.ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
+        if (ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
             // duration
-            this.setDuration(cc.ParticleSystem.DURATION_INFINITY);
+            this.setDuration(ParticleSystem.DURATION_INFINITY);
 
             // Gravity Mode
-            this.setEmitterMode(cc.ParticleSystem.MODE_GRAVITY);
+            this.setEmitterMode(ParticleSystem.MODE_GRAVITY);
 
 
             // Gravity Mode: gravity
-            this.setGravity(cc.p(0, 0));
+            this.setGravity(p(0, 0));
 
             // Gravity Mode: radial acceleration
             this.setRadialAccel(0);
@@ -72,9 +89,9 @@ cc.ParticleFire = cc.ParticleSystem.extend(/** @lends cc.ParticleFire# */{
             this.setAngleVar(10);
 
             // emitter position
-            var winSize = cc.director.getWinSize();
+            var winSize = director.getWinSize();
             this.setPosition(winSize.width / 2, 60);
-            this.setPosVar(cc.p(40, 20));
+            this.setPosVar(p(40, 20));
 
             // life of particles
             this.setLife(3);
@@ -84,16 +101,16 @@ cc.ParticleFire = cc.ParticleSystem.extend(/** @lends cc.ParticleFire# */{
             // size, in pixels
             this.setStartSize(54.0);
             this.setStartSizeVar(10.0);
-            this.setEndSize(cc.ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
+            this.setEndSize(ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
 
             // emits per frame
             this.setEmissionRate(this.getTotalParticles() / this.getLife());
 
             // color of particles
-            this.setStartColor(cc.color(194,64,31,255));
-            this.setStartColorVar(cc.color(0,0,0,0));
-            this.setEndColor(cc.color(0,0,0,255));
-            this.setEndColorVar(cc.color(0,0,0,0));
+            this.setStartColor(color(194,64,31,255));
+            this.setStartColorVar(color(0,0,0,0));
+            this.setEndColor(color(0,0,0,255));
+            this.setEndColorVar(color(0,0,0,0));
 
             // additive
             this.setBlendAdditive(true);
@@ -108,8 +125,8 @@ cc.ParticleFire = cc.ParticleSystem.extend(/** @lends cc.ParticleFire# */{
  * @deprecated since v3.0 please use new cc.ParticleFire() instead
  * @return {cc.ParticleFire}
  */
-cc.ParticleFire.create = function () {
-    return new cc.ParticleFire();
+ParticleFire.create = function () {
+    return new ParticleFire();
 };
 
 /**
@@ -120,14 +137,14 @@ cc.ParticleFire.create = function () {
  * @example
  * var emitter = new cc.ParticleFireworks();
  */
-cc.ParticleFireworks = cc.ParticleSystem.extend(/** @lends cc.ParticleFireworks# */{
+ParticleFireworks = ParticleSystem.extend(/** @lends cc.ParticleFireworks# */{
     /**
      * <p>The cc.ParticleFireworks's constructor. <br/>
      * This function will automatically be invoked when you create a node using new construction: "var node = new cc.ParticleFireworks()".<br/>
      * Override it to extend its behavior, remember to call "this._super()" in the extended "ctor" function.</p>
      */
     ctor:function () {
-        cc.ParticleSystem.prototype.ctor.call(this, (cc._renderType === cc.game.RENDER_TYPE_WEBGL) ? 1500 : 150);
+        ParticleSystem.prototype.ctor.call(this, (_renderType === game.RENDER_TYPE_WEBGL) ? 1500 : 150);
     },
 
     /**
@@ -136,15 +153,15 @@ cc.ParticleFireworks = cc.ParticleSystem.extend(/** @lends cc.ParticleFireworks#
      * @return {Boolean}
      */
     initWithTotalParticles:function (numberOfParticles) {
-        if (cc.ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
+        if (ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
             // duration
-            this.setDuration(cc.ParticleSystem.DURATION_INFINITY);
+            this.setDuration(ParticleSystem.DURATION_INFINITY);
 
             // Gravity Mode
-            this.setEmitterMode(cc.ParticleSystem.MODE_GRAVITY);
+            this.setEmitterMode(ParticleSystem.MODE_GRAVITY);
 
             // Gravity Mode: gravity
-            this.setGravity(cc.p(0, -90));
+            this.setGravity(p(0, -90));
 
             // Gravity Mode:  radial
             this.setRadialAccel(0);
@@ -155,7 +172,7 @@ cc.ParticleFireworks = cc.ParticleSystem.extend(/** @lends cc.ParticleFireworks#
             this.setSpeedVar(50);
 
             // emitter position
-            var winSize = cc.director.getWinSize();
+            var winSize = director.getWinSize();
             this.setPosition(winSize.width / 2, winSize.height / 2);
 
             // angle
@@ -170,15 +187,15 @@ cc.ParticleFireworks = cc.ParticleSystem.extend(/** @lends cc.ParticleFireworks#
             this.setEmissionRate(this.getTotalParticles() / this.getLife());
 
             // color of particles
-            this.setStartColor(cc.color(128,128,128,255));
-            this.setStartColorVar(cc.color(128,128,128,255));
-            this.setEndColor(cc.color(26,26,26,51));
-            this.setEndColorVar(cc.color(26,26,26,51));
+            this.setStartColor(color(128,128,128,255));
+            this.setStartColorVar(color(128,128,128,255));
+            this.setEndColor(color(26,26,26,51));
+            this.setEndColorVar(color(26,26,26,51));
 
             // size, in pixels
             this.setStartSize(8.0);
             this.setStartSizeVar(2.0);
-            this.setEndSize(cc.ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
+            this.setEndSize(ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
 
             // additive
             this.setBlendAdditive(false);
@@ -193,8 +210,8 @@ cc.ParticleFireworks = cc.ParticleSystem.extend(/** @lends cc.ParticleFireworks#
  * @deprecated since v3.0 please use new cc.ParticleFireworks() instead.
  * @return {cc.ParticleFireworks}
  */
-cc.ParticleFireworks.create = function () {
-    return new cc.ParticleFireworks();
+ParticleFireworks.create = function () {
+    return new ParticleFireworks();
 };
 
 /**
@@ -205,14 +222,14 @@ cc.ParticleFireworks.create = function () {
  * @example
  * var emitter = new cc.ParticleSun();
  */
-cc.ParticleSun = cc.ParticleSystem.extend(/** @lends cc.ParticleSun# */{
+ParticleSun = ParticleSystem.extend(/** @lends cc.ParticleSun# */{
     /**
      * <p>The cc.ParticleSun's constructor. <br/>
      * This function will automatically be invoked when you create a node using new construction: "var node = new cc.ParticleSun()".<br/>
      * Override it to extend its behavior, remember to call "this._super()" in the extended "ctor" function.</p>
      */
     ctor:function () {
-        cc.ParticleSystem.prototype.ctor.call(this, (cc._renderType === cc.game.RENDER_TYPE_WEBGL) ? 350 : 150);
+        ParticleSystem.prototype.ctor.call(this, (_renderType === game.RENDER_TYPE_WEBGL) ? 350 : 150);
     },
 
     /**
@@ -221,18 +238,18 @@ cc.ParticleSun = cc.ParticleSystem.extend(/** @lends cc.ParticleSun# */{
      * @return {Boolean}
      */
     initWithTotalParticles:function (numberOfParticles) {
-        if (cc.ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
+        if (ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
             // additive
             this.setBlendAdditive(true);
 
             // duration
-            this.setDuration(cc.ParticleSystem.DURATION_INFINITY);
+            this.setDuration(ParticleSystem.DURATION_INFINITY);
 
             // Gravity Mode
-            this.setEmitterMode(cc.ParticleSystem.MODE_GRAVITY);
+            this.setEmitterMode(ParticleSystem.MODE_GRAVITY);
 
             // Gravity Mode: gravity
-            this.setGravity(cc.p(0, 0));
+            this.setGravity(p(0, 0));
 
             // Gravity mode: radial acceleration
             this.setRadialAccel(0);
@@ -247,9 +264,9 @@ cc.ParticleSun = cc.ParticleSystem.extend(/** @lends cc.ParticleSun# */{
             this.setAngleVar(360);
 
             // emitter position
-            var winSize = cc.director.getWinSize();
+            var winSize = director.getWinSize();
             this.setPosition(winSize.width / 2, winSize.height / 2);
-            this.setPosVar(cc.p(0,0));
+            this.setPosVar(p(0,0));
 
             // life of particles
             this.setLife(1);
@@ -258,16 +275,16 @@ cc.ParticleSun = cc.ParticleSystem.extend(/** @lends cc.ParticleSun# */{
             // size, in pixels
             this.setStartSize(30.0);
             this.setStartSizeVar(10.0);
-            this.setEndSize(cc.ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
+            this.setEndSize(ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
 
             // emits per seconds
             this.setEmissionRate(this.getTotalParticles() / this.getLife());
 
             // color of particles
-            this.setStartColor(cc.color(194, 64, 31, 255));
-            this.setStartColorVar(cc.color(0, 0, 0, 0));
-            this.setEndColor(cc.color(0, 0, 0, 255));
-            this.setEndColorVar(cc.color(0, 0, 0, 0));
+            this.setStartColor(color(194, 64, 31, 255));
+            this.setStartColorVar(color(0, 0, 0, 0));
+            this.setEndColor(color(0, 0, 0, 255));
+            this.setEndColorVar(color(0, 0, 0, 0));
 
             return true;
         }
@@ -280,8 +297,8 @@ cc.ParticleSun = cc.ParticleSystem.extend(/** @lends cc.ParticleSun# */{
  * @deprecated since v3.0 please use new cc.ParticleSun() instead.
  * @return {cc.ParticleSun}
  */
-cc.ParticleSun.create = function () {
-    return new cc.ParticleSun();
+ParticleSun.create = function () {
+    return new ParticleSun();
 };
 
 //! @brief A  particle system
@@ -293,14 +310,14 @@ cc.ParticleSun.create = function () {
  * @example
  * var emitter = new cc.ParticleGalaxy();
  */
-cc.ParticleGalaxy = cc.ParticleSystem.extend(/** @lends cc.ParticleGalaxy# */{
+ParticleGalaxy = ParticleSystem.extend(/** @lends cc.ParticleGalaxy# */{
     /**
      * <p>The cc.ParticleGalaxy's constructor. <br/>
      * This function will automatically be invoked when you create a node using new construction: "var node = new cc.ParticleGalaxy()".<br/>
      * Override it to extend its behavior, remember to call "this._super()" in the extended "ctor" function.</p>
      */
     ctor:function () {
-        cc.ParticleSystem.prototype.ctor.call(this, (cc._renderType === cc.game.RENDER_TYPE_WEBGL) ? 200 : 100);
+        ParticleSystem.prototype.ctor.call(this, (_renderType === game.RENDER_TYPE_WEBGL) ? 200 : 100);
     },
 
     /**
@@ -309,15 +326,15 @@ cc.ParticleGalaxy = cc.ParticleSystem.extend(/** @lends cc.ParticleGalaxy# */{
      * @return {Boolean}
      */
     initWithTotalParticles:function (numberOfParticles) {
-        if (cc.ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
+        if (ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
             // duration
-            this.setDuration(cc.ParticleSystem.DURATION_INFINITY);
+            this.setDuration(ParticleSystem.DURATION_INFINITY);
 
             // Gravity Mode
-            this.setEmitterMode(cc.ParticleSystem.MODE_GRAVITY);
+            this.setEmitterMode(ParticleSystem.MODE_GRAVITY);
 
             // Gravity Mode: gravity
-            this.setGravity(cc.p(0, 0));
+            this.setGravity(p(0, 0));
 
             // Gravity Mode: speed of particles
             this.setSpeed(60);
@@ -336,9 +353,9 @@ cc.ParticleGalaxy = cc.ParticleSystem.extend(/** @lends cc.ParticleGalaxy# */{
             this.setAngleVar(360);
 
             // emitter position
-            var winSize = cc.director.getWinSize();
+            var winSize = director.getWinSize();
             this.setPosition(winSize.width / 2, winSize.height / 2);
-            this.setPosVar(cc.p(0,0));
+            this.setPosVar(p(0,0));
 
             // life of particles
             this.setLife(4);
@@ -347,16 +364,16 @@ cc.ParticleGalaxy = cc.ParticleSystem.extend(/** @lends cc.ParticleGalaxy# */{
             // size, in pixels
             this.setStartSize(37.0);
             this.setStartSizeVar(10.0);
-            this.setEndSize(cc.ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
+            this.setEndSize(ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
 
             // emits per second
             this.setEmissionRate(this.getTotalParticles() / this.getLife());
 
             // color of particles
-            this.setStartColor(cc.color(31, 64, 194, 255));
-            this.setStartColorVar(cc.color(0, 0, 0, 0));
-            this.setEndColor(cc.color(0, 0, 0, 255));
-            this.setEndColorVar(cc.color(0, 0, 0, 0));
+            this.setStartColor(color(31, 64, 194, 255));
+            this.setStartColorVar(color(0, 0, 0, 0));
+            this.setEndColor(color(0, 0, 0, 255));
+            this.setEndColorVar(color(0, 0, 0, 0));
 
             // additive
             this.setBlendAdditive(true);
@@ -370,8 +387,8 @@ cc.ParticleGalaxy = cc.ParticleSystem.extend(/** @lends cc.ParticleGalaxy# */{
  * @deprecated since v3.0 please use new cc.OarticleGalaxy() instead.
  * @return {cc.ParticleGalaxy}
  */
-cc.ParticleGalaxy.create = function () {
-    return new cc.ParticleGalaxy();
+ParticleGalaxy.create = function () {
+    return new ParticleGalaxy();
 };
 
 /**
@@ -382,14 +399,14 @@ cc.ParticleGalaxy.create = function () {
  * @example
  * var emitter = new cc.ParticleFlower();
  */
-cc.ParticleFlower = cc.ParticleSystem.extend(/** @lends cc.ParticleFlower# */{
+ParticleFlower = ParticleSystem.extend(/** @lends cc.ParticleFlower# */{
     /**
      * <p>The cc.ParticleFlower's constructor. <br/>
      * This function will automatically be invoked when you create a node using new construction: "var node = new cc.ParticleFlower()".<br/>
      * Override it to extend its behavior, remember to call "this._super()" in the extended "ctor" function.</p>
      */
     ctor : function () {
-        cc.ParticleSystem.prototype.ctor.call(this, (cc._renderType === cc.game.RENDER_TYPE_WEBGL) ? 250 : 100);
+        ParticleSystem.prototype.ctor.call(this, (_renderType === game.RENDER_TYPE_WEBGL) ? 250 : 100);
     },
 
     /**
@@ -398,15 +415,15 @@ cc.ParticleFlower = cc.ParticleSystem.extend(/** @lends cc.ParticleFlower# */{
      * @return {Boolean}
      */
     initWithTotalParticles:function (numberOfParticles) {
-        if (cc.ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
+        if (ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
             // duration
-            this.setDuration(cc.ParticleSystem.DURATION_INFINITY);
+            this.setDuration(ParticleSystem.DURATION_INFINITY);
 
             // Gravity Mode
-            this.setEmitterMode(cc.ParticleSystem.MODE_GRAVITY);
+            this.setEmitterMode(ParticleSystem.MODE_GRAVITY);
 
             // Gravity Mode: gravity
-            this.setGravity(cc.p(0, 0));
+            this.setGravity(p(0, 0));
 
             // Gravity Mode: speed of particles
             this.setSpeed(80);
@@ -425,9 +442,9 @@ cc.ParticleFlower = cc.ParticleSystem.extend(/** @lends cc.ParticleFlower# */{
             this.setAngleVar(360);
 
             // emitter position
-            var winSize = cc.director.getWinSize();
+            var winSize = director.getWinSize();
             this.setPosition(winSize.width / 2, winSize.height / 2);
-            this.setPosVar(cc.p(0,0));
+            this.setPosVar(p(0,0));
 
             // life of particles
             this.setLife(4);
@@ -436,16 +453,16 @@ cc.ParticleFlower = cc.ParticleSystem.extend(/** @lends cc.ParticleFlower# */{
             // size, in pixels
             this.setStartSize(30.0);
             this.setStartSizeVar(10.0);
-            this.setEndSize(cc.ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
+            this.setEndSize(ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
 
             // emits per second
             this.setEmissionRate(this.getTotalParticles() / this.getLife());
 
             // color of particles
-            this.setStartColor(cc.color(128, 128, 128, 255));
-            this.setStartColorVar(cc.color(128, 128, 128, 128));
-            this.setEndColor(cc.color(0, 0, 0, 255));
-            this.setEndColorVar(cc.color(0, 0, 0, 0));
+            this.setStartColor(color(128, 128, 128, 255));
+            this.setStartColorVar(color(128, 128, 128, 128));
+            this.setEndColor(color(0, 0, 0, 255));
+            this.setEndColorVar(color(0, 0, 0, 0));
 
             // additive
             this.setBlendAdditive(true);
@@ -460,8 +477,8 @@ cc.ParticleFlower = cc.ParticleSystem.extend(/** @lends cc.ParticleFlower# */{
  * @deprecated since v3.0 please use new cc.ParticleFlower() instead.
  * @return {cc.ParticleFlower}
  */
-cc.ParticleFlower.create = function () {
-    return new cc.ParticleFlower();
+ParticleFlower.create = function () {
+    return new ParticleFlower();
 };
 
 //! @brief A meteor particle system
@@ -473,14 +490,14 @@ cc.ParticleFlower.create = function () {
  * @example
  * var emitter = new cc.ParticleMeteor();
  */
-cc.ParticleMeteor = cc.ParticleSystem.extend(/** @lends cc.ParticleMeteor# */{
+ParticleMeteor = ParticleSystem.extend(/** @lends cc.ParticleMeteor# */{
     /**
      * <p>The cc.ParticleMeteor's constructor. <br/>
      * This function will automatically be invoked when you create a node using new construction: "var node = new cc.ParticleMeteor()".<br/>
      * Override it to extend its behavior, remember to call "this._super()" in the extended "ctor" function.</p>
      */
     ctor:function () {
-        cc.ParticleSystem.prototype.ctor.call(this, (cc._renderType === cc.game.RENDER_TYPE_WEBGL) ? 150 : 100);
+        ParticleSystem.prototype.ctor.call(this, (_renderType === game.RENDER_TYPE_WEBGL) ? 150 : 100);
     },
 
     /**
@@ -489,15 +506,15 @@ cc.ParticleMeteor = cc.ParticleSystem.extend(/** @lends cc.ParticleMeteor# */{
      * @return {Boolean}
      */
     initWithTotalParticles:function (numberOfParticles) {
-        if (cc.ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
+        if (ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
             // duration
-            this.setDuration(cc.ParticleSystem.DURATION_INFINITY);
+            this.setDuration(ParticleSystem.DURATION_INFINITY);
 
             // Gravity Mode
-            this.setEmitterMode(cc.ParticleSystem.MODE_GRAVITY);
+            this.setEmitterMode(ParticleSystem.MODE_GRAVITY);
 
             // Gravity Mode: gravity
-            this.setGravity(cc.p(-200, 200));
+            this.setGravity(p(-200, 200));
 
             // Gravity Mode: speed of particles
             this.setSpeed(15);
@@ -516,9 +533,9 @@ cc.ParticleMeteor = cc.ParticleSystem.extend(/** @lends cc.ParticleMeteor# */{
             this.setAngleVar(360);
 
             // emitter position
-            var winSize = cc.director.getWinSize();
+            var winSize = director.getWinSize();
             this.setPosition(winSize.width / 2, winSize.height / 2);
-            this.setPosVar(cc.p(0,0));
+            this.setPosVar(p(0,0));
 
             // life of particles
             this.setLife(2);
@@ -527,16 +544,16 @@ cc.ParticleMeteor = cc.ParticleSystem.extend(/** @lends cc.ParticleMeteor# */{
             // size, in pixels
             this.setStartSize(60.0);
             this.setStartSizeVar(10.0);
-            this.setEndSize(cc.ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
+            this.setEndSize(ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
 
             // emits per second
             this.setEmissionRate(this.getTotalParticles() / this.getLife());
 
             // color of particles
-            this.setStartColor(cc.color(51, 102, 179));
-            this.setStartColorVar(cc.color(0, 0, 51, 26));
-            this.setEndColor(cc.color(0, 0, 0, 255));
-            this.setEndColorVar(cc.color(0, 0, 0, 0));
+            this.setStartColor(color(51, 102, 179));
+            this.setStartColorVar(color(0, 0, 51, 26));
+            this.setEndColor(color(0, 0, 0, 255));
+            this.setEndColorVar(color(0, 0, 0, 0));
 
             // additive
             this.setBlendAdditive(true);
@@ -551,8 +568,8 @@ cc.ParticleMeteor = cc.ParticleSystem.extend(/** @lends cc.ParticleMeteor# */{
  * @deprecated since v3.0 please use new cc.ParticleMeteor() instead.
  * @return {cc.ParticleMeteor}
  */
-cc.ParticleMeteor.create = function () {
-    return new cc.ParticleMeteor();
+ParticleMeteor.create = function () {
+    return new ParticleMeteor();
 };
 
 /**
@@ -563,7 +580,7 @@ cc.ParticleMeteor.create = function () {
  * @example
  * var emitter = new cc.ParticleSpiral();
  */
-cc.ParticleSpiral = cc.ParticleSystem.extend(/** @lends cc.ParticleSpiral# */{
+ParticleSpiral = ParticleSystem.extend(/** @lends cc.ParticleSpiral# */{
 
     /**
      * <p>The cc.ParticleSpiral's constructor. <br/>
@@ -571,7 +588,7 @@ cc.ParticleSpiral = cc.ParticleSystem.extend(/** @lends cc.ParticleSpiral# */{
      * Override it to extend its behavior, remember to call "this._super()" in the extended "ctor" function.</p>
      */
     ctor:function() {
-        cc.ParticleSystem.prototype.ctor.call(this,(cc._renderType === cc.game.RENDER_TYPE_WEBGL) ? 500 : 100);
+        ParticleSystem.prototype.ctor.call(this,(_renderType === game.RENDER_TYPE_WEBGL) ? 500 : 100);
     },
 
     /**
@@ -580,15 +597,15 @@ cc.ParticleSpiral = cc.ParticleSystem.extend(/** @lends cc.ParticleSpiral# */{
      * @return {Boolean}
      */
     initWithTotalParticles:function (numberOfParticles) {
-        if (cc.ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
+        if (ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
             // duration
-            this.setDuration(cc.ParticleSystem.DURATION_INFINITY);
+            this.setDuration(ParticleSystem.DURATION_INFINITY);
 
             // Gravity Mode
-            this.setEmitterMode(cc.ParticleSystem.MODE_GRAVITY);
+            this.setEmitterMode(ParticleSystem.MODE_GRAVITY);
 
             // Gravity Mode: gravity
-            this.setGravity(cc.p(0, 0));
+            this.setGravity(p(0, 0));
 
             // Gravity Mode: speed of particles
             this.setSpeed(150);
@@ -607,9 +624,9 @@ cc.ParticleSpiral = cc.ParticleSystem.extend(/** @lends cc.ParticleSpiral# */{
             this.setAngleVar(0);
 
             // emitter position
-            var winSize = cc.director.getWinSize();
+            var winSize = director.getWinSize();
             this.setPosition(winSize.width / 2, winSize.height / 2);
-            this.setPosVar(cc.p(0,0));
+            this.setPosVar(p(0,0));
 
             // life of particles
             this.setLife(12);
@@ -618,16 +635,16 @@ cc.ParticleSpiral = cc.ParticleSystem.extend(/** @lends cc.ParticleSpiral# */{
             // size, in pixels
             this.setStartSize(20.0);
             this.setStartSizeVar(0.0);
-            this.setEndSize(cc.ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
+            this.setEndSize(ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
 
             // emits per second
             this.setEmissionRate(this.getTotalParticles() / this.getLife());
 
             // color of particles
-            this.setStartColor(cc.color(128,128,128,255));
-            this.setStartColorVar(cc.color(128,128,128,0));
-            this.setEndColor(cc.color(128,128,128,255));
-            this.setEndColorVar(cc.color(128,128,128,0));
+            this.setStartColor(color(128,128,128,255));
+            this.setStartColorVar(color(128,128,128,0));
+            this.setEndColor(color(128,128,128,255));
+            this.setEndColorVar(color(128,128,128,0));
 
             // additive
             this.setBlendAdditive(false);
@@ -642,8 +659,8 @@ cc.ParticleSpiral = cc.ParticleSystem.extend(/** @lends cc.ParticleSpiral# */{
  * @deprecated since v3.0 please use new cc.ParticleSpiral() instead.
  * @return {cc.ParticleSpiral}
  */
-cc.ParticleSpiral.create = function () {
-    return new cc.ParticleSpiral();
+ParticleSpiral.create = function () {
+    return new ParticleSpiral();
 };
 
 /**
@@ -654,14 +671,14 @@ cc.ParticleSpiral.create = function () {
  * @example
  * var emitter = new cc.ParticleExplosion();
  */
-cc.ParticleExplosion = cc.ParticleSystem.extend(/** @lends cc.ParticleExplosion# */{
+ParticleExplosion = ParticleSystem.extend(/** @lends cc.ParticleExplosion# */{
     /**
      * <p>The cc.ParticleExplosion's constructor. <br/>
      * This function will automatically be invoked when you create a node using new construction: "var node = new cc.ParticleExplosion()".<br/>
      * Override it to extend its behavior, remember to call "this._super()" in the extended "ctor" function.</p>
      */
     ctor:function () {
-        cc.ParticleSystem.prototype.ctor.call(this, (cc._renderType === cc.game.RENDER_TYPE_WEBGL) ? 700 : 300);
+        ParticleSystem.prototype.ctor.call(this, (_renderType === game.RENDER_TYPE_WEBGL) ? 700 : 300);
     },
 
     /**
@@ -670,14 +687,14 @@ cc.ParticleExplosion = cc.ParticleSystem.extend(/** @lends cc.ParticleExplosion#
      * @return {Boolean}
      */
     initWithTotalParticles:function (numberOfParticles) {
-        if (cc.ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
+        if (ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
             // duration
             this.setDuration(0.1);
 
-            this.setEmitterMode(cc.ParticleSystem.MODE_GRAVITY);
+            this.setEmitterMode(ParticleSystem.MODE_GRAVITY);
 
             // Gravity Mode: gravity
-            this.setGravity(cc.p(0, 0));
+            this.setGravity(p(0, 0));
 
             // Gravity Mode: speed of particles
             this.setSpeed(70);
@@ -696,9 +713,9 @@ cc.ParticleExplosion = cc.ParticleSystem.extend(/** @lends cc.ParticleExplosion#
             this.setAngleVar(360);
 
             // emitter position
-            var winSize = cc.director.getWinSize();
+            var winSize = director.getWinSize();
             this.setPosition(winSize.width / 2, winSize.height / 2);
-            this.setPosVar(cc.p(0,0));
+            this.setPosVar(p(0,0));
 
             // life of particles
             this.setLife(5.0);
@@ -707,16 +724,16 @@ cc.ParticleExplosion = cc.ParticleSystem.extend(/** @lends cc.ParticleExplosion#
             // size, in pixels
             this.setStartSize(15.0);
             this.setStartSizeVar(10.0);
-            this.setEndSize(cc.ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
+            this.setEndSize(ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
 
             // emits per second
             this.setEmissionRate(this.getTotalParticles() / this.getDuration());
 
             // color of particles
-            this.setStartColor(cc.color(179, 26, 51, 255));
-            this.setStartColorVar(cc.color(128, 128, 128, 0));
-            this.setEndColor(cc.color(128, 128, 128, 0));
-            this.setEndColorVar(cc.color(128, 128, 128, 0));
+            this.setStartColor(color(179, 26, 51, 255));
+            this.setStartColorVar(color(128, 128, 128, 0));
+            this.setEndColor(color(128, 128, 128, 0));
+            this.setEndColorVar(color(128, 128, 128, 0));
 
             // additive
             this.setBlendAdditive(false);
@@ -731,8 +748,8 @@ cc.ParticleExplosion = cc.ParticleSystem.extend(/** @lends cc.ParticleExplosion#
  * @deprecated since v3.0 please use new cc.ParticleExplosion() instead.
  * @return {cc.ParticleExplosion}
  */
-cc.ParticleExplosion.create = function () {
-    return new cc.ParticleExplosion();
+ParticleExplosion.create = function () {
+    return new ParticleExplosion();
 };
 
 /**
@@ -743,7 +760,7 @@ cc.ParticleExplosion.create = function () {
  * @example
  * var emitter = new cc.ParticleSmoke();
  */
-cc.ParticleSmoke = cc.ParticleSystem.extend(/** @lends cc.ParticleSmoke# */{
+ParticleSmoke = ParticleSystem.extend(/** @lends cc.ParticleSmoke# */{
 
     /**
      * <p>The cc.ParticleSmoke's constructor. <br/>
@@ -751,7 +768,7 @@ cc.ParticleSmoke = cc.ParticleSystem.extend(/** @lends cc.ParticleSmoke# */{
      * Override it to extend its behavior, remember to call "this._super()" in the extended "ctor" function.</p>
      */
     ctor:function () {
-        cc.ParticleSystem.prototype.ctor.call(this, (cc._renderType === cc.game.RENDER_TYPE_WEBGL) ? 200 : 100);
+        ParticleSystem.prototype.ctor.call(this, (_renderType === game.RENDER_TYPE_WEBGL) ? 200 : 100);
     },
 
     /**
@@ -760,15 +777,15 @@ cc.ParticleSmoke = cc.ParticleSystem.extend(/** @lends cc.ParticleSmoke# */{
      * @return {Boolean}
      */
     initWithTotalParticles:function (numberOfParticles) {
-        if (cc.ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
+        if (ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
             // duration
-            this.setDuration(cc.ParticleSystem.DURATION_INFINITY);
+            this.setDuration(ParticleSystem.DURATION_INFINITY);
 
             // Emitter mode: Gravity Mode
-            this.setEmitterMode(cc.ParticleSystem.MODE_GRAVITY);
+            this.setEmitterMode(ParticleSystem.MODE_GRAVITY);
 
             // Gravity Mode: gravity
-            this.setGravity(cc.p(0, 0));
+            this.setGravity(p(0, 0));
 
             // Gravity Mode: radial acceleration
             this.setRadialAccel(0);
@@ -783,9 +800,9 @@ cc.ParticleSmoke = cc.ParticleSystem.extend(/** @lends cc.ParticleSmoke# */{
             this.setAngleVar(5);
 
             // emitter position
-            var winSize = cc.director.getWinSize();
+            var winSize = director.getWinSize();
             this.setPosition(winSize.width / 2, 0);
-            this.setPosVar(cc.p(20, 0));
+            this.setPosVar(p(20, 0));
 
             // life of particles
             this.setLife(4);
@@ -794,16 +811,16 @@ cc.ParticleSmoke = cc.ParticleSystem.extend(/** @lends cc.ParticleSmoke# */{
             // size, in pixels
             this.setStartSize(60.0);
             this.setStartSizeVar(10.0);
-            this.setEndSize(cc.ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
+            this.setEndSize(ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
 
             // emits per frame
             this.setEmissionRate(this.getTotalParticles() / this.getLife());
 
             // color of particles
-            this.setStartColor(cc.color(204, 204, 204, 255));
-            this.setStartColorVar(cc.color(5, 5, 5, 0));
-            this.setEndColor(cc.color(0, 0, 0, 255));
-            this.setEndColorVar(cc.color(0, 0, 0, 0));
+            this.setStartColor(color(204, 204, 204, 255));
+            this.setStartColorVar(color(5, 5, 5, 0));
+            this.setEndColor(color(0, 0, 0, 255));
+            this.setEndColorVar(color(0, 0, 0, 0));
 
             // additive
             this.setBlendAdditive(false);
@@ -818,8 +835,8 @@ cc.ParticleSmoke = cc.ParticleSystem.extend(/** @lends cc.ParticleSmoke# */{
  * @deprecated since v3.0 please use new cc.ParticleSmoke() instead.
  * @return {cc.ParticleSmoke}
  */
-cc.ParticleSmoke.create = function () {
-    return new cc.ParticleSmoke();
+ParticleSmoke.create = function () {
+    return new ParticleSmoke();
 };
 
 /**
@@ -830,7 +847,7 @@ cc.ParticleSmoke.create = function () {
  * @example
  * var emitter = new cc.ParticleSnow();
  */
-cc.ParticleSnow = cc.ParticleSystem.extend(/** @lends cc.ParticleSnow# */{
+ParticleSnow = ParticleSystem.extend(/** @lends cc.ParticleSnow# */{
 
     /**
      * <p>The cc.ParticleSnow's constructor. <br/>
@@ -838,7 +855,7 @@ cc.ParticleSnow = cc.ParticleSystem.extend(/** @lends cc.ParticleSnow# */{
      * Override it to extend its behavior, remember to call "this._super()" in the extended "ctor" function.</p>
      */
     ctor:function () {
-        cc.ParticleSystem.prototype.ctor.call(this, (cc._renderType === cc.game.RENDER_TYPE_WEBGL) ? 700 : 250);
+        ParticleSystem.prototype.ctor.call(this, (_renderType === game.RENDER_TYPE_WEBGL) ? 700 : 250);
     },
 
     /**
@@ -847,15 +864,15 @@ cc.ParticleSnow = cc.ParticleSystem.extend(/** @lends cc.ParticleSnow# */{
      * @return {Boolean}
      */
     initWithTotalParticles:function (numberOfParticles) {
-        if (cc.ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
+        if (ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
             // duration
-            this.setDuration(cc.ParticleSystem.DURATION_INFINITY);
+            this.setDuration(ParticleSystem.DURATION_INFINITY);
 
             // set gravity mode.
-            this.setEmitterMode(cc.ParticleSystem.MODE_GRAVITY);
+            this.setEmitterMode(ParticleSystem.MODE_GRAVITY);
 
             // Gravity Mode: gravity
-            this.setGravity(cc.p(0, -1));
+            this.setGravity(p(0, -1));
 
             // Gravity Mode: speed of particles
             this.setSpeed(5);
@@ -870,9 +887,9 @@ cc.ParticleSnow = cc.ParticleSystem.extend(/** @lends cc.ParticleSnow# */{
             this.setTangentialAccelVar(1);
 
             // emitter position
-            var winSize = cc.director.getWinSize();
+            var winSize = director.getWinSize();
             this.setPosition(winSize.width / 2, winSize.height + 10);
-            this.setPosVar(cc.p(winSize.width / 2, 0));
+            this.setPosVar(p(winSize.width / 2, 0));
 
             // angle
             this.setAngle(-90);
@@ -885,16 +902,16 @@ cc.ParticleSnow = cc.ParticleSystem.extend(/** @lends cc.ParticleSnow# */{
             // size, in pixels
             this.setStartSize(10.0);
             this.setStartSizeVar(5.0);
-            this.setEndSize(cc.ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
+            this.setEndSize(ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
 
             // emits per second
             this.setEmissionRate(10);
 
             // color of particles
-            this.setStartColor(cc.color(255, 255, 255, 255));
-            this.setStartColorVar(cc.color(0, 0, 0, 0));
-            this.setEndColor(cc.color(255, 255, 255, 0));
-            this.setEndColorVar(cc.color(0, 0, 0, 0));
+            this.setStartColor(color(255, 255, 255, 255));
+            this.setStartColorVar(color(0, 0, 0, 0));
+            this.setEndColor(color(255, 255, 255, 0));
+            this.setEndColorVar(color(0, 0, 0, 0));
 
             // additive
             this.setBlendAdditive(false);
@@ -909,8 +926,8 @@ cc.ParticleSnow = cc.ParticleSystem.extend(/** @lends cc.ParticleSnow# */{
  * @deprecated since v3.0 please use new cc.ParticleSnow() instead.
  * @return {cc.ParticleSnow}
  */
-cc.ParticleSnow.create = function () {
-    return new cc.ParticleSnow();
+ParticleSnow.create = function () {
+    return new ParticleSnow();
 };
 
 //! @brief A rain particle system
@@ -922,7 +939,7 @@ cc.ParticleSnow.create = function () {
  * @example
  * var emitter = new cc.ParticleRain();
  */
-cc.ParticleRain = cc.ParticleSystem.extend(/** @lends cc.ParticleRain# */{
+ParticleRain = ParticleSystem.extend(/** @lends cc.ParticleRain# */{
 
     /**
      * <p>The cc.ParticleRain's constructor. <br/>
@@ -930,7 +947,7 @@ cc.ParticleRain = cc.ParticleSystem.extend(/** @lends cc.ParticleRain# */{
      * Override it to extend its behavior, remember to call "this._super()" in the extended "ctor" function.</p>
      */
     ctor:function () {
-        cc.ParticleSystem.prototype.ctor.call(this, (cc._renderType === cc.game.RENDER_TYPE_WEBGL) ? 1000 : 300);
+        ParticleSystem.prototype.ctor.call(this, (_renderType === game.RENDER_TYPE_WEBGL) ? 1000 : 300);
     },
 
     /**
@@ -939,14 +956,14 @@ cc.ParticleRain = cc.ParticleSystem.extend(/** @lends cc.ParticleRain# */{
      * @return {Boolean}
      */
     initWithTotalParticles:function (numberOfParticles) {
-        if (cc.ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
+        if (ParticleSystem.prototype.initWithTotalParticles.call(this, numberOfParticles)) {
             // duration
-            this.setDuration(cc.ParticleSystem.DURATION_INFINITY);
+            this.setDuration(ParticleSystem.DURATION_INFINITY);
 
-            this.setEmitterMode(cc.ParticleSystem.MODE_GRAVITY);
+            this.setEmitterMode(ParticleSystem.MODE_GRAVITY);
 
             // Gravity Mode: gravity
-            this.setGravity(cc.p(10, -10));
+            this.setGravity(p(10, -10));
 
             // Gravity Mode: radial
             this.setRadialAccel(0);
@@ -966,9 +983,9 @@ cc.ParticleRain = cc.ParticleSystem.extend(/** @lends cc.ParticleRain# */{
 
 
             // emitter position
-            var winSize = cc.director.getWinSize();
+            var winSize = director.getWinSize();
             this.setPosition(winSize.width / 2, winSize.height);
-            this.setPosVar(cc.p(winSize.width / 2, 0));
+            this.setPosVar(p(winSize.width / 2, 0));
 
             // life of particles
             this.setLife(4.5);
@@ -977,16 +994,16 @@ cc.ParticleRain = cc.ParticleSystem.extend(/** @lends cc.ParticleRain# */{
             // size, in pixels
             this.setStartSize(4.0);
             this.setStartSizeVar(2.0);
-            this.setEndSize(cc.ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
+            this.setEndSize(ParticleSystem.START_SIZE_EQUAL_TO_END_SIZE);
 
             // emits per second
             this.setEmissionRate(20);
 
             // color of particles
-            this.setStartColor(cc.color(179, 204, 255, 255));
-            this.setStartColorVar(cc.color(0, 0, 0, 0));
-            this.setEndColor(cc.color(179, 204, 255, 128));
-            this.setEndColorVar(cc.color(0, 0, 0, 0));
+            this.setStartColor(color(179, 204, 255, 255));
+            this.setStartColorVar(color(0, 0, 0, 0));
+            this.setEndColor(color(179, 204, 255, 128));
+            this.setEndColorVar(color(0, 0, 0, 0));
 
             // additive
             this.setBlendAdditive(false);
@@ -1001,6 +1018,6 @@ cc.ParticleRain = cc.ParticleSystem.extend(/** @lends cc.ParticleRain# */{
  * @deprecated since v3.0 please use cc.ParticleRain() instead.
  * @return {cc.ParticleRain}
  */
-cc.ParticleRain.create = function () {
-    return new cc.ParticleRain();
+ParticleRain.create = function () {
+    return new ParticleRain();
 };

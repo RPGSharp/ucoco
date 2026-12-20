@@ -1,3 +1,6 @@
+export let Scene
+import { Node } from '../base-nodes/CCNode.js'
+import { director } from '../../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -39,16 +42,16 @@
  * @example
  * var scene = new cc.Scene();
  */
-cc.Scene = cc.Node.extend(/** @lends cc.Scene# */{
+Scene = Node.extend(/** @lends cc.Scene# */{
     /**
      * Constructor of cc.Scene
      */
     _className:"Scene",
     ctor:function () {
-        cc.Node.prototype.ctor.call(this);
+        Node.prototype.ctor.call(this);
         this._ignoreAnchorPointForPosition = true;
         this.setAnchorPoint(0.5, 0.5);
-        this.setContentSize(cc.director.getWinSize());
+        this.setContentSize(director.getWinSize());
     }
 });
 
@@ -57,6 +60,6 @@ cc.Scene = cc.Node.extend(/** @lends cc.Scene# */{
  * @deprecated since v3.0,please use new cc.Scene() instead.
  * @return {cc.Scene}
  */
-cc.Scene.create = function () {
-    return new cc.Scene();
+Scene.create = function () {
+    return new Scene();
 };

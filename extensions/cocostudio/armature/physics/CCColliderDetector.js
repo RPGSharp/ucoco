@@ -1,3 +1,8 @@
+import { p } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { arrayRemoveObject } from '../../../../cocos2d/core/platform/CCMacro.js'
+import { pointApplyAffineTransform } from '../../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { defineGetterSetter } from '../../../../cocos2d/core/platform/CCClass.js'
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -166,7 +171,7 @@ ccs.ColliderDetector = ccs.Class.extend(/** @lends ccs.ColliderDetector# */{
     _body: null,
     _active: false,
     _filter: null,
-    helpPoint: cc.p(0, 0),
+    helpPoint: p(0, 0),
 
     ctor: function (bone) {
         this._colliderBodyList = [];
@@ -226,7 +231,7 @@ ccs.ColliderDetector = ccs.Class.extend(/** @lends ccs.ColliderDetector# */{
         }
 
         for (i=0; i<eraseList.length; i++)
-            cc.arrayRemoveObject(locBodyList, eraseList[i]);
+            arrayRemoveObject(locBodyList, eraseList[i]);
     },
 
     /**
@@ -317,10 +322,10 @@ ccs.ColliderDetector = ccs.Class.extend(/** @lends ccs.ColliderDetector# */{
             for (var j = 0; j < vs.length; j++) {
                 locHelpPoint.x = vs[j].x;
                 locHelpPoint.y = vs[j].y;
-                locHelpPoint = cc.pointApplyAffineTransform(locHelpPoint, t);
+                locHelpPoint = pointApplyAffineTransform(locHelpPoint, t);
 
                 if (ccs.ENABLE_PHYSICS_SAVE_CALCULATED_VERTEX) {
-                    var v = cc.p(0, 0);
+                    var v = p(0, 0);
                     v.x = locHelpPoint.x;
                     v.y = locHelpPoint.y;
                     cvs[j] = v;
@@ -382,13 +387,13 @@ var _p = ccs.ColliderDetector.prototype;
 // Extended properties
 /** @expose */
 _p.colliderFilter;
-cc.defineGetterSetter(_p, "colliderFilter", _p.getColliderFilter, _p.setColliderFilter);
+defineGetterSetter(_p, "colliderFilter", _p.getColliderFilter, _p.setColliderFilter);
 /** @expose */
 _p.active;
-cc.defineGetterSetter(_p, "active", _p.getActive, _p.setActive);
+defineGetterSetter(_p, "active", _p.getActive, _p.setActive);
 /** @expose */
 _p.body;
-cc.defineGetterSetter(_p, "body", _p.getBody, _p.setBody);
+defineGetterSetter(_p, "body", _p.getBody, _p.setBody);
 
 _p = null;
 

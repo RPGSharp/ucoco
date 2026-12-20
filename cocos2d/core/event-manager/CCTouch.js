@@ -1,3 +1,9 @@
+export let Touch
+import { Class } from '../platform/CCClass.js'
+import { pSub } from '../support/CCPointExtension.js'
+import { log } from '../../../CCDebugger.js'
+import { p } from '../cocoa/CCGeometry.js'
+import { view } from '../../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -32,7 +38,7 @@
  * @param {Number} y
  * @param {Number} id
  */
-cc.Touch = cc.Class.extend(/** @lends cc.Touch# */{
+Touch = Class.extend(/** @lends cc.Touch# */{
     _lastModified: 0,
     _point:null,
     _prevPoint:null,
@@ -95,7 +101,7 @@ cc.Touch = cc.Class.extend(/** @lends cc.Touch# */{
      * @return {cc.Point}
      */
     getDelta:function () {
-        return cc.pSub(this._point, this._prevPoint);
+        return pSub(this._point, this._prevPoint);
     },
 
     /**
@@ -136,7 +142,7 @@ cc.Touch = cc.Class.extend(/** @lends cc.Touch# */{
      * @deprecated since v3.0, please use getID() instead
      */
     getId:function () {
-        cc.log("getId is deprecated. Please use getID instead.");
+        log("getId is deprecated. Please use getID instead.");
         return this._id;
     },
 
@@ -148,11 +154,11 @@ cc.Touch = cc.Class.extend(/** @lends cc.Touch# */{
      */
     setTouchInfo:function (id, x, y) {
         this._prevPoint = this._point;
-        this._point = cc.p(x || 0, y || 0);
+        this._point = p(x || 0, y || 0);
         this._id = id;
         if (!this._startPointCaptured) {
-            this._startPoint = cc.p(this._point);
-            cc.view._convertPointWithScale(this._startPoint);
+            this._startPoint = p(this._point);
+            view._convertPointWithScale(this._startPoint);
             this._startPointCaptured = true;
         }
     },
@@ -169,8 +175,8 @@ cc.Touch = cc.Class.extend(/** @lends cc.Touch# */{
 
     _setPrevPoint:function (x, y) {
         if(y === undefined)
-            this._prevPoint = cc.p(x.x, x.y);
+            this._prevPoint = p(x.x, x.y);
         else
-            this._prevPoint = cc.p(x || 0, y || 0);
+            this._prevPoint = p(x || 0, y || 0);
     }
 });

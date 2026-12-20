@@ -1,3 +1,26 @@
+export let CONTROL_ZOOM_ACTION_TAG
+export let ControlButton
+import { Control } from './CCControl.js'
+import { size } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { color } from '../../../cocos2d/core/platform/CCTypes.js'
+import { LabelTTF } from '../../../cocos2d/core/labelttf/CCLabelTTF.js'
+import { Scale9Sprite } from '../../ccui/base-classes/UIScale9Sprite.js'
+import { rect } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { rectUnion } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { CONTROL_STATE_NORMAL } from './CCControl.js'
+import { CONTROL_STATE_HIGHLIGHTED } from './CCControl.js'
+import { scaleTo } from '../../../cocos2d/actions/CCActionInterval.js'
+import { CONTROL_EVENT_TOUCH_DOWN } from './CCControl.js'
+import { CONTROL_EVENT_TOUCH_DRAG_ENTER } from './CCControl.js'
+import { CONTROL_EVENT_TOUCH_DRAG_INSIDE } from './CCControl.js'
+import { CONTROL_EVENT_TOUCH_DRAG_EXIT } from './CCControl.js'
+import { CONTROL_EVENT_TOUCH_DRAG_OUTSIDE } from './CCControl.js'
+import { CONTROL_EVENT_TOUCH_UP_INSIDE } from './CCControl.js'
+import { CONTROL_EVENT_TOUCH_UP_OUTSIDE } from './CCControl.js'
+import { CONTROL_EVENT_TOUCH_CANCEL } from './CCControl.js'
+import { LabelBMFont } from '../../../cocos2d/labels/CCLabelBMFont.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
 /**
  * CCControlButton.m
  *
@@ -29,7 +52,7 @@
 /**
  * @ignore
  */
-cc.CONTROL_ZOOM_ACTION_TAG = 0xCCCB0001;
+CONTROL_ZOOM_ACTION_TAG = 0xCCCB0001;
 
 /**
  * CCControlButton: Button control for Cocos2D.
@@ -41,7 +64,7 @@ cc.CONTROL_ZOOM_ACTION_TAG = 0xCCCB0001;
  * @property {cc.Size}  preferredSize           - The preferred size of the control button
  * @property {Boolean}  labelAnchor             - The anchor point for the label of the control button
  */
-cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
+ControlButton = Control.extend(/** @lends cc.ControlButton# */{
     _doesAdjustBackgroundImage: false,
     zoomOnTouchDown: false,
     _preferredSize: null,
@@ -63,11 +86,11 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
     _className: "ControlButton",
 
     ctor: function (label, backgroundSprite, fontSize) {
-        cc.Control.prototype.ctor.call(this);
-        this._preferredSize = cc.size(0, 0);
-        this._labelAnchorPoint = cc.p(0, 0);
+        Control.prototype.ctor.call(this);
+        this._preferredSize = size(0, 0);
+        this._labelAnchorPoint = p(0, 0);
         this._currentTitle = "";
-        this._currentTitleColor = cc.color.WHITE;
+        this._currentTitleColor = color.WHITE;
         this._titleDispatchTable = {};
         this._titleColorDispatchTable = {};
         this._titleLabelDispatchTable = {};
@@ -84,7 +107,7 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
     },
 
     init: function () {
-        return this.initWithLabelAndBackgroundSprite(new cc.LabelTTF("", "Arial", 12), new cc.Scale9Sprite());
+        return this.initWithLabelAndBackgroundSprite(new LabelTTF("", "Arial", 12), new Scale9Sprite());
     },
 
     needsLayout: function () {
@@ -125,7 +148,7 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
             locBackgroundSprite.setPosition(locContentSize.width / 2, locContentSize.height / 2);
 
         // Get the title label size
-        var titleLabelSize = cc.size(0, 0);
+        var titleLabelSize = size(0, 0);
         if (label) {
             var boundingBox = label.getBoundingBox();
             titleLabelSize.width = boundingBox.width;
@@ -140,7 +163,7 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
             //TODO: should this also have margins if one of the preferred sizes is relaxed?
             if (locBackgroundSprite) {
                 var preferredSize = locBackgroundSprite.getPreferredSize();
-                preferredSize = cc.size(preferredSize.width, preferredSize.height);
+                preferredSize = size(preferredSize.width, preferredSize.height);
                 if (preferredSize.width <= 0)
                     preferredSize.width = titleLabelSize.width;
                 if (preferredSize.height <= 0)
@@ -151,9 +174,9 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
         }
 
         // Set the content size
-        var rectTitle = label ? label.getBoundingBox() : cc.rect(0, 0, 0, 0);
-        var rectBackground = locBackgroundSprite ? locBackgroundSprite.getBoundingBox() : cc.rect(0, 0, 0, 0);
-        var maxRect = cc.rectUnion(rectTitle, rectBackground);
+        var rectTitle = label ? label.getBoundingBox() : rect(0, 0, 0, 0);
+        var rectBackground = locBackgroundSprite ? locBackgroundSprite.getBoundingBox() : rect(0, 0, 0, 0);
+        var maxRect = rectUnion(rectTitle, rectBackground);
         this.setContentSize(maxRect.width, maxRect.height);
         locContentSize = this.getContentSize();
         if (label) {
@@ -171,7 +194,7 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
             throw new Error("cc.ControlButton.initWithLabelAndBackgroundSprite(): label should be non-null");
         if (!backgroundSprite)
             throw new Error("cc.ControlButton.initWithLabelAndBackgroundSprite(): backgroundSprite should be non-null");
-        if (cc.Control.prototype.init.call(this, true)) {
+        if (Control.prototype.init.call(this, true)) {
             this._parentInited = true;
 
             // Initialize the button state tables
@@ -187,7 +210,7 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
 
             // Adjust the background image by default
             this.setAdjustBackgroundImage(true);
-            this.setPreferredSize(cc.size(0, 0));
+            this.setPreferredSize(size(0, 0));
 
             // Zooming button by default
             this.zoomOnTouchDown = true;
@@ -207,20 +230,20 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
             // Initialize the dispatch table
             var tempString = label.getString();
             //tempString.autorelease();
-            this.setTitleForState(tempString, cc.CONTROL_STATE_NORMAL);
-            this.setTitleColorForState(label.getColor(), cc.CONTROL_STATE_NORMAL);
-            this.setTitleLabelForState(label, cc.CONTROL_STATE_NORMAL);
-            this.setBackgroundSpriteForState(backgroundSprite, cc.CONTROL_STATE_NORMAL);
+            this.setTitleForState(tempString, CONTROL_STATE_NORMAL);
+            this.setTitleColorForState(label.getColor(), CONTROL_STATE_NORMAL);
+            this.setTitleLabelForState(label, CONTROL_STATE_NORMAL);
+            this.setBackgroundSpriteForState(backgroundSprite, CONTROL_STATE_NORMAL);
 
-            this._state = cc.CONTROL_STATE_NORMAL;
+            this._state = CONTROL_STATE_NORMAL;
 
             //default margins
             this._marginH = 24;
             this._marginV = 12;
 
-            this._labelAnchorPoint = cc.p(0.5, 0.5);
+            this._labelAnchorPoint = p(0.5, 0.5);
 
-            this.setPreferredSize(cc.size(0, 0));
+            this.setPreferredSize(size(0, 0));
 
             // Layout update
             this.needsLayout();
@@ -231,12 +254,12 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
     },
 
     initWithTitleAndFontNameAndFontSize: function (title, fontName, fontSize) {
-        var label = new cc.LabelTTF(title, fontName, fontSize);
-        return this.initWithLabelAndBackgroundSprite(label, new cc.Scale9Sprite());
+        var label = new LabelTTF(title, fontName, fontSize);
+        return this.initWithLabelAndBackgroundSprite(label, new Scale9Sprite());
     },
 
     initWithBackgroundSprite: function (sprite) {
-        var label = new cc.LabelTTF("", "Arial", 30);//
+        var label = new LabelTTF("", "Arial", 30);//
         return this.initWithLabelAndBackgroundSprite(label, sprite);
     },
 
@@ -309,7 +332,7 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
 
     setOpacity: function (opacity) {
         // XXX fixed me if not correct
-        cc.Control.prototype.setOpacity.call(this, opacity);
+        Control.prototype.setOpacity.call(this, opacity);
         /*this._opacity = opacity;
          var controlChildren = this.getChildren();
          for (var i = 0; i < controlChildren.length; i++) {
@@ -323,7 +346,7 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
     },
 
     setColor: function (color) {
-        cc.Control.prototype.setColor.call(this, color);
+        Control.prototype.setColor.call(this, color);
         var locTable = this._backgroundSpriteDispatchTable;
         for (var key in locTable)
             locTable[key].setColor(color);
@@ -331,7 +354,7 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
 
     getColor: function () {
         var locRealColor = this._realColor;
-        return cc.color(locRealColor.r, locRealColor.g, locRealColor.b, locRealColor.a);
+        return color(locRealColor.r, locRealColor.g, locRealColor.b, locRealColor.a);
     },
 
 
@@ -361,27 +384,27 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
     },
 
     setEnabled: function (enabled) {
-        cc.Control.prototype.setEnabled.call(this, enabled);
+        Control.prototype.setEnabled.call(this, enabled);
         this.needsLayout();
     },
     setSelected: function (enabled) {
-        cc.Control.prototype.setSelected.call(this, enabled);
+        Control.prototype.setSelected.call(this, enabled);
         this.needsLayout();
     },
 
     setHighlighted: function (enabled) {
-        this._state = enabled ? cc.CONTROL_STATE_HIGHLIGHTED : cc.CONTROL_STATE_NORMAL;
+        this._state = enabled ? CONTROL_STATE_HIGHLIGHTED : CONTROL_STATE_NORMAL;
 
-        cc.Control.prototype.setHighlighted.call(this, enabled);
-        var action = this.getActionByTag(cc.CONTROL_ZOOM_ACTION_TAG);
+        Control.prototype.setHighlighted.call(this, enabled);
+        var action = this.getActionByTag(CONTROL_ZOOM_ACTION_TAG);
         if (action)
             this.stopAction(action);
 
         //this.needsLayout();// needn't
         if (this.zoomOnTouchDown) {
             var scaleValue = (this.isHighlighted() && this.isEnabled() && !this.isSelected()) ? 1.1 : 1.0;
-            var zoomAction = cc.scaleTo(0.05, scaleValue);
-            zoomAction.setTag(cc.CONTROL_ZOOM_ACTION_TAG);
+            var zoomAction = scaleTo(0.05, scaleValue);
+            zoomAction.setTag(CONTROL_ZOOM_ACTION_TAG);
             this.runAction(zoomAction);
         }
     },
@@ -392,7 +415,7 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
 
         this._isPushed = true;
         this.setHighlighted(true);
-        this.sendActionsForControlEvents(cc.CONTROL_EVENT_TOUCH_DOWN);
+        this.sendActionsForControlEvents(CONTROL_EVENT_TOUCH_DOWN);
         return true;
     },
 
@@ -406,14 +429,14 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
         var isTouchMoveInside = this.isTouchInside(touch);
         if (isTouchMoveInside && !this._highlighted) {
             this.setHighlighted(true);
-            this.sendActionsForControlEvents(cc.CONTROL_EVENT_TOUCH_DRAG_ENTER);
+            this.sendActionsForControlEvents(CONTROL_EVENT_TOUCH_DRAG_ENTER);
         } else if (isTouchMoveInside && this._highlighted) {
-            this.sendActionsForControlEvents(cc.CONTROL_EVENT_TOUCH_DRAG_INSIDE);
+            this.sendActionsForControlEvents(CONTROL_EVENT_TOUCH_DRAG_INSIDE);
         } else if (!isTouchMoveInside && this._highlighted) {
             this.setHighlighted(false);
-            this.sendActionsForControlEvents(cc.CONTROL_EVENT_TOUCH_DRAG_EXIT);
+            this.sendActionsForControlEvents(CONTROL_EVENT_TOUCH_DRAG_EXIT);
         } else if (!isTouchMoveInside && !this._highlighted) {
-            this.sendActionsForControlEvents(cc.CONTROL_EVENT_TOUCH_DRAG_OUTSIDE);
+            this.sendActionsForControlEvents(CONTROL_EVENT_TOUCH_DRAG_OUTSIDE);
         }
     },
     onTouchEnded: function (touch, event) {
@@ -421,16 +444,16 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
         this.setHighlighted(false);
 
         if (this.isTouchInside(touch)) {
-            this.sendActionsForControlEvents(cc.CONTROL_EVENT_TOUCH_UP_INSIDE);
+            this.sendActionsForControlEvents(CONTROL_EVENT_TOUCH_UP_INSIDE);
         } else {
-            this.sendActionsForControlEvents(cc.CONTROL_EVENT_TOUCH_UP_OUTSIDE);
+            this.sendActionsForControlEvents(CONTROL_EVENT_TOUCH_UP_OUTSIDE);
         }
     },
 
     onTouchCancelled: function (touch, event) {
         this._isPushed = false;
         this.setHighlighted(false);
-        this.sendActionsForControlEvents(cc.CONTROL_EVENT_TOUCH_CANCEL);
+        this.sendActionsForControlEvents(CONTROL_EVENT_TOUCH_CANCEL);
     },
 
     /**
@@ -444,7 +467,7 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
         if (locTable) {
             if (locTable[state])
                 return locTable[state];
-            return locTable[cc.CONTROL_STATE_NORMAL];
+            return locTable[CONTROL_STATE_NORMAL];
         }
         return "";
     },
@@ -475,10 +498,10 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
         var colorObject = this._titleColorDispatchTable[state];
         if (colorObject)
             return colorObject;
-        colorObject = this._titleColorDispatchTable[cc.CONTROL_STATE_NORMAL];
+        colorObject = this._titleColorDispatchTable[CONTROL_STATE_NORMAL];
         if (colorObject)
             return colorObject;
-        return cc.color.WHITE;
+        return color.WHITE;
     },
 
     /**
@@ -507,7 +530,7 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
         if (locTable[state])
             return locTable[state];
 
-        return locTable[cc.CONTROL_STATE_NORMAL];
+        return locTable[CONTROL_STATE_NORMAL];
     },
 
     /**
@@ -544,7 +567,7 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
         var title = this.getTitleForState(state);
         if (!title)
             title = "";
-        this.setTitleLabelForState(new cc.LabelTTF(title, fntFile, 12), state);
+        this.setTitleLabelForState(new LabelTTF(title, fntFile, 12), state);
     },
 
     /**
@@ -554,7 +577,7 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
      */
     getTitleTTFForState: function (state) {
         var labelTTF = this.getTitleLabelForState(state);
-        if ((labelTTF != null) && (labelTTF instanceof  cc.LabelTTF)) {
+        if ((labelTTF != null) && (labelTTF instanceof  LabelTTF)) {
             return labelTTF.getFontName();
         } else {
             return "";
@@ -567,7 +590,7 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
      */
     setTitleTTFSizeForState: function (size, state) {
         var labelTTF = this.getTitleLabelForState(state);
-        if ((labelTTF != null) && (labelTTF instanceof  cc.LabelTTF)) {
+        if ((labelTTF != null) && (labelTTF instanceof  LabelTTF)) {
             labelTTF.setFontSize(size);
         }
     },
@@ -579,7 +602,7 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
      */
     getTitleTTFSizeForState: function (state) {
         var labelTTF = this.getTitleLabelForState(state);
-        if ((labelTTF != null) && (labelTTF instanceof  cc.LabelTTF)) {
+        if ((labelTTF != null) && (labelTTF instanceof  LabelTTF)) {
             return labelTTF.getFontSize();
         }
         return 0;
@@ -594,12 +617,12 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
         var title = this.getTitleForState(state);
         if (!title)
             title = "";
-        this.setTitleLabelForState(new cc.LabelBMFont(title, fntFile), state);
+        this.setTitleLabelForState(new LabelBMFont(title, fntFile), state);
     },
 
     getTitleBMFontForState: function (state) {
         var labelBMFont = this.getTitleLabelForState(state);
-        if ((labelBMFont != null) && (labelBMFont instanceof  cc.LabelBMFont)) {
+        if ((labelBMFont != null) && (labelBMFont instanceof  LabelBMFont)) {
             return labelBMFont.getFntFile();
         }
         return "";
@@ -615,7 +638,7 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
         if (locTable[state]) {
             return locTable[state];
         }
-        return locTable[cc.CONTROL_STATE_NORMAL];
+        return locTable[CONTROL_STATE_NORMAL];
     },
 
     /**
@@ -654,23 +677,23 @@ cc.ControlButton = cc.Control.extend(/** @lends cc.ControlButton# */{
      * @param {Number} state The state that uses the specified image. The values are described in "CCControlState".
      */
     setBackgroundSpriteFrameForState: function (spriteFrame, state) {
-        var sprite = cc.Scale9Sprite.createWithSpriteFrame(spriteFrame);
+        var sprite = Scale9Sprite.createWithSpriteFrame(spriteFrame);
         this.setBackgroundSpriteForState(sprite, state);
     }
 });
 
-var _p = cc.ControlButton.prototype;
+var _p = ControlButton.prototype;
 
 // Extended properties
 /** @expose */
 _p.adjustBackground;
-cc.defineGetterSetter(_p, "adjustBackground", _p.getAdjustBackgroundImage, _p.setAdjustBackgroundImage);
+defineGetterSetter(_p, "adjustBackground", _p.getAdjustBackgroundImage, _p.setAdjustBackgroundImage);
 /** @expose */
 _p.preferredSize;
-cc.defineGetterSetter(_p, "preferredSize", _p.getPreferredSize, _p.setPreferredSize);
+defineGetterSetter(_p, "preferredSize", _p.getPreferredSize, _p.setPreferredSize);
 /** @expose */
 _p.labelAnchor;
-cc.defineGetterSetter(_p, "labelAnchor", _p.getLabelAnchorPoint, _p.setLabelAnchorPoint);
+defineGetterSetter(_p, "labelAnchor", _p.getLabelAnchorPoint, _p.setLabelAnchorPoint);
 
 _p = null;
 
@@ -681,8 +704,8 @@ _p = null;
  * @param fontSize
  * @returns {ControlButton}
  */
-cc.ControlButton.create = function (label, backgroundSprite, fontSize) {
-    return new cc.ControlButton(label, backgroundSprite, fontSize);
+ControlButton.create = function (label, backgroundSprite, fontSize) {
+    return new ControlButton(label, backgroundSprite, fontSize);
 };
 
 

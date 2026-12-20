@@ -1,3 +1,18 @@
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { BLEND_SRC } from '../../../cocos2d/core/platform/CCMacro.js'
+import { BLEND_DST } from '../../../cocos2d/core/platform/CCMacro.js'
+import { assert } from '../../../src/runtime-state.js'
+import { log } from '../../../CCDebugger.js'
+import { arrayRemoveObject } from '../../../cocos2d/core/platform/CCMacro.js'
+import { rectApplyAffineTransform } from '../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { _drawingUtil } from '../../../CCBoot.js'
+import { BlendFunc } from '../../../cocos2d/core/platform/CCTypes.js'
+import { _renderType } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
+import { ccui } from '../../ccui/system/CocosGUI.js'
+import { ccs } from '../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -61,13 +76,13 @@ ccs.Armature = ccs.Node.extend(/** @lends ccs.Armature# */{
      * var armature = new ccs.Armature();
      */
     ctor: function (name, parentBone) {
-        cc.Node.prototype.ctor.call(this);
+        Node.prototype.ctor.call(this);
         this._name = "";
         this._topBoneList = [];
         this._armatureIndexDic = {};
-        this._offsetPoint = cc.p(0, 0);
+        this._offsetPoint = p(0, 0);
         this._armatureTransformDirty = true;
-        this._blendFunc = {src: cc.BLEND_SRC, dst: cc.BLEND_DST};
+        this._blendFunc = {src: BLEND_SRC, dst: BLEND_DST};
         name && ccs.Armature.prototype.init.call(this, name, parentBone);
         // Hack way to avoid RendererWebGL from skipping Armature
         this._texture = {};
@@ -96,13 +111,13 @@ ccs.Armature = ccs.Node.extend(/** @lends ccs.Armature# */{
         if (name !== "") {
             //animationData
             animationData = armatureDataManager.getAnimationData(name);
-            cc.assert(animationData, "AnimationData not exist!");
+            assert(animationData, "AnimationData not exist!");
 
             this.animation.setAnimationData(animationData);
 
             //armatureData
             var armatureData = armatureDataManager.getArmatureData(name);
-            cc.assert(armatureData, "ArmatureData not exist!");
+            assert(armatureData, "ArmatureData not exist!");
 
             this.armatureData = armatureData;
 
@@ -165,10 +180,10 @@ ccs.Armature = ccs.Node.extend(/** @lends ccs.Armature# */{
 
     addChild: function (child, localZOrder, tag) {
         if (child instanceof ccui.Widget) {
-            cc.log("Armature doesn't support to add Widget as its child, it will be fix soon.");
+            log("Armature doesn't support to add Widget as its child, it will be fix soon.");
             return;
         }
-        cc.Node.prototype.addChild.call(this, child, localZOrder, tag);
+        Node.prototype.addChild.call(this, child, localZOrder, tag);
     },
 
     /**
@@ -205,10 +220,10 @@ ccs.Armature = ccs.Node.extend(/** @lends ccs.Armature# */{
      * @param {String} parentName The parent Bone's name you want to add to. If it's  null, then set Armature to its parent
      */
     addBone: function (bone, parentName) {
-        cc.assert(bone, "Argument must be non-nil");
+        assert(bone, "Argument must be non-nil");
         var locBoneDic = this._boneDic;
         if (bone.getName())
-            cc.assert(!locBoneDic[bone.getName()], "bone already added. It can't be added again");
+            assert(!locBoneDic[bone.getName()], "bone already added. It can't be added again");
 
         if (parentName) {
             var boneParent = locBoneDic[parentName];
@@ -230,11 +245,11 @@ ccs.Armature = ccs.Node.extend(/** @lends ccs.Armature# */{
      * @param {Boolean} recursion Determine whether remove the bone's child  recursion.
      */
     removeBone: function (bone, recursion) {
-        cc.assert(bone, "bone must be added to the bone dictionary!");
+        assert(bone, "bone must be added to the bone dictionary!");
 
         bone.setArmature(null);
         bone.removeFromParent(recursion);
-        cc.arrayRemoveObject(this._topBoneList, bone);
+        arrayRemoveObject(this._topBoneList, bone);
 
         delete  this._boneDic[bone.getName()];
         this.removeChild(bone, true);
@@ -255,11 +270,11 @@ ccs.Armature = ccs.Node.extend(/** @lends ccs.Armature# */{
      * @param {String} parentName The new parent's name
      */
     changeBoneParent: function (bone, parentName) {
-        cc.assert(bone, "bone must be added to the bone dictionary!");
+        assert(bone, "bone must be added to the bone dictionary!");
 
         var parentBone = bone.getParentBone();
         if (parentBone) {
-            cc.arrayRemoveObject(parentBone.getChildren(), bone);
+            arrayRemoveObject(parentBone.getChildren(), bone);
             bone.setParentBone(null);
         }
 
@@ -267,7 +282,7 @@ ccs.Armature = ccs.Node.extend(/** @lends ccs.Armature# */{
             var boneParent = this._boneDic[parentName];
             if (boneParent) {
                 boneParent.addChildBone(bone);
-                cc.arrayRemoveObject(this._topBoneList, bone);
+                arrayRemoveObject(this._topBoneList, bone);
             } else
                 this._topBoneList.push(bone);
         }
@@ -341,7 +356,7 @@ ccs.Armature = ccs.Node.extend(/** @lends ccs.Armature# */{
      * @override
      */
     onEnter: function () {
-        cc.Node.prototype.onEnter.call(this);
+        Node.prototype.onEnter.call(this);
         this.scheduleUpdate();
     },
 
@@ -350,7 +365,7 @@ ccs.Armature = ccs.Node.extend(/** @lends ccs.Armature# */{
      * @override
      */
     onExit: function () {
-        cc.Node.prototype.onExit.call(this);
+        Node.prototype.onExit.call(this);
         this.unscheduleUpdate();
     },
 
@@ -362,7 +377,7 @@ ccs.Armature = ccs.Node.extend(/** @lends ccs.Armature# */{
         var minX, minY, maxX, maxY = 0;
         var first = true;
 
-        var boundingBox = cc.rect(0, 0, 0, 0), locChildren = this._children;
+        var boundingBox = rect(0, 0, 0, 0), locChildren = this._children;
 
         var len = locChildren.length;
         for (var i = 0; i < len; i++) {
@@ -393,7 +408,7 @@ ccs.Armature = ccs.Node.extend(/** @lends ccs.Armature# */{
                 boundingBox.height = maxY - minY;
             }
         }
-        return cc.rectApplyAffineTransform(boundingBox, this.getNodeToParentTransform());
+        return rectApplyAffineTransform(boundingBox, this.getNodeToParentTransform());
     },
 
     /**
@@ -436,8 +451,8 @@ ccs.Armature = ccs.Node.extend(/** @lends ccs.Armature# */{
      * draw contour
      */
     drawContour: function () {
-        cc._drawingUtil.setDrawColor(255, 255, 255, 255);
-        cc._drawingUtil.setLineWidth(1);
+        _drawingUtil.setDrawColor(255, 255, 255, 255);
+        _drawingUtil.setLineWidth(1);
         var locBoneDic = this._boneDic;
         for (var key in locBoneDic) {
             var bone = locBoneDic[key];
@@ -448,7 +463,7 @@ ccs.Armature = ccs.Node.extend(/** @lends ccs.Armature# */{
             for (var i = 0; i < bodyList.length; i++) {
                 var body = bodyList[i];
                 var vertexList = body.getCalculatedVertexList();
-                cc._drawingUtil.drawPoly(vertexList, vertexList.length, true);
+                _drawingUtil.drawPoly(vertexList, vertexList.length, true);
             }
         }
     },
@@ -504,7 +519,7 @@ ccs.Armature = ccs.Node.extend(/** @lends ccs.Armature# */{
      * @returns {cc.BlendFunc}
      */
     getBlendFunc: function () {
-        return new cc.BlendFunc(this._blendFunc.src, this._blendFunc.dst);
+        return new BlendFunc(this._blendFunc.src, this._blendFunc.dst);
     },
 
     /**
@@ -558,7 +573,7 @@ ccs.Armature = ccs.Node.extend(/** @lends ccs.Armature# */{
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_CANVAS)
+        if (_renderType === game.RENDER_TYPE_CANVAS)
             return new ccs.Armature.CanvasRenderCmd(this);
         else
             return new ccs.Armature.WebGLRenderCmd(this);
@@ -569,13 +584,13 @@ var _p = ccs.Armature.prototype;
 
 /** @expose */
 _p.parentBone;
-cc.defineGetterSetter(_p, "parentBone", _p.getParentBone, _p.setParentBone);
+defineGetterSetter(_p, "parentBone", _p.getParentBone, _p.setParentBone);
 /** @expose */
 _p.body;
-cc.defineGetterSetter(_p, "body", _p.getBody, _p.setBody);
+defineGetterSetter(_p, "body", _p.getBody, _p.setBody);
 /** @expose */
 _p.colliderFilter;
-cc.defineGetterSetter(_p, "colliderFilter", null, _p.setColliderFilter);
+defineGetterSetter(_p, "colliderFilter", null, _p.setColliderFilter);
 
 _p = null;
 

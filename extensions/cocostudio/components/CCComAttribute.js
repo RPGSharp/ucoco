@@ -1,3 +1,7 @@
+import { Component } from './CCComponent.js'
+import { log } from '../../../CCDebugger.js'
+import { loader } from '../../../CCBoot.js'
+import { ccs } from '../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -36,7 +40,7 @@ ccs.ComAttribute = ccs.Component.extend(/** @lends ccs.ComAttribute# */{
      * Construction of ccs.ComAttribute
      */
     ctor: function () {
-        cc.Component.prototype.ctor.call(this);
+        Component.prototype.ctor.call(this);
         this._jsonDict = {};
         this._filePath = "";
         this._name = "CCComAttribute";
@@ -59,7 +63,7 @@ ccs.ComAttribute = ccs.Component.extend(/** @lends ccs.ComAttribute# */{
      */
     setInt: function (key, value) {
         if (!key) {
-            cc.log("Argument must be non-nil");
+            log("Argument must be non-nil");
             return;
         }
         this._jsonDict[key] = value;
@@ -72,7 +76,7 @@ ccs.ComAttribute = ccs.Component.extend(/** @lends ccs.ComAttribute# */{
      */
     setDouble: function (key, value) {
         if (!key) {
-            cc.log("Argument must be non-nil");
+            log("Argument must be non-nil");
             return;
         }
         this._jsonDict[key] = value;
@@ -85,7 +89,7 @@ ccs.ComAttribute = ccs.Component.extend(/** @lends ccs.ComAttribute# */{
      */
     setFloat: function (key, value) {
         if (!key) {
-            cc.log("Argument must be non-nil");
+            log("Argument must be non-nil");
             return;
         }
         this._jsonDict[key] = value;
@@ -98,7 +102,7 @@ ccs.ComAttribute = ccs.Component.extend(/** @lends ccs.ComAttribute# */{
      */
     setBool: function (key, value) {
         if (!key) {
-            cc.log("Argument must be non-nil");
+            log("Argument must be non-nil");
             return;
         }
         this._jsonDict[key] = value;
@@ -111,7 +115,7 @@ ccs.ComAttribute = ccs.Component.extend(/** @lends ccs.ComAttribute# */{
      */
     setString: function (key, value) {
         if (!key) {
-            cc.log("Argument must be non-nil");
+            log("Argument must be non-nil");
             return;
         }
         this._jsonDict[key] = value;
@@ -124,7 +128,7 @@ ccs.ComAttribute = ccs.Component.extend(/** @lends ccs.ComAttribute# */{
      */
     setObject: function (key, value) {
         if (!key) {
-            cc.log("Argument must be non-nil");
+            log("Argument must be non-nil");
             return;
         }
         this._jsonDict[key] = value;
@@ -194,7 +198,7 @@ ccs.ComAttribute = ccs.Component.extend(/** @lends ccs.ComAttribute# */{
      * @param  filename
      */
     parse:function(filename){
-        this._jsonDict = cc.loader.getRes(filename);
+        this._jsonDict = loader.getRes(filename);
     }
 });
 /**

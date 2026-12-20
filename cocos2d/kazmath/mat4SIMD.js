@@ -1,3 +1,10 @@
+export let kmMat4InverseSIMD
+export let kmMat4MultiplySIMD
+export let getMat4MultiplyValueSIMD
+export let kmMat4AssignSIMD
+export let kmMat4LookAtSIMD
+import { math } from './utility.js'
+import { log } from '../../CCDebugger.js'
 /**
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -26,16 +33,16 @@
  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-(function(cc) {
-    var proto = cc.math.Matrix4.prototype;
+(function() {
+    var proto = math.Matrix4.prototype;
 
-    cc.kmMat4InverseSIMD = function (pOut, pM) {
+    kmMat4InverseSIMD = function (pOut, pM) {
         pOut = pM.inverseSIMD();
         return pOut;
     };
 
     proto.inverseSIMD = function(){
-        var inv = new cc.math.Matrix4();
+        var inv = new math.Matrix4();
         var src = this.mat;
         var dest = inv.mat;
         var src0, src1, src2, src3;
@@ -142,7 +149,7 @@
         return inv;
     };
 
-    var identityMatrix = new cc.math.Matrix4().identity();
+    var identityMatrix = new math.Matrix4().identity();
     proto.isIdentitySIMD = function () {
         var inx4 = SIMD.float32x4.load(this.mat, 0);
         var identityx4 = SIMD.float32x4.load(identityMatrix.mat, 0);
@@ -200,8 +207,8 @@
         return this;
     };
 
-    cc.kmMat4MultiplySIMD = function (pOut, pM1, pM2) {
-        pOut = new cc.math.Matrix4(pM1);
+    kmMat4MultiplySIMD = function (pOut, pM1, pM2) {
+        pOut = new math.Matrix4(pM1);
         return pOut.multiplySIMD(pM2);
     };
 
@@ -254,14 +261,14 @@
         return this;
     };
 
-    cc.getMat4MultiplyValueSIMD = function (pM1, pM2) {
-        var mat = new cc.math.Matrix4(pM1);
+    getMat4MultiplyValueSIMD = function (pM1, pM2) {
+        var mat = new math.Matrix4(pM1);
         return mat.multiplySIMD(pM2);
     };
 
-    cc.kmMat4AssignSIMD = function (pOut, pIn) {
+    kmMat4AssignSIMD = function (pOut, pIn) {
         if(pOut == pIn) {
-            cc.log("cc.kmMat4Assign(): pOut equals pIn");//TODO: ADD SIMD?
+            log("cc.kmMat4Assign(): pOut equals pIn");//TODO: ADD SIMD?
             return pOut;
         }
 
@@ -270,7 +277,7 @@
 
     proto.assignFromSIMD = function (mat4) {
         if(this == mat4) {
-            cc.log("cc.mat.Matrix4.assignFrom(): mat4 equals current matrix");//TODO: ADD SIMD?
+            log("cc.mat.Matrix4.assignFrom(): mat4 equals current matrix");//TODO: ADD SIMD?
             return this;
         }
 
@@ -287,13 +294,13 @@
 
     proto.equalsSIMD = function (mat4) {
         if(this === mat4){
-            cc.log("cc.kmMat4AreEqual(): pMat1 and pMat2 are same object.");
+            log("cc.kmMat4AreEqual(): pMat1 and pMat2 are same object.");
             return true;
         }
         var m10 = SIMD.float32x4.load(this.mat, 0);
         var m20 = SIMD.float32x4.load(mat4.mat, 0);
 
-        var epsilon = SIMD.float32x4.splat(cc.math.EPSILON);
+        var epsilon = SIMD.float32x4.splat(math.EPSILON);
 
         var ret = SIMD.float32x4.lessThanOrEqual(SIMD.float32x4.abs(SIMD.float32x4.sub(m10, m20)), epsilon);
         if (ret.signMask === 0)
@@ -319,7 +326,7 @@
         return true;
     };
 
-    cc.kmMat4LookAtSIMD = function (pOut, pEye, pCenter, pUp) {
+    kmMat4LookAtSIMD = function (pOut, pEye, pCenter, pUp) {
         return pOut.lookAtSIMD(pEye, pCenter, pUp);
     };
 
@@ -425,4 +432,4 @@
     };
 
 
-})(cc);
+})();

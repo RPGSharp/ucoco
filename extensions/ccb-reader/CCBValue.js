@@ -1,3 +1,10 @@
+export let INT_VALUE
+export let FLOAT_VALUE
+export let POINTER_VALUE
+export let BOOL_VALUE
+export let UNSIGNEDCHAR_VALUE
+export let BuilderValue
+import { Class } from '../../cocos2d/core/platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -24,17 +31,17 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc.INT_VALUE = 0;
+INT_VALUE = 0;
 
-cc.FLOAT_VALUE = 1;
+FLOAT_VALUE = 1;
 
-cc.POINTER_VALUE = 2;
+POINTER_VALUE = 2;
 
-cc.BOOL_VALUE = 3;
+BOOL_VALUE = 3;
 
-cc.UNSIGNEDCHAR_VALUE = 4;
+UNSIGNEDCHAR_VALUE = 4;
 
-cc.BuilderValue = cc.Class.extend({
+BuilderValue = Class.extend({
     _value: null,
     _type: 0,
 
@@ -54,7 +61,7 @@ cc.BuilderValue = cc.Class.extend({
     }
 });
 
-cc.BuilderValue.create = function (value) {
-    return new cc.BuilderValue();
+BuilderValue.create = function (value) {
+    return new BuilderValue();
 };
 

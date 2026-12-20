@@ -1,3 +1,7 @@
+export let ComponentContainer
+import { Class } from '../../../cocos2d/core/platform/CCClass.js'
+import { log } from '../../../CCDebugger.js'
+import { Component } from './CCComponent.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -28,7 +32,7 @@
  * @class
  * @extends cc.Class
  */
-cc.ComponentContainer = cc.Class.extend(/** @lends cc.ComponentContainer# */{
+ComponentContainer = Class.extend(/** @lends cc.ComponentContainer# */{
     _components:null,
     _owner:null,
 
@@ -65,7 +69,7 @@ cc.ComponentContainer = cc.Class.extend(/** @lends cc.ComponentContainer# */{
         if(!component)
              throw new Error("cc.ComponentContainer.add(): component should be non-null");
         if(component.getOwner()){
-            cc.log("cc.ComponentContainer.add(): Component already added. It can't be added again");
+            log("cc.ComponentContainer.add(): Component already added. It can't be added again");
             return false;
         }
 
@@ -75,7 +79,7 @@ cc.ComponentContainer = cc.Class.extend(/** @lends cc.ComponentContainer# */{
         }
         var oldComponent = this._components[component.getName()];
         if(oldComponent){
-            cc.log("cc.ComponentContainer.add(): Component already added. It can't be added again");
+            log("cc.ComponentContainer.add(): Component already added. It can't be added again");
             return false;
         }
         component.setOwner(this._owner);
@@ -94,7 +98,7 @@ cc.ComponentContainer = cc.Class.extend(/** @lends cc.ComponentContainer# */{
             throw new Error("cc.ComponentContainer.remove(): name should be non-null");
         if(!this._components)
             return false;
-        if(name instanceof cc.Component)
+        if(name instanceof Component)
             return this._removeByComponent(name);
         else {
             name = name.trim();

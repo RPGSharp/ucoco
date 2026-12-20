@@ -1,3 +1,10 @@
+export let ProgressTo
+export let progressTo
+export let ProgressFromTo
+export let progressFromTo
+import { ActionInterval } from '../actions/CCActionInterval.js'
+import { log } from '../../CCDebugger.js'
+import { ProgressTimer } from './CCProgressTimer.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -34,7 +41,7 @@
  * @example
  * var to = new cc.ProgressTo(2, 100);
  */
-cc.ProgressTo = cc.ActionInterval.extend(/** @lends cc.ProgressTo# */{
+ProgressTo = ActionInterval.extend(/** @lends cc.ProgressTo# */{
     _to:0,
     _from:0,
 
@@ -45,7 +52,7 @@ cc.ProgressTo = cc.ActionInterval.extend(/** @lends cc.ProgressTo# */{
      * @param {Number} percent
 	 */
     ctor: function(duration, percent){
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
         this._to = 0;
         this._from = 0;
 
@@ -58,7 +65,7 @@ cc.ProgressTo = cc.ActionInterval.extend(/** @lends cc.ProgressTo# */{
      * @return {Boolean}
      */
     initWithDuration:function (duration, percent) {
-        if (cc.ActionInterval.prototype.initWithDuration.call(this, duration)) {
+        if (ActionInterval.prototype.initWithDuration.call(this, duration)) {
             this._to = percent;
             return true;
         }
@@ -69,7 +76,7 @@ cc.ProgressTo = cc.ActionInterval.extend(/** @lends cc.ProgressTo# */{
      * @returns {cc.ProgressTo}
      */
     clone:function(){
-        var action = new cc.ProgressTo();
+        var action = new ProgressTo();
         action.initWithDuration(this._duration, this._to);
         return action;
     },
@@ -78,7 +85,7 @@ cc.ProgressTo = cc.ActionInterval.extend(/** @lends cc.ProgressTo# */{
      * @returns {null}
      */
     reverse: function(){
-        cc.log("cc.ProgressTo.reverse(): reverse hasn't been supported.");
+        log("cc.ProgressTo.reverse(): reverse hasn't been supported.");
         return null;
     },
 
@@ -87,7 +94,7 @@ cc.ProgressTo = cc.ActionInterval.extend(/** @lends cc.ProgressTo# */{
      * @param {cc.Node} target
      */
     startWithTarget:function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
         this._from = target.percentage;
     },
 
@@ -96,7 +103,7 @@ cc.ProgressTo = cc.ActionInterval.extend(/** @lends cc.ProgressTo# */{
      * @param {Number} time time in seconds
      */
     update:function (time) {
-        if (this.target  instanceof cc.ProgressTimer)
+        if (this.target  instanceof ProgressTimer)
             this.target.percentage = this._from + (this._to - this._from) * time;
     }
 });
@@ -111,8 +118,8 @@ cc.ProgressTo = cc.ActionInterval.extend(/** @lends cc.ProgressTo# */{
  * // example
  * var to = cc.progressTo(2, 100);
  */
-cc.progressTo = function (duration, percent) {
-    return new cc.ProgressTo(duration, percent);
+progressTo = function (duration, percent) {
+    return new ProgressTo(duration, percent);
 };
 /**
  * Please use cc.progressTo instead
@@ -123,7 +130,7 @@ cc.progressTo = function (duration, percent) {
  * @param {Number} percent
  * @return {cc.ProgressTo}
  */
-cc.ProgressTo.create = cc.progressTo;
+ProgressTo.create = progressTo;
 
 /**
  * Progress from a percentage to another percentage
@@ -135,7 +142,7 @@ cc.ProgressTo.create = cc.progressTo;
  * @example
  *  var fromTo = new cc.ProgressFromTo(2, 100.0, 0.0);
  */
-cc.ProgressFromTo = cc.ActionInterval.extend(/** @lends cc.ProgressFromTo# */{
+ProgressFromTo = ActionInterval.extend(/** @lends cc.ProgressFromTo# */{
     _to:0,
     _from:0,
 
@@ -147,7 +154,7 @@ cc.ProgressFromTo = cc.ActionInterval.extend(/** @lends cc.ProgressFromTo# */{
      * @param {Number} toPercentage
 	 */
     ctor:function(duration, fromPercentage, toPercentage){
-        cc.ActionInterval.prototype.ctor.call(this);
+        ActionInterval.prototype.ctor.call(this);
         this._to = 0;
         this._from = 0;
 
@@ -161,7 +168,7 @@ cc.ProgressFromTo = cc.ActionInterval.extend(/** @lends cc.ProgressFromTo# */{
      * @return {Boolean}
      */
     initWithDuration:function (duration, fromPercentage, toPercentage) {
-        if (cc.ActionInterval.prototype.initWithDuration.call(this, duration)) {
+        if (ActionInterval.prototype.initWithDuration.call(this, duration)) {
             this._to = toPercentage;
             this._from = fromPercentage;
             return true;
@@ -173,7 +180,7 @@ cc.ProgressFromTo = cc.ActionInterval.extend(/** @lends cc.ProgressFromTo# */{
      * @returns {cc.ProgressFromTo}
      */
     clone:function(){
-        var action = new cc.ProgressFromTo();
+        var action = new ProgressFromTo();
         action.initWithDuration(this._duration, this._from, this._to);
         return action;
     },
@@ -182,7 +189,7 @@ cc.ProgressFromTo = cc.ActionInterval.extend(/** @lends cc.ProgressFromTo# */{
      * @return {cc.ActionInterval}
      */
     reverse:function () {
-        return cc.progressFromTo(this._duration, this._to, this._from);
+        return progressFromTo(this._duration, this._to, this._from);
     },
 
     /**
@@ -190,14 +197,14 @@ cc.ProgressFromTo = cc.ActionInterval.extend(/** @lends cc.ProgressFromTo# */{
      * @param {cc.Node} target
      */
     startWithTarget:function (target) {
-        cc.ActionInterval.prototype.startWithTarget.call(this, target);
+        ActionInterval.prototype.startWithTarget.call(this, target);
     },
 
     /**
      * @param {Number} time time in seconds
      */
     update:function (time) {
-        if (this.target  instanceof cc.ProgressTimer)
+        if (this.target  instanceof ProgressTimer)
             this.target.percentage = this._from + (this._to - this._from) * time;
     }
 });
@@ -212,8 +219,8 @@ cc.ProgressFromTo = cc.ActionInterval.extend(/** @lends cc.ProgressFromTo# */{
  * // example
  *  var fromTo = cc.progressFromTo(2, 100.0, 0.0);
  */
-cc.progressFromTo = function (duration, fromPercentage, toPercentage) {
-    return new cc.ProgressFromTo(duration, fromPercentage, toPercentage);
+progressFromTo = function (duration, fromPercentage, toPercentage) {
+    return new ProgressFromTo(duration, fromPercentage, toPercentage);
 };
 /**
  * Creates and initializes the action with a duration, a "from" percentage and a "to" percentage
@@ -224,4 +231,4 @@ cc.progressFromTo = function (duration, fromPercentage, toPercentage) {
  * @param {Number} toPercentage
  * @return {cc.ProgressFromTo}
  */
-cc.ProgressFromTo.create = cc.progressFromTo;
+ProgressFromTo.create = progressFromTo;

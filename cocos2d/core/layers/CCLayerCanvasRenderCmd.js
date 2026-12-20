@@ -1,3 +1,18 @@
+import { rect as rect$cc } from '../cocoa/CCGeometry.js'
+import { Layer } from './CCLayer.js'
+import { Node } from '../base-nodes/CCNode.js'
+import { renderer } from '../../../CCBoot.js'
+import { BakeSprite } from '../sprites/CCBakeSprite.js'
+import { rectUnion } from '../cocoa/CCGeometry.js'
+import { LayerColor } from './CCLayer.js'
+import { CustomRenderCmd } from '../base-nodes/CCNodeCanvasRenderCmd.js'
+import { _renderContext } from '../../../CCBoot.js'
+import { g_NumberOfDraws, incGNumberOfDraws } from '../CCDirector.js'
+import { rectApplyAffineTransform } from '../cocoa/CCAffineTransform.js'
+import { LayerGradient } from './CCLayer.js'
+import { p } from '../cocoa/CCGeometry.js'
+import { pAngleSigned } from '../support/CCPointExtension.js'
+import { pRotateByAngle } from '../support/CCPointExtension.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -33,7 +48,7 @@
  */
 (function () {
     //Layer's canvas render command
-    cc.Layer.CanvasRenderCmd = function (renderable) {
+    Layer.CanvasRenderCmd = function (renderable) {
         this._rootCtor(renderable);
         this._isBaked = false;
         this._bakeSprite = null;
@@ -41,9 +56,9 @@
         this._updateCache = 2; // 2: Updated child visit 1: Rendering 0: Nothing to do
     };
 
-    var proto = cc.Layer.CanvasRenderCmd.prototype = Object.create(cc.Node.CanvasRenderCmd.prototype);
-    proto.constructor = cc.Layer.CanvasRenderCmd;
-    proto._layerCmdCtor = cc.Layer.CanvasRenderCmd;
+    var proto = Layer.CanvasRenderCmd.prototype = Object.create(Node.CanvasRenderCmd.prototype);
+    proto.constructor = Layer.CanvasRenderCmd;
+    proto._layerCmdCtor = Layer.CanvasRenderCmd;
 
     proto._setCacheDirty = function (child) {
         if (child && this._updateCache === 0)
@@ -56,7 +71,7 @@
     };
 
     proto.updateStatus = function () {
-        var flags = cc.Node._dirtyFlags, locFlag = this._dirtyFlag;
+        var flags = Node._dirtyFlags, locFlag = this._dirtyFlag;
         if (locFlag & flags.orderDirty) {
             this._cacheDirty = true;
             if (this._updateCache === 0)
@@ -68,7 +83,7 @@
     };
 
     proto._syncStatus = function (parentCmd) {
-        var flags = cc.Node._dirtyFlags, locFlag = this._dirtyFlag;
+        var flags = Node._dirtyFlags, locFlag = this._dirtyFlag;
         // if (locFlag & flags.orderDirty) {
         if (this._isBaked || locFlag & flags.orderDirty) {
             this._cacheDirty = true;
@@ -93,7 +108,7 @@
     proto.bake = function () {
         if (!this._isBaked) {
             this._needDraw = true;
-            cc.renderer.childrenOrderDirty = true;
+            renderer.childrenOrderDirty = true;
             //limit: 1. its children's blendfunc are invalid.
             this._isBaked = this._cacheDirty = true;
             if (this._updateCache === 0)
@@ -104,7 +119,7 @@
                 children[i]._renderCmd._setCachedParent(this);
 
             if (!this._bakeSprite) {
-                this._bakeSprite = new cc.BakeSprite();
+                this._bakeSprite = new BakeSprite();
                 this._bakeSprite.setAnchorPoint(0, 0);
             }
         }
@@ -112,7 +127,7 @@
 
     proto.unbake = function () {
         if (this._isBaked) {
-            cc.renderer.childrenOrderDirty = true;
+            renderer.childrenOrderDirty = true;
             this._needDraw = false;
             this._isBaked = false;
             this._cacheDirty = true;
@@ -151,11 +166,11 @@
                 bakeContext.setOffset(0 - boundingBox.x, ctx.canvas.height - boundingBox.height + boundingBox.y);
                 //visit for canvas
                 node.sortAllChildren();
-                cc.renderer._turnToCacheMode(this.__instanceId);
+                renderer._turnToCacheMode(this.__instanceId);
                 for (var i = 0, len = children.length; i < len; i++) {
                     children[i].visit(this);
                 }
-                cc.renderer._renderingToCacheCanvas(bakeContext, this.__instanceId);
+                renderer._renderingToCacheCanvas(bakeContext, this.__instanceId);
                 locBakeSprite.transform();                   //because bake sprite's position was changed at rendering.
                 this._updateCache--;
             }
@@ -174,7 +189,7 @@
 
         //query child's BoundingBox
         if (!node._children || node._children.length === 0)
-            return cc.rect(0, 0, 10, 10);
+            return rect(0, 0, 10, 10);
         var trans = node.getNodeToWorldTransform();
 
         var locChildren = node._children;
@@ -184,7 +199,7 @@
                 if (rect) {
                     var childRect = child._getBoundingBoxToCurrentNode(trans);
                     if (childRect)
-                        rect = cc.rectUnion(rect, childRect);
+                        rect = rectUnion(rect, childRect);
                 } else {
                     rect = child._getBoundingBoxToCurrentNode(trans);
                 }
@@ -199,22 +214,22 @@
  */
 (function () {
     //LayerColor's canvas render command
-    cc.LayerColor.CanvasRenderCmd = function (renderable) {
+    LayerColor.CanvasRenderCmd = function (renderable) {
         this._layerCmdCtor(renderable);
         this._needDraw = true;
         this._blendFuncStr = "source-over";
-        this._bakeRenderCmd = new cc.CustomRenderCmd(this, this._bakeRendering);
+        this._bakeRenderCmd = new CustomRenderCmd(this, this._bakeRendering);
     };
-    var proto = cc.LayerColor.CanvasRenderCmd.prototype = Object.create(cc.Layer.CanvasRenderCmd.prototype);
-    proto.constructor = cc.LayerColor.CanvasRenderCmd;
+    var proto = LayerColor.CanvasRenderCmd.prototype = Object.create(Layer.CanvasRenderCmd.prototype);
+    proto.constructor = LayerColor.CanvasRenderCmd;
 
     proto.unbake = function () {
-        cc.Layer.CanvasRenderCmd.prototype.unbake.call(this);
+        Layer.CanvasRenderCmd.prototype.unbake.call(this);
         this._needDraw = true;
     };
 
     proto.rendering = function (ctx, scaleX, scaleY) {
-        var wrapper = ctx || cc._renderContext, context = wrapper.getContext(),
+        var wrapper = ctx || _renderContext, context = wrapper.getContext(),
             node = this._node,
             curColor = this._displayedColor,
             opacity = this._displayedOpacity / 255,
@@ -232,11 +247,11 @@
         wrapper.setTransform(this._worldTransform, scaleX, scaleY);
         context.fillRect(0, 0, locWidth, -locHeight);
 
-        cc.g_NumberOfDraws++;
+        incGNumberOfDraws();
     };
 
     proto.updateBlendFunc = function (blendFunc) {
-        this._blendFuncStr = cc.Node.CanvasRenderCmd._getCompositeOperationByBlendFunc(blendFunc);
+        this._blendFuncStr = Node.CanvasRenderCmd._getCompositeOperationByBlendFunc(blendFunc);
     };
 
     proto._updateSquareVertices =
@@ -267,7 +282,7 @@
                 bakeContext.setOffset(0 - boundingBox.x, ctx.canvas.height - boundingBox.height + boundingBox.y);
 
                 var child;
-                cc.renderer._turnToCacheMode(this.__instanceId);
+                renderer._turnToCacheMode(this.__instanceId);
                 //visit for canvas
                 if (len > 0) {
                     node.sortAllChildren();
@@ -279,13 +294,13 @@
                         else
                             break;
                     }
-                    cc.renderer.pushRenderCommand(this);
+                    renderer.pushRenderCommand(this);
                     for (; i < len; i++) {
                         children[i].visit(node);
                     }
                 } else
-                    cc.renderer.pushRenderCommand(this);
-                cc.renderer._renderingToCacheCanvas(bakeContext, this.__instanceId);
+                    renderer.pushRenderCommand(this);
+                renderer._renderingToCacheCanvas(bakeContext, this.__instanceId);
                 locBakeSprite.transform();
                 this._updateCache--;
             }
@@ -296,9 +311,9 @@
     proto._getBoundingBoxForBake = function () {
         var node = this._node;
         //default size
-        var rect = cc.rect(0, 0, node._contentSize.width, node._contentSize.height);
+        var rect = rect$cc(0, 0, node._contentSize.width, node._contentSize.height);
         var trans = node.getNodeToWorldTransform();
-        rect = cc.rectApplyAffineTransform(rect, node.getNodeToWorldTransform());
+        rect = rectApplyAffineTransform(rect, node.getNodeToWorldTransform());
 
         //query child's BoundingBox
         if (!node._children || node._children.length === 0)
@@ -309,7 +324,7 @@
             var child = locChildren[i];
             if (child && child._visible) {
                 var childRect = child._getBoundingBoxToCurrentNode(trans);
-                rect = cc.rectUnion(rect, childRect);
+                rect = rectUnion(rect, childRect);
             }
         }
         return rect;
@@ -320,19 +335,19 @@
  * cc.LayerGradient's rendering objects of Canvas
  */
 (function () {
-    cc.LayerGradient.CanvasRenderCmd = function (renderable) {
-        cc.LayerColor.CanvasRenderCmd.call(this, renderable);
+    LayerGradient.CanvasRenderCmd = function (renderable) {
+        LayerColor.CanvasRenderCmd.call(this, renderable);
         this._needDraw = true;
-        this._startPoint = cc.p(0, 0);
-        this._endPoint = cc.p(0, 0);
+        this._startPoint = p(0, 0);
+        this._endPoint = p(0, 0);
         this._startStopStr = null;
         this._endStopStr = null;
     };
-    var proto = cc.LayerGradient.CanvasRenderCmd.prototype = Object.create(cc.LayerColor.CanvasRenderCmd.prototype);
-    proto.constructor = cc.LayerGradient.CanvasRenderCmd;
+    var proto = LayerGradient.CanvasRenderCmd.prototype = Object.create(LayerColor.CanvasRenderCmd.prototype);
+    proto.constructor = LayerGradient.CanvasRenderCmd;
 
     proto.rendering = function (ctx, scaleX, scaleY) {
-        var wrapper = ctx || cc._renderContext, context = wrapper.getContext(),
+        var wrapper = ctx || _renderContext, context = wrapper.getContext(),
             node = this._node,
             opacity = this._displayedOpacity / 255;
 
@@ -358,11 +373,11 @@
 
         wrapper.setTransform(this._worldTransform, scaleX, scaleY);
         context.fillRect(0, 0, locWidth, -locHeight);
-        cc.g_NumberOfDraws++;
+        incGNumberOfDraws();
     };
 
     proto.updateStatus = function () {
-        var flags = cc.Node._dirtyFlags, locFlag = this._dirtyFlag;
+        var flags = Node._dirtyFlags, locFlag = this._dirtyFlag;
         if (locFlag & flags.gradientDirty) {
             this._dirtyFlag |= flags.colorDirty;
             this._dirtyFlag &= ~flags.gradientDirty;
@@ -372,7 +387,7 @@
     };
 
     proto._syncStatus = function (parentCmd) {
-        var flags = cc.Node._dirtyFlags, locFlag = this._dirtyFlag;
+        var flags = Node._dirtyFlags, locFlag = this._dirtyFlag;
         if (locFlag & flags.gradientDirty) {
             this._dirtyFlag |= flags.colorDirty;
             this._dirtyFlag &= ~flags.gradientDirty;
@@ -387,8 +402,8 @@
         var tWidth = contentSize.width * 0.5, tHeight = contentSize.height * 0.5;
 
         //fix the bug of gradient layer
-        var angle = cc.pAngleSigned(cc.p(0, -1), node._alongVector);
-        var p1 = cc.pRotateByAngle(cc.p(0, -1), cc.p(0, 0), angle);
+        var angle = pAngleSigned(p(0, -1), node._alongVector);
+        var p1 = pRotateByAngle(p(0, -1), p(0, 0), angle);
         var factor = Math.min(Math.abs(1 / p1.x), Math.abs(1 / p1.y));
 
         this._startPoint.x = tWidth * (-p1.x * factor) + tWidth;

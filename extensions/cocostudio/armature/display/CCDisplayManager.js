@@ -1,3 +1,11 @@
+import { ParticleSystem } from '../../../../cocos2d/particle/CCParticleSystem.js'
+import { Node } from '../../../../cocos2d/core/base-nodes/CCNode.js'
+import { log } from '../../../../CCDebugger.js'
+import { renderer } from '../../../../CCBoot.js'
+import { p } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { size } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { rect } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -117,10 +125,10 @@ ccs.DisplayManager = ccs.Class.extend(/** @lends ccs.DisplayManager */{
                 if (!find)
                     display.setSkinData(new ccs.BaseData());
             }
-        } else if (display instanceof cc.ParticleSystem) {
+        } else if (display instanceof ParticleSystem) {
             displayData = new ccs.ParticleDisplayData();
             display.removeFromParent();
-            display._performRecursive(cc.Node._stateCallbackType.cleanup);
+            display._performRecursive(Node._stateCallbackType.cleanup);
             var armature = this._bone.getArmature();
             if (armature)
                 display.setParent(armature);
@@ -170,7 +178,7 @@ ccs.DisplayManager = ccs.Class.extend(/** @lends ccs.DisplayManager */{
             }
                 
         }
-        else if (display instanceof cc.ParticleSystem) {
+        else if (display instanceof ParticleSystem) {
             displayData = new ccs.ParticleDisplayData();
             displayData.displayName = display._plistFile;
         }
@@ -217,7 +225,7 @@ ccs.DisplayManager = ccs.Class.extend(/** @lends ccs.DisplayManager */{
      */
     changeDisplayWithIndex: function (index, force) {
         if (index >= this._decoDisplayList.length) {
-            cc.log("the index value is out of range");
+            log("the index value is out of range");
             return;
         }
         this._forceChangeDisplay = force;
@@ -286,11 +294,11 @@ ccs.DisplayManager = ccs.Class.extend(/** @lends ccs.DisplayManager */{
             if (displayRenderNode instanceof ccs.Armature) {
                 this._bone.setChildArmature(displayRenderNode);
                 displayRenderNode.setParentBone(this._bone);
-            } else if (displayRenderNode instanceof cc.ParticleSystem) {
+            } else if (displayRenderNode instanceof ParticleSystem) {
                 if (displayRenderNode instanceof ccs.Armature) {
                     locBone.setChildArmature(displayRenderNode);
                     displayRenderNode.setParentBone(locBone);
-                } else if (displayRenderNode instanceof cc.ParticleSystem)
+                } else if (displayRenderNode instanceof ParticleSystem)
                     displayRenderNode.resetSystem();
             }
 
@@ -303,7 +311,7 @@ ccs.DisplayManager = ccs.Class.extend(/** @lends ccs.DisplayManager */{
             this._displayType = ccs.DISPLAY_TYPE_MAX;
 
 
-        cc.renderer.childrenOrderDirty = true;
+        renderer.childrenOrderDirty = true;
     },
 
     /**
@@ -380,7 +388,7 @@ ccs.DisplayManager = ccs.Class.extend(/** @lends ccs.DisplayManager */{
             return false;
 
         if (y !== undefined)
-            point = cc.p(point, y);
+            point = p(point, y);
 
         if (this._currentDecoDisplay.getDisplayData().displayType === ccs.DISPLAY_TYPE_SPRITE) {
             /*
@@ -419,25 +427,25 @@ ccs.DisplayManager = ccs.Class.extend(/** @lends ccs.DisplayManager */{
 
     getContentSize: function () {
         if (!this._displayRenderNode)
-            return cc.size(0, 0);
+            return size(0, 0);
         return this._displayRenderNode.getContentSize();
     },
 
     getBoundingBox: function () {
         if (!this._displayRenderNode)
-            return cc.rect(0, 0, 0, 0);
+            return rect(0, 0, 0, 0);
         return this._displayRenderNode.getBoundingBox();
     },
 
     getAnchorPoint: function () {
         if (!this._displayRenderNode)
-            return cc.p(0, 0);
+            return p(0, 0);
         return this._displayRenderNode.getAnchorPoint();
     },
 
     getAnchorPointInPoints: function () {
         if (!this._displayRenderNode)
-            return cc.p(0, 0);
+            return p(0, 0);
         return this._displayRenderNode.getAnchorPointInPoints();
     },
 

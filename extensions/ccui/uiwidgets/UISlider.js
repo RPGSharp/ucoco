@@ -1,3 +1,11 @@
+import { size } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { Sprite } from '../../../cocos2d/core/sprites/CCSprite.js'
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { _renderType } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -75,10 +83,10 @@ ccui.Slider = ccui.Widget.extend(/** @lends ccui.Slider# */{
      * var uiSlider = new ccui.Slider();
      */
     ctor: function (barTextureName, normalBallTextureName, resType) {
-        this._barTextureSize = cc.size(0, 0);
-        this._progressBarTextureSize = cc.size(0, 0);
-        this._capInsetsBarRenderer = cc.rect(0, 0, 0, 0);
-        this._capInsetsProgressBarRenderer = cc.rect(0, 0, 0, 0);
+        this._barTextureSize = size(0, 0);
+        this._progressBarTextureSize = size(0, 0);
+        this._capInsetsBarRenderer = rect(0, 0, 0, 0);
+        this._capInsetsProgressBarRenderer = rect(0, 0, 0, 0);
         ccui.Widget.prototype.ctor.call(this);
 
         resType = resType || 0;
@@ -93,17 +101,17 @@ ccui.Slider = ccui.Widget.extend(/** @lends ccui.Slider# */{
 
     _initRenderer: function () {
         //todo use Scale9Sprite
-        this._barRenderer = new cc.Sprite();
-        this._progressBarRenderer = new cc.Sprite();
+        this._barRenderer = new Sprite();
+        this._progressBarRenderer = new Sprite();
         this._progressBarRenderer.setAnchorPoint(0.0, 0.5);
         this.addProtectedChild(this._barRenderer, ccui.Slider.BASEBAR_RENDERER_ZORDER, -1);
         this.addProtectedChild(this._progressBarRenderer, ccui.Slider.PROGRESSBAR_RENDERER_ZORDER, -1);
-        this._slidBallNormalRenderer = new cc.Sprite();
-        this._slidBallPressedRenderer = new cc.Sprite();
+        this._slidBallNormalRenderer = new Sprite();
+        this._slidBallPressedRenderer = new Sprite();
         this._slidBallPressedRenderer.setVisible(false);
-        this._slidBallDisabledRenderer = new cc.Sprite();
+        this._slidBallDisabledRenderer = new Sprite();
         this._slidBallDisabledRenderer.setVisible(false);
-        this._slidBallRenderer = new cc.Node();
+        this._slidBallRenderer = new Node();
         this._slidBallRenderer.addChild(this._slidBallNormalRenderer);
         this._slidBallRenderer.addChild(this._slidBallPressedRenderer);
         this._slidBallRenderer.addChild(this._slidBallDisabledRenderer);
@@ -190,7 +198,7 @@ ccui.Slider = ccui.Widget.extend(/** @lends ccui.Slider# */{
         }
         this._updateChildrenDisplayedRGBA();
 
-        this._progressBarRenderer.setAnchorPoint(cc.p(0, 0.5));
+        this._progressBarRenderer.setAnchorPoint(p(0, 0.5));
         var tz = this._progressBarRenderer.getContentSize();
         this._progressBarTextureSize = {width: tz.width, height: tz.height};
         this._progressBarRendererDirty = true;
@@ -215,8 +223,8 @@ ccui.Slider = ccui.Widget.extend(/** @lends ccui.Slider# */{
             this._barRenderer = new ccui.Scale9Sprite();
             this._progressBarRenderer = new ccui.Scale9Sprite();
         } else {
-            this._barRenderer = new cc.Sprite();
-            this._progressBarRenderer = new cc.Sprite();
+            this._barRenderer = new Sprite();
+            this._progressBarRenderer = new Sprite();
         }
         this.loadBarTexture(this._textureFile, this._barTexType);
         this.loadProgressBarTexture(this._progressBarTextureFile, this._progressBarTexType);
@@ -285,7 +293,7 @@ ccui.Slider = ccui.Widget.extend(/** @lends ccui.Slider# */{
      * @returns {cc.Rect}
      */
     getCapInsetsBarRenderer: function () {
-        return cc.rect(this._capInsetsBarRenderer);
+        return rect(this._capInsetsBarRenderer);
     },
 
     /**
@@ -310,7 +318,7 @@ ccui.Slider = ccui.Widget.extend(/** @lends ccui.Slider# */{
      * @returns {cc.Rect}
      */
     getCapInsetsProgressBarRenderer: function () {
-        return cc.rect(this._capInsetsProgressBarRenderer);
+        return rect(this._capInsetsProgressBarRenderer);
     },
 
     /**
@@ -448,12 +456,12 @@ ccui.Slider = ccui.Widget.extend(/** @lends ccui.Slider# */{
         var dis = this._barLength * res;
         this._slidBallRenderer.setPosition(dis, this._contentSize.height / 2);
         if (this._scale9Enabled)
-            this._progressBarRenderer.setPreferredSize(cc.size(dis, this._contentSize.height));
+            this._progressBarRenderer.setPreferredSize(size(dis, this._contentSize.height));
         else {
             var spriteRenderer = this._progressBarRenderer;
             var rect = spriteRenderer.getTextureRect();
             spriteRenderer.setTextureRect(
-                cc.rect(rect.x, rect.y, dis / spriteRenderer._scaleX, rect.height),
+                rect(rect.x, rect.y, dis / spriteRenderer._scaleX, rect.height),
                 spriteRenderer.isTextureRectRotated()
             );
         }
@@ -468,7 +476,7 @@ ccui.Slider = ccui.Widget.extend(/** @lends ccui.Slider# */{
     hitTest: function (pt) {
         var nsp = this._slidBallNormalRenderer.convertToNodeSpace(pt);
         var ballSize = this._slidBallNormalRenderer.getContentSize();
-        var ballRect = cc.rect(0, 0, ballSize.width, ballSize.height);
+        var ballRect = rect(0, 0, ballSize.width, ballSize.height);
         return (nsp.x >= ballRect.x &&
             nsp.x <= (ballRect.x + ballRect.width) &&
             nsp.y >= ballRect.y &&
@@ -648,7 +656,7 @@ ccui.Slider = ccui.Widget.extend(/** @lends ccui.Slider# */{
         this._slidBallDisabledRenderer.setVisible(false);
 
         this._slidBallNormalRenderer.setScale(this._sliderBallNormalTextureScaleX, this._sliderBallNormalTextureScaleY);
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
+        if (_renderType === game.RENDER_TYPE_WEBGL) {
             this._slidBallNormalRenderer._renderCmd._shaderProgram = this._getNormalGLProgram();
         } else {
             // TODO: add canvas support
@@ -663,7 +671,7 @@ ccui.Slider = ccui.Widget.extend(/** @lends ccui.Slider# */{
             this._slidBallPressedRenderer.setVisible(true);
             this._slidBallDisabledRenderer.setVisible(false);
         }
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
+        if (_renderType === game.RENDER_TYPE_WEBGL) {
             this._slidBallNormalRenderer._renderCmd._shaderProgram = this._getNormalGLProgram();
         } else {
             // TODO: add canvas support
@@ -676,7 +684,7 @@ ccui.Slider = ccui.Widget.extend(/** @lends ccui.Slider# */{
             this._slidBallDisabledRenderer.setVisible(true);
         } else {
             this._slidBallNormalRenderer.setVisible(true);
-            if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
+            if (_renderType === game.RENDER_TYPE_WEBGL) {
                 this._slidBallNormalRenderer._renderCmd._shaderProgram = this._getGrayGLProgram();
             } else {
                 // TODO: add canvas support
@@ -744,7 +752,7 @@ var _p = ccui.Slider.prototype;
 // Extended properties
 /** @expose */
 _p.percent;
-cc.defineGetterSetter(_p, "percent", _p.getPercent, _p.setPercent);
+defineGetterSetter(_p, "percent", _p.getPercent, _p.setPercent);
 
 _p = null;
 

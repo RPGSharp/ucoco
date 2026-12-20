@@ -1,3 +1,10 @@
+export let Scheduler
+import { inject } from './platform/CCClass.js'
+import { REPEAT_FOREVER } from './platform/CCMacro.js'
+import { Class } from './platform/CCClass.js'
+import { log } from '../../CCDebugger.js'
+import { assert } from '../../src/runtime-state.js'
+import { _LogInfos } from '../../CCDebugger.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -179,7 +186,7 @@ var CallbackTimer = function () {
     this._callback = null;
     this._key = null;
 };
-cc.inject({
+inject({
     initWithCallback: function (scheduler, callback, target, seconds, repeat, delay, key) {
         this._scheduler = scheduler;
         this._target = target;
@@ -192,7 +199,7 @@ cc.inject({
         this._delay = delay;
         this._useDelay = (this._delay > 0);
         this._repeat = repeat;
-        this._runForever = (this._repeat === cc.REPEAT_FOREVER);
+        this._runForever = (this._repeat === REPEAT_FOREVER);
         return true;
     },
     /**
@@ -301,7 +308,7 @@ CallbackTimer.put = function (timer) {
  * //register a schedule to scheduler
  * cc.director.getScheduler().schedule(callback, this, interval, !this._isRunning);
  */
-cc.Scheduler = cc.Class.extend(/** @lends cc.Scheduler# */{
+Scheduler = Class.extend(/** @lends cc.Scheduler# */{
     _timeScale:1.0,
 
     //_updates : null, //_updates[0] list of priority < 0, _updates[1] list of priority == 0, _updates[2] list of priority > 0,
@@ -344,7 +351,7 @@ cc.Scheduler = cc.Class.extend(/** @lends cc.Scheduler# */{
             // check if priority has changed
             if (hashElement.entry.priority !== priority){
                 if (this._updateHashLocked){
-                    cc.log("warning: you CANNOT change update priority in scheduled function");
+                    log("warning: you CANNOT change update priority in scheduled function");
                     hashElement.entry.markedForDeletion = false;
                     hashElement.entry.paused = paused;
                     return;
@@ -583,14 +590,14 @@ cc.Scheduler = cc.Class.extend(/** @lends cc.Scheduler# */{
         if(arguments.length === 4 || arguments.length === 5){
             key = delay;
             paused = repeat;
-            repeat = cc.REPEAT_FOREVER;
+            repeat = REPEAT_FOREVER;
             delay = 0;
         }
         if (key === undefined) {
             key = target.__instanceId + "";
         }
 
-        cc.assert(target, cc._LogInfos.Scheduler_scheduleCallbackForTarget_3);
+        assert(target, _LogInfos.Scheduler_scheduleCallbackForTarget_3);
 
         var element = this._hashForTimers[target.__instanceId];
 
@@ -600,7 +607,7 @@ cc.Scheduler = cc.Class.extend(/** @lends cc.Scheduler# */{
             this._arrayForTimers.push(element);
             this._hashForTimers[target.__instanceId] = element;
         } else {
-            cc.assert(element.paused === paused, "");
+            assert(element.paused === paused, "");
         }
 
         var timer, i;
@@ -610,7 +617,7 @@ cc.Scheduler = cc.Class.extend(/** @lends cc.Scheduler# */{
             for (i = 0; i < element.timers.length; i++) {
                 timer = element.timers[i];
                 if (callback === timer._callback) {
-                    cc.log(cc._LogInfos.Scheduler_scheduleCallbackForTarget, timer.getInterval().toFixed(4), interval.toFixed(4));
+                    log(_LogInfos.Scheduler_scheduleCallbackForTarget, timer.getInterval().toFixed(4), interval.toFixed(4));
                     timer._interval = interval;
                     return;
                 }
@@ -723,7 +730,7 @@ cc.Scheduler = cc.Class.extend(/** @lends cc.Scheduler# */{
     },
 
     unscheduleAll: function(){
-        this.unscheduleAllWithMinPriority(cc.Scheduler.PRIORITY_SYSTEM);
+        this.unscheduleAllWithMinPriority(Scheduler.PRIORITY_SYSTEM);
     },
 
     unscheduleAllWithMinPriority: function(minPriority){
@@ -772,8 +779,8 @@ cc.Scheduler = cc.Class.extend(/** @lends cc.Scheduler# */{
     isScheduled: function(callback, target){
         //key, target
         //selector, target
-        cc.assert(callback, "Argument callback must not be empty");
-        cc.assert(target, "Argument target must be non-nullptr");
+        assert(callback, "Argument callback must not be empty");
+        assert(target, "Argument target must be non-nullptr");
 
         var element = this._hashForTimers[target.__instanceId];
 
@@ -804,7 +811,7 @@ cc.Scheduler = cc.Class.extend(/** @lends cc.Scheduler# */{
      * </p>
      */
     pauseAllTargets:function () {
-        return this.pauseAllTargetsWithMinPriority(cc.Scheduler.PRIORITY_SYSTEM);
+        return this.pauseAllTargetsWithMinPriority(Scheduler.PRIORITY_SYSTEM);
     },
 
     /**
@@ -886,7 +893,7 @@ cc.Scheduler = cc.Class.extend(/** @lends cc.Scheduler# */{
      */
     pauseTarget:function (target) {
 
-        cc.assert(target, cc._LogInfos.Scheduler_pauseTarget);
+        assert(target, _LogInfos.Scheduler_pauseTarget);
 
         //customer selectors
         var self = this, element = self._hashForTimers[target.__instanceId];
@@ -909,7 +916,7 @@ cc.Scheduler = cc.Class.extend(/** @lends cc.Scheduler# */{
      */
     resumeTarget:function (target) {
 
-        cc.assert(target, cc._LogInfos.Scheduler_resumeTarget);
+        assert(target, _LogInfos.Scheduler_resumeTarget);
 
         // custom selectors
         var self = this, element = self._hashForTimers[target.__instanceId];
@@ -933,7 +940,7 @@ cc.Scheduler = cc.Class.extend(/** @lends cc.Scheduler# */{
      */
     isTargetPaused:function (target) {
 
-        cc.assert(target, cc._LogInfos.Scheduler_isTargetPaused);
+        assert(target, _LogInfos.Scheduler_isTargetPaused);
 
         // Custom selectors
         var element = this._hashForTimers[target.__instanceId];
@@ -1015,7 +1022,7 @@ cc.Scheduler = cc.Class.extend(/** @lends cc.Scheduler# */{
      */
     unscheduleAllCallbacks: function(){
         //cc.log("unscheduleAllCallbacks is deprecated. Please use unscheduleAll.");
-        this.unscheduleAllWithMinPriority(cc.Scheduler.PRIORITY_SYSTEM);
+        this.unscheduleAllWithMinPriority(Scheduler.PRIORITY_SYSTEM);
     },
 
     /**
@@ -1037,13 +1044,13 @@ cc.Scheduler = cc.Class.extend(/** @lends cc.Scheduler# */{
  * @constant
  * @type Number
  */
-cc.Scheduler.PRIORITY_SYSTEM = (-2147483647 - 1);
+Scheduler.PRIORITY_SYSTEM = (-2147483647 - 1);
 
 /**
  * Minimum priority level for user scheduling.
  * @constant
  * @type Number
  */
-cc.Scheduler.PRIORITY_NON_SYSTEM = cc.Scheduler.PRIORITY_SYSTEM + 1;
+Scheduler.PRIORITY_NON_SYSTEM = Scheduler.PRIORITY_SYSTEM + 1;
 
 })();

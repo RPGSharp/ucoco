@@ -1,3 +1,7 @@
+import { ScrollView } from './CCScrollView.js'
+import { CustomRenderCmd } from '../../../cocos2d/core/base-nodes/CCNodeCanvasRenderCmd.js'
+import { Layer } from '../../../cocos2d/core/layers/CCLayer.js'
+import { _renderContext } from '../../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -23,22 +27,22 @@
  ****************************************************************************/
 
 (function () {
-    cc.ScrollView.CanvasRenderCmd = function (renderable) {
+    ScrollView.CanvasRenderCmd = function (renderable) {
         this._layerCmdCtor(renderable);
         this._needDraw = false;
 
-        this.startCmd = new cc.CustomRenderCmd(this, this._startCmd);
+        this.startCmd = new CustomRenderCmd(this, this._startCmd);
         this.startCmd._canUseDirtyRegion = true;
-        this.endCmd = new cc.CustomRenderCmd(this, this._endCmd);
+        this.endCmd = new CustomRenderCmd(this, this._endCmd);
         this.endCmd._canUseDirtyRegion = true;
     };
 
-    var proto = cc.ScrollView.CanvasRenderCmd.prototype = Object.create(cc.Layer.CanvasRenderCmd.prototype);
-    proto.constructor = cc.ScrollView.CanvasRenderCmd;
+    var proto = ScrollView.CanvasRenderCmd.prototype = Object.create(Layer.CanvasRenderCmd.prototype);
+    proto.constructor = ScrollView.CanvasRenderCmd;
 
     proto._startCmd = function (ctx, scaleX, scaleY) {
         var node = this._node;
-        var wrapper = ctx || cc._renderContext, context = wrapper.getContext();
+        var wrapper = ctx || _renderContext, context = wrapper.getContext();
         wrapper.save();
 
         if (node._clippingToBounds) {
@@ -58,7 +62,7 @@
     };
 
     proto._endCmd = function (wrapper) {
-        wrapper = wrapper || cc._renderContext;
+        wrapper = wrapper || _renderContext;
         wrapper.restore();
     };
 })();

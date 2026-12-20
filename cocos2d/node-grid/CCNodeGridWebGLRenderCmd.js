@@ -1,3 +1,8 @@
+import { NodeGrid } from './CCNodeGrid.js'
+import { CustomRenderCmd } from '../core/base-nodes/CCNodeCanvasRenderCmd.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { current_stack } from '../kazmath/gl/matrix.js'
+import { renderer } from '../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -23,15 +28,15 @@
  ****************************************************************************/
 
 (function () {
-    cc.NodeGrid.WebGLRenderCmd = function (renderable) {
+    NodeGrid.WebGLRenderCmd = function (renderable) {
         this._rootCtor(renderable);
         this._needDraw = false;
-        this._gridBeginCommand = new cc.CustomRenderCmd(this, this.onGridBeginDraw);
-        this._gridEndCommand = new cc.CustomRenderCmd(this, this.onGridEndDraw);
+        this._gridBeginCommand = new CustomRenderCmd(this, this.onGridBeginDraw);
+        this._gridEndCommand = new CustomRenderCmd(this, this.onGridEndDraw);
     };
 
-    var proto = cc.NodeGrid.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
-    proto.constructor = cc.NodeGrid.WebGLRenderCmd;
+    var proto = NodeGrid.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
+    proto.constructor = NodeGrid.WebGLRenderCmd;
 
     proto.visit = function (parentCmd) {
         var node = this._node;
@@ -43,7 +48,7 @@
         if (parentCmd)
             this._curLevel = parentCmd._curLevel + 1;
 
-        var currentStack = cc.current_stack;
+        var currentStack = current_stack;
         currentStack.stack.push(currentStack.top);
         this._syncStatus(parentCmd);
         currentStack.top = this._stackMatrix;
@@ -59,7 +64,7 @@
          //reset this._stackMatrix to current_stack.top
          //cc.kmMat4Assign(currentStack.top, backMatrix);
          }*/
-        cc.renderer.pushRenderCommand(this._gridBeginCommand);
+        renderer.pushRenderCommand(this._gridBeginCommand);
 
         if (node._target)
             node._target.visit();
@@ -78,7 +83,7 @@
         //if (locGrid && locGrid._active) {
         //cc.director.setProjection(beforeProjectionType);
         //}
-        cc.renderer.pushRenderCommand(this._gridEndCommand);
+        renderer.pushRenderCommand(this._gridEndCommand);
 
         this._dirtyFlag = 0;
         currentStack.top = currentStack.stack.pop();

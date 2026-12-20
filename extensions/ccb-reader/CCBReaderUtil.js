@@ -1,3 +1,8 @@
+export let NodeLoaderListener
+export let BuilderSelectorResolver
+export let BuilderScriptOwnerProtocol
+export let BuilderMemberVariableAssigner
+import { Class } from '../../cocos2d/core/platform/CCClass.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -24,12 +29,12 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc.NodeLoaderListener = cc.Class.extend({
+NodeLoaderListener = Class.extend({
     onNodeLoaded: function (node, nodeLoader) {
     }
 });
 
-cc.BuilderSelectorResolver = cc.Class.extend({
+BuilderSelectorResolver = Class.extend({
     onResolveCCBCCMenuItemSelector: function (target, selectorName) {
     },
     onResolveCCBCCCallFuncSelector: function (target, selectorName) {
@@ -38,12 +43,12 @@ cc.BuilderSelectorResolver = cc.Class.extend({
     }
 });
 
-cc.BuilderScriptOwnerProtocol = cc.Class.extend({
+BuilderScriptOwnerProtocol = Class.extend({
     createNew: function () {
     }
 });
 
-cc.BuilderMemberVariableAssigner = cc.Class.extend({
+BuilderMemberVariableAssigner = Class.extend({
     /**
      * The callback function of assigning member variable.          <br/>
      * @note The member variable must be CCNode or its subclass.

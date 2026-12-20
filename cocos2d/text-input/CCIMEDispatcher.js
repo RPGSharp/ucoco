@@ -1,3 +1,16 @@
+export let IMEKeyboardNotificationInfo
+export let IMEDelegate
+export let IMEDispatcher
+export let imeDispatcher
+import { rect } from '../core/cocoa/CCGeometry.js'
+import { Class } from '../core/platform/CCClass.js'
+import { p } from '../core/cocoa/CCGeometry.js'
+import { sys } from '../../CCBoot.js'
+import { $ } from '../core/platform/miniFramework.js'
+import { $new } from '../core/platform/miniFramework.js'
+import { KEY } from '../core/platform/CCCommon.js'
+import { _canvas } from '../../CCBoot.js'
+import { arrayRemoveObject } from '../core/platform/CCMacro.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -30,9 +43,9 @@
  * @param {cc.Rect} end the soft keyboard rectangle when animatin end
  * @param {Number} duration the soft keyboard animation duration
  */
-cc.IMEKeyboardNotificationInfo = function (begin, end, duration) {
-    this.begin = begin || cc.rect(0, 0, 0, 0);
-    this.end = end || cc.rect(0, 0, 0, 0);
+IMEKeyboardNotificationInfo = function (begin, end, duration) {
+    this.begin = begin || rect(0, 0, 0, 0);
+    this.end = end || rect(0, 0, 0, 0);
     this.duration = duration || 0;
 };
 
@@ -41,32 +54,32 @@ cc.IMEKeyboardNotificationInfo = function (begin, end, duration) {
  * @class
  * @extends cc.Class
  */
-cc.IMEDelegate = cc.Class.extend(/** @lends cc.IMEDelegate# */{
+IMEDelegate = Class.extend(/** @lends cc.IMEDelegate# */{
     /**
      * Constructor function, override it to extend the construction behavior, remember to call "this._super()" in the extended "ctor" function.
      */
     ctor: function () {
-        cc.imeDispatcher.addDelegate(this);
+        imeDispatcher.addDelegate(this);
     },
     /**
      * Remove delegate
      */
     removeDelegate: function () {
-        cc.imeDispatcher.removeDelegate(this);
+        imeDispatcher.removeDelegate(this);
     },
     /**
      * Remove delegate
      * @return {Boolean}
      */
     attachWithIME: function () {
-        return cc.imeDispatcher.attachDelegateWithIME(this);
+        return imeDispatcher.attachDelegateWithIME(this);
     },
     /**
      * Detach with IME
      * @return {Boolean}
      */
     detachWithIME: function () {
-        return cc.imeDispatcher.detachDelegateWithIME(this);
+        return imeDispatcher.detachDelegateWithIME(this);
     },
 
     /**
@@ -136,7 +149,7 @@ cc.IMEDelegate = cc.Class.extend(/** @lends cc.IMEDelegate# */{
  * @class
  * @name cc.imeDispatcher
  */
-cc.IMEDispatcher = cc.Class.extend(/**  @lends cc.imeDispatcher# */{
+IMEDispatcher = Class.extend(/**  @lends cc.imeDispatcher# */{
     _domInputControl: null,
     impl: null,
     _currentInputString: "",
@@ -145,16 +158,16 @@ cc.IMEDispatcher = cc.Class.extend(/**  @lends cc.imeDispatcher# */{
      * Constructor function, override it to extend the construction behavior, remember to call "this._super()" in the extended "ctor" function.
      */
     ctor: function () {
-        this.impl = new cc.IMEDispatcher.Impl();
-        this._lastClickPosition = cc.p(0, 0);
+        this.impl = new IMEDispatcher.Impl();
+        this._lastClickPosition = p(0, 0);
     },
 
     init: function () {
-        if (cc.sys.isMobile)
+        if (sys.isMobile)
             return;
-        this._domInputControl = cc.$("#imeDispatcherInput");
+        this._domInputControl = $("#imeDispatcherInput");
         if (!this._domInputControl) {
-            this._domInputControl = cc.$new("input");
+            this._domInputControl = $new("input");
             this._domInputControl.setAttribute("type", "text");
             this._domInputControl.setAttribute("id", "imeDispatcherInput");
             this._domInputControl.resize(0.0, 0.0);
@@ -175,10 +188,10 @@ cc.IMEDispatcher = cc.Class.extend(/**  @lends cc.imeDispatcher# */{
         }, false);
         this._domInputControl.addEventListener("keydown", function (e) {
             // ignore tab key
-            if (e.keyCode === cc.KEY.tab) {
+            if (e.keyCode === KEY.tab) {
                 e.stopPropagation();
                 e.preventDefault();
-            } else if (e.keyCode === cc.KEY.enter) {
+            } else if (e.keyCode === KEY.enter) {
                 selfPointer.dispatchInsertText("\n", 1);
                 e.stopPropagation();
                 e.preventDefault();
@@ -187,7 +200,7 @@ cc.IMEDispatcher = cc.Class.extend(/**  @lends cc.imeDispatcher# */{
 
         if (/msie/i.test(navigator.userAgent)) {
             this._domInputControl.addEventListener("keyup", function (e) {
-                if (e.keyCode === cc.KEY.backspace) {
+                if (e.keyCode === KEY.backspace) {
                     selfPointer._processDomInputString(selfPointer._domInputControl.value);
                 }
             }, false);
@@ -382,7 +395,7 @@ cc.IMEDispatcher = cc.Class.extend(/**  @lends cc.imeDispatcher# */{
     },
 
     _focusDomInput: function (delegate) {
-        if (cc.sys.isMobile) {
+        if (sys.isMobile) {
             this.impl._delegateWithIme = delegate;
             delegate.didAttachWithIME();
             //prompt
@@ -440,7 +453,7 @@ cc.IMEDispatcher = cc.Class.extend(/**  @lends cc.imeDispatcher# */{
 
         this.impl._delegateWithIme = null;
         delegate.didDetachWithIME();
-        cc._canvas.focus();
+        _canvas.focus();
         return true;
     },
 
@@ -464,7 +477,7 @@ cc.IMEDispatcher = cc.Class.extend(/**  @lends cc.imeDispatcher# */{
                 this.impl._delegateWithIme = null;
             }
         }
-        cc.arrayRemoveObject(this.impl._delegateList, delegate);
+        arrayRemoveObject(this.impl._delegateList, delegate);
     },
 
     /**
@@ -478,13 +491,13 @@ cc.IMEDispatcher = cc.Class.extend(/**  @lends cc.imeDispatcher# */{
      */
     processKeycode: function (keyCode) {
         if (keyCode < 32) {
-            if (keyCode === cc.KEY.backspace) {
+            if (keyCode === KEY.backspace) {
                 this.dispatchDeleteBackward();
-            } else if (keyCode === cc.KEY.enter) {
+            } else if (keyCode === KEY.enter) {
                 this.dispatchInsertText("\n", 1);
-            } else if (keyCode === cc.KEY.tab) {
+            } else if (keyCode === KEY.tab) {
                 //tab input
-            } else if (keyCode === cc.KEY.escape) {
+            } else if (keyCode === KEY.escape) {
                 //ESC input
             }
         } else if (keyCode < 255) {
@@ -502,7 +515,7 @@ cc.IMEDispatcher = cc.Class.extend(/**  @lends cc.imeDispatcher# */{
  * @extends cc.Class
  * @name cc.IMEDispatcher.Impl
  */
-cc.IMEDispatcher.Impl = cc.Class.extend(/** @lends cc.IMEDispatcher.Impl# */{
+IMEDispatcher.Impl = Class.extend(/** @lends cc.IMEDispatcher.Impl# */{
     _delegateWithIme: null,
     _delegateList: null,
     /**
@@ -526,10 +539,10 @@ cc.IMEDispatcher.Impl = cc.Class.extend(/** @lends cc.IMEDispatcher.Impl# */{
 });
 
 // Initialize imeDispatcher singleton
-cc.imeDispatcher = new cc.IMEDispatcher();
+imeDispatcher = new IMEDispatcher();
 
 document.body ?
-    cc.imeDispatcher.init() :
+    imeDispatcher.init() :
     window.addEventListener('load', function () {
-        cc.imeDispatcher.init();
+        imeDispatcher.init();
     }, false);

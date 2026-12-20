@@ -1,3 +1,5 @@
+import { arrayRemoveObject } from '../../../cocos2d/core/platform/CCMacro.js'
+import { ccs } from '../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -109,7 +111,7 @@ ccs.Timeline = ccs.Class.extend({
      * @param {ccs.Frame} frame
      */
     removeFrame: function (frame) {
-        cc.arrayRemoveObject(this._frames, frame);
+        arrayRemoveObject(this._frames, frame);
         frame.setTimeline(null);
     },
 

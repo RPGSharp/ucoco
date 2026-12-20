@@ -1,3 +1,4 @@
+import { math } from './utility.js'
 /**
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -30,11 +31,11 @@
  * A structure that represents an axis-aligned bounding box.
  * cc.kmAABB => cc.math.AABB
  */
-cc.math.AABB = function (min, max) {
+math.AABB = function (min, max) {
     /** The max corner of the box */
-    this.min = min || new cc.math.Vec3();
+    this.min = min || new math.Vec3();
     /** The min corner of the box */
-    this.max = max || new cc.math.Vec3();
+    this.max = max || new math.Vec3();
 };
 
 /**
@@ -42,7 +43,7 @@ cc.math.AABB = function (min, max) {
  * @param {cc.math.Vec3} point
  * @returns {boolean}
  */
-cc.math.AABB.prototype.containsPoint = function (point) {
+math.AABB.prototype.containsPoint = function (point) {
     return (point.x >= this.min.x && point.x <= this.max.x &&
     point.y >= this.min.y && point.y <= this.max.y &&
     point.z >= this.min.z && point.z <= this.max.z);
@@ -52,7 +53,7 @@ cc.math.AABB.prototype.containsPoint = function (point) {
  * Returns true if point is in the specified AABB, returns
  * false otherwise.
  */
-cc.math.AABB.containsPoint = function (pPoint, pBox) {
+math.AABB.containsPoint = function (pPoint, pBox) {
     return (pPoint.x >= pBox.min.x && pPoint.x <= pBox.max.x &&
         pPoint.y >= pBox.min.y && pPoint.y <= pBox.max.y &&
         pPoint.z >= pBox.min.z && pPoint.z <= pBox.max.z);
@@ -62,7 +63,7 @@ cc.math.AABB.containsPoint = function (pPoint, pBox) {
  * Assigns aabb to current AABB object
  * @param {cc.math.AABB} aabb
  */
-cc.math.AABB.prototype.assignFrom = function(aabb){
+math.AABB.prototype.assignFrom = function(aabb){
     this.min.assignFrom(aabb.min);
     this.max.assignFrom(aabb.max);
 };
@@ -70,7 +71,7 @@ cc.math.AABB.prototype.assignFrom = function(aabb){
 /**
  * Assigns pIn to pOut, returns pOut.
  */
-cc.math.AABB.assign = function (pOut, pIn) {              //cc.kmAABBAssign
+math.AABB.assign = function (pOut, pIn) {              //cc.kmAABBAssign
     pOut.min.assignFrom(pIn.min);
     pOut.max.assignFrom(pIn.max);
     return pOut;

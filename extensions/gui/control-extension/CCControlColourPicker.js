@@ -1,3 +1,17 @@
+export let ControlColourPicker
+import { Control } from './CCControl.js'
+import { ControlUtils } from './CCControlUtils.js'
+import { color } from '../../../cocos2d/core/platform/CCTypes.js'
+import { CONTROL_EVENT_VALUECHANGED } from './CCControl.js'
+import { RGBA } from './CCControlUtils.js'
+import { spriteFrameCache } from '../../../cocos2d/core/sprites/CCSpriteFrameCache.js'
+import { SpriteBatchNode } from '../../../cocos2d/core/sprites/CCSpriteBatchNode.js'
+import { HSV } from './CCControlUtils.js'
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { pSub } from '../../../cocos2d/core/support/CCPointExtension.js'
+import { ControlHuePicker } from './CCControlHuePicker.js'
+import { ControlSaturationBrightnessPicker } from './CCControlSaturationBrightnessPicker.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
 /**
  *
  * Copyright (c) 2008-2010 Ricardo Quesada
@@ -37,7 +51,7 @@
  *
  * @property {cc.Sprite}  background   - <@readonly> The background sprite
  */
-cc.ControlColourPicker = cc.Control.extend(/** @lends cc.ControlColourPicker# */{
+ControlColourPicker = Control.extend(/** @lends cc.ControlColourPicker# */{
     _hsv:null,
     _colourPicker:null,
     _huePicker:null,
@@ -45,18 +59,18 @@ cc.ControlColourPicker = cc.Control.extend(/** @lends cc.ControlColourPicker# */
     _background:null,
     _className:"ControlColourPicker",
     ctor:function () {
-        cc.Control.prototype.ctor.call(this);
+        Control.prototype.ctor.call(this);
         this.init();
     },
     hueSliderValueChanged:function (sender, controlEvent) {
         this._hsv.h = sender.getHue();
 
         // Update the value
-        var rgb = cc.ControlUtils.RGBfromHSV(this._hsv);
-        cc.Control.prototype.setColor.call(this,cc.color(0 | (rgb.r * 255), 0 | (rgb.g * 255), 0 | (rgb.b * 255)));
+        var rgb = ControlUtils.RGBfromHSV(this._hsv);
+        Control.prototype.setColor.call(this,color(0 | (rgb.r * 255), 0 | (rgb.g * 255), 0 | (rgb.b * 255)));
 
         // Send CCControl callback
-        this.sendActionsForControlEvents(cc.CONTROL_EVENT_VALUECHANGED);
+        this.sendActionsForControlEvents(CONTROL_EVENT_VALUECHANGED);
         this._updateControlPicker();
     },
 
@@ -66,23 +80,23 @@ cc.ControlColourPicker = cc.Control.extend(/** @lends cc.ControlColourPicker# */
 
 
         // Update the value
-        var rgb = cc.ControlUtils.RGBfromHSV(this._hsv);
-        cc.Control.prototype.setColor.call(this,cc.color(0 | (rgb.r * 255), 0 | (rgb.g * 255), 0 | (rgb.b * 255)));
+        var rgb = ControlUtils.RGBfromHSV(this._hsv);
+        Control.prototype.setColor.call(this,color(0 | (rgb.r * 255), 0 | (rgb.g * 255), 0 | (rgb.b * 255)));
 
         // Send CCControl callback
-        this.sendActionsForControlEvents(cc.CONTROL_EVENT_VALUECHANGED);
+        this.sendActionsForControlEvents(CONTROL_EVENT_VALUECHANGED);
     },
 
     setColor:function (color) {
-        cc.Control.prototype.setColor.call(this,color);
+        Control.prototype.setColor.call(this,color);
         //this._colorValue = color;
-        var rgba = new cc.RGBA();
+        var rgba = new RGBA();
         rgba.r = color.r / 255.0;
         rgba.g = color.g / 255.0;
         rgba.b = color.b / 255.0;
         rgba.a = 1.0;
 
-        this._hsv = cc.ControlUtils.HSVfromRGB(rgba);
+        this._hsv = ControlUtils.HSVfromRGB(rgba);
         this._updateHueAndControlPicker();
     },
 
@@ -91,12 +105,12 @@ cc.ControlColourPicker = cc.Control.extend(/** @lends cc.ControlColourPicker# */
     },
 
     init:function () {
-        if (cc.Control.prototype.init.call(this)) {
+        if (Control.prototype.init.call(this)) {
             // Cache the sprites
-            cc.spriteFrameCache.addSpriteFrames(res.CCControlColourPickerSpriteSheet_plist);
+            spriteFrameCache.addSpriteFrames(res.CCControlColourPickerSpriteSheet_plist);
 
             // Create the sprite batch node
-            var spriteSheet = new cc.SpriteBatchNode(res.CCControlColourPickerSpriteSheet_png);
+            var spriteSheet = new SpriteBatchNode(res.CCControlColourPickerSpriteSheet_png);
             this.addChild(spriteSheet);
 
           /*// MIPMAP
@@ -107,24 +121,24 @@ cc.ControlColourPicker = cc.Control.extend(/** @lends cc.ControlColourPicker# */
             spriteSheet.getTexture().generateMipmap();*/
 
             // Init default color
-            this._hsv = new cc.HSV(0, 0, 0);
+            this._hsv = new HSV(0, 0, 0);
 
             // Add image
-            this._background = cc.ControlUtils.addSpriteToTargetWithPosAndAnchor("menuColourPanelBackground.png", spriteSheet, cc.p(0,0), cc.p(0.5, 0.5));
+            this._background = ControlUtils.addSpriteToTargetWithPosAndAnchor("menuColourPanelBackground.png", spriteSheet, p(0,0), p(0.5, 0.5));
 
-            var backgroundPointZero = cc.pSub(this._background.getPosition(),
-                cc.p(this._background.getContentSize().width / 2, this._background.getContentSize().height / 2));
+            var backgroundPointZero = pSub(this._background.getPosition(),
+                p(this._background.getContentSize().width / 2, this._background.getContentSize().height / 2));
 
             // Setup panels . currently hard-coded...
             var hueShift = 8;
             var colourShift = 28;
 
-            this._huePicker = new cc.ControlHuePicker(spriteSheet, cc.p(backgroundPointZero.x + hueShift, backgroundPointZero.y + hueShift));
-            this._colourPicker = new cc.ControlSaturationBrightnessPicker(spriteSheet, cc.p(backgroundPointZero.x + colourShift, backgroundPointZero.y + colourShift));
+            this._huePicker = new ControlHuePicker(spriteSheet, p(backgroundPointZero.x + hueShift, backgroundPointZero.y + hueShift));
+            this._colourPicker = new ControlSaturationBrightnessPicker(spriteSheet, p(backgroundPointZero.x + colourShift, backgroundPointZero.y + colourShift));
 
             // Setup events
-            this._huePicker.addTargetWithActionForControlEvents(this, this.hueSliderValueChanged, cc.CONTROL_EVENT_VALUECHANGED);
-            this._colourPicker.addTargetWithActionForControlEvents(this, this.colourSliderValueChanged, cc.CONTROL_EVENT_VALUECHANGED);
+            this._huePicker.addTargetWithActionForControlEvents(this, this.hueSliderValueChanged, CONTROL_EVENT_VALUECHANGED);
+            this._colourPicker.addTargetWithActionForControlEvents(this, this.colourSliderValueChanged, CONTROL_EVENT_VALUECHANGED);
 
             // Set defaults
             this._updateHueAndControlPicker();
@@ -150,7 +164,7 @@ cc.ControlColourPicker = cc.Control.extend(/** @lends cc.ControlColourPicker# */
         this._colourPicker.updateDraggerWithHSV(this._hsv);
     },
     setEnabled:function (enabled) {
-        cc.Control.prototype.setEnabled.call(this, enabled);
+        Control.prototype.setEnabled.call(this, enabled);
         if (this._huePicker !== null) {
             this._huePicker.setEnabled(enabled);
         }
@@ -164,12 +178,12 @@ cc.ControlColourPicker = cc.Control.extend(/** @lends cc.ControlColourPicker# */
     }
 });
 
-var _p = cc.ControlColourPicker.prototype;
+var _p = ControlColourPicker.prototype;
 
 // Extended properties
 /** @expose */
 _p.background;
-cc.defineGetterSetter(_p, "background", _p.getBackground);
+defineGetterSetter(_p, "background", _p.getBackground);
 
 _p = null;
 
@@ -177,8 +191,8 @@ _p = null;
  * @deprecated
  * @returns {ControlColourPicker}
  */
-cc.ControlColourPicker.create = function () {
-    return new cc.ControlColourPicker();
+ControlColourPicker.create = function () {
+    return new ControlColourPicker();
 };
 
 // compatible with NPM

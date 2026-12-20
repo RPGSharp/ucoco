@@ -1,3 +1,10 @@
+import { inherits } from '../../CCBoot.js'
+import { extend } from '../../CCBoot.js'
+import { _renderType } from '../../CCBoot.js'
+import { game } from '../../CCBoot.js'
+import { _renderContext } from '../../CCBoot.js'
+import { glBindTexture2D } from '../../cocos2d/shaders/CCGLStateCache.js'
+import { sp } from './Spine.js'
 /****************************************************************************
  Copyright (c) 2017 Chukong Technologies Inc.
 
@@ -25,8 +32,8 @@
 sp.SkeletonTexture = function (image) {
     sp.spine.Texture.call(this, image);
 };
-cc.inherits(sp.SkeletonTexture, sp.spine.Texture);
-cc.extend(sp.SkeletonTexture.prototype, {
+inherits(sp.SkeletonTexture, sp.spine.Texture);
+extend(sp.SkeletonTexture.prototype, {
     name: 'sp.SkeletonTexture',
     _texture: null,
 
@@ -39,8 +46,8 @@ cc.extend(sp.SkeletonTexture.prototype, {
     },
 
     setFilters: function(minFilter, magFilter) {
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
-            var gl = cc._renderContext;
+        if (_renderType === game.RENDER_TYPE_WEBGL) {
+            var gl = _renderContext;
             this.bind();
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, minFilter);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, magFilter);
@@ -48,8 +55,8 @@ cc.extend(sp.SkeletonTexture.prototype, {
     },
 
     setWraps: function(uWrap, vWrap) {
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
-            var gl = cc._renderContext;
+        if (_renderType === game.RENDER_TYPE_WEBGL) {
+            var gl = _renderContext;
             this.bind();
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, uWrap);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, vWrap);
@@ -60,8 +67,8 @@ cc.extend(sp.SkeletonTexture.prototype, {
     },
 
     bind: function() {
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
-            cc.glBindTexture2D(this._texture);
+        if (_renderType === game.RENDER_TYPE_WEBGL) {
+            glBindTexture2D(this._texture);
         }
     }
 });

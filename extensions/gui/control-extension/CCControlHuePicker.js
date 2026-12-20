@@ -1,3 +1,11 @@
+export let ControlHuePicker
+import { Control } from './CCControl.js'
+import { degreesToRadians } from '../../../cocos2d/core/platform/CCMacro.js'
+import { ControlUtils } from './CCControlUtils.js'
+import { p } from '../../../cocos2d/core/cocoa/CCGeometry.js'
+import { radiansToDegrees } from '../../../cocos2d/core/platform/CCMacro.js'
+import { CONTROL_EVENT_VALUECHANGED } from './CCControl.js'
+import { defineGetterSetter } from '../../../cocos2d/core/platform/CCClass.js'
 /**
  *
  * Copyright (c) 2008-2010 Ricardo Quesada
@@ -43,7 +51,7 @@
  * @property {cc.Sprite}    slider      - <@readonly> The slider sprite
  * @property {cc.Point}     startPos    - <@readonly> The start position of the picker
  */
-cc.ControlHuePicker = cc.Control.extend(/** @lends cc.ControlHuePicker# */{
+ControlHuePicker = Control.extend(/** @lends cc.ControlHuePicker# */{
     _hue:0,
     _huePercentage:0,
     _background:null,
@@ -57,7 +65,7 @@ cc.ControlHuePicker = cc.Control.extend(/** @lends cc.ControlHuePicker# */{
      * @param {cc.Point} pos position
      */
     ctor:function(target, pos) {
-        cc.Control.prototype.ctor.call(this);
+        Control.prototype.ctor.call(this);
         pos && this.initWithTargetAndPos(target, pos);
     },
 
@@ -89,7 +97,7 @@ cc.ControlHuePicker = cc.Control.extend(/** @lends cc.ControlHuePicker# */{
 
         // Update angle
         var angleDeg = this._huePercentage * 360.0 - 180.0;
-        var angle = cc.degreesToRadians(angleDeg);
+        var angle = degreesToRadians(angleDeg);
 
         // Set new position of the slider
         var x = centerX + limit * Math.cos(angle);
@@ -98,7 +106,7 @@ cc.ControlHuePicker = cc.Control.extend(/** @lends cc.ControlHuePicker# */{
     },
 
     setEnabled:function (enabled) {
-        cc.Control.prototype.setEnabled.call(this, enabled);
+        Control.prototype.setEnabled.call(this, enabled);
         if (this._slider) {
             this._slider.setOpacity(enabled ? 255 : 128);
         }
@@ -115,10 +123,10 @@ cc.ControlHuePicker = cc.Control.extend(/** @lends cc.ControlHuePicker# */{
     },
 
     initWithTargetAndPos:function (target, pos) {
-        if (cc.Control.prototype.init.call(this)) {
+        if (Control.prototype.init.call(this)) {
             // Add background and slider sprites
-            this._background = cc.ControlUtils.addSpriteToTargetWithPosAndAnchor("huePickerBackground.png", target, pos, cc.p(0.0, 0.0));
-            this._slider = cc.ControlUtils.addSpriteToTargetWithPosAndAnchor("colourPicker.png", target, pos, cc.p(0.5, 0.5));
+            this._background = ControlUtils.addSpriteToTargetWithPosAndAnchor("huePickerBackground.png", target, pos, p(0.0, 0.0));
+            this._slider = ControlUtils.addSpriteToTargetWithPosAndAnchor("colourPicker.png", target, pos, p(0.5, 0.5));
 
             this._slider.setPosition(pos.x, pos.y + this._background.getBoundingBox().height * 0.5);
             this._startPos = pos;
@@ -145,13 +153,13 @@ cc.ControlHuePicker = cc.Control.extend(/** @lends cc.ControlHuePicker# */{
 
         // Update angle by using the direction of the location
         var angle = Math.atan2(dy, dx);
-        var angleDeg = cc.radiansToDegrees(angle) + 180.0;
+        var angleDeg = radiansToDegrees(angle) + 180.0;
 
         // use the position / slider width to determin the percentage the dragger is at
         this.setHue(angleDeg);
 
         // send CCControl callback
-        this.sendActionsForControlEvents(cc.CONTROL_EVENT_VALUECHANGED);
+        this.sendActionsForControlEvents(CONTROL_EVENT_VALUECHANGED);
     },
     _checkSliderPosition:function (location) {
         // compute the distance between the current location and the center
@@ -186,24 +194,24 @@ cc.ControlHuePicker = cc.Control.extend(/** @lends cc.ControlHuePicker# */{
     }
 });
 
-var _p = cc.ControlHuePicker.prototype;
+var _p = ControlHuePicker.prototype;
 
 // Extended properties
 /** @expose */
 _p.hue;
-cc.defineGetterSetter(_p, "hue", _p.getHue, _p.setHue);
+defineGetterSetter(_p, "hue", _p.getHue, _p.setHue);
 /** @expose */
 _p.huePercent;
-cc.defineGetterSetter(_p, "huePercent", _p.getHuePercentage, _p.setHuePercentage);
+defineGetterSetter(_p, "huePercent", _p.getHuePercentage, _p.setHuePercentage);
 /** @expose */
 _p.background;
-cc.defineGetterSetter(_p, "background", _p.getBackground);
+defineGetterSetter(_p, "background", _p.getBackground);
 /** @expose */
 _p.slider;
-cc.defineGetterSetter(_p, "slider", _p.getSlider);
+defineGetterSetter(_p, "slider", _p.getSlider);
 /** @expose */
 _p.startPos;
-cc.defineGetterSetter(_p, "startPos", _p.getStartPos);
+defineGetterSetter(_p, "startPos", _p.getStartPos);
 
 _p = null;
 
@@ -213,6 +221,6 @@ _p = null;
  * @param pos
  * @returns {ControlHuePicker}
  */
-cc.ControlHuePicker.create = function (target, pos) {
-    return new cc.ControlHuePicker(target, pos);
+ControlHuePicker.create = function (target, pos) {
+    return new ControlHuePicker(target, pos);
 };

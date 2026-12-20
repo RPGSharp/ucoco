@@ -1,3 +1,9 @@
+import { AtlasNode } from './CCAtlasNode.js'
+import { color } from '../platform/CCTypes.js'
+import { Node } from './CCNode.js'
+import { log } from '../../../CCDebugger.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { rect } from '../cocoa/CCGeometry.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -26,15 +32,15 @@
  * cc.AtlasNode's rendering objects of Canvas
  */
 (function () {
-    cc.AtlasNode.CanvasRenderCmd = function (renderableObject) {
+    AtlasNode.CanvasRenderCmd = function (renderableObject) {
         this._rootCtor(renderableObject);
         this._needDraw = false;
-        this._colorUnmodified = cc.color.WHITE;
+        this._colorUnmodified = color.WHITE;
         this._textureToRender = null;
     };
 
-    var proto = cc.AtlasNode.CanvasRenderCmd.prototype = Object.create(cc.Node.CanvasRenderCmd.prototype);
-    proto.constructor = cc.AtlasNode.CanvasRenderCmd;
+    var proto = AtlasNode.CanvasRenderCmd.prototype = Object.create(Node.CanvasRenderCmd.prototype);
+    proto.constructor = AtlasNode.CanvasRenderCmd;
 
     proto.initWithTexture = function (texture, tileWidth, tileHeight, itemsToRender) {
         var node = this._node;
@@ -44,7 +50,7 @@
         node._opacityModifyRGB = true;
         node._texture = texture;
         if (!node._texture) {
-            cc.log(cc._LogInfos.AtlasNode__initWithTexture);
+            log(_LogInfos.AtlasNode__initWithTexture);
             return false;
         }
         this._textureToRender = texture;
@@ -68,7 +74,7 @@
         var texture = node._texture,
             color = this._colorUnmodified,
             element = texture.getHtmlElementObj();
-        var textureRect = cc.rect(0, 0, element.width, element.height);
+        var textureRect = rect(0, 0, element.width, element.height);
         if (texture === this._textureToRender)
             this._textureToRender = texture._generateColorTexture(color.r, color.g, color.b, textureRect);
         else
@@ -77,7 +83,7 @@
 
     proto.setOpacity = function (opacity) {
         var node = this._node;
-        cc.Node.prototype.setOpacity.call(node, opacity);
+        Node.prototype.setOpacity.call(node, opacity);
     };
 
     proto._calculateMaxItems = function () {

@@ -1,3 +1,26 @@
+import { onClassReady } from '../../src/runtime-state.js'
+import './CCNodeLoader.js'
+import { Sprite } from '../../cocos2d/core/sprites/CCSprite.js'
+import { log } from '../../CCDebugger.js'
+import { Layer } from '../../cocos2d/core/layers/CCLayer.js'
+import { LayerColor } from '../../cocos2d/core/layers/CCLayer.js'
+import { LayerGradient } from '../../cocos2d/core/layers/CCLayer.js'
+import { Menu } from '../../cocos2d/menus/CCMenu.js'
+import { MenuItemImage } from '../../cocos2d/menus/CCMenuItem.js'
+import { LabelTTF } from '../../cocos2d/core/labelttf/CCLabelTTF.js'
+import { LabelBMFont } from '../../cocos2d/labels/CCLabelBMFont.js'
+import { ParticleSystem } from '../../cocos2d/particle/CCParticleSystem.js'
+export let SpriteLoader
+export let LayerLoader
+export let LayerColorLoader
+export let LayerGradientLoader
+export let MenuLoader
+export let MenuItemLoader
+export let MenuItemImageLoader
+export let LabelTTFLoader
+export let LabelBMFontLoader
+export let ParticleSystemLoader
+onClassReady('NodeLoader', function (NodeLoader) {
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -30,9 +53,9 @@ var PROPERTY_COLOR = "color";
 var PROPERTY_OPACITY = "opacity";
 var PROPERTY_BLENDFUNC = "blendFunc";
 
-cc.SpriteLoader = cc.NodeLoader.extend({
+SpriteLoader = NodeLoader.extend({
     _createCCNode:function (parent, ccbReader) {
-        return new cc.Sprite();
+        return new Sprite();
     },
 
     onHandlePropTypeColor3:function (node, parent, propertyName, ccColor3B, ccbReader) {
@@ -41,21 +64,21 @@ cc.SpriteLoader = cc.NodeLoader.extend({
                 node.setColor(ccColor3B);
             }
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeColor3.call(this, node, parent, propertyName, ccColor3B, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeColor3.call(this, node, parent, propertyName, ccColor3B, ccbReader);
         }
     },
     onHandlePropTypeByte:function (node, parent, propertyName, byteValue, ccbReader) {
         if (propertyName === PROPERTY_OPACITY) {
             node.setOpacity(byteValue);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeByte.call(this, node, parent, propertyName, byteValue, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeByte.call(this, node, parent, propertyName, byteValue, ccbReader);
         }
     },
     onHandlePropTypeBlendFunc:function (node, parent, propertyName, ccbBlendFunc, ccbReader) {
         if (propertyName === PROPERTY_BLENDFUNC) {
             node.setBlendFunc(ccbBlendFunc);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeBlendFunc.call(this, node, parent, propertyName, ccbBlendFunc, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeBlendFunc.call(this, node, parent, propertyName, ccbBlendFunc, ccbReader);
         }
     },
     onHandlePropTypeSpriteFrame:function (node, parent, propertyName, ccSpriteFrame, ccbReader) {
@@ -63,9 +86,9 @@ cc.SpriteLoader = cc.NodeLoader.extend({
             if(ccSpriteFrame)
                 node.setSpriteFrame(ccSpriteFrame);
             else
-                cc.log("ERROR: SpriteFrame is null");
+                log("ERROR: SpriteFrame is null");
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeSpriteFrame.call(this, node, parent, propertyName, ccSpriteFrame, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeSpriteFrame.call(this, node, parent, propertyName, ccSpriteFrame, ccbReader);
         }
     },
     onHandlePropTypeFlip:function (node, parent, propertyName, flip, ccbReader) {
@@ -73,13 +96,13 @@ cc.SpriteLoader = cc.NodeLoader.extend({
             node.setFlippedX(flip[0]);
             node.setFlippedY(flip[1]);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeFlip.call(this, node, parent, propertyName, flip, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeFlip.call(this, node, parent, propertyName, flip, ccbReader);
         }
     }
 });
 
-cc.SpriteLoader.loader = function () {
-    return new cc.SpriteLoader();
+SpriteLoader.loader = function () {
+    return new SpriteLoader();
 };
 
 var PROPERTY_TOUCH_ENABLED = "touchEnabled";
@@ -91,10 +114,10 @@ var PROPERTY_MOUSE_ENABLED = "mouseEnabled";
 var PROPERTY_KEYBOARD_ENABLED = "keyboardEnabled";
 var PROPERTY_IS_KEYBOARD_ENABLED = "isKeyboardEnabled";
 
-cc.LayerLoader = cc.NodeLoader.extend({
+LayerLoader = NodeLoader.extend({
     _createCCNode:function (parent, ccbReader) {
 
-        var layer = new cc.Layer();
+        var layer = new Layer();
 
         layer.setContentSize(0,0);
 
@@ -112,49 +135,49 @@ cc.LayerLoader = cc.NodeLoader.extend({
             if(node.setKeyboardEnabled) {
                 node.setKeyboardEnabled(check);
             } else {
-                cc.log("The property '" + PROPERTY_IS_KEYBOARD_ENABLED + "' is not supported!");
+                log("The property '" + PROPERTY_IS_KEYBOARD_ENABLED + "' is not supported!");
             }
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeCheck.call(this, node, parent, propertyName, check, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeCheck.call(this, node, parent, propertyName, check, ccbReader);
         }
     }
 });
 
-cc.LayerLoader.loader = function () {
-    return new cc.LayerLoader();
+LayerLoader.loader = function () {
+    return new LayerLoader();
 };
 
 
-cc.LayerColorLoader = cc.LayerLoader.extend({
+LayerColorLoader = LayerLoader.extend({
     _createCCNode:function (parent, ccbReader) {
-        return new cc.LayerColor();
+        return new LayerColor();
     },
 
     onHandlePropTypeColor3:function (node, parent, propertyName, ccColor3B, ccbReader) {
         if (propertyName === PROPERTY_COLOR) {
             node.setColor(ccColor3B);
         } else {
-            cc.LayerLoader.prototype.onHandlePropTypeColor3.call(this, node, parent, propertyName, ccColor3B, ccbReader);
+            LayerLoader.prototype.onHandlePropTypeColor3.call(this, node, parent, propertyName, ccColor3B, ccbReader);
         }
     },
     onHandlePropTypeByte:function (node, parent, propertyName, byteValue, ccbReader) {
         if (propertyName === PROPERTY_OPACITY) {
             node.setOpacity(byteValue);
         } else {
-            cc.LayerLoader.prototype.onHandlePropTypeByte.call(this, node, parent, propertyName, byteValue, ccbReader);
+            LayerLoader.prototype.onHandlePropTypeByte.call(this, node, parent, propertyName, byteValue, ccbReader);
         }
     },
     onHandlePropTypeBlendFunc:function (node, parent, propertyName, ccBlendFunc, ccbReader) {
         if (propertyName === PROPERTY_BLENDFUNC) {
             node.setBlendFunc(ccBlendFunc);
         } else {
-            cc.LayerLoader.prototype.onHandlePropTypeBlendFunc.call(this, node, parent, propertyName, ccBlendFunc, ccbReader);
+            LayerLoader.prototype.onHandlePropTypeBlendFunc.call(this, node, parent, propertyName, ccBlendFunc, ccbReader);
         }
     }
 });
 
-cc.LayerColorLoader.loader = function () {
-    return new cc.LayerColorLoader();
+LayerColorLoader.loader = function () {
+    return new LayerColorLoader();
 };
 
 var PROPERTY_STARTCOLOR = "startColor";
@@ -163,9 +186,9 @@ var PROPERTY_STARTOPACITY = "startOpacity";
 var PROPERTY_ENDOPACITY = "endOpacity";
 var PROPERTY_VECTOR = "vector";
 
-cc.LayerGradientLoader = cc.LayerLoader.extend({
+LayerGradientLoader = LayerLoader.extend({
     _createCCNode:function (parent, ccbReader) {
-        return new cc.LayerGradient();
+        return new LayerGradient();
     },
     onHandlePropTypeColor3:function (node, parent, propertyName, ccColor3B, ccbReader) {
         if (propertyName === PROPERTY_STARTCOLOR) {
@@ -173,7 +196,7 @@ cc.LayerGradientLoader = cc.LayerLoader.extend({
         } else if (propertyName === PROPERTY_ENDCOLOR) {
             node.setEndColor(ccColor3B);
         } else {
-            cc.LayerLoader.prototype.onHandlePropTypeColor3.call(this, node, parent, propertyName, ccColor3B, ccbReader);
+            LayerLoader.prototype.onHandlePropTypeColor3.call(this, node, parent, propertyName, ccColor3B, ccbReader);
         }
     },
     onHandlePropTypeByte:function (node, parent, propertyName, byteValue, ccbReader) {
@@ -182,7 +205,7 @@ cc.LayerGradientLoader = cc.LayerLoader.extend({
         } else if (propertyName === PROPERTY_ENDOPACITY) {
             node.setEndOpacity(byteValue);
         } else {
-            cc.LayerLoader.prototype.onHandlePropTypeByte.call(this, node, parent, propertyName, byteValue, ccbReader);
+            LayerLoader.prototype.onHandlePropTypeByte.call(this, node, parent, propertyName, byteValue, ccbReader);
         }
     },
     onHandlePropTypePoint:function (node, parent, propertyName, point, ccbReader) {
@@ -191,25 +214,25 @@ cc.LayerGradientLoader = cc.LayerLoader.extend({
             // TODO Not passed along the ccbi file.
             // node.setCompressedInterpolation(true);
         } else {
-            cc.LayerLoader.prototype.onHandlePropTypePoint.call(this, node, parent, propertyName, point, ccbReader);
+            LayerLoader.prototype.onHandlePropTypePoint.call(this, node, parent, propertyName, point, ccbReader);
         }
     },
     onHandlePropTypeBlendFunc:function (node, parent, propertyName, ccBlendFunc, ccbReader) {
         if (propertyName === PROPERTY_BLENDFUNC) {
             node.setBlendFunc(ccBlendFunc);
         } else {
-            cc.LayerLoader.prototype.onHandlePropTypeBlendFunc.call(this, node, parent, propertyName, ccBlendFunc, ccbReader);
+            LayerLoader.prototype.onHandlePropTypeBlendFunc.call(this, node, parent, propertyName, ccBlendFunc, ccbReader);
         }
     }
 });
 
-cc.LayerGradientLoader.loader = function () {
-    return new cc.LayerGradientLoader();
+LayerGradientLoader.loader = function () {
+    return new LayerGradientLoader();
 };
 
-cc.MenuLoader = cc.LayerLoader.extend({
+MenuLoader = LayerLoader.extend({
     _createCCNode:function (parent, ccbReader) {
-        var menu = new cc.Menu();
+        var menu = new Menu();
 
         menu.setContentSize(0,0);
 
@@ -217,14 +240,14 @@ cc.MenuLoader = cc.LayerLoader.extend({
     }
 });
 
-cc.MenuLoader.loader = function () {
-    return new cc.MenuLoader();
+MenuLoader.loader = function () {
+    return new MenuLoader();
 };
 
 var PROPERTY_BLOCK = "block";
 var PROPERTY_ISENABLED = "isEnabled";
 
-cc.MenuItemLoader = cc.NodeLoader.extend({
+MenuItemLoader = NodeLoader.extend({
     _createCCNode:function (parent, ccbReader) {
         return null;
     },
@@ -235,14 +258,14 @@ cc.MenuItemLoader = cc.NodeLoader.extend({
                 node.setTarget(blockData.selMenuHander, blockData.target);
             }
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeBlock.call(this, node, parent, propertyName, blockData, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeBlock.call(this, node, parent, propertyName, blockData, ccbReader);
         }
     },
     onHandlePropTypeCheck:function (node, parent, propertyName, check, ccbReader) {
         if (propertyName === PROPERTY_ISENABLED) {
             node.setEnabled(check);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeCheck.call(this, node, parent, propertyName, check, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeCheck.call(this, node, parent, propertyName, check, ccbReader);
         }
     }
 });
@@ -251,9 +274,9 @@ var PROPERTY_NORMALDISPLAYFRAME = "normalSpriteFrame";
 var PROPERTY_SELECTEDDISPLAYFRAME = "selectedSpriteFrame";
 var PROPERTY_DISABLEDDISPLAYFRAME = "disabledSpriteFrame";
 
-cc.MenuItemImageLoader = cc.MenuItemLoader.extend({
+MenuItemImageLoader = MenuItemLoader.extend({
     _createCCNode:function (parent, ccbReader) {
-        return new cc.MenuItemImage();
+        return new MenuItemImage();
     },
 
     onHandlePropTypeSpriteFrame:function (node, parent, propertyName, spriteFrame, ccbReader) {
@@ -270,13 +293,13 @@ cc.MenuItemImageLoader = cc.MenuItemLoader.extend({
                 node.setDisabledSpriteFrame(spriteFrame);
             }
         } else {
-            cc.MenuItemLoader.prototype.onHandlePropTypeSpriteFrame.call(this, node, parent, propertyName, spriteFrame, ccbReader);
+            MenuItemLoader.prototype.onHandlePropTypeSpriteFrame.call(this, node, parent, propertyName, spriteFrame, ccbReader);
         }
     }
 });
 
-cc.MenuItemImageLoader.loader = function () {
-    return new cc.MenuItemImageLoader();
+MenuItemImageLoader.loader = function () {
+    return new MenuItemImageLoader();
 };
 
 var PROPERTY_FONTNAME = "fontName";
@@ -286,9 +309,9 @@ var PROPERTY_VERTICALALIGNMENT = "verticalAlignment";
 var PROPERTY_STRING = "string";
 var PROPERTY_DIMENSIONS = "dimensions";
 
-cc.LabelTTFLoader = cc.NodeLoader.extend({
+LabelTTFLoader = NodeLoader.extend({
     _createCCNode:function (parent, ccbReader) {
-        return new cc.LabelTTF();
+        return new LabelTTF();
     },
     onHandlePropTypeColor3:function (node, parent, propertyName, ccColor3B, ccbReader) {
         if (propertyName === PROPERTY_COLOR) {
@@ -296,42 +319,42 @@ cc.LabelTTFLoader = cc.NodeLoader.extend({
                 node.setColor(ccColor3B);
             }
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeColor3.call(this, node, parent, propertyName, ccColor3B, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeColor3.call(this, node, parent, propertyName, ccColor3B, ccbReader);
         }
     },
     onHandlePropTypeByte:function (node, parent, propertyName, byteValue, ccbReader) {
         if (propertyName === PROPERTY_OPACITY) {
             node.setOpacity(byteValue);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeByte.call(this, node, parent, propertyName, byteValue, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeByte.call(this, node, parent, propertyName, byteValue, ccbReader);
         }
     },
     onHandlePropTypeBlendFunc:function (node, parent, propertyName, ccBlendFunc, ccbReader) {
         if (propertyName === PROPERTY_BLENDFUNC) {
             node.setBlendFunc(ccBlendFunc);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeBlendFunc.call(this, node, parent, propertyName, ccBlendFunc, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeBlendFunc.call(this, node, parent, propertyName, ccBlendFunc, ccbReader);
         }
     },
     onHandlePropTypeFontTTF:function (node, parent, propertyName, fontTTF, ccbReader) {
         if (propertyName === PROPERTY_FONTNAME) {
             node.setFontName(fontTTF);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeFontTTF.call(this, node, parent, propertyName, fontTTF, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeFontTTF.call(this, node, parent, propertyName, fontTTF, ccbReader);
         }
     },
     onHandlePropTypeText:function (node, parent, propertyName, textValue, ccbReader) {
         if (propertyName === PROPERTY_STRING) {
             node.setString(textValue);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeText.call(this, node, parent, propertyName, textValue, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeText.call(this, node, parent, propertyName, textValue, ccbReader);
         }
     },
     onHandlePropTypeFloatScale:function (node, parent, propertyName, floatScale, ccbReader) {
         if (propertyName === PROPERTY_FONTSIZE) {
             node.setFontSize(floatScale);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeFloatScale.call(this, node, parent, propertyName, floatScale, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeFloatScale.call(this, node, parent, propertyName, floatScale, ccbReader);
         }
     },
     onHandlePropTypeIntegerLabeled:function (node, parent, propertyName, integerLabeled, ccbReader) {
@@ -340,27 +363,27 @@ cc.LabelTTFLoader = cc.NodeLoader.extend({
         } else if (propertyName === PROPERTY_VERTICALALIGNMENT) {
             node.setVerticalAlignment(integerLabeled);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeIntegerLabeled.call(this, node, parent, propertyName, integerLabeled, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeIntegerLabeled.call(this, node, parent, propertyName, integerLabeled, ccbReader);
         }
     },
     onHandlePropTypeSize:function (node, parent, propertyName, size, ccbReader) {
         if (propertyName === PROPERTY_DIMENSIONS) {
             node.setDimensions(size);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeSize.call(this, node, parent, propertyName, size, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeSize.call(this, node, parent, propertyName, size, ccbReader);
         }
     }
 });
 
-cc.LabelTTFLoader.loader = function () {
-    return new cc.LabelTTFLoader();
+LabelTTFLoader.loader = function () {
+    return new LabelTTFLoader();
 };
 
 var PROPERTY_FNTFILE = "fntFile";
 
-cc.LabelBMFontLoader = cc.NodeLoader.extend({
+LabelBMFontLoader = NodeLoader.extend({
     _createCCNode:function (parent, ccbReader) {
-        return new cc.LabelBMFont();
+        return new LabelBMFont();
     },
 
     onHandlePropTypeColor3:function (node, parent, propertyName, ccColor3B, ccbReader) {
@@ -369,41 +392,41 @@ cc.LabelBMFontLoader = cc.NodeLoader.extend({
                 node.setColor(ccColor3B);
             }
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeColor3.call(this, node, parent, propertyName, ccColor3B, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeColor3.call(this, node, parent, propertyName, ccColor3B, ccbReader);
         }
     },
     onHandlePropTypeByte:function (node, parent, propertyName, byteValue, ccbReader) {
         if (propertyName === PROPERTY_OPACITY) {
             node.setOpacity(byteValue);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeByte.call(this, node, parent, propertyName, byteValue, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeByte.call(this, node, parent, propertyName, byteValue, ccbReader);
         }
     },
     onHandlePropTypeBlendFunc:function (node, parent, propertyName, ccBlendFunc, ccbReader) {
         if (propertyName === PROPERTY_BLENDFUNC) {
             node.setBlendFunc(ccBlendFunc);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeBlendFunc.call(this, node, parent, propertyName, ccBlendFunc, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeBlendFunc.call(this, node, parent, propertyName, ccBlendFunc, ccbReader);
         }
     },
     onHandlePropTypeFntFile:function (node, parent, propertyName, fntFile, ccbReader) {
         if (propertyName === PROPERTY_FNTFILE) {
             node.setFntFile(fntFile);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeFntFile.call(this, node, parent, propertyName, fntFile, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeFntFile.call(this, node, parent, propertyName, fntFile, ccbReader);
         }
     },
     onHandlePropTypeText:function (node, parent, propertyName, textValue, ccbReader) {
         if (propertyName === PROPERTY_STRING) {
             node.setString(textValue);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeText.call(this, node, parent, propertyName, textValue, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeText.call(this, node, parent, propertyName, textValue, ccbReader);
         }
     }
 });
 
-cc.LabelBMFontLoader.loader = function () {
-    return new cc.LabelBMFontLoader();
+LabelBMFontLoader.loader = function () {
+    return new LabelBMFontLoader();
 };
 
 var PROPERTY_EMITERMODE = "emitterMode";
@@ -426,16 +449,16 @@ var PROPERTY_STARTRADIUS = "startRadius";
 var PROPERTY_ENDRADIUS = "endRadius";
 var PROPERTY_ROTATEPERSECOND = "rotatePerSecond";
 
-cc.ParticleSystemLoader = cc.NodeLoader.extend({
+ParticleSystemLoader = NodeLoader.extend({
     _createCCNode:function (parent, ccbReader) {
-        return new cc.ParticleSystem();
+        return new ParticleSystem();
     },
 
     onHandlePropTypeIntegerLabeled:function (node, parent, propertyName, integerLabeled, ccbReader) {
         if (propertyName === PROPERTY_EMITERMODE) {
             node.setEmitterMode(integerLabeled);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeIntegerLabeled.call(this, node, parent, propertyName, integerLabeled, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeIntegerLabeled.call(this, node, parent, propertyName, integerLabeled, ccbReader);
         }
     },
     onHandlePropTypePoint:function (node, parent, propertyName, point, ccbReader) {
@@ -444,7 +467,7 @@ cc.ParticleSystemLoader = cc.NodeLoader.extend({
         } else if (propertyName === PROPERTY_GRAVITY) {
             node.setGravity(point);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypePoint.call(this, node, parent, propertyName, point, ccbReader);
+            NodeLoader.prototype.onHandlePropTypePoint.call(this, node, parent, propertyName, point, ccbReader);
         }
     },
     onHandlePropTypeFloat:function (node, parent, propertyName, floatValue, ccbReader) {
@@ -453,14 +476,14 @@ cc.ParticleSystemLoader = cc.NodeLoader.extend({
         } else if (propertyName === PROPERTY_DURATION) {
             node.setDuration(floatValue);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeFloat.call(this, node, parent, propertyName, floatValue, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeFloat.call(this, node, parent, propertyName, floatValue, ccbReader);
         }
     },
     onHandlePropTypeInteger:function (node, parent, propertyName, integerValue, ccbReader) {
         if (propertyName === PROPERTY_TOTALPARTICLES) {
             node.setTotalParticles(integerValue);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeInteger.call(this, node, parent, propertyName, integerValue, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeInteger.call(this, node, parent, propertyName, integerValue, ccbReader);
         }
     },
     onHandlePropTypeFloatVar:function (node, parent, propertyName, floatVar, ccbReader) {
@@ -501,7 +524,7 @@ cc.ParticleSystemLoader = cc.NodeLoader.extend({
             node.setRotatePerSecond(floatVar[0]);
             node.setRotatePerSecondVar(floatVar[1]);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeFloatVar.call(this, node, parent, propertyName, floatVar, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeFloatVar.call(this, node, parent, propertyName, floatVar, ccbReader);
         }
     },
     onHandlePropTypeColor4FVar:function (node, parent, propertyName, ccColor4FVar, ccbReader) {
@@ -512,32 +535,26 @@ cc.ParticleSystemLoader = cc.NodeLoader.extend({
             node.setEndColor(ccColor4FVar[0]);
             node.setEndColorVar(ccColor4FVar[1]);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeColor4FVar.call(this, node, parent, propertyName, ccColor4FVar, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeColor4FVar.call(this, node, parent, propertyName, ccColor4FVar, ccbReader);
         }
     },
     onHandlePropTypeBlendFunc:function (node, parent, propertyName, ccBlendFunc, ccbReader) {
         if (propertyName === PROPERTY_BLENDFUNC) {
             node.setBlendFunc(ccBlendFunc);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeBlendFunc.call(this, node, parent, propertyName, ccBlendFunc, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeBlendFunc.call(this, node, parent, propertyName, ccBlendFunc, ccbReader);
         }
     },
     onHandlePropTypeTexture:function (node, parent, propertyName, ccTexture2D, ccbReader) {
         if (propertyName === PROPERTY_TEXTURE) {
             node.setTexture(ccTexture2D);
         } else {
-            cc.NodeLoader.prototype.onHandlePropTypeTexture.call(this, node, parent, propertyName, ccTexture2D, ccbReader);
+            NodeLoader.prototype.onHandlePropTypeTexture.call(this, node, parent, propertyName, ccTexture2D, ccbReader);
         }
     }
 });
 
-cc.ParticleSystemLoader.loader = function () {
-    return new cc.ParticleSystemLoader();
+ParticleSystemLoader.loader = function () {
+    return new ParticleSystemLoader();
 };
-
-
-
-
-
-
-
+})

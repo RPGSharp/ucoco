@@ -1,3 +1,9 @@
+import { ClippingNode } from './CCClippingNode.js'
+import { CustomRenderCmd } from '../core/base-nodes/CCNodeCanvasRenderCmd.js'
+import { Node } from '../core/base-nodes/CCNode.js'
+import { DrawNode } from '../shape-nodes/CCDrawNode.js'
+import { _renderContext } from '../../CCBoot.js'
+import { renderer } from '../../CCBoot.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -24,19 +30,19 @@
 
 //-------------------------- ClippingNode's canvas render cmd --------------------------------
 (function () {
-    cc.ClippingNode.CanvasRenderCmd = function (renderable) {
+    ClippingNode.CanvasRenderCmd = function (renderable) {
         this._rootCtor(renderable);
         this._needDraw = false;
 
         this._godhelpme = false;
         this._clipElemType = false;
 
-        this._rendererSaveCmd = new cc.CustomRenderCmd(this, this._saveCmdCallback);
-        this._rendererClipCmd = new cc.CustomRenderCmd(this, this._clipCmdCallback);
-        this._rendererRestoreCmd = new cc.CustomRenderCmd(this, this._restoreCmdCallback);
+        this._rendererSaveCmd = new CustomRenderCmd(this, this._saveCmdCallback);
+        this._rendererClipCmd = new CustomRenderCmd(this, this._clipCmdCallback);
+        this._rendererRestoreCmd = new CustomRenderCmd(this, this._restoreCmdCallback);
     };
-    var proto = cc.ClippingNode.CanvasRenderCmd.prototype = Object.create(cc.Node.CanvasRenderCmd.prototype);
-    proto.constructor = cc.ClippingNode.CanvasRenderCmd;
+    var proto = ClippingNode.CanvasRenderCmd.prototype = Object.create(Node.CanvasRenderCmd.prototype);
+    proto.constructor = ClippingNode.CanvasRenderCmd;
 
     proto.resetProgramByStencil = function () {
         
@@ -53,7 +59,7 @@
 
         // For shape stencil, rewrite the draw of stencil ,only init the clip path and draw nothing.
         //else
-        if (stencil instanceof cc.DrawNode) {
+        if (stencil instanceof DrawNode) {
             if (stencil._buffer) {
                 for (var i = 0; i < stencil._buffer.length; i++) {
                     stencil._buffer[i].isFill = false;
@@ -77,10 +83,10 @@
     };
 
     proto._saveCmdCallback = function (ctx, scaleX, scaleY) {
-        var wrapper = ctx || cc._renderContext, context = wrapper.getContext();
+        var wrapper = ctx || _renderContext, context = wrapper.getContext();
 
         if (this._clipElemType) {
-            var locCache = cc.ClippingNode.CanvasRenderCmd._getSharedCache();
+            var locCache = ClippingNode.CanvasRenderCmd._getSharedCache();
             var canvas = context.canvas;
             locCache.width = canvas.width;
             locCache.height = canvas.height;                     //note: on some browser, it can't clear the canvas, e.g. baidu
@@ -116,14 +122,14 @@
 
     proto._clipCmdCallback = function (ctx) {
         var node = this._node;
-        var wrapper = ctx || cc._renderContext, context = wrapper.getContext();
+        var wrapper = ctx || _renderContext, context = wrapper.getContext();
 
         if (this._clipElemType) {
             //hack
             this._setStencilCompositionOperation(node._stencil);
         } else {
             var stencil = this._node._stencil;
-            if (stencil instanceof cc.DrawNode) {
+            if (stencil instanceof DrawNode) {
                 context.beginPath();
                 var t = stencil._renderCmd._transform;
                 context.transform(t.a, t.b, t.c, t.d, t.tx, -t.ty);
@@ -144,8 +150,8 @@
     };
 
     proto._restoreCmdCallback = function (ctx) {
-        var locCache = cc.ClippingNode.CanvasRenderCmd._getSharedCache();
-        var wrapper = ctx || cc._renderContext, context = wrapper.getContext();
+        var locCache = ClippingNode.CanvasRenderCmd._getSharedCache();
+        var wrapper = ctx || _renderContext, context = wrapper.getContext();
         if (this._clipElemType) {
             // Redraw the cached canvas, so that the clipped area shows the background etc.
             context.save();
@@ -164,14 +170,14 @@
         var node = this._node;
         if (node._stencil && node._stencil._renderCmd) {
             node._stencil._renderCmd.transform(this, true);
-            node._stencil._dirtyFlag &= ~cc.Node._dirtyFlags.transformDirty;
+            node._stencil._dirtyFlag &= ~Node._dirtyFlags.transformDirty;
         }
     };
 
     proto._cangodhelpme = function (godhelpme) {
         if (godhelpme === true || godhelpme === false)
-            cc.ClippingNode.CanvasRenderCmd.prototype._godhelpme = godhelpme;
-        return cc.ClippingNode.CanvasRenderCmd.prototype._godhelpme;
+            ClippingNode.CanvasRenderCmd.prototype._godhelpme = godhelpme;
+        return ClippingNode.CanvasRenderCmd.prototype._godhelpme;
     };
 
     proto.clippingVisit = function (parentCmd) {
@@ -180,21 +186,21 @@
         this.visit(parentCmd);
 
         // Composition mode, costy but support texture stencil
-        this._clipElemType = !(!this._cangodhelpme() && node._stencil instanceof cc.DrawNode);
+        this._clipElemType = !(!this._cangodhelpme() && node._stencil instanceof DrawNode);
         if (!node._stencil || !node._stencil.visible) {
             if (this.inverted)
                 node._visitChildren();   // draw everything
             return;
         }
 
-        cc.renderer.pushRenderCommand(this._rendererSaveCmd);
+        renderer.pushRenderCommand(this._rendererSaveCmd);
         if (this._clipElemType) {
             // Draw everything first using node visit function
             node._visitChildren();
         } else {
             node._stencil.visit(node);
         }
-        cc.renderer.pushRenderCommand(this._rendererClipCmd);
+        renderer.pushRenderCommand(this._rendererClipCmd);
 
         if (this._clipElemType) {
             node._stencil.visit(node);
@@ -212,12 +218,12 @@
             this._cangodhelpme(false);
         }
 
-        cc.renderer.pushRenderCommand(this._rendererRestoreCmd);
+        renderer.pushRenderCommand(this._rendererRestoreCmd);
         this._dirtyFlag = 0;
     };
 
-    cc.ClippingNode.CanvasRenderCmd._sharedCache = null;
-    cc.ClippingNode.CanvasRenderCmd._getSharedCache = function () {
-        return (cc.ClippingNode.CanvasRenderCmd._sharedCache) || (cc.ClippingNode.CanvasRenderCmd._sharedCache = document.createElement("canvas"));
+    ClippingNode.CanvasRenderCmd._sharedCache = null;
+    ClippingNode.CanvasRenderCmd._getSharedCache = function () {
+        return (ClippingNode.CanvasRenderCmd._sharedCache) || (ClippingNode.CanvasRenderCmd._sharedCache = document.createElement("canvas"));
     };
 })();

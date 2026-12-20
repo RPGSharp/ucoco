@@ -1,3 +1,5 @@
+import { spriteFrameCache } from '../../../../cocos2d/core/sprites/CCSpriteFrameCache.js'
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -70,7 +72,7 @@ ccs.armatureDataManager = /** @lends ccs.armatureDataManager# */ {
             }
             for (i = 0; i < data.plistFiles.length; i++) {
                 obj = data.plistFiles[i];
-                cc.spriteFrameCache.removeSpriteFramesFromFile(obj);
+                spriteFrameCache.removeSpriteFramesFromFile(obj);
             }
             delete this._relativeDatas[configFilePath];
             ccs.dataReaderHelper.removeConfigFile(configFilePath);

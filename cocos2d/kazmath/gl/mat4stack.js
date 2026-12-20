@@ -1,3 +1,8 @@
+export let km_mat4_stack
+export let km_mat4_stack_push
+export let km_mat4_stack_pop
+export let km_mat4_stack_release
+import { math } from '../utility.js'
 /**
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -26,21 +31,21 @@
  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-(function (cc) {
+(function() {
     /**
      * The stack of cc.math.Matrix4
      * @param {cc.math.Matrix4} [top]
      * @param {Array} [stack]
      * @constructor
      */
-    cc.math.Matrix4Stack = function (top, stack) {
+    math.Matrix4Stack = function (top, stack) {
         this.top = top;
         this.stack = stack || [];
         this.lastUpdated = 0;
         //this._matrixPool = [];            // use pool in next version
     };
-    cc.km_mat4_stack = cc.math.Matrix4Stack;
-    var proto = cc.math.Matrix4Stack.prototype;
+    km_mat4_stack = math.Matrix4Stack;
+    var proto = math.Matrix4Stack.prototype;
 
     proto.initialize = function () {    //cc.km_mat4_stack_initialize
         this.stack.length = 0;
@@ -48,16 +53,16 @@
     };
 
     //for compatibility
-    cc.km_mat4_stack_push = function (stack, item) {
+    km_mat4_stack_push = function (stack, item) {
         stack.stack.push(stack.top);
-        stack.top = new cc.math.Matrix4(item);
+        stack.top = new math.Matrix4(item);
     };
 
-    cc.km_mat4_stack_pop = function (stack, pOut) {
+    km_mat4_stack_pop = function (stack, pOut) {
         stack.top = stack.stack.pop();
     };
 
-    cc.km_mat4_stack_release = function (stack) {
+    km_mat4_stack_release = function (stack) {
         stack.stack = null;
         stack.top = null;
     };
@@ -65,7 +70,7 @@
     proto.push = function (item) {
         item = item || this.top;
         this.stack.push(this.top);
-        this.top = new cc.math.Matrix4(item);
+        this.top = new math.Matrix4(item);
         //this.top = this._getFromPool(item);
     };
 
@@ -83,7 +88,7 @@
     proto._getFromPool = function (item) {
         var pool = this._matrixPool;
         if (pool.length === 0)
-            return new cc.math.Matrix4(item);
+            return new math.Matrix4(item);
         var ret = pool.pop();
         ret.assignFrom(item);
         return ret;
@@ -92,7 +97,7 @@
     proto._putInPool = function (matrix) {
         this._matrixPool.push(matrix);
     };
-})(cc);
+})();
 
 
 

@@ -1,30 +1,8 @@
-/****************************************************************************
- Copyright (c) 2008-2010 Ricardo Quesada
- Copyright (c) 2011-2012 cocos2d-x.org
- Copyright (c) 2013-2014 Chukong Technologies Inc.
-
- http://www.cocos2d-x.org
-
- Permission is hereby granted, free of charge, to any person obtaining a copy
- of this software and associated documentation files (the "Software"), to deal
- in the Software without restriction, including without limitation the rights
- to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- copies of the Software, and to permit persons to whom the Software is
- furnished to do so, subject to the following conditions:
-
- The above copyright notice and this permission notice shall be included in
- all copies or substantial portions of the Software.
-
- THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
- THE SOFTWARE.
- ****************************************************************************/
-
-var cc = cc || {};
+export let defineGetterSetter
+export let clone
+export let inject
+export let Class
+import { getGame, isNode } from '../../../src/runtime-state.js'
 
 /**
  * Common getter setter configuration function
@@ -36,7 +14,7 @@ var cc = cc || {};
  * @param {String}   getterName Name of getter function for the property
  * @param {String}   setterName Name of setter function for the property
  */
-cc.defineGetterSetter = function (proto, prop, getter, setter, getterName, setterName) {
+defineGetterSetter = function (proto, prop, getter, setter, getterName, setterName) {
     if (proto.__defineGetter__) {
         getter && proto.__defineGetter__(prop, getter);
         setter && proto.__defineSetter__(prop, setter);
@@ -94,7 +72,7 @@ cc.defineGetterSetter = function (proto, prop, getter, setter, getterName, sette
  * @param {object|Array} obj The source object
  * @return {Array|object} The created object
  */
-cc.clone = function (obj) {
+clone = function (obj) {
     // Cloning is better if the new object is having the same prototype chain
     // as the copied obj (or otherwise, the cloned object is certainly going to
     // have a different hidden class). Play with C1/C2 of the
@@ -122,8 +100,8 @@ cc.clone = function (obj) {
     for (var key in obj) {
         var copy = obj[key];
         // Beware that typeof null == "object" !
-        if (((typeof copy) === "object") && copy && !(copy instanceof cc.Node) && !(copy instanceof HTMLElement)) {
-            newObj[key] = cc.clone(copy);
+        if (((typeof copy) === "object") && copy && !isNode(copy) && !(copy instanceof HTMLElement)) {
+            newObj[key] = clone(copy);
         } else {
             newObj[key] = copy;
         }
@@ -131,7 +109,7 @@ cc.clone = function (obj) {
     return newObj;
 };
 
-cc.inject = function (srcPrototype, destPrototype) {
+inject = function (srcPrototype, destPrototype) {
     for (var key in srcPrototype)
         destPrototype[key] = srcPrototype[key];
 };
@@ -165,7 +143,7 @@ var classManager = new ClassManager();
      * The base Class implementation (does nothing)
      * @class
      */
-    cc.Class = function () {
+    Class = function () {
     };
 
     /**
@@ -174,8 +152,9 @@ var classManager = new ClassManager();
      * @param {object} props
      * @return {function}
      */
-    cc.Class.extend = function (props) {
+    Class.extend = function (props) {
         var _super = this.prototype;
+        var extend = this.extend;
 
         // Instantiate a base Class (but only create the instance,
         // don't run the init constructor)
@@ -190,7 +169,8 @@ var classManager = new ClassManager();
 
         // The dummy Class constructor
         var Class;
-        if (cc.game.config && cc.game.config[cc.game.CONFIG_KEY.exposeClassName]) {
+        const game = getGame();
+        if (game && game.config && game.config[game.CONFIG_KEY.exposeClassName]) {
             var constructor = "(function " + (props._className || "Class") + " (arg0, arg1, arg2, arg3, arg4, arg5) {\n";
             constructor += "    this.__instanceId = classManager.getNewInstanceId();\n";
             constructor += "    if (this.ctor) {\n";
@@ -234,8 +214,8 @@ var classManager = new ClassManager();
         Object.defineProperty(prototype, 'constructor', desc);
 
         // Copy getter/setter
-        this.__getters__ && (Class.__getters__ = cc.clone(this.__getters__));
-        this.__setters__ && (Class.__setters__ = cc.clone(this.__setters__));
+        this.__getters__ && (Class.__getters__ = clone(this.__getters__));
+        this.__setters__ && (Class.__setters__ = clone(this.__setters__));
 
         for (var idx = 0, li = arguments.length; idx < li; ++idx) {
             var prop = arguments[idx];
@@ -280,7 +260,7 @@ var classManager = new ClassManager();
                                 break;
                             }
                         }
-                        cc.defineGetterSetter(prototype, propertyName, prop[name], prop[setter] ? prop[setter] : prototype[setter], name, setter);
+                        defineGetterSetter(prototype, propertyName, prop[name], prop[setter] ? prop[setter] : prototype[setter], name, setter);
                     }
                     if (this.__setters__ && this.__setters__[name]) {
                         propertyName = this.__setters__[name];
@@ -290,14 +270,14 @@ var classManager = new ClassManager();
                                 break;
                             }
                         }
-                        cc.defineGetterSetter(prototype, propertyName, prop[getter] ? prop[getter] : prototype[getter], prop[name], getter, name);
+                        defineGetterSetter(prototype, propertyName, prop[getter] ? prop[getter] : prototype[getter], prop[name], getter, name);
                     }
                 }
             }
         }
 
         // And make this Class extendable
-        Class.extend = cc.Class.extend;
+        Class.extend = extend;
 
         //add implementation method
         Class.implement = function (prop) {

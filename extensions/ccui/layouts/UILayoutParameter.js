@@ -1,3 +1,5 @@
+import { isObject } from '../../../CCBoot.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -114,7 +116,7 @@ ccui.LayoutParameter = ccui.Class.extend(/** @lends ccui.LayoutParameter# */{
      * @param {ccui.Margin} margin
      */
     setMargin: function (margin) {
-        if(cc.isObject(margin)){
+        if(isObject(margin)){
             this._margin.left = margin.left;
             this._margin.top = margin.top;
             this._margin.right = margin.right;

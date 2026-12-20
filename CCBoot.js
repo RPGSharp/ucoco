@@ -1,36 +1,66 @@
-/****************************************************************************
- Copyright (c) 2011-2012 cocos2d-x.org
- Copyright (c) 2013-2015 Chukong Technologies Inc.
+export let _tmp
+export let _LogInfos
+export let _drawingUtil
+export let _renderContext
+export let _supportRender
+export let _canvas
+export let container
+export let _gameDiv
+export let each
+export let extend
+export let inherits
+export let isFunction
+export let isNumber
+export let isString
+export let isArray
+export let isUndefined
+export let isObject
+export let isCrossOrigin
+export let AsyncPool
+export let async
+export let path
+export let formatStr
+export let create3DContext
+export let log
+export let error
+export let assert
+export let _engineLoaded
+export let _renderType
+export let initEngine
+export let game
+export let view
+export let director
+export let winSize
+export let webglContext
+export let renderer
+export let glExt
+export let loader
+export let sys
+export let warn
+import { setGame, setLoader, setSys } from './src/runtime-state.js'
 
- http://www.cocos2d-x.org
-
- Permission is hereby granted, free of charge, to any person obtaining a copy
- of this software and associated documentation files (the "Software"), to deal
- in the Software without restriction, including without limitation the rights
- to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- copies of the Software, and to permit persons to whom the Software is
- furnished to do so, subject to the following conditions:
-
- The above copyright notice and this permission notice shall be included in
- all copies or substantial portions of the Software.
-
- THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
- THE SOFTWARE.
- ****************************************************************************/
-
-/**
- * The main namespace of Cocos2d-JS, all engine core classes, functions, properties and constants are defined in this namespace
- * @namespace
- * @name cc
- */
-var cc = cc || {};
-cc._tmp = cc._tmp || {};
-cc._LogInfos = {};
+function setSysExport(value) {
+    sys = value
+}
+import { _loadingImage } from './Base64Images.js'
+import { CONCURRENCY_HTTP_REQUEST_COUNT } from './cocos2d/core/platform/CCMacro.js'
+import { _initDebugSetting } from './CCDebugger.js'
+import { ENGINE_VERSION } from './cocos2d/core/platform/CCConfig.js'
+import { audioEngine } from './cocos2d/audio/CCAudio.js'
+import { EGLView } from './cocos2d/core/platform/CCEGLView.js'
+import { Director } from './cocos2d/core/CCDirector.js'
+import { $ } from './cocos2d/core/platform/miniFramework.js'
+import { rendererWebGL } from './cocos2d/core/renderer/RendererWebGL.js'
+import { DrawingPrimitiveWebGL } from './cocos2d/core/CCDrawingPrimitivesWebGL.js'
+import { textureCache } from './cocos2d/core/textures/CCTextureCache.js'
+import { rendererCanvas } from './cocos2d/core/renderer/RendererCanvas.js'
+import { CanvasContextWrapper } from './cocos2d/core/renderer/RendererCanvas.js'
+import { DrawingPrimitiveCanvas } from './cocos2d/core/CCDrawingPrimitivesCanvas.js'
+import { EventCustom } from './cocos2d/core/event-manager/CCEvent.js'
+import { inputManager } from './cocos2d/core/platform/CCInputManager.js'
+import { eventManager } from './cocos2d/core/event-manager/CCEventManager.js'
+_tmp = _tmp || {};
+_LogInfos = {};
 
 var _p = window;
 /** @expose */
@@ -60,27 +90,27 @@ _p = null;
  * drawing primitive of game engine
  * @type {cc.DrawingPrimitive}
  */
-cc._drawingUtil = null;
+_drawingUtil = null;
 
 /**
  * main Canvas 2D/3D Context of game engine
  * @type {CanvasRenderingContext2D|WebGLRenderingContext}
  */
-cc._renderContext = null;
-cc._supportRender = false;
+_renderContext = null;
+_supportRender = false;
 
 /**
  * Main canvas of game engine
  * @type {HTMLCanvasElement}
  */
-cc._canvas = null;
+_canvas = null;
 
 /**
  * The element contains the game canvas
  * @type {HTMLDivElement}
  */
-cc.container = null;
-cc._gameDiv = null;
+container = null;
+_gameDiv = null;
 
 window.ENABLE_IMAEG_POOL = true;
 
@@ -90,7 +120,7 @@ window.ENABLE_IMAEG_POOL = true;
  * @param {function} iterator
  * @param {object} [context]
  */
-cc.each = function (obj, iterator, context) {
+each = function (obj, iterator, context) {
     if (!obj)
         return;
     if (obj instanceof Array) {
@@ -112,10 +142,10 @@ cc.each = function (obj, iterator, context) {
  * @param {object} *sources
  * @returns {object}
  */
-cc.extend = function (target) {
+extend = function (target) {
     var sources = arguments.length >= 2 ? Array.prototype.slice.call(arguments, 1) : [];
 
-    cc.each(sources, function (src) {
+    each(sources, function (src) {
         for (var key in src) {
             if (src.hasOwnProperty(key)) {
                 target[key] = src[key];
@@ -132,7 +162,7 @@ cc.extend = function (target) {
  * @param {Function} childCtor
  * @param {Function} parentCtor
  */
-cc.inherits = function (childCtor, parentCtor) {
+inherits = function (childCtor, parentCtor) {
     function tempCtor() {}
     tempCtor.prototype = parentCtor.prototype;
     childCtor.superClass_ = parentCtor.prototype;
@@ -150,7 +180,7 @@ cc.inherits = function (childCtor, parentCtor) {
  * @param {*} obj
  * @returns {boolean}
  */
-cc.isFunction = function (obj) {
+isFunction = function (obj) {
     return typeof obj === 'function';
 };
 
@@ -159,7 +189,7 @@ cc.isFunction = function (obj) {
  * @param {*} obj
  * @returns {boolean}
  */
-cc.isNumber = function (obj) {
+isNumber = function (obj) {
     return typeof obj === 'number' || Object.prototype.toString.call(obj) === '[object Number]';
 };
 
@@ -168,7 +198,7 @@ cc.isNumber = function (obj) {
  * @param {*} obj
  * @returns {boolean}
  */
-cc.isString = function (obj) {
+isString = function (obj) {
     return typeof obj === 'string' || Object.prototype.toString.call(obj) === '[object String]';
 };
 
@@ -177,7 +207,7 @@ cc.isString = function (obj) {
  * @param {*} obj
  * @returns {boolean}
  */
-cc.isArray = function (obj) {
+isArray = function (obj) {
     return Array.isArray(obj) ||
         (typeof obj === 'object' && Object.prototype.toString.call(obj) === '[object Array]');
 };
@@ -187,7 +217,7 @@ cc.isArray = function (obj) {
  * @param {*} obj
  * @returns {boolean}
  */
-cc.isUndefined = function (obj) {
+isUndefined = function (obj) {
     return typeof obj === 'undefined';
 };
 
@@ -196,7 +226,7 @@ cc.isUndefined = function (obj) {
  * @param {*} obj
  * @returns {boolean}
  */
-cc.isObject = function (obj) {
+isObject = function (obj) {
     return typeof obj === "object" && Object.prototype.toString.call(obj) === '[object Object]';
 };
 
@@ -205,9 +235,9 @@ cc.isObject = function (obj) {
  * @param {String} url
  * @returns {boolean}
  */
-cc.isCrossOrigin = function (url) {
+isCrossOrigin = function (url) {
     if (!url) {
-        cc.log("invalid URL");
+        log("invalid URL");
         return false;
     }
     var startIndex = url.indexOf("://");
@@ -229,7 +259,7 @@ cc.isCrossOrigin = function (url) {
  * @param {object} target
  * @constructor
  */
-cc.AsyncPool = function (srcObj, limit, iterator, onEnd, target) {
+AsyncPool = function (srcObj, limit, iterator, onEnd, target) {
     var self = this;
     self._finished = false;
     self._srcObj = srcObj;
@@ -242,7 +272,7 @@ cc.AsyncPool = function (srcObj, limit, iterator, onEnd, target) {
     self._results = srcObj instanceof Array ? [] : {};
     self._errors = srcObj instanceof Array ? [] : {};
 
-    cc.each(srcObj, function (value, index) {
+    each(srcObj, function (value, index) {
         self._pool.push({index: index, value: value});
     });
 
@@ -321,7 +351,7 @@ cc.AsyncPool = function (srcObj, limit, iterator, onEnd, target) {
 /**
  * @class
  */
-cc.async = /** @lends cc.async# */{
+async = /** @lends cc.async# */{
     /**
      * Do tasks series.
      * @param {Array|Object} tasks
@@ -330,7 +360,7 @@ cc.async = /** @lends cc.async# */{
      * @return {cc.AsyncPool}
      */
     series: function (tasks, cb, target) {
-        var asyncPool = new cc.AsyncPool(tasks, 1, function (func, index, cb1) {
+        var asyncPool = new AsyncPool(tasks, 1, function (func, index, cb1) {
             func.call(target, cb1);
         }, cb, target);
         asyncPool.flow();
@@ -345,7 +375,7 @@ cc.async = /** @lends cc.async# */{
      * @return {cc.AsyncPool}
      */
     parallel: function (tasks, cb, target) {
-        var asyncPool = new cc.AsyncPool(tasks, 0, function (func, index, cb1) {
+        var asyncPool = new AsyncPool(tasks, 0, function (func, index, cb1) {
             func.call(target, cb1);
         }, cb, target);
         asyncPool.flow();
@@ -362,7 +392,7 @@ cc.async = /** @lends cc.async# */{
     waterfall: function (tasks, cb, target) {
         var args = [];
         var lastResults = [null];//the array to store the last results
-        var asyncPool = new cc.AsyncPool(tasks, 1,
+        var asyncPool = new AsyncPool(tasks, 1,
             function (func, index, cb1) {
                 args.push(function (err) {
                     args = Array.prototype.slice.call(arguments, 1);
@@ -396,7 +426,7 @@ cc.async = /** @lends cc.async# */{
             target = iterator.iteratorTarget;
             locIterator = iterator.iterator;
         }
-        var asyncPool = new cc.AsyncPool(tasks, 0, locIterator, callback, target);
+        var asyncPool = new AsyncPool(tasks, 0, locIterator, callback, target);
         asyncPool.flow();
         return asyncPool;
     },
@@ -410,7 +440,7 @@ cc.async = /** @lends cc.async# */{
      * @param {Object} [target]
      */
     mapLimit: function (tasks, limit, iterator, cb, target) {
-        var asyncPool = new cc.AsyncPool(tasks, limit, iterator, cb, target);
+        var asyncPool = new AsyncPool(tasks, limit, iterator, cb, target);
         asyncPool.flow();
         return asyncPool;
     }
@@ -421,7 +451,7 @@ cc.async = /** @lends cc.async# */{
 /**
  * @class
  */
-cc.path = /** @lends cc.path# */{
+path = /** @lends cc.path# */{
     normalizeRE: /[^\.\/]+\/\.\.\//,
 
     /**
@@ -618,9 +648,8 @@ var imagePool = {
  * @member {cc.Loader}
  * @memberof cc
  */
-cc.loader = (function () {
-    var _jsCache = {}, //cache for js
-        _register = {}, //register of loaders
+loader = (function () {
+    var _register = {}, //register of loaders
         _langPathCache = {}, //cache for lang path
         _aliases = {}, //aliases for res url
         _queue = {}, // Callback queue for resources already loading
@@ -658,129 +687,6 @@ cc.loader = (function () {
             return xhr;
         },
 
-        //@MODE_BEGIN DEV
-
-        _getArgs4Js: function (args) {
-            var a0 = args[0], a1 = args[1], a2 = args[2], results = ["", null, null];
-
-            if (args.length === 1) {
-                results[1] = a0 instanceof Array ? a0 : [a0];
-            } else if (args.length === 2) {
-                if (typeof a1 === "function") {
-                    results[1] = a0 instanceof Array ? a0 : [a0];
-                    results[2] = a1;
-                } else {
-                    results[0] = a0 || "";
-                    results[1] = a1 instanceof Array ? a1 : [a1];
-                }
-            } else if (args.length === 3) {
-                results[0] = a0 || "";
-                results[1] = a1 instanceof Array ? a1 : [a1];
-                results[2] = a2;
-            } else throw new Error("arguments error to load js!");
-            return results;
-        },
-
-        isLoading: function (url) {
-            return (_queue[url] !== undefined);
-        },
-
-        /**
-         * Load js files.
-         * If the third parameter doesn't exist, then the baseDir turns to be "".
-         *
-         * @param {string} [baseDir]   The pre path for jsList or the list of js path.
-         * @param {array} jsList    List of js path.
-         * @param {function} [cb]  Callback function
-         * @returns {*}
-         */
-        loadJs: function (baseDir, jsList, cb) {
-            var self = this,
-                args = self._getArgs4Js(arguments);
-
-            var preDir = args[0], list = args[1], callback = args[2];
-            if (navigator.userAgent.indexOf("Trident/5") > -1) {
-                self._loadJs4Dependency(preDir, list, 0, callback);
-            } else {
-                cc.async.map(list, function (item, index, cb1) {
-                    var jsPath = cc.path.join(preDir, item);
-                    if (_jsCache[jsPath]) return cb1(null);
-                    self._createScript(jsPath, false, cb1);
-                }, callback);
-            }
-        },
-        /**
-         * Load js width loading image.
-         *
-         * @param {string} [baseDir]
-         * @param {array} jsList
-         * @param {function} [cb]
-         */
-        loadJsWithImg: function (baseDir, jsList, cb) {
-            var self = this, jsLoadingImg = self._loadJsImg(),
-                args = self._getArgs4Js(arguments);
-            this.loadJs(args[0], args[1], function (err) {
-                if (err) throw new Error(err);
-                jsLoadingImg.parentNode.removeChild(jsLoadingImg);//remove loading gif
-                if (args[2]) args[2]();
-            });
-        },
-        _createScript: function (jsPath, isAsync, cb) {
-            var d = document, self = this, s = document.createElement('script');
-            s.async = isAsync;
-            _jsCache[jsPath] = true;
-            if (cc.game.config["noCache"] && typeof jsPath === "string") {
-                if (self._noCacheRex.test(jsPath))
-                    s.src = jsPath + "&_t=" + (new Date() - 0);
-                else
-                    s.src = jsPath + "?_t=" + (new Date() - 0);
-            } else {
-                s.src = jsPath;
-            }
-            s.addEventListener('load', function () {
-                s.parentNode.removeChild(s);
-                this.removeEventListener('load', arguments.callee, false);
-                cb();
-            }, false);
-            s.addEventListener('error', function () {
-                s.parentNode.removeChild(s);
-                cb("Load " + jsPath + " failed!");
-            }, false);
-            d.body.appendChild(s);
-        },
-        _loadJs4Dependency: function (baseDir, jsList, index, cb) {
-            if (index >= jsList.length) {
-                if (cb) cb();
-                return;
-            }
-            var self = this;
-            self._createScript(cc.path.join(baseDir, jsList[index]), false, function (err) {
-                if (err) return cb(err);
-                self._loadJs4Dependency(baseDir, jsList, index + 1, cb);
-            });
-        },
-        _loadJsImg: function () {
-            var d = document, jsLoadingImg = d.getElementById("cocos2d_loadJsImg");
-            if (!jsLoadingImg) {
-                jsLoadingImg = document.createElement('img');
-
-                if (cc._loadingImage)
-                    jsLoadingImg.src = cc._loadingImage;
-
-                var canvasNode = d.getElementById(cc.game.config["id"]);
-                canvasNode.style.backgroundColor = "transparent";
-                canvasNode.parentNode.appendChild(jsLoadingImg);
-
-                var canvasStyle = getComputedStyle ? getComputedStyle(canvasNode) : canvasNode.currentStyle;
-                if (!canvasStyle)
-                    canvasStyle = {width: canvasNode.width, height: canvasNode.height};
-                jsLoadingImg.style.left = canvasNode.offsetLeft + (parseFloat(canvasStyle.width) - jsLoadingImg.width) / 2 + "px";
-                jsLoadingImg.style.top = canvasNode.offsetTop + (parseFloat(canvasStyle.height) - jsLoadingImg.height) / 2 + "px";
-                jsLoadingImg.style.position = "absolute";
-            }
-            return jsLoadingImg;
-        },
-        //@MODE_END DEV
 
         /**
          * Load a single resource as txt.
@@ -850,7 +756,7 @@ cc.loader = (function () {
         },
 
         loadCsb: function(url, cb){
-            var xhr = cc.loader.getXMLHttpRequest(),
+            var xhr = loader.getXMLHttpRequest(),
                 errInfo = "load " + url + " failed!";
             xhr.open("GET", url, true);
             xhr.responseType = "arraybuffer";
@@ -985,7 +891,7 @@ cc.loader = (function () {
                     delete _queue[url];
                 }
 
-                if (window.ENABLE_IMAEG_POOL && cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
+                if (window.ENABLE_IMAEG_POOL && _renderType === game.RENDER_TYPE_WEBGL) {
                     imagePool.put(img);
                 }
             };
@@ -998,7 +904,7 @@ cc.loader = (function () {
                 if (window.location.protocol !== 'https:' && img.crossOrigin && img.crossOrigin.toLowerCase() === "anonymous") {
                     opt.isCrossOrigin = false;
                     self.release(url);
-                    cc.loader.loadImg(url, opt, callback, img);
+                    loader.loadImg(url, opt, callback, img);
                 } else {
                     var queue = _queue[url];
                     if (queue) {
@@ -1013,7 +919,7 @@ cc.loader = (function () {
                         delete _queue[url];
                     }
 
-                    if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
+                    if (_renderType === game.RENDER_TYPE_WEBGL) {
                         imagePool.put(img);
                     }
                 }
@@ -1046,7 +952,7 @@ cc.loader = (function () {
                 url = item.src ? item.src : item.name + type;
             } else {
                 url = item;
-                type = cc.path.extname(url);
+                type = path.extname(url);
             }
 
             var obj = self.getRes(url);
@@ -1057,7 +963,7 @@ cc.loader = (function () {
                 loader = _register[type.toLowerCase()];
             }
             if (!loader) {
-                cc.error("loader for [" + type + "] doesn't exist!");
+                error("loader for [" + type + "] doesn't exist!");
                 return cb();
             }
             var realUrl = url;
@@ -1066,7 +972,7 @@ cc.loader = (function () {
                 realUrl = self.getUrl(basePath, url);
             }
 
-            if (cc.game.config["noCache"] && typeof realUrl === "string") {
+            if (game.config["noCache"] && typeof realUrl === "string") {
                 if (self._noCacheRex.test(realUrl))
                     realUrl += "&_t=" + (new Date() - 0);
                 else
@@ -1074,7 +980,7 @@ cc.loader = (function () {
             }
             loader.load(realUrl, url, item, function (err, data) {
                 if (err) {
-                    cc.log(err);
+                    log(err);
                     self.cache[url] = null;
                     delete self.cache[url];
                     cb({status: 520, errorMessage: err}, null);
@@ -1093,7 +999,7 @@ cc.loader = (function () {
          * @returns {*}
          */
         getUrl: function (basePath, url) {
-            var self = this, path = cc.path;
+            var self = this;
             if (basePath !== undefined && url === undefined) {
                 url = basePath;
                 var type = path.extname(url);
@@ -1104,12 +1010,12 @@ cc.loader = (function () {
                 else
                     basePath = loader.getBasePath ? loader.getBasePath() : self.resPath;
             }
-            url = cc.path.join(basePath || "", url);
+            url = path.join(basePath || "", url);
             if (url.match(/[\/(\\\\)]lang[\/(\\\\)]/i)) {
                 if (_langPathCache[url])
                     return _langPathCache[url];
                 var extname = path.extname(url) || "";
-                url = _langPathCache[url] = url.substring(0, url.length - extname.length) + "_" + cc.sys.language + extname;
+                url = _langPathCache[url] = url.substring(0, url.length - extname.length) + "_" + sys.language + extname;
             }
             return url;
         },
@@ -1143,8 +1049,8 @@ cc.loader = (function () {
 
             if (!(resources instanceof Array))
                 resources = [resources];
-            var asyncPool = new cc.AsyncPool(
-                resources, cc.CONCURRENCY_HTTP_REQUEST_COUNT,
+            var asyncPool = new AsyncPool(
+                resources, CONCURRENCY_HTTP_REQUEST_COUNT,
                 function (value, index, AsyncPoolCallback, aPool) {
                     self._loadResIterator(value, index, function (err) {
                         var arr = Array.prototype.slice.call(arguments, 1);
@@ -1269,6 +1175,8 @@ cc.loader = (function () {
         }
     };
 })();
+
+setLoader(loader)
 //+++++++++++++++++++++++++something about loader end+++++++++++++++++++++++++++++
 
 /**
@@ -1278,7 +1186,7 @@ cc.loader = (function () {
  *      cc.formatStr(a, b, c);
  * @returns {String}
  */
-cc.formatStr = function () {
+formatStr = function () {
     var args = arguments;
     var l = args.length;
     if (l < 1)
@@ -1321,7 +1229,7 @@ cc.formatStr = function () {
 var _tmpCanvas1 = document.createElement("canvas"),
     _tmpCanvas2 = document.createElement("canvas");
 
-cc.create3DContext = function (canvas, opt_attribs) {
+create3DContext = function (canvas, opt_attribs) {
     var names = ["webgl", "experimental-webgl", "webkit-3d", "moz-webgl"];
     var context = null;
     for (var ii = 0; ii < names.length; ++ii) {
@@ -1342,10 +1250,8 @@ var _initSys = function () {
      * @namespace
      * @name cc.sys
      */
-    cc.sys = {};
-    var sys = cc.sys;
-
-    /**
+    sys = {};
+/**
      * English language code
      * @memberof cc.sys
      * @name LANGUAGE_ENGLISH
@@ -1862,7 +1768,7 @@ var _initSys = function () {
     };
 
     sys._checkWebGLRenderMode = function () {
-        if (cc._renderType !== cc.game.RENDER_TYPE_WEBGL)
+        if (_renderType !== game.RENDER_TYPE_WEBGL)
             throw new Error("This feature supports WebGL render mode only.");
     };
 
@@ -1888,7 +1794,7 @@ var _initSys = function () {
     })();
 
     // Adjust mobile css settings
-    if (cc.sys.isMobile) {
+    if (sys.isMobile) {
         var fontStyle = document.createElement("style");
         fontStyle.type = "text/css";
         document.body.appendChild(fontStyle);
@@ -1910,7 +1816,7 @@ var _initSys = function () {
         localStorage = null;
     } catch (e) {
         var warn = function () {
-            cc.warn("Warning: localStorage isn't enabled. Please confirm browser cookie or privacy option");
+            warn("Warning: localStorage isn't enabled. Please confirm browser cookie or privacy option");
         };
         sys.localStorage = {
             getItem : warn,
@@ -1925,7 +1831,7 @@ var _initSys = function () {
     if (win.WebGLRenderingContext) {
         var tmpCanvas = document.createElement("CANVAS");
         try{
-            var context = cc.create3DContext(tmpCanvas);
+            var context = create3DContext(tmpCanvas);
             if (context) {
                 _supportWebGL = true;
             }
@@ -2062,8 +1968,8 @@ var _initSys = function () {
         str += "os : " + self.os + "\r\n";
         str += "osVersion : " + self.osVersion + "\r\n";
         str += "platform : " + self.platform + "\r\n";
-        str += "Using " + (cc._renderType === cc.game.RENDER_TYPE_WEBGL ? "WEBGL" : "CANVAS") + " renderer." + "\r\n";
-        cc.log(str);
+        str += "Using " + (_renderType === game.RENDER_TYPE_WEBGL ? "WEBGL" : "CANVAS") + " renderer." + "\r\n";
+        log(str);
     };
 
     /**
@@ -2090,6 +1996,8 @@ var _initSys = function () {
             return +(new Date);
         }
     };
+    setSysExport(sys)
+    setSys(sys)
 };
 _initSys();
 
@@ -2097,19 +2005,17 @@ _tmpCanvas1 = null;
 _tmpCanvas2 = null;
 
 //to make sure the cc.log, cc.warn, cc.error and cc.assert would not throw error before init by debugger mode.
-cc.log = cc.warn = cc.error = cc.assert = function () {
+log = warn = error = assert = function () {
 };
 
 var _config = null,
-    //cache for js and module that has added into jsList to be loaded.
-    _jsAddedCache = {},
-    _engineInitCalled = false,
+_engineInitCalled = false,
     _engineLoadedCallback = null;
 
-cc._engineLoaded = false;
+_engineLoaded = false;
 
 function _determineRenderType(config) {
-    var CONFIG_KEY = cc.game.CONFIG_KEY,
+    var CONFIG_KEY = game.CONFIG_KEY,
         userRenderMode = parseInt(config[CONFIG_KEY.renderMode]) || 0;
 
     // Adjust RenderType
@@ -2117,92 +2023,43 @@ function _determineRenderType(config) {
         config[CONFIG_KEY.renderMode] = 0;
 
     // Determine RenderType
-    cc._renderType = cc.game.RENDER_TYPE_CANVAS;
-    cc._supportRender = false;
+    _renderType = game.RENDER_TYPE_CANVAS;
+    _supportRender = false;
 
     if (userRenderMode === 0) {
-        if (cc.sys.capabilities["opengl"]) {
-            cc._renderType = cc.game.RENDER_TYPE_WEBGL;
-            cc._supportRender = true;
+        if (sys.capabilities["opengl"]) {
+            _renderType = game.RENDER_TYPE_WEBGL;
+            _supportRender = true;
         }
-        else if (cc.sys.capabilities["canvas"]) {
-            cc._renderType = cc.game.RENDER_TYPE_CANVAS;
-            cc._supportRender = true;
+        else if (sys.capabilities["canvas"]) {
+            _renderType = game.RENDER_TYPE_CANVAS;
+            _supportRender = true;
         }
     }
-    else if (userRenderMode === 1 && cc.sys.capabilities["canvas"]) {
-        cc._renderType = cc.game.RENDER_TYPE_CANVAS;
-        cc._supportRender = true;
+    else if (userRenderMode === 1 && sys.capabilities["canvas"]) {
+        _renderType = game.RENDER_TYPE_CANVAS;
+        _supportRender = true;
     }
-    else if (userRenderMode === 2 && cc.sys.capabilities["opengl"]) {
-        cc._renderType = cc.game.RENDER_TYPE_WEBGL;
-        cc._supportRender = true;
+    else if (userRenderMode === 2 && sys.capabilities["opengl"]) {
+        _renderType = game.RENDER_TYPE_WEBGL;
+        _supportRender = true;
     }
-}
-
-function _getJsListOfModule(moduleMap, moduleName, dir) {
-    if (_jsAddedCache[moduleName]) return null;
-    dir = dir || "";
-    var jsList = [];
-    var tempList = moduleMap[moduleName];
-    if (!tempList) throw new Error("can not find module [" + moduleName + "]");
-    var ccPath = cc.path;
-    for (var i = 0, li = tempList.length; i < li; i++) {
-        var item = tempList[i];
-        if (_jsAddedCache[item]) continue;
-        var extname = ccPath.extname(item);
-        if (!extname) {
-            var arr = _getJsListOfModule(moduleMap, item, dir);
-            if (arr) jsList = jsList.concat(arr);
-        } else if (extname.toLowerCase() === ".js") jsList.push(ccPath.join(dir, item));
-        _jsAddedCache[item] = 1;
-    }
-    return jsList;
 }
 
 function _afterEngineLoaded(config) {
-    if (cc._initDebugSetting)
-        cc._initDebugSetting(config[cc.game.CONFIG_KEY.debugMode]);
-    cc._engineLoaded = true;
-    console.log(cc.ENGINE_VERSION);
+    if (_initDebugSetting)
+        _initDebugSetting(config[game.CONFIG_KEY.debugMode]);
+    _engineLoaded = true;
+    console.log(ENGINE_VERSION);
     if (_engineLoadedCallback) _engineLoadedCallback();
 }
 
 function _load(config) {
-    var self = this;
-    var CONFIG_KEY = cc.game.CONFIG_KEY, engineDir = config[CONFIG_KEY.engineDir], loader = cc.loader;
-
-    if (cc.Class) {
-        // Single file loaded
-        _afterEngineLoaded(config);
-    } else {
-        // Load cocos modules
-        var ccModulesPath = cc.path.join(engineDir, "moduleConfig.json");
-        loader.loadJson(ccModulesPath, function (err, modulesJson) {
-            if (err) throw new Error(err);
-            var modules = config["modules"] || [];
-            var moduleMap = modulesJson["module"];
-            var jsList = [];
-            if (cc.sys.capabilities["opengl"] && modules.indexOf("base4webgl") < 0) modules.splice(0, 0, "base4webgl");
-            else if (modules.indexOf("core") < 0) modules.splice(0, 0, "core");
-            for (var i = 0, li = modules.length; i < li; i++) {
-                var arr = _getJsListOfModule(moduleMap, modules[i], engineDir);
-                if (arr) jsList = jsList.concat(arr);
-            }
-            cc.loader.loadJsWithImg(jsList, function (err) {
-                if (err) throw err;
-                _afterEngineLoaded(config);
-            });
-        });
-    }
+    _afterEngineLoaded(config);
 }
 
-function _windowLoaded() {
-    this.removeEventListener('load', _windowLoaded, false);
-    _load(cc.game.config);
-}
 
-cc.initEngine = function (config, cb) {
+initEngine = function (config, cb) {
     if (_engineInitCalled) {
         var previousCallback = _engineLoadedCallback;
         _engineLoadedCallback = function () {
@@ -2215,18 +2072,18 @@ cc.initEngine = function (config, cb) {
     _engineLoadedCallback = cb;
 
     // Config uninitialized and given, initialize with it
-    if (!cc.game.config && config) {
-        cc.game.config = config;
+    if (!game.config && config) {
+        game.config = config;
     }
     // No config given and no config set before, load it
-    else if (!cc.game.config) {
-        cc.game._loadConfig();
+    else if (!game.config) {
+        game._loadConfig();
     }
-    config = cc.game.config;
+    config = game.config;
 
     _determineRenderType(config);
 
-    document.body ? _load(config) : cc._addEventListener(window, 'load', _windowLoaded, false);
+    document.body ? _load(config) : window.addEventListener('load', function () { _load(config); }, false);
     _engineInitCalled = true;
 };
 
@@ -2240,7 +2097,7 @@ cc.initEngine = function (config, cb) {
  * @name cc.game
  *
  */
-cc.game = /** @lends cc.game# */{
+game = /** @lends cc.game# */{
     /**
      * Debug mode: No debugging. {@static}
      * @const {Number}
@@ -2415,7 +2272,7 @@ cc.game = /** @lends cc.game# */{
      * Run the game frame by frame.
      */
     step: function () {
-        cc.director.mainLoop();
+        director.mainLoop();
     },
 
     /**
@@ -2425,8 +2282,8 @@ cc.game = /** @lends cc.game# */{
         if (this._paused) return;
         this._paused = true;
         // Pause audio engine
-        if (cc.audioEngine) {
-            cc.audioEngine._pausePlaying();
+        if (audioEngine) {
+            audioEngine._pausePlaying();
         }
         // Pause main loop
         if (this._intervalId)
@@ -2441,8 +2298,8 @@ cc.game = /** @lends cc.game# */{
         if (!this._paused) return;
         this._paused = false;
         // Resume audio engine
-        if (cc.audioEngine) {
-            cc.audioEngine._resumePlaying();
+        if (audioEngine) {
+            audioEngine._resumePlaying();
         }
         // Resume main loop
         this._runMainLoop();
@@ -2459,11 +2316,11 @@ cc.game = /** @lends cc.game# */{
      * Restart game.
      */
     restart: function () {
-        cc.director.popToSceneStackLevel(0);
+        director.popToSceneStackLevel(0);
         // Clean up audio
-        cc.audioEngine && cc.audioEngine.end();
+        audioEngine && audioEngine.end();
 
-        cc.game.onStart();
+        game.onStart();
     },
 
     /**
@@ -2501,7 +2358,7 @@ cc.game = /** @lends cc.game# */{
             return;
         }
         // Prepare never called and engine ready
-        if (cc._engineLoaded) {
+        if (_engineLoaded) {
             this._prepareCalled = true;
 
             this._initRenderer(config[CONFIG_KEY.width], config[CONFIG_KEY.height]);
@@ -2512,47 +2369,36 @@ cc.game = /** @lends cc.game# */{
              * @name cc.view
              * @memberof cc
              */
-            cc.view = cc.EGLView._getInstance();
+            view = EGLView._getInstance();
 
             /**
              * @type {cc.Director}
              * @name cc.director
              * @memberof cc
              */
-            cc.director = cc.Director._getInstance();
-            if (cc.director.setOpenGLView)
-                cc.director.setOpenGLView(cc.view);
+            director = Director._getInstance();
+            if (director.setOpenGLView)
+                director.setOpenGLView(view);
             /**
              * cc.winSize is the alias object for the size of the current game window.
              * @type {cc.Size}
              * @name cc.winSize
              * @memberof cc
              */
-            cc.winSize = cc.director.getWinSize();
+            winSize = director.getWinSize();
 
             this._initEvents();
 
             this._setAnimFrame();
             this._runMainLoop();
 
-            // Load game scripts
-            var jsList = config[CONFIG_KEY.jsList];
-            if (jsList) {
-                cc.loader.loadJsWithImg(jsList, function (err) {
-                    if (err) throw new Error(err);
-                    self._prepared = true;
-                    if (cb) cb();
-                });
-            }
-            else {
-                if (cb) cb();
-            }
+            if (cb) cb();
 
             return;
         }
 
         // Engine not loaded yet
-        cc.initEngine(this.config, function () {
+        initEngine(this.config, function () {
             self.prepare(cb);
         });
     },
@@ -2564,23 +2410,23 @@ cc.game = /** @lends cc.game# */{
      */
     run: function (config, onStart) {
         if (typeof config === 'function') {
-            cc.game.onStart = config;
+            game.onStart = config;
         }
         else {
             if (config) {
                 if (typeof config === 'string') {
-                    if (!cc.game.config) this._loadConfig();
-                    cc.game.config[cc.game.CONFIG_KEY.id] = config;
+                    if (!game.config) this._loadConfig();
+                    game.config[game.CONFIG_KEY.id] = config;
                 } else {
-                    cc.game.config = config;
+                    game.config = config;
                 }
             }
             if (typeof onStart === 'function') {
-                cc.game.onStart = onStart;
+                game.onStart = onStart;
             }
         }
 
-        this.prepare(cc.game.onStart && cc.game.onStart.bind(cc.game));
+        this.prepare(game.onStart && game.onStart.bind(game));
     },
 
 //@Private Methods
@@ -2588,7 +2434,7 @@ cc.game = /** @lends cc.game# */{
 //  @Time ticker section
     _setAnimFrame: function () {
         this._lastTime = new Date();
-        var frameRate = cc.game.config[cc.game.CONFIG_KEY.frameRate];
+        var frameRate = game.config[game.CONFIG_KEY.frameRate];
         this._frameTime = 1000 / frameRate;
         if (frameRate !== 60 && frameRate !== 30) {
             window.requestAnimFrame = this._stTime;
@@ -2616,10 +2462,10 @@ cc.game = /** @lends cc.game# */{
     },
     _stTime: function (callback) {
         var currTime = new Date().getTime();
-        var timeToCall = Math.max(0, cc.game._frameTime - (currTime - cc.game._lastTime));
+        var timeToCall = Math.max(0, game._frameTime - (currTime - game._lastTime));
         var id = window.setTimeout(function() { callback(); },
             timeToCall);
-        cc.game._lastTime = currTime + timeToCall;
+        game._lastTime = currTime + timeToCall;
         return id;
     },
     _ctTime: function (id) {
@@ -2628,7 +2474,6 @@ cc.game = /** @lends cc.game# */{
     //Run game.
     _runMainLoop: function () {
         var self = this, callback, config = self.config, CONFIG_KEY = self.CONFIG_KEY,
-            director = cc.director,
             skip = true, frameRate = config[CONFIG_KEY.frameRate];
 
         director.setDisplayStats(config[CONFIG_KEY.showFPS]);
@@ -2680,13 +2525,13 @@ cc.game = /** @lends cc.game# */{
                 _src = cocos_script[i].src;
                 if (_src) {
                     _resPath = /(.*)\//.exec(_src)[0];
-                    cc.loader.resPath = _resPath;
-                    _src = cc.path.join(_resPath, 'project.json');
+                    loader.resPath = _resPath;
+                    _src = path.join(_resPath, 'project.json');
                 }
-                cc.loader.loadTxt(_src, loaded);
+                loader.loadTxt(_src, loaded);
             }
             if (!txt) {
-                cc.loader.loadTxt("project.json", loaded);
+                loader.loadTxt("project.json", loaded);
             }
         }
     },
@@ -2718,13 +2563,13 @@ cc.game = /** @lends cc.game# */{
         // Avoid setup to be called twice.
         if (this._rendererInitialized) return;
 
-        if (!cc._supportRender) {
+        if (!_supportRender) {
             throw new Error("The renderer doesn't support the renderMode " + this.config[this.CONFIG_KEY.renderMode]);
         }
 
-        var el = this.config[cc.game.CONFIG_KEY.id],
+        var el = this.config[game.CONFIG_KEY.id],
             win = window,
-            element = cc.$(el) || cc.$('#' + el),
+            element = $(el) || $('#' + el),
             localCanvas, localContainer, localConStyle;
 
         if (element.tagName === "CANVAS") {
@@ -2732,19 +2577,19 @@ cc.game = /** @lends cc.game# */{
             height = height || element.height;
 
             //it is already a canvas, we wrap it around with a div
-            this.canvas = cc._canvas = localCanvas = element;
-            this.container = cc.container = localContainer = document.createElement("DIV");
+            this.canvas = _canvas = localCanvas = element;
+            this.container = container = localContainer = document.createElement("DIV");
             if (localCanvas.parentNode)
                 localCanvas.parentNode.insertBefore(localContainer, localCanvas);
         } else {
             //we must make a new canvas and place into this element
             if (element.tagName !== "DIV") {
-                cc.log("Warning: target element is not a DIV or CANVAS");
+                log("Warning: target element is not a DIV or CANVAS");
             }
             width = width || element.clientWidth;
             height = height || element.clientHeight;
-            this.canvas = cc._canvas = localCanvas = cc.$(document.createElement("CANVAS"));
-            this.container = cc.container = localContainer = document.createElement("DIV");
+            this.canvas = _canvas = localCanvas = $(document.createElement("CANVAS"));
+            this.container = container = localContainer = document.createElement("DIV");
             element.appendChild(localContainer);
         }
         localContainer.setAttribute('id', 'Cocos2dGameContainer');
@@ -2756,33 +2601,33 @@ cc.game = /** @lends cc.game# */{
         localCanvas.setAttribute("height", height || 320);
         localCanvas.setAttribute("tabindex", 99);
 
-        if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
-            this._renderContext = cc._renderContext = cc.webglContext
-             = cc.create3DContext(localCanvas, {
+        if (_renderType === game.RENDER_TYPE_WEBGL) {
+            this._renderContext = _renderContext = webglContext
+             = create3DContext(localCanvas, {
                 'stencil': true,
                 'alpha': false
             });
         }
         // WebGL context created successfully
         if (this._renderContext) {
-            cc.renderer = cc.rendererWebGL;
+            renderer = rendererWebGL;
             win.gl = this._renderContext; // global variable declared in CCMacro.js
-            cc.renderer.init();
-            cc._drawingUtil = new cc.DrawingPrimitiveWebGL(this._renderContext);
-            cc.textureCache._initializingRenderer();
-            cc.glExt = {};
-            cc.glExt.instanced_arrays = win.gl.getExtension("ANGLE_instanced_arrays");
-            cc.glExt.element_uint = win.gl.getExtension("OES_element_index_uint");
+            renderer.init();
+            _drawingUtil = new DrawingPrimitiveWebGL(this._renderContext);
+            textureCache._initializingRenderer();
+            glExt = {};
+            glExt.instanced_arrays = win.gl.getExtension("ANGLE_instanced_arrays");
+            glExt.element_uint = win.gl.getExtension("OES_element_index_uint");
         } else {
-            cc._renderType = cc.game.RENDER_TYPE_CANVAS;
-            cc.renderer = cc.rendererCanvas;
-            this._renderContext = cc._renderContext = new cc.CanvasContextWrapper(localCanvas.getContext("2d"));
-            cc._drawingUtil = cc.DrawingPrimitiveCanvas ? new cc.DrawingPrimitiveCanvas(this._renderContext) : null;
+            _renderType = game.RENDER_TYPE_CANVAS;
+            renderer = rendererCanvas;
+            this._renderContext = _renderContext = new CanvasContextWrapper(localCanvas.getContext("2d"));
+            _drawingUtil = DrawingPrimitiveCanvas ? new DrawingPrimitiveCanvas(this._renderContext) : null;
         }
 
-        cc._gameDiv = localContainer;
-        cc.game.canvas.oncontextmenu = function () {
-            if (!cc._isContextMenuEnable) return false;
+        _gameDiv = localContainer;
+        game.canvas.oncontextmenu = function () {
+            if (!_isContextMenuEnable) return false;
         };
 
         this.dispatchEvent(this.EVENT_RENDERER_INITED, true);
@@ -2793,22 +2638,22 @@ cc.game = /** @lends cc.game# */{
     _initEvents: function () {
         var win = window, hidden;
 
-        this._eventHide = this._eventHide || new cc.EventCustom(this.EVENT_HIDE);
+        this._eventHide = this._eventHide || new EventCustom(this.EVENT_HIDE);
         this._eventHide.setUserData(this);
-        this._eventShow = this._eventShow || new cc.EventCustom(this.EVENT_SHOW);
+        this._eventShow = this._eventShow || new EventCustom(this.EVENT_SHOW);
         this._eventShow.setUserData(this);
 
         // register system events
         if (this.config[this.CONFIG_KEY.registerSystemEvent])
-            cc.inputManager.registerSystemEvent(this.canvas);
+            inputManager.registerSystemEvent(this.canvas);
 
-        if (!cc.isUndefined(document.hidden)) {
+        if (!isUndefined(document.hidden)) {
             hidden = "hidden";
-        } else if (!cc.isUndefined(document.mozHidden)) {
+        } else if (!isUndefined(document.mozHidden)) {
             hidden = "mozHidden";
-        } else if (!cc.isUndefined(document.msHidden)) {
+        } else if (!isUndefined(document.msHidden)) {
             hidden = "msHidden";
-        } else if (!cc.isUndefined(document.webkitHidden)) {
+        } else if (!isUndefined(document.webkitHidden)) {
             hidden = "webkitHidden";
         }
 
@@ -2820,12 +2665,12 @@ cc.game = /** @lends cc.game# */{
             "qbrowserVisibilityChange"
         ];
         var onHidden = function () {
-            if (cc.eventManager && cc.game._eventHide)
-                cc.eventManager.dispatchEvent(cc.game._eventHide);
+            if (eventManager && game._eventHide)
+                eventManager.dispatchEvent(game._eventHide);
         };
         var onShow = function () {
-            if (cc.eventManager && cc.game._eventShow)
-                cc.eventManager.dispatchEvent(cc.game._eventShow);
+            if (eventManager && game._eventShow)
+                eventManager.dispatchEvent(game._eventShow);
         };
 
         if (hidden) {
@@ -2852,18 +2697,20 @@ cc.game = /** @lends cc.game# */{
             win.addEventListener("pageshow", onShow, false);
         }
 
-        cc.eventManager.addCustomListener(cc.game.EVENT_HIDE, function () {
-            cc.game.pause();
+        eventManager.addCustomListener(game.EVENT_HIDE, function () {
+            game.pause();
         });
-        cc.eventManager.addCustomListener(cc.game.EVENT_SHOW, function () {
-            cc.game.resume();
+        eventManager.addCustomListener(game.EVENT_SHOW, function () {
+            game.resume();
         });
     }
 };
+
+setGame(game)
 //+++++++++++++++++++++++++something about CCGame end+++++++++++++++++++++++++++++
 
 Function.prototype.bind = Function.prototype.bind || function (oThis) {
-    if (!cc.isFunction(this)) {
+    if (!isFunction(this)) {
         // closest thing possible to the ECMAScript 5
         // internal IsCallable function
         throw new TypeError("Function.prototype.bind - what is trying to be bound is not callable");

@@ -1,3 +1,6 @@
+import { math } from './utility.js'
+import { defineGetterSetter } from '../core/platform/CCClass.js'
+import { sys } from '../../CCBoot.js'
 /**
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -26,10 +29,10 @@
  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-(function(cc) {
+(function() {
 	var _useSIMD = false;
 
-	var mat4Proto = cc.math.Matrix4.prototype;
+	var mat4Proto = math.Matrix4.prototype;
 	var mat4Inverse = mat4Proto.inverse;
     var mat4IsIdentity = mat4Proto.isIdentity;
     var mat4Transpose = mat4Proto.transpose;
@@ -39,7 +42,7 @@
     var mat4Equals = mat4Proto.equals;
     var mat4LookAt = mat4Proto.lookAt;
 
-    var vec3Proto = cc.math.Vec3.prototype;
+    var vec3Proto = math.Vec3.prototype;
     var vec3TransformCoord = vec3Proto.transformCoord;
 
 	function _isEnabledSIMD () {
@@ -74,5 +77,5 @@
 		_useSIMD = enable;
 	}
 
-    cc.defineGetterSetter(cc.sys, "useSIMD", _isEnabledSIMD, _enableSIMD);
-})(cc);
+    defineGetterSetter(sys, "useSIMD", _isEnabledSIMD, _enableSIMD);
+})();

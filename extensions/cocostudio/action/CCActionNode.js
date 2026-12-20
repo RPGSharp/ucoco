@@ -1,3 +1,10 @@
+import { color } from '../../../cocos2d/core/platform/CCTypes.js'
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { arrayRemoveObject } from '../../../cocos2d/core/platform/CCMacro.js'
+import { sequence } from '../../../cocos2d/actions/CCActionInterval.js'
+import { spawn } from '../../../cocos2d/actions/CCActionInterval.js'
+import { ccui } from '../../ccui/system/CocosGUI.js'
+import { ccs } from '../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -143,7 +150,7 @@ ccs.ActionNode = ccs.Class.extend(/** @lends ccs.ActionNode# */{
                 actionFrame.frameIndex = frameIndex;
                 actionFrame.setEasingType(frameTweenType);
                 actionFrame.setEasingParameter(frameTweenParameter);
-                actionFrame.setColor(cc.color(colorR, colorG, colorB));
+                actionFrame.setColor(color(colorR, colorG, colorB));
                 actionArray = this._frameArray[ccs.FRAME_TYPE_TINT];
                 actionArray.push(actionFrame);
             }
@@ -214,7 +221,7 @@ ccs.ActionNode = ccs.Class.extend(/** @lends ccs.ActionNode# */{
      * @returns {cc.Node}
      */
     getActionNode: function () {
-        if (this._object instanceof cc.Node)
+        if (this._object instanceof Node)
             return this._object;
         return null;
     },
@@ -253,7 +260,7 @@ ccs.ActionNode = ccs.Class.extend(/** @lends ccs.ActionNode# */{
             return;
         var frameType = frame.frameType;
         var array = this._frameArray[frameType];
-        cc.arrayRemoveObject(array, frame);
+        arrayRemoveObject(array, frame);
     },
 
     /**
@@ -288,14 +295,14 @@ ccs.ActionNode = ccs.Class.extend(/** @lends ccs.ActionNode# */{
                     locSequenceArray.push(locAction);
             }
             if (locSequenceArray) {
-                var locSequence = cc.sequence(locSequenceArray);
+                var locSequence = sequence(locSequenceArray);
                 if (locSequence !== null)
                     locSpawnArray.push(locSequence);
             }
         }
 
         this._action = null;
-        this._actionSpawn = cc.spawn(locSpawnArray);
+        this._actionSpawn = spawn(locSpawnArray);
         return this._actionSpawn;
     },
 
@@ -307,9 +314,9 @@ ccs.ActionNode = ccs.Class.extend(/** @lends ccs.ActionNode# */{
         if (!this._object || !this._actionSpawn)
             return;
         if (fun)
-            this._action = cc.sequence(this._actionSpawn, fun);
+            this._action = sequence(this._actionSpawn, fun);
         else
-            this._action = cc.sequence(this._actionSpawn);
+            this._action = sequence(this._actionSpawn);
         this._runAction();
     },
 

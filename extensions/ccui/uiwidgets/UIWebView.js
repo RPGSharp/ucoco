@@ -1,3 +1,12 @@
+import { container } from '../../../CCBoot.js'
+import { eventManager } from '../../../cocos2d/core/event-manager/CCEventManager.js'
+import { game } from '../../../CCBoot.js'
+import { view } from '../../../CCBoot.js'
+import { log } from '../../../CCDebugger.js'
+import { sys } from '../../../CCBoot.js'
+import { _renderType } from '../../../CCBoot.js'
+import { Node } from '../../../cocos2d/core/base-nodes/CCNode.js'
+import { ccui } from '../system/CocosGUI.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -43,13 +52,11 @@ ccui.WebView = ccui.Widget.extend(/** @lends ccui.WebView# */{
 
     visit: function () {
         var cmd = this._renderCmd,
-            div = cmd._div,
-            container = cc.container,
-            eventManager = cc.eventManager;
+            div = cmd._div;
         if (this._visible) {
             container.appendChild(div);
             if (this._listener === null)
-                this._listener = eventManager.addCustomListener(cc.game.EVENT_RESIZE, function () {
+                this._listener = eventManager.addCustomListener(game.EVENT_RESIZE, function () {
                     cmd.resize();
                 });
         } else {
@@ -61,12 +68,12 @@ ccui.WebView = ccui.Widget.extend(/** @lends ccui.WebView# */{
             }
             if (hasChild)
                 container.removeChild(div);
-            var list = eventManager._listenersMap[cc.game.EVENT_RESIZE].getFixedPriorityListeners();
+            var list = eventManager._listenersMap[game.EVENT_RESIZE].getFixedPriorityListeners();
             eventManager._removeListenerInVector(list, cmd._listener);
             cmd._listener = null;
         }
         cmd.updateStatus();
-        cmd.resize(cc.view);
+        cmd.resize(view);
     },
 
     setJavascriptInterfaceScheme: function (scheme) {
@@ -90,7 +97,7 @@ ccui.WebView = ccui.Widget.extend(/** @lends ccui.WebView# */{
      * Stop loading
      */
     stopLoading: function () {
-        cc.log("Web does not support loading");
+        log("Web does not support loading");
     },
 
     /**
@@ -109,7 +116,7 @@ ccui.WebView = ccui.Widget.extend(/** @lends ccui.WebView# */{
      * Determine whether to go back
      */
     canGoBack: function () {
-        cc.log("Web does not support query history");
+        log("Web does not support query history");
         return true;
     },
 
@@ -117,7 +124,7 @@ ccui.WebView = ccui.Widget.extend(/** @lends ccui.WebView# */{
      * Determine whether to go forward
      */
     canGoForward: function () {
-        cc.log("Web does not support query history");
+        log("Web does not support query history");
         return true;
     },
 
@@ -127,7 +134,7 @@ ccui.WebView = ccui.Widget.extend(/** @lends ccui.WebView# */{
     goBack: function () {
         try {
             if (ccui.WebView._polyfill.closeHistory)
-                return cc.log("The current browser does not support the GoBack");
+                return log("The current browser does not support the GoBack");
             var iframe = this._renderCmd._iframe;
             if (iframe) {
                 var win = iframe.contentWindow;
@@ -139,7 +146,7 @@ ccui.WebView = ccui.Widget.extend(/** @lends ccui.WebView# */{
                     }
             }
         } catch (err) {
-            cc.log(err);
+            log(err);
         }
     },
 
@@ -149,7 +156,7 @@ ccui.WebView = ccui.Widget.extend(/** @lends ccui.WebView# */{
     goForward: function () {
         try {
             if (ccui.WebView._polyfill.closeHistory)
-                return cc.log("The current browser does not support the GoForward");
+                return log("The current browser does not support the GoForward");
             var iframe = this._renderCmd._iframe;
             if (iframe) {
                 var win = iframe.contentWindow;
@@ -161,7 +168,7 @@ ccui.WebView = ccui.Widget.extend(/** @lends ccui.WebView# */{
                     }
             }
         } catch (err) {
-            cc.log(err);
+            log(err);
         }
     },
 
@@ -186,7 +193,7 @@ ccui.WebView = ccui.Widget.extend(/** @lends ccui.WebView# */{
      * Limited scale
      */
     setScalesPageToFit: function () {
-        cc.log("Web does not support zoom");
+        log("Web does not support zoom");
     },
 
     /**
@@ -258,15 +265,15 @@ ccui.WebView.EventType = {
         enableDiv: false
     };
 
-    if (cc.sys.os === cc.sys.OS_IOS)
+    if (sys.os === sys.OS_IOS)
         polyfill.enableDiv = true;
 
-    if (cc.sys.isMobile) {
-        if (cc.sys.browserType === cc.sys.BROWSER_TYPE_FIREFOX) {
+    if (sys.isMobile) {
+        if (sys.browserType === sys.BROWSER_TYPE_FIREFOX) {
             polyfill.enableBG = true;
         }
     } else {
-        if (cc.sys.browserType === cc.sys.BROWSER_TYPE_IE) {
+        if (sys.browserType === sys.BROWSER_TYPE_IE) {
             polyfill.closeHistory = true;
         }
     }
@@ -277,10 +284,10 @@ ccui.WebView.EventType = {
 (function (polyfill) {
 
     var RenderCmd = null;
-    if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
-        RenderCmd = cc.Node.WebGLRenderCmd;
+    if (_renderType === game.RENDER_TYPE_WEBGL) {
+        RenderCmd = Node.WebGLRenderCmd;
     } else {
-        RenderCmd = cc.Node.CanvasRenderCmd;
+        RenderCmd = Node.CanvasRenderCmd;
     }
 
     ccui.WebView.RenderCmd = function (node) {
@@ -324,17 +331,17 @@ ccui.WebView.EventType = {
 
     proto.transform = function (parentCmd, recursive) {
         this.originTransform(parentCmd, recursive);
-        this.updateMatrix(this._worldTransform, cc.view._scaleX, cc.view._scaleY);
+        this.updateMatrix(this._worldTransform, view._scaleX, view._scaleY);
     };
 
     proto.updateStatus = function () {
-        polyfill.devicePixelRatio = cc.view.isRetinaEnabled();
-        var flags = cc.Node._dirtyFlags, locFlag = this._dirtyFlag;
+        polyfill.devicePixelRatio = view.isRetinaEnabled();
+        var flags = Node._dirtyFlags, locFlag = this._dirtyFlag;
         if (locFlag & flags.transformDirty) {
             //update the transform
             this.transform(this.getParentRenderCmd(), true);
-            this.updateMatrix(this._worldTransform, cc.view._scaleX, cc.view._scaleY);
-            this._dirtyFlag = this._dirtyFlag & cc.Node._dirtyFlags.transformDirty ^ this._dirtyFlag;
+            this.updateMatrix(this._worldTransform, view._scaleX, view._scaleY);
+            this._dirtyFlag = this._dirtyFlag & Node._dirtyFlags.transformDirty ^ this._dirtyFlag;
         }
 
         if (locFlag & flags.orderDirty) {
@@ -343,13 +350,12 @@ ccui.WebView.EventType = {
     };
 
     proto.resize = function (view) {
-        view = view || cc.view;
-        var node = this._node,
-            eventManager = cc.eventManager;
+        view = view || view;
+        var node = this._node;
         if (node._parent && node._visible)
             this.updateMatrix(this._worldTransform, view._scaleX, view._scaleY);
         else {
-            var list = eventManager._listenersMap[cc.game.EVENT_RESIZE].getFixedPriorityListeners();
+            var list = eventManager._listenersMap[game.EVENT_RESIZE].getFixedPriorityListeners();
             eventManager._removeListenerInVector(list, this._listener);
             this._listener = null;
         }
@@ -358,12 +364,12 @@ ccui.WebView.EventType = {
     proto.updateMatrix = function (t, scaleX, scaleY) {
         var node = this._node;
         if (polyfill.devicePixelRatio) {
-            var dpr = cc.view.getDevicePixelRatio();
+            var dpr = view.getDevicePixelRatio();
             scaleX = scaleX / dpr;
             scaleY = scaleY / dpr;
         }
         if (this._loaded === false) return;
-        var containerStyle = cc.game.container.style,
+        var containerStyle = game.container.style,
             offsetX = parseInt(containerStyle.paddingLeft),
             offsetY = parseInt(containerStyle.paddingBottom),
             cw = node._contentSize.width,
@@ -410,13 +416,13 @@ ccui.WebView.EventType = {
         var div = this._div;
         if (div) {
             var hasChild = false;
-            if ('contains' in cc.container) {
-                hasChild = cc.container.contains(div);
+            if ('contains' in container) {
+                hasChild = container.contains(div);
             } else {
-                hasChild = cc.container.compareDocumentPosition(div) % 16;
+                hasChild = container.compareDocumentPosition(div) % 16;
             }
             if (hasChild)
-                cc.container.removeChild(div);
+                container.removeChild(div);
         }
     };
 

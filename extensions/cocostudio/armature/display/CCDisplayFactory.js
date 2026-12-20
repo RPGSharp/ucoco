@@ -1,3 +1,9 @@
+import { Node } from '../../../../cocos2d/core/base-nodes/CCNode.js'
+import { pointApplyAffineTransform } from '../../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { affineTransformConcat } from '../../../../cocos2d/core/cocoa/CCAffineTransform.js'
+import { p } from '../../../../cocos2d/core/cocoa/CCGeometry.js'
+import { ParticleSystem } from '../../../../cocos2d/particle/CCParticleSystem.js'
+import { ccs } from '../../CocoStudio.js'
 /****************************************************************************
  Copyright (c) 2011-2012 cocos2d-x.org
  Copyright (c) 2013-2014 Chukong Technologies Inc.
@@ -68,7 +74,7 @@ ccs.displayFactory = {
         switch (bone.getDisplayRenderNodeType()) {
             case ccs.DISPLAY_TYPE_SPRITE:
                 if (dirty) {
-                    display._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+                    display._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
                     display.updateArmatureTransform();
                 }
                 break;
@@ -97,10 +103,10 @@ ccs.displayFactory = {
                     helpTransform.d = displayTransform.d;
                     helpTransform.tx = displayTransform.tx;
                     helpTransform.ty = displayTransform.ty;
-                    var anchorPoint = cc.pointApplyAffineTransform(node.getAnchorPointInPoints(), helpTransform);
+                    var anchorPoint = pointApplyAffineTransform(node.getAnchorPointInPoints(), helpTransform);
                     helpTransform.tx = anchorPoint.x;
                     helpTransform.ty = anchorPoint.y;
-                    var t = cc.affineTransformConcat(helpTransform, bone.getArmature().getNodeToParentTransform());
+                    var t = affineTransformConcat(helpTransform, bone.getArmature().getNodeToParentTransform());
                     detector.updateTransform(t);
                 }
             }
@@ -153,7 +159,7 @@ ccs.displayFactory = {
         var textureData = ccs.armatureDataManager.getTextureData(textureName);
         if (textureData) {
             //! Init display anchorPoint, every Texture have a anchor point
-            skin.setAnchorPoint(cc.p(textureData.pivotX, textureData.pivotY));
+            skin.setAnchorPoint(p(textureData.pivotX, textureData.pivotY));
         }
 
         if (ccs.ENABLE_PHYSICS_CHIPMUNK_DETECT || ccs.ENABLE_PHYSICS_SAVE_CALCULATED_VERTEX) {
@@ -196,7 +202,7 @@ ccs.displayFactory = {
 
     createParticleDisplay: function (bone, decoDisplay) {
         var displayData = decoDisplay.getDisplayData();
-        var system = new cc.ParticleSystem(displayData.displayName);
+        var system = new ParticleSystem(displayData.displayName);
 
         system.removeFromParent();
         system.cleanup();

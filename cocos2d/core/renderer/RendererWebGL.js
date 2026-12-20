@@ -1,3 +1,16 @@
+export let rendererWebGL
+import { _renderContext } from '../../../CCBoot.js'
+import { color } from '../platform/CCTypes.js'
+import { math } from '../../kazmath/utility.js'
+import { BATCH_VERTEX_COUNT } from '../platform/CCMacro.js'
+import { sys } from '../../../CCBoot.js'
+import { arrayRemoveObject } from '../platform/CCMacro.js'
+import { glBlendFunc } from '../../shaders/CCGLStateCache.js'
+import { glBindTexture2DN } from '../../shaders/CCGLStateCache.js'
+import { VERTEX_ATTRIB_POSITION } from '../platform/CCMacro.js'
+import { VERTEX_ATTRIB_COLOR } from '../platform/CCMacro.js'
+import { VERTEX_ATTRIB_TEX_COORDS } from '../platform/CCMacro.js'
+import { g_NumberOfDraws, incGNumberOfDraws } from '../CCDirector.js'
 /****************************************************************************
  Copyright (c) 2013-2016 Chukong Technologies Inc.
 
@@ -22,7 +35,7 @@
  THE SOFTWARE.
  ****************************************************************************/
 
-cc.rendererWebGL = (function () {
+rendererWebGL = (function () {
 
 // Internal variables
     // Batching general informations
@@ -62,7 +75,7 @@ var _batchedInfo = {
 // Inspired from @Heishe's gotta-batch-them-all branch
 // https://github.com/Talisca/cocos2d-html5/commit/de731f16414eb9bcaa20480006897ca6576d362c
 function updateBuffer (numVertex) {
-    var gl = cc._renderContext;
+    var gl = _renderContext;
     // Update index buffer size
     if (_indexBuffer) {
         var indexCount = Math.ceil(numVertex / 4) * 6;
@@ -98,7 +111,7 @@ function updateBuffer (numVertex) {
 // Inspired from @Heishe's gotta-batch-them-all branch
 // https://github.com/Talisca/cocos2d-html5/commit/de731f16414eb9bcaa20480006897ca6576d362c
 function initQuadBuffer (numVertex) {
-    var gl = cc._renderContext;
+    var gl = _renderContext;
     if (_indexBuffer === null) {
         // TODO do user need to release the memory ?
         _vertexBuffer = gl.createBuffer();
@@ -129,17 +142,17 @@ return {
     _cacheToBufferCmds: {},                              // an array saves the renderer commands need for cache to other canvas
     _cacheInstanceIds: [],
     _currentID: 0,
-    _clearColor: cc.color(0, 0, 0, 255),              //background color,default BLACK
+    _clearColor: color(0, 0, 0, 255),              //background color,default BLACK
 
     init: function () {
-        var gl = cc._renderContext;
+        var gl = _renderContext;
         gl.disable(gl.CULL_FACE);
         gl.disable(gl.DEPTH_TEST);
 
-        this.mat4Identity = new cc.math.Matrix4();
+        this.mat4Identity = new math.Matrix4();
         this.mat4Identity.identity();
-        initQuadBuffer(cc.BATCH_VERTEX_COUNT);
-        if (cc.sys.os === cc.sys.OS_IOS) {
+        initQuadBuffer(BATCH_VERTEX_COUNT);
+        if (sys.os === sys.OS_IOS) {
             _IS_IOS = true;
         }
     },
@@ -181,7 +194,7 @@ return {
         }
 
         var locIDs = this._cacheInstanceIds;
-        cc.arrayRemoveObject(locIDs, instanceID);
+        arrayRemoveObject(locIDs, instanceID);
     },
 
     /**
@@ -191,7 +204,7 @@ return {
     _renderingToBuffer: function (renderTextureId) {
         renderTextureId = renderTextureId || this._currentID;
         var locCmds = this._cacheToBufferCmds[renderTextureId];
-        var ctx = cc._renderContext;
+        var ctx = _renderContext;
         this.rendering(ctx, locCmds);
         this._removeCache(renderTextureId);
 
@@ -243,13 +256,13 @@ return {
     },
 
     clear: function () {
-        var gl = cc._renderContext;
+        var gl = _renderContext;
         gl.clearColor(this._clearColor.r / 255, this._clearColor.g / 255, this._clearColor.b / 255, this._clearColor.a / 255);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     },
 
     setDepthTest: function (enable) {
-        var gl = cc._renderContext;
+        var gl = _renderContext;
         if (enable) {
             gl.clearDepth(1.0);
             gl.enable(gl.DEPTH_TEST);
@@ -375,7 +388,7 @@ return {
             return;
         }
 
-        var gl = cc._renderContext;
+        var gl = _renderContext;
         var texture = _batchedInfo.texture;
         var glProgramState = _batchedInfo.glProgramState;
         var uploadAll = _batchingSize > _maxVertexSize * 0.5;
@@ -385,8 +398,8 @@ return {
             glProgramState.getGLProgram()._updateProjectionUniform();
         }
 
-        cc.glBlendFunc(_batchedInfo.blendSrc, _batchedInfo.blendDst);
-        cc.glBindTexture2DN(0, texture);                   // = cc.glBindTexture2D(texture);
+        glBlendFunc(_batchedInfo.blendSrc, _batchedInfo.blendDst);
+        glBindTexture2DN(0, texture);                   // = cc.glBindTexture2D(texture);
 
         gl.bindBuffer(gl.ARRAY_BUFFER, _vertexBuffer);
         // upload the vertex data to the gl buffer
@@ -398,12 +411,12 @@ return {
             gl.bufferData(gl.ARRAY_BUFFER, view, gl.DYNAMIC_DRAW);
         }
 
-        gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_POSITION);
-        gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_COLOR);
-        gl.enableVertexAttribArray(cc.VERTEX_ATTRIB_TEX_COORDS);
-        gl.vertexAttribPointer(cc.VERTEX_ATTRIB_POSITION, 3, gl.FLOAT, false, 24, 0);
-        gl.vertexAttribPointer(cc.VERTEX_ATTRIB_COLOR, 4, gl.UNSIGNED_BYTE, true, 24, 12);
-        gl.vertexAttribPointer(cc.VERTEX_ATTRIB_TEX_COORDS, 2, gl.FLOAT, false, 24, 16);
+        gl.enableVertexAttribArray(VERTEX_ATTRIB_POSITION);
+        gl.enableVertexAttribArray(VERTEX_ATTRIB_COLOR);
+        gl.enableVertexAttribArray(VERTEX_ATTRIB_TEX_COORDS);
+        gl.vertexAttribPointer(VERTEX_ATTRIB_POSITION, 3, gl.FLOAT, false, 24, 0);
+        gl.vertexAttribPointer(VERTEX_ATTRIB_COLOR, 4, gl.UNSIGNED_BYTE, true, 24, 12);
+        gl.vertexAttribPointer(VERTEX_ATTRIB_TEX_COORDS, 2, gl.FLOAT, false, 24, 16);
 
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, _indexBuffer);
         if (!_prevIndexSize || !_pureQuad || _indexSize > _prevIndexSize) {
@@ -416,7 +429,7 @@ return {
         }
         gl.drawElements(gl.TRIANGLES, _indexSize, gl.UNSIGNED_SHORT, 0);
 
-        cc.g_NumberOfDraws++;
+        incGNumberOfDraws();
 
         if (_pureQuad) {
             _prevIndexSize = _indexSize;
@@ -436,7 +449,7 @@ return {
     rendering: function (ctx, cmds) {
         var locCmds = cmds || this._renderCmds,
             i, len, cmd,
-            context = ctx || cc._renderContext;
+            context = ctx || _renderContext;
 
         // Reset buffer for rendering
         context.bindBuffer(gl.ARRAY_BUFFER, null);

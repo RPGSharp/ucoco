@@ -1,3 +1,18 @@
+import { AtlasNode } from './CCAtlasNode.js'
+import { color } from '../platform/CCTypes.js'
+import { math } from '../../kazmath/utility.js'
+import { shaderCache } from '../../shaders/CCShaderCache.js'
+import { SHADER_POSITION_TEXTURE_UCOLOR } from '../platform/CCMacro.js'
+import { _renderContext } from '../../../CCBoot.js'
+import { Node } from './CCNode.js'
+import { SRC_ALPHA } from '../platform/CCMacro.js'
+import { ONE_MINUS_SRC_ALPHA } from '../platform/CCMacro.js'
+import { glBlendFunc } from '../../shaders/CCGLStateCache.js'
+import { BLEND_SRC } from '../platform/CCMacro.js'
+import { BLEND_DST } from '../platform/CCMacro.js'
+import { TextureAtlas } from '../textures/CCTextureAtlas.js'
+import { log } from '../../../CCDebugger.js'
+import { _LogInfos } from '../../../CCDebugger.js'
 /****************************************************************************
  Copyright (c) 2013-2014 Chukong Technologies Inc.
 
@@ -26,30 +41,30 @@
  * cc.AtlasNode's rendering objects of WebGL
  */
 (function () {
-    cc.AtlasNode.WebGLRenderCmd = function (renderableObject) {
+    AtlasNode.WebGLRenderCmd = function (renderableObject) {
         this._rootCtor(renderableObject);
         this._needDraw = true;
         this._textureAtlas = null;
-        this._colorUnmodified = cc.color.WHITE;
+        this._colorUnmodified = color.WHITE;
         this._colorF32Array = null;
         this._uniformColor = null;
 
-        this._matrix = new cc.math.Matrix4();
+        this._matrix = new math.Matrix4();
         this._matrix.identity();
 
         //shader stuff
-        this._shaderProgram = cc.shaderCache.programForKey(cc.SHADER_POSITION_TEXTURE_UCOLOR);
-        this._uniformColor = cc._renderContext.getUniformLocation(this._shaderProgram.getProgram(), "u_color");
+        this._shaderProgram = shaderCache.programForKey(SHADER_POSITION_TEXTURE_UCOLOR);
+        this._uniformColor = _renderContext.getUniformLocation(this._shaderProgram.getProgram(), "u_color");
     };
 
-    var proto = cc.AtlasNode.WebGLRenderCmd.prototype = Object.create(cc.Node.WebGLRenderCmd.prototype);
-    proto.constructor = cc.AtlasNode.WebGLRenderCmd;
+    var proto = AtlasNode.WebGLRenderCmd.prototype = Object.create(Node.WebGLRenderCmd.prototype);
+    proto.constructor = AtlasNode.WebGLRenderCmd;
 
     proto._updateBlendFunc = function () {
         var node = this._node;
         if (!this._textureAtlas.texture.hasPremultipliedAlpha()) {
-            node._blendFunc.src = cc.SRC_ALPHA;
-            node._blendFunc.dst = cc.ONE_MINUS_SRC_ALPHA;
+            node._blendFunc.src = SRC_ALPHA;
+            node._blendFunc.dst = ONE_MINUS_SRC_ALPHA;
         }
     };
 
@@ -58,7 +73,7 @@
     };
 
     proto.rendering = function (ctx) {
-        var context = ctx || cc._renderContext, node = this._node;
+        var context = ctx || _renderContext, node = this._node;
 
         var wt = this._worldTransform;
         this._matrix.mat[0] = wt.a;
@@ -70,7 +85,7 @@
 
         this._glProgramState.apply(this._matrix);
 
-        cc.glBlendFunc(node._blendFunc.src, node._blendFunc.dst);
+        glBlendFunc(node._blendFunc.src, node._blendFunc.dst);
         if (this._uniformColor && this._colorF32Array) {
             context.uniform4fv(this._uniformColor, this._colorF32Array);
             this._textureAtlas.drawNumberOfQuads(node.quadsToDraw, 0);
@@ -81,19 +96,19 @@
         var node = this._node;
         node._itemWidth = tileWidth;
         node._itemHeight = tileHeight;
-        this._colorUnmodified = cc.color.WHITE;
+        this._colorUnmodified = color.WHITE;
         node._opacityModifyRGB = true;
 
-        node._blendFunc.src = cc.BLEND_SRC;
-        node._blendFunc.dst = cc.BLEND_DST;
+        node._blendFunc.src = BLEND_SRC;
+        node._blendFunc.dst = BLEND_DST;
 
         var locRealColor = node._realColor;
         this._colorF32Array = new Float32Array([locRealColor.r / 255.0, locRealColor.g / 255.0, locRealColor.b / 255.0, node._realOpacity / 255.0]);
-        this._textureAtlas = new cc.TextureAtlas();
+        this._textureAtlas = new TextureAtlas();
         this._textureAtlas.initWithTexture(texture, itemsToRender);
 
         if (!this._textureAtlas) {
-            cc.log(cc._LogInfos.AtlasNode__initWithTexture);
+            log(_LogInfos.AtlasNode__initWithTexture);
             return false;
         }
 
@@ -106,7 +121,7 @@
     };
 
     proto.setColor = function (color3) {
-        var temp = cc.color(color3.r, color3.g, color3.b), node = this._node;
+        var temp = color(color3.r, color3.g, color3.b), node = this._node;
         this._colorUnmodified = color3;
         var locDisplayedOpacity = this._displayedOpacity;
         if (node._opacityModifyRGB) {
@@ -114,12 +129,12 @@
             temp.g = temp.g * locDisplayedOpacity / 255;
             temp.b = temp.b * locDisplayedOpacity / 255;
         }
-        cc.Node.prototype.setColor.call(node, temp);
+        Node.prototype.setColor.call(node, temp);
     };
 
     proto.setOpacity = function (opacity) {
         var node = this._node;
-        cc.Node.prototype.setOpacity.call(node, opacity);
+        Node.prototype.setOpacity.call(node, opacity);
         // special opacity for premultiplied textures
         if (node._opacityModifyRGB) {
             node.color = this._colorUnmodified;

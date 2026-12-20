@@ -1,3 +1,27 @@
+import { rect as rect$cc } from '../cocoa/CCGeometry.js'
+import { setClass } from '../../../src/runtime-state.js'
+import './SpritesPropertyDefine.js'
+export let Sprite
+import { Node } from '../base-nodes/CCNode.js'
+import { p } from '../cocoa/CCGeometry.js'
+import { BLEND_SRC } from '../platform/CCMacro.js'
+import { BLEND_DST } from '../platform/CCMacro.js'
+import { assert } from '../../../src/runtime-state.js'
+import { _LogInfos } from '../../../CCDebugger.js'
+import { spriteFrameCache } from './CCSpriteFrameCache.js'
+import { animationCache } from './CCAnimationCache.js'
+import { log } from '../../../CCDebugger.js'
+import { Texture2D } from '../textures/CCTexture2D.js'
+import { SpriteFrame } from './CCSpriteFrame.js'
+import { textureCache } from '../textures/CCTextureCache.js'
+import { rectPointsToPixels } from '../platform/CCMacro.js'
+import { pointPointsToPixels } from '../platform/CCMacro.js'
+import { sizePointsToPixels } from '../platform/CCMacro.js'
+import { _renderType } from '../../../CCBoot.js'
+import { game } from '../../../CCBoot.js'
+import { EventHelper } from '../event-manager/CCEventHelper.js'
+import { isFunction } from '../../../src/runtime-state.js'
+import { _tmp } from '../platform/CCCommon.js'
 /****************************************************************************
  Copyright (c) 2008-2010 Ricardo Quesada
  Copyright (c) 2011-2012 cocos2d-x.org
@@ -83,7 +107,7 @@
  * @property {cc.SpriteBatchNode}   batchNode           - The batch node object if this sprite is rendered by cc.SpriteBatchNode.
  * @property {cc.V3F_C4B_T2F_Quad}  quad                - <@readonly> The quad (tex coords, vertex coords and color) information.
  */
-cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
+Sprite = Node.extend(/** @lends cc.Sprite# */{
     dirty: false,
     atlasIndex: 0,
     textureAtlas: null,
@@ -122,16 +146,16 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
 
     ctor: function (fileName, rect, rotated) {
         var self = this;
-        cc.Node.prototype.ctor.call(self);
+        Node.prototype.ctor.call(self);
         // default transform anchor: center
         this.setAnchorPoint(0.5, 0.5);
 
-        self._loader = new cc.Sprite.LoadManager();
+        self._loader = new Sprite.LoadManager();
         self._shouldBeHidden = false;
-        self._offsetPosition = cc.p(0, 0);
-        self._unflippedOffsetPositionFromCenter = cc.p(0, 0);
-        self._blendFunc = {src: cc.BLEND_SRC, dst: cc.BLEND_DST};
-        self._rect = cc.rect(0, 0, 0, 0);
+        self._offsetPosition = p(0, 0);
+        self._unflippedOffsetPositionFromCenter = p(0, 0);
+        self._blendFunc = {src: BLEND_SRC, dst: BLEND_DST};
+        self._rect = rect(0, 0, 0, 0);
 
         self._softInit(fileName, rect, rotated);
     },
@@ -200,7 +224,7 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
      * @return {cc.Rect}
      */
     getTextureRect: function () {
-        return cc.rect(this._rect);
+        return rect(this._rect);
     },
 
     /**
@@ -224,7 +248,7 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
      * @return {cc.Point}
      */
     getOffsetPosition: function () {
-        return cc.p(this._offsetPosition);
+        return p(this._offsetPosition);
     },
 
     _getOffsetX: function () {
@@ -249,7 +273,7 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
      * @return {Boolean}  true if the sprite is initialized properly, false otherwise.
      */
     initWithSpriteFrame: function (spriteFrame) {
-        cc.assert(spriteFrame, cc._LogInfos.Sprite_initWithSpriteFrame);
+        assert(spriteFrame, _LogInfos.Sprite_initWithSpriteFrame);
         return this.setSpriteFrame(spriteFrame);
     },
 
@@ -265,9 +289,9 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
      * sprite.initWithSpriteFrameName("grossini_dance_01.png");
      */
     initWithSpriteFrameName: function (spriteFrameName) {
-        cc.assert(spriteFrameName, cc._LogInfos.Sprite_initWithSpriteFrameName);
-        var frame = cc.spriteFrameCache.getSpriteFrame(spriteFrameName);
-        cc.assert(frame, spriteFrameName + cc._LogInfos.Sprite_initWithSpriteFrameName1);
+        assert(spriteFrameName, _LogInfos.Sprite_initWithSpriteFrameName);
+        var frame = spriteFrameCache.getSpriteFrame(spriteFrameName);
+        assert(frame, spriteFrameName + _LogInfos.Sprite_initWithSpriteFrameName1);
         return this.initWithSpriteFrame(frame);
     },
 
@@ -294,7 +318,7 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
         locRect.y = rect.y;
         locRect.width = rect.width;
         locRect.height = rect.height;
-        this._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+        this._renderCmd.setDirtyFlag(Node._dirtyFlags.transformDirty);
     },
 
     //
@@ -385,16 +409,16 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
      * @param {Number} frameIndex
      */
     setDisplayFrameWithAnimationName: function (animationName, frameIndex) {
-        cc.assert(animationName, cc._LogInfos.Sprite_setDisplayFrameWithAnimationName_3);
+        assert(animationName, _LogInfos.Sprite_setDisplayFrameWithAnimationName_3);
 
-        var cache = cc.animationCache.getAnimation(animationName);
+        var cache = animationCache.getAnimation(animationName);
         if (!cache) {
-            cc.log(cc._LogInfos.Sprite_setDisplayFrameWithAnimationName);
+            log(_LogInfos.Sprite_setDisplayFrameWithAnimationName);
             return;
         }
         var animFrame = cache.getFrames()[frameIndex];
         if (!animFrame) {
-            cc.log(cc._LogInfos.Sprite_setDisplayFrameWithAnimationName_2);
+            log(_LogInfos.Sprite_setDisplayFrameWithAnimationName_2);
             return;
         }
         this.setSpriteFrame(animFrame.getSpriteFrame());
@@ -419,30 +443,30 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
 
     _softInit: function (fileName, rect, rotated) {
         if (fileName === undefined)
-            cc.Sprite.prototype.init.call(this);
+            Sprite.prototype.init.call(this);
         else if (typeof fileName === 'string') {
             if (fileName[0] === "#") {
                 // Init with a sprite frame name
                 var frameName = fileName.substr(1, fileName.length - 1);
-                var spriteFrame = cc.spriteFrameCache.getSpriteFrame(frameName);
+                var spriteFrame = spriteFrameCache.getSpriteFrame(frameName);
                 if (spriteFrame)
                     this.initWithSpriteFrame(spriteFrame);
                 else
-                    cc.log("%s does not exist", fileName);
+                    log("%s does not exist", fileName);
             } else {
                 // Init  with filename and rect
-                cc.Sprite.prototype.init.call(this, fileName, rect);
+                Sprite.prototype.init.call(this, fileName, rect);
             }
         } else if (typeof fileName === "object") {
-            if (fileName instanceof cc.Texture2D) {
+            if (fileName instanceof Texture2D) {
                 // Init  with texture and rect
                 this.initWithTexture(fileName, rect, rotated);
-            } else if (fileName instanceof cc.SpriteFrame) {
+            } else if (fileName instanceof SpriteFrame) {
                 // Init with a sprite frame
                 this.initWithSpriteFrame(fileName);
             } else if ((fileName instanceof HTMLImageElement) || (fileName instanceof HTMLCanvasElement)) {
                 // Init with a canvas or image element
-                var texture2d = new cc.Texture2D();
+                var texture2d = new Texture2D();
                 texture2d.initWithElement(fileName);
                 texture2d.handleLoadedTexture();
                 this.initWithTexture(texture2d);
@@ -487,11 +511,11 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
         if (arguments.length > 0)
             return _t.initWithFile(arguments[0], arguments[1]);
 
-        cc.Node.prototype.init.call(_t);
+        Node.prototype.init.call(_t);
         _t.dirty = _t._recursiveDirty = false;
 
-        _t._blendFunc.src = cc.BLEND_SRC;
-        _t._blendFunc.dst = cc.BLEND_DST;
+        _t._blendFunc.src = BLEND_SRC;
+        _t._blendFunc.dst = BLEND_DST;
 
         _t.texture = null;
         _t._flippedX = _t._flippedY = false;
@@ -507,7 +531,7 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
 
         // updated in "useSelfRender"
         // Atlas: TexCoords
-        _t.setTextureRect(cc.rect(0, 0, 0, 0), false, cc.size(0, 0));
+        _t.setTextureRect(rect(0, 0, 0, 0), false, size(0, 0));
         return true;
     },
 
@@ -525,11 +549,11 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
      * @return {Boolean} true if the sprite is initialized properly, false otherwise.
      */
     initWithFile: function (filename, rect) {
-        cc.assert(filename, cc._LogInfos.Sprite_initWithFile);
+        assert(filename, _LogInfos.Sprite_initWithFile);
 
-        var tex = cc.textureCache.getTextureForKey(filename);
+        var tex = textureCache.getTextureForKey(filename);
         if (!tex) {
-            tex = cc.textureCache.addImage(filename);
+            tex = textureCache.addImage(filename);
         }
 
         if (!tex.isLoaded()) {
@@ -543,7 +567,7 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
 
         if (!rect) {
             var size = tex.getContentSize();
-            rect = cc.rect(0, 0, size.width, size.height);
+            rect = rect(0, 0, size.width, size.height);
         }
         return this.initWithTexture(tex, rect);
     },
@@ -561,7 +585,7 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
      */
     initWithTexture: function (texture, rect, rotated, counterclockwise) {
         var _t = this;
-        cc.assert(arguments.length !== 0, cc._LogInfos.CCSpriteBatchNode_initWithTexture);
+        assert(arguments.length !== 0, _LogInfos.CCSpriteBatchNode_initWithTexture);
         this._loader.clear();
 
         _t._textureLoaded = texture.isLoaded();
@@ -576,7 +600,7 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
         rotated = rotated || false;
         texture = this._renderCmd._handleTextureForRotatedTexture(texture, rect, rotated, counterclockwise);
 
-        if (!cc.Node.prototype.init.call(_t))
+        if (!Node.prototype.init.call(_t))
             return false;
 
         _t._batchNode = null;
@@ -584,8 +608,8 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
         _t.dirty = false;
         _t._opacityModifyRGB = true;
 
-        _t._blendFunc.src = cc.BLEND_SRC;
-        _t._blendFunc.dst = cc.BLEND_DST;
+        _t._blendFunc.src = BLEND_SRC;
+        _t._blendFunc.dst = BLEND_DST;
 
         _t._flippedX = _t._flippedY = false;
 
@@ -603,7 +627,7 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
         }
 
         if (!rect)
-            rect = cc.rect(0, 0, texture.width, texture.height);
+            rect = rect(0, 0, texture.width, texture.height);
 
         this._renderCmd._checkTextureBoundary(texture, rect, rotated);
 
@@ -653,7 +677,7 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
      * @override
      */
     addChild: function (child, localZOrder, tag) {
-        cc.assert(child, cc._LogInfos.CCSpriteBatchNode_addChild_2);
+        assert(child, _LogInfos.CCSpriteBatchNode_addChild_2);
 
         if (localZOrder == null)
             localZOrder = child._localZOrder;
@@ -662,7 +686,7 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
 
         if (this._renderCmd._setBatchNodeForAddChild(child)) {
             //cc.Node already sets isReorderChildDirty_ so this needs to be after batchNode check
-            cc.Node.prototype.addChild.call(this, child, localZOrder, tag);
+            Node.prototype.addChild.call(this, child, localZOrder, tag);
             this._hasChildren = true;
         }
     },
@@ -676,8 +700,8 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
     setSpriteFrame: function (newFrame) {
         var _t = this;
         if (typeof newFrame === 'string') {
-            newFrame = cc.spriteFrameCache.getSpriteFrame(newFrame);
-            cc.assert(newFrame, cc._LogInfos.Sprite_setSpriteFrame);
+            newFrame = spriteFrameCache.getSpriteFrame(newFrame);
+            assert(newFrame, _LogInfos.Sprite_setSpriteFrame);
         }
         this._loader.clear();
 
@@ -712,7 +736,7 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
      * @deprecated
      */
     setDisplayFrame: function (newFrame) {
-        cc.log(cc._LogInfos.Sprite_setDisplayFrame);
+        log(_LogInfos.Sprite_setDisplayFrame);
         this.setSpriteFrame(newFrame);
     },
 
@@ -740,11 +764,11 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
      * @return {cc.SpriteFrame}
      */
     getSpriteFrame: function () {
-        return new cc.SpriteFrame(this._texture,
-            cc.rectPointsToPixels(this._rect),
+        return new SpriteFrame(this._texture,
+            rectPointsToPixels(this._rect),
             this._rectRotated,
-            cc.pointPointsToPixels(this._unflippedOffsetPositionFromCenter),
-            cc.sizePointsToPixels(this._contentSize));
+            pointPointsToPixels(this._unflippedOffsetPositionFromCenter),
+            sizePointsToPixels(this._contentSize));
     },
 
     /**
@@ -774,7 +798,7 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
         var isFileName = (typeof texture === 'string');
 
         if (isFileName)
-            texture = cc.textureCache.addImage(texture);
+            texture = textureCache.addImage(texture);
 
         this._loader.clear();
         if (!texture._textureLoaded) {
@@ -795,7 +819,7 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
 
     _changeRectWithTexture: function (texture) {
         var contentSize = texture._contentSize;
-        var rect = cc.rect(
+        var rect = rect$cc(
             0, 0,
             contentSize.width, contentSize.height
         );
@@ -803,12 +827,14 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
     },
 
     _createRenderCmd: function () {
-        if (cc._renderType === cc.game.RENDER_TYPE_CANVAS)
-            return new cc.Sprite.CanvasRenderCmd(this);
+        if (_renderType === game.RENDER_TYPE_CANVAS)
+            return new Sprite.CanvasRenderCmd(this);
         else
-            return new cc.Sprite.WebGLRenderCmd(this);
+            return new Sprite.WebGLRenderCmd(this);
     }
 });
+
+setClass('Sprite', Sprite)
 
 /**
  * Create a sprite with image path or frame name or texture or spriteFrame.
@@ -819,8 +845,8 @@ cc.Sprite = cc.Node.extend(/** @lends cc.Sprite# */{
  * @param {Boolean} [rotated] Whether or not the texture rectangle is rotated.
  * @return {cc.Sprite} A valid sprite object
  */
-cc.Sprite.create = function (fileName, rect, rotated) {
-    return new cc.Sprite(fileName, rect, rotated);
+Sprite.create = function (fileName, rect, rotated) {
+    return new Sprite(fileName, rect, rotated);
 };
 
 /**
@@ -828,36 +854,36 @@ cc.Sprite.create = function (fileName, rect, rotated) {
  * @see cc.Sprite
  * @function
  */
-cc.Sprite.createWithTexture = cc.Sprite.create;
+Sprite.createWithTexture = Sprite.create;
 
 /**
  * @deprecated since v3.0, please use new construction instead
  * @see cc.Sprite
  * @function
  */
-cc.Sprite.createWithSpriteFrameName = cc.Sprite.create;
+Sprite.createWithSpriteFrameName = Sprite.create;
 
 /**
  * @deprecated since v3.0, please use new construction instead
  * @see cc.Sprite
  * @function
  */
-cc.Sprite.createWithSpriteFrame = cc.Sprite.create;
+Sprite.createWithSpriteFrame = Sprite.create;
 /**
  * cc.Sprite invalid index on the cc.SpriteBatchNode
  * @constant
  * @type {Number}
  */
-cc.Sprite.INDEX_NOT_INITIALIZED = -1;
+Sprite.INDEX_NOT_INITIALIZED = -1;
 
-cc.EventHelper.prototype.apply(cc.Sprite.prototype);
+EventHelper.prototype.apply(Sprite.prototype);
 
-cc.assert(cc.isFunction(cc._tmp.PrototypeSprite), cc._LogInfos.MissingFile, "SpritesPropertyDefine.js");
-cc._tmp.PrototypeSprite();
-delete cc._tmp.PrototypeSprite;
+assert(isFunction(_tmp.PrototypeSprite), _LogInfos.MissingFile, "SpritesPropertyDefine.js");
+_tmp.PrototypeSprite();
+delete _tmp.PrototypeSprite;
 
 (function () {
-    var manager = cc.Sprite.LoadManager = function () {
+    var manager = Sprite.LoadManager = function () {
         this.list = [];
     };
 
