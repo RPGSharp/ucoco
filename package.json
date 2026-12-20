@@ -1,0 +1,19 @@
+{
+  "name": "ucoco",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Web-only cocos2d-html5 fork, built with tsdown",
+  "license": "MIT",
+  "scripts": {
+    "prepare:entry": "bun tools/generate-tsdown-entry.js",
+    "dev": "bun run prepare:entry && tsdown --watch",
+    "build": "bun run prepare:entry && tsdown",
+    "test": "bun test",
+    "smoke": "bun tests/smoke.mjs",
+    "check:manifest": "cd tools && bun XmlCheck.cjs"
+  },
+  "devDependencies": {
+    "tsdown": "^0.23.1"
+  }
+}

@@ -5,7 +5,7 @@
     "AUTHORS.txt"
   ],
   "description": "Cocos2d-html5 is a web 2D game engine written in Javascript, based on Cocos2d-X and licensed under MIT. It currently supports canvas and WebGL rendering.",
-  "main": "README.mdown",
+  "main": "README.md",
   "keywords": [
     "cocos2d-x",
     "cocos2d",

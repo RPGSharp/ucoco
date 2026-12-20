@@ -1,7 +1,7 @@
 var exec = require("child_process").exec;
 var fs = require("fs");
 var path = require("path");
-var core4cc = require("./core4cc");
+var core4cc = require("./core4cc.cjs");
 console.log("Publishing...");
 
 var projectDir = path.join(__dirname, "../");
@@ -21,7 +21,7 @@ var buildOpt = {
 
 if(!fs.existsSync(realPublishDir)) core4cc.mkdirSyncRecursive(realPublishDir);
 
-var externalList = require("./genBuildXml")(projectDir, projectJson, buildOpt);
+var externalList = require("./genBuildXml.cjs")(projectDir, projectJson, buildOpt);
 
 var outputJsPath = path.join(realPublishDir, buildOpt.outputFileName);
 if(fs.existsSync(outputJsPath)) fs.unlinkSync(outputJsPath);
