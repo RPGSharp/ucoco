@@ -4,28 +4,37 @@
 
 ```bash
 bun install
-bun run build        # tsdown -> dist/ucoco.js
+bun run build        # tsdown -> dist/ucoco.js + ui/components/physics + dist/types/
 bun test             # 产物/源码检查 + 类型检查
+bun run typecheck    # 对 src/ 执行严格 tsc
 bun run smoke        # Canvas 与 WebGL 无头冒烟测试
-bun run docs:build   # 构建中英文 mdBook
+bun run docs:api     # 重新生成 API 页面（离线，使用翻译缓存）
+bun run docs:translate # 用 LLM 增量更新中文缓存（需 UCOCO_LLM_API_KEY）
+bun run docs:build   # 构建中英双语 mdBook
 bun run docs:check   # 校验 SUMMARY 一致性与本地链接
 bun run docs:serve   # 本地托管 docs/site
 ```
 
-`tsdown` 会把 npm 依赖打进单个 ESM 文件。`tsdown.config.js` 有意保留 `dts: false`；声明文件统一维护在 `@types/`。
+源码 TSDoc 注释只写英文，是唯一真源。英文 API 页直接由源码生成；中文页由
+`docs/i18n/zh-api-cache.json`（已纳入版本控制，因此 `docs:api` 可离线复现）生成，
+缓存未命中时回退英文并告警。设置 `UCOCO_LLM_API_KEY`（可选 `UCOCO_LLM_BASE_URL` /
+`UCOCO_LLM_MODEL`）后运行 `docs:translate` 可增量补齐缺失译文。
+
+`tsdown` 把 npm 依赖打进 ESM 产物。`tsdown.config.js` 额外执行一次仅生成声明的构建，输出到 `dist/types/`；声明由 TypeScript 源码生成，不再手工维护。
 
 ## 冒烟覆盖
 
-`tests/smoke.mjs` 会启动本地 HTTP 服务，并用无头 Chrome 分别测试两种渲染模式。检查内容包括：
+`tests/smoke.mjs` 启动本地 HTTP 服务，并对两种渲染模式运行无头 Chrome。它检查：
 
-- 全局 `cc` 桥接；
-- `cc.planck` 与 `cc.io` 可用；
-- `cc.gaf` 不存在；
-- planck world 与 `PhysicsSprite`、`PhysicsDebugNode`、`ColliderDetector`；
-- 至少渲染一帧且没有 JavaScript 错误。
+- ESM 具名导入与全量 IIFE `window.u` 全局脚本；
+- `u.use()` 插件注册（链式、幂等）；
+- `planck` 与 `io` 可用；
+- 产物中不存在 `cc.gaf`；
+- planck world 中可创建 `PhysicsSprite`、`PhysicsDebugNode` 与 `ColliderDetector`；
+- 至少渲染一帧且无 JavaScript 错误。
 
 ## 文档构建
 
-`docs/scripts/build-docs.mjs` 会把 `docs/theme/` 复制到每种语言的 book，分别执行 `mdbook build`，并生成用于语言探测的 `docs/site/index.html`。生成的 `docs/site/` 已被 git 忽略。
+`docs/scripts/build-docs.mjs` 把 `docs/theme/` 复制到各语言 book，对 `en` 与 `zh` 执行 `mdbook build`，并写入 `docs/site/index.html` 用于语言检测。生成的 `docs/site/` 目录已被 git 忽略。
 
-mdBook 是外部二进制。运行 `docs:build` 前请先按 mdBook 官方文档安装。
+mdBook 是外部二进制。运行 `docs:build` 前请先按 mdBook 文档安装它。

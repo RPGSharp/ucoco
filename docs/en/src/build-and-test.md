@@ -4,23 +4,34 @@
 
 ```bash
 bun install
-bun run build        # tsdown -> dist/ucoco.js
+bun run build        # tsdown -> dist/ucoco.js + ui/components/physics + dist/types/
 bun test             # artifact/source checks + type checks
+bun run typecheck    # strict tsc over src/
 bun run smoke        # Canvas and WebGL headless smoke tests
+bun run docs:api     # regenerate API pages (offline; uses the translation cache)
+bun run docs:translate # update the zh cache with an LLM (needs UCOCO_LLM_API_KEY)
 bun run docs:build   # build English and Chinese mdBooks
 bun run docs:check   # validate SUMMARY parity and local links
 bun run docs:serve   # serve docs/site locally
 ```
 
-`tsdown` bundles npm dependencies into one ESM file. `tsdown.config.js` keeps `dts: false` on purpose; declarations are maintained in `@types/`.
+Source TSDoc comments are English-only and are the single source of truth. English
+API pages are generated directly from them. Chinese pages are produced from
+`docs/i18n/zh-api-cache.json` (committed to git, so `docs:api` is reproducible
+offline); cache misses fall back to English with a warning. Set
+`UCOCO_LLM_API_KEY` (and optionally `UCOCO_LLM_BASE_URL` / `UCOCO_LLM_MODEL`)
+then run `docs:translate` to incrementally fill missing translations.
+
+`tsdown` bundles npm dependencies into the ESM output. `tsdown.config.js` runs a declaration-only pass into `dist/types/`; the declarations are generated from the TypeScript sources rather than hand-maintained.
 
 ## Smoke coverage
 
 `tests/smoke.mjs` starts a local HTTP server and runs headless Chrome against both render modes. It checks:
 
-- the global `cc` bridge;
-- `cc.planck` and `cc.io` availability;
-- absence of `cc.gaf`;
+- ESM named imports and the full IIFE `window.u` global script;
+- `u.use()` plugin registration (chainable and idempotent);
+- `planck` and `io` availability;
+- absence of `cc.gaf` in the bundle;
 - a planck world with `PhysicsSprite`, `PhysicsDebugNode` and `ColliderDetector`;
 - at least one rendered frame without JavaScript errors.
 

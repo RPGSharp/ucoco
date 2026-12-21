@@ -6,7 +6,7 @@ const errors = []
 const linkPattern = /\]\(([^)]+)\)/g
 
 function withoutAnchor(target) {
-  return target.split('#')[0].split('?')[0]
+  return target.split('#')[0].split('?')[0].replace(/^\.\//, '')
 }
 
 function isExternal(target) {
@@ -67,6 +67,29 @@ for (const lang of ['en', 'zh']) {
       errors.push(`[${lang}] missing theme asset: ${asset}`)
     }
   }
+}
+
+// 生成的 API 页必须两语齐全，且每页都在 SUMMARY 中登记。
+const generated = {}
+for (const lang of ['en', 'zh']) {
+  const dir = path.join(docs, lang, 'src', 'api', 'generated')
+  if (!fs.existsSync(dir)) {
+    errors.push(`[${lang}] missing generated API directory: api/generated`)
+    continue
+  }
+  generated[lang] = fs.readdirSync(dir).filter((name) => name.endsWith('.md')).sort()
+  for (const name of generated[lang]) {
+    const target = `api/generated/${name}`
+    if (!summaryTargets(lang).includes(target)) {
+      errors.push(`[${lang}] generated API page missing from SUMMARY: ${target}`)
+    }
+    if (!fs.statSync(path.join(dir, name)).size) {
+      errors.push(`[${lang}] generated API page is empty: ${target}`)
+    }
+  }
+}
+if (generated.en && generated.zh && generated.en.join('\n') !== generated.zh.join('\n')) {
+  errors.push('English and Chinese generated API page sets differ')
 }
 
 const site = path.join(docs, 'site')

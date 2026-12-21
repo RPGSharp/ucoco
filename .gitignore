@@ -8,3 +8,4 @@ node_modules
 /.project
 dist
 docs/site
+todos/

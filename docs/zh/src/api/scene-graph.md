@@ -1,16 +1,19 @@
 # 场景图
 
-场景图沿用 Cocos 的层级结构：`Scene` 包含 `Layer`，层中包含 `Node`、`Sprite`、`Label`、菜单、粒子及其他显示对象。
+场景图沿用熟悉的 Cocos 层级结构：`Scene` 包含 `Layer`，层再包含 `Node`、`Sprite`、`Label`、菜单、粒子及其他显示对象。
 
 ## 创建场景
 
 ```js
-const scene = new cc.Scene()
-const layer = new cc.LayerColor(cc.color(30, 30, 30, 255))
+import { u } from 'ucoco'
+const { Scene, LayerColor, Sprite, color, p, director } = u
+
+const scene = new Scene()
+const layer = new LayerColor(color(30, 30, 30, 255))
 scene.addChild(layer)
 
-const sprite = new cc.Sprite()
-sprite.setPosition(cc.p(100, 100))
+const sprite = new Sprite()
+sprite.setPosition(p(100, 100))
 layer.addChild(sprite)
 
 director.runScene(scene)
@@ -18,9 +21,9 @@ director.runScene(scene)
 
 ## 节点操作
 
-常用节点操作包括 `addChild`、`removeChild`、`removeFromParent`、`setPosition`、`setContentSize`、`getBoundingBox`、`scheduleUpdate` 和 `unscheduleUpdate`。
+常用节点操作包括 `addChild`、`removeChild`、`removeFromParent`、`setPosition`、`setContentSize`、`getBoundingBox`、`scheduleUpdate` 与 `unscheduleUpdate`。
 
-节点变换仍以点为单位；物理 body 使用米制，换算说明见[planck 物理](./planck-physics.md)。
+节点变换仍以点（point）为单位，物理刚体使用米（metre）；换算细节见[Planck 物理](./planck-physics.md)。
 
 ## 渲染器
 

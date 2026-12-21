@@ -1,11 +1,14 @@
 # EditBox
 
-`cc.EditBox` bridges a DOM input element into the Cocos scene graph. It remains available for browser-only text entry.
+`EditBox` bridges a DOM input element into the Cocos scene graph. It remains available for browser-only text entry.
 
 ## Example
 
 ```js
-const editBox = new cc.EditBox(cc.size(240, 40), cc.EditBox.NORMAL)
+import { u } from 'ucoco'
+const { EditBox, size } = u
+
+const editBox = new EditBox(size(240, 40), EditBox.NORMAL)
 editBox.setPlaceholder('Name')
 editBox.setMaxLength(20)
 editBox.setText('ucoco')
@@ -14,7 +17,7 @@ layer.addChild(editBox)
 
 ## Delegate
 
-Implement `cc.EditBoxDelegate` to receive events such as text changed, editing did begin and editing did end.
+Implement `EditBoxDelegate` to receive events such as text changed, editing did begin and editing did end.
 
 ## Scope
 

@@ -5,12 +5,15 @@ The scene graph keeps the familiar Cocos hierarchy: `Scene` contains `Layer`, an
 ## Creating a scene
 
 ```js
-const scene = new cc.Scene()
-const layer = new cc.LayerColor(cc.color(30, 30, 30, 255))
+import { u } from 'ucoco'
+const { Scene, LayerColor, Sprite, color, p, director } = u
+
+const scene = new Scene()
+const layer = new LayerColor(color(30, 30, 30, 255))
 scene.addChild(layer)
 
-const sprite = new cc.Sprite()
-sprite.setPosition(cc.p(100, 100))
+const sprite = new Sprite()
+sprite.setPosition(p(100, 100))
 layer.addChild(sprite)
 
 director.runScene(scene)

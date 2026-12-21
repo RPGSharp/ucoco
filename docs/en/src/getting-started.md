@@ -7,12 +7,18 @@ bun install
 bun run build
 ```
 
-The build produces `dist/ucoco.js` and its sourcemap. TypeScript declarations are hand-maintained under `@types/` and exposed through the package `types` field.
+The build produces a single self-contained ESM entry, `dist/ucoco.js`, and a full IIFE single-script build, `dist/ucoco.global.js`. TypeScript declarations are generated from the TS sources into `dist/types/ucoco.d.ts`.
 
 ## Use as an ESM module
 
+The complete API is available on the `u` namespace, and `src/main.ts` provides a
+small, editable set of named exports as an example. There is no default export and
+no global object. Destructure from `u` for full access, or add named exports to
+`src/main.ts` for the symbols your app imports directly.
+
 ```js
-import cc, { game, director, planck } from 'ucoco'
+import { u } from 'ucoco'
+const { game, director, Scene, LayerColor, color } = u
 
 game.config = {
   id: 'gameCanvas',
@@ -22,8 +28,8 @@ game.config = {
 }
 
 game.onStart = () => {
-  const scene = new cc.Scene()
-  const layer = new cc.LayerColor(cc.color(40, 40, 40, 255))
+  const scene = new Scene()
+  const layer = new LayerColor(color(40, 40, 40, 255))
   scene.addChild(layer)
   director.runScene(scene)
 }
@@ -31,7 +37,23 @@ game.onStart = () => {
 game.run()
 ```
 
-Loading the ESM entry also sets `globalThis.cc` and `window.cc`, so legacy code that expects a global `cc` can continue to run after the module is imported.
+If you need the full legacy namespace, import `u` explicitly — it is an ordinary named export, not a global:
+
+```js
+import { u } from 'ucoco'
+const scene = new u.Scene()
+```
+
+## UI, Studio and physics
+
+UI widgets, Cocos Studio runtime classes and physics helpers live on the `u` namespace (activate with `u.use()`):
+
+```js
+import { u, use } from 'ucoco'
+use(u.uUI)
+use(u.uStudio)
+// u.planck and u.PhysicsSprite are also available
+```
 
 ## Runtime requirements
 

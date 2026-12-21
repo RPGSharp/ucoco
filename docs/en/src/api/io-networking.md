@@ -1,11 +1,14 @@
 # Socket.IO Networking
 
-`cc.io` is backed by `socket.io-client@4`. The vendored Socket.IO 2.x script was removed.
+`io` is backed by `socket.io-client@4`. The vendored Socket.IO 2.x script was removed.
 
 ## Example
 
 ```js
-const socket = cc.io('https://example.com')
+import { u } from 'ucoco'
+const { io } = u
+
+const socket = io('https://example.com')
 
 socket.on('connect', () => {
   socket.emit('join', { room: 'lobby' })

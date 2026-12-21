@@ -1,8 +1,8 @@
 # 类索引
 
-这里按命名空间整理常用类索引，结构与遗留文档一致，但不列出已移除的符号。
+这是常用类的精选索引，按导出区域分组。它沿用旧文档的结构，但不列出每个已移除的符号。
 
-## `cc`
+## `u`（核心）
 
 - 生命周期：`game`、`director`、`view`、`loader`、`sys`。
 - 场景图：`Node`、`Scene`、`Layer`、`LayerColor`、`Sprite`、`SpriteBatchNode`、`Label`、`LabelTTF`、`LabelBMFont`、`DrawNode`、`RenderTexture`。
@@ -10,24 +10,20 @@
 - 事件：`EventManager`、`EventListener`、`Touch`、`Mouse`、`Keyboard`。
 - 资源：`Texture2D`、`SpriteFrame`、`SpriteFrameCache`、`TextureCache`、`AnimationCache`、`audioEngine`。
 - 物理：`PhysicsSprite`、`PhysicsDebugNode`。
-- 旧 GUI：`Control`、`ControlButton`、`ScrollView`、`TableView`、`Scale9Sprite`。
+- 遗留 GUI：`Control`、`ControlButton`、`ScrollView`、`TableView`、`Scale9Sprite`。
 - 文本输入：`EditBox`、`EditBoxDelegate`。
 - 对象池：`pool`。
 
-## `ccs`
+## `uStudio`（Cocos Studio 运行时，来自 `ucoco`）
 
 `Armature`、`Bone`、`ArmatureAnimation`、`ActionTimeline`、`Timeline`、`Frame`、`TriggerObj`、`ColliderDetector`、`ColliderBody`、`ColliderFilter`。
 
-## `ccui`
+## `uUI`（Cocos GUI 控件，来自 `ucoco`）
 
 `Widget`、`Layout`、`Button`、`ImageView`、`Text`、`TextField`、`ScrollView`、`ListView`、`PageView`、`Slider`、`CheckBox`、`LoadingBar`、`RichText`、`VideoPlayer`、`WebView`。
 
-## `sp`
-
-`Skeleton`、`SkeletonAnimation`、`SkeletonRenderer`、`AnimationState`。
-
-## `planck`
+## `planck`（物理）
 
 `World`、`Body`、`Fixture`、`Polygon`、`Circle`、`Edge`、`Chain`、`Vec2`、`DistanceJoint`、`RevoluteJoint`、`PrismaticJoint`。
 
-有意未列出的符号见[已移除 API](./removed-api.md)。
+有意不出现的符号见[已移除 API](./removed-api.md)。

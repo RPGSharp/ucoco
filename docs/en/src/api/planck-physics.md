@@ -5,7 +5,8 @@ Box2D and Chipmunk were replaced by `planck@1.x`. The old global `Box2D` and `cp
 ## Access
 
 ```js
-import cc, { planck } from 'ucoco'
+import { u } from 'ucoco'
+const { planck, PhysicsDebugNode } = u
 
 const world = new planck.World({ gravity: planck.Vec2(0, -10) })
 const body = world.createDynamicBody(planck.Vec2(0, 0))
@@ -15,11 +16,11 @@ body.createFixture(
 )
 ```
 
-`cc.planck` and the package-level `planck` export are the same module object.
+`PhysicsSprite` and `PhysicsDebugNode` are exported from the same entry.
 
 ## Units
 
-Planck uses metres; Cocos nodes use points. `cc.PhysicsSprite` converts with `PTMRatio` (default 32):
+Planck uses metres; Cocos nodes use points. `PhysicsSprite` converts with `PTMRatio` (default 32):
 
 - body position in metres → sprite position in points;
 - `setPosition(x, y)` → `body.setPosition(Vec2(x / PTMRatio, y / PTMRatio))`;
@@ -28,7 +29,7 @@ Planck uses metres; Cocos nodes use points. `cc.PhysicsSprite` converts with `PT
 ## Debug rendering
 
 ```js
-const debug = new cc.PhysicsDebugNode(world)
+const debug = new PhysicsDebugNode(world)
 layer.addChild(debug)
 ```
 
@@ -36,4 +37,4 @@ layer.addChild(debug)
 
 ## ColliderDetector
 
-`ccs.ColliderDetector` creates planck polygon fixtures from code-defined contours. It stores fixtures on collider bodies, applies filter data through `setFilterData`, and rebuilds polygon vertices with `Polygon._set()` during `updateTransform`.
+`uStudio.ColliderDetector` creates planck polygon fixtures from code-defined contours. It stores fixtures on collider bodies, applies filter data through `setFilterData`, and rebuilds polygon vertices with `Polygon._set()` during `updateTransform`.

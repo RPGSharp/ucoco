@@ -1,41 +1,51 @@
-import cc, { Class, director, game, loader, planck, sys, view } from 'ucoco'
-import type { Cc, Point, Rect } from 'ucoco'
+// Consumer-side type fixture: validates declarations generated from TS sources and exposed via package exports.
+// Only the example named exports are imported directly; the complete API stays on `u`.
+import { u, use, Class, director, game } from 'ucoco'
 
-const point: Point = cc.p(1, 2)
-const rect: Rect = cc.rect(0, 0, 10, 10)
+const point = u.p(1, 2)
+const rect = u.rect(0, 0, 10, 10)
 
-const node = new cc.Node()
-node.addChild(new cc.Sprite())
+const node = new u.Node()
+node.addChild(new u.Sprite())
 node.setPosition(point)
 
-cc.game.config.width = 800
+u.game.config.width = 800
 game.run()
 director.setDisplayStats(false)
-loader.load('config.json')
-sys.garbageCollect()
-view.showStats = true
+u.loader.load('config.json')
+u.sys.garbageCollect()
+u.view.showStats = true
 
 const CustomClass = Class.extend({ value: 1 })
 new CustomClass()
 
-const world = new planck.World({ gravity: planck.Vec2(0, -10) })
-const body = world.createDynamicBody(planck.Vec2(0, 0))
-body.createFixture(planck.Polygon([
-  planck.Vec2(0, 0),
-  planck.Vec2(1, 0),
-  planck.Vec2(0, 1),
+// Optional modules are reached through the pre-populated u namespace.
+const world = new u.planck.World({ gravity: u.planck.Vec2(0, -10) })
+const body = world.createDynamicBody(u.planck.Vec2(0, 0))
+body.createFixture(u.planck.Polygon([
+  u.planck.Vec2(0, 0),
+  u.planck.Vec2(1, 0),
+  u.planck.Vec2(0, 1),
 ]))
 
-const socket = cc.io('http://localhost:3000')
+const socket = u.io('http://localhost:3000')
 socket.on('connect', () => undefined)
 
-const armature = new cc.ccs.Armature()
-const widget = new cc.ccui.Widget()
-const sprite = new cc.PhysicsSprite()
-sprite.setBody(body)
+const widget = new u.uUI.Widget()
+const button = new u.uUI.Button()
+button.setTitleText('ok')
+widget.addChild(button)
 
-const detector = cc.ccs.ColliderDetector.create()
+const armature = new u.uStudio.Armature()
+const detector = u.uStudio.ColliderDetector.create()
 detector.setBody(body)
 detector.setActive(true)
 
-void [rect, armature, widget]
+const sprite = new u.PhysicsSprite()
+sprite.setBody(body)
+const debugNode = new u.PhysicsDebugNode(body, world)
+
+// u.use() plugin registration: named import and chaining.
+const installed = use({ install(host: any) { host.__installed = true } })
+installed.use(u.uUI).use(u.uStudio)
+void [rect, armature, widget, debugNode, sprite]

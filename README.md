@@ -19,18 +19,34 @@ bun run dev          # watch build
 
 Artifacts:
 
-- `dist/ucoco.js` — self-contained ESM library entry.
-- `@types/index.d.ts` — hand-maintained TypeScript declarations.
+- `dist/ucoco.js` — ESM on-demand entry: a small set of example named exports plus the full `u` namespace.
+- `dist/ucoco.global.js` — full IIFE single-script build; loading it exposes the
+  complete 997-symbol API on `window.u` (Vue-style `<script>` usage).
+- `dist/types/ucoco.d.ts` — TypeScript declarations generated from the TS sources.
 
-Source files under `cocos2d/` and `extensions/` are ESM modules with named
-exports. `src/cc.js` imports the full module graph, binds the legacy namespace
-onto `cc.xxx`, and is the single compatibility layer. Loading the ESM entry also
-sets `globalThis.cc` and `window.cc`.
+Source files under `src/` are TypeScript ESM modules with named exports. The ESM
+entry `src/main.ts` exports the `u` namespace plus a small **example** list of
+common named exports; it is intentionally a template — edit it to expose exactly
+the symbols your project imports by name. Every symbol is always reachable at
+runtime through `u` (e.g. `u.Node`, `u.uUI`, `u.planck`, `u.io`). The full IIFE
+entry `src/u.ts` aggregates all 997 symbols from four domain barrels
+(`CoreExports`, `UIExports`, `ComponentsExports`, `PhysicsExports`). There is no
+default export. The former `ccs` / `ccui` namespaces are now `uStudio` / `uUI`.
 
-Recommended usage:
+Two consumption styles:
+
+```html
+<!-- Global script: everything on window.u -->
+<script src="/path/to/ucoco.global.js"></script>
+<script>u.game.run(); u.use(u.uUI);</script>
+```
 
 ```js
-import cc, { game, director, planck } from 'ucoco'
+// ESM: the u namespace exposes the full API; named exports are only a convenience.
+import { u } from 'ucoco'
+// import { game, director } from 'ucoco' // add named exports you need in src/main.ts
+u.use(u.uUI) // registers uUI on u.UI; idempotent
+const world = new u.planck.World({ gravity: u.planck.Vec2(0, -10) })
 ```
 
 Documentation
@@ -54,17 +70,17 @@ Dependencies and compatibility
 
 - Dependencies are bundled into `dist/ucoco.js`; license texts are kept in
   `licenses/`.
-- `socket.io-client@4` supplies `cc.io`; servers must speak the Socket.IO v4
+- `socket.io-client@4` supplies `u.io`; servers must speak the Socket.IO v4
   protocol.
-- `planck@1.x` replaces vendored Box2D/Chipmunk and is available as `cc.planck`
-  and as a package-level `planck` export.
+- `planck@1.x` replaces vendored Box2D/Chipmunk and is available as `u.planck`.
 - Runtime capabilities that can be created entirely in code remain available,
-  including `ccs` armature/timeline/trigger, `ccui`, legacy GUI controls,
-  `spine`, `editbox`, `cc.pool`, physics sprites and debug nodes.
+  including `uStudio` armature/timeline/trigger, `uUI`, legacy GUI controls,
+  `editbox`, `u.pool`, physics sprites and debug nodes.
 - Legacy editor-asset loaders have been removed: Cocos Builder `.ccb/.ccbi`,
   Cocos Studio JSON/timeline loading, and GAF `.gaf/.gac`.
-- There is no IIFE build, no `template/`, no `moduleConfig.json`, no JSB/native
-  support, and no IE9-era browser compatibility.
+- There is no `template/`, no `moduleConfig.json`, no JSB/native support, and no
+  IE9-era browser compatibility. Both a full IIFE global script and a core ESM entry
+  are provided.
 
 License
 -------

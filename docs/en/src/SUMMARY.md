@@ -9,20 +9,30 @@
 # API Reference
 
 - [Overview](./api/README.md)
-- [cc Core](./api/cc.md)
+- [u Core](./api/u.md)
 - [Scene Graph](./api/scene-graph.md)
 - [Actions](./api/actions.md)
 - [Events and Input](./api/events-input.md)
 - [Resources and Cache](./api/resources-cache.md)
 - [Math and Utilities](./api/math-utils.md)
-- [Cocos Studio Runtime](./api/ccs-runtime.md)
-- [CCUI](./api/ccui.md)
+- [uStudio Runtime](./api/uStudio-runtime.md)
+- [uUI Widgets](./api/uUI.md)
 - [GUI Controls](./api/gui-controls.md)
-- [Spine](./api/spine.md)
 - [EditBox](./api/editbox.md)
-- [Object Pool](./api/ccpool.md)
+- [Object Pool](./api/pool.md)
 - [Planck Physics](./api/planck-physics.md)
 - [Socket.IO Networking](./api/io-networking.md)
+
+# Generated API Reference
+
+- [Overview](./api/generated/README.md)
+- [Geometry](./api/generated/geometry.md)
+- [Affine Transform](./api/generated/affine-transform.md)
+- [Compression](./api/generated/compression.md)
+- [Math (kazmath)](./api/generated/math.md)
+- [Core Types](./api/generated/types.md)
+- [Macros and Utilities](./api/generated/macro.md)
+- [Platform Configuration](./api/generated/platform.md)
 
 # Appendix
 

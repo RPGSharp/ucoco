@@ -4,13 +4,14 @@
   "private": true,
   "type": "module",
   "description": "",
+  "sideEffects": true,
   "license": "MIT",
   "main": "./dist/ucoco.js",
   "module": "./dist/ucoco.js",
-  "types": "./@types/index.d.ts",
+  "types": "./dist/types/ucoco.d.ts",
   "exports": {
     ".": {
-      "types": "./@types/index.d.ts",
+      "types": "./dist/types/ucoco.d.ts",
       "import": "./dist/ucoco.js"
     }
   },
@@ -19,15 +20,20 @@
     "build": "tsdown",
     "test": "bun test && bun run test:types",
     "test:types": "tsc -p tsconfig.types.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "smoke": "bun tests/smoke.mjs",
+    "docs:api": "bun docs/scripts/generate-api-docs.mjs",
+    "docs:translate": "bun docs/scripts/translate-api-docs.mjs",
     "docs:build": "bun docs/scripts/build-docs.mjs",
     "docs:serve": "bun docs/scripts/serve-docs.mjs",
     "docs:check": "bun docs/scripts/check-links.mjs"
   },
   "devDependencies": {
+    "@microsoft/tsdoc": "^0.17.1",
+    "pako": "^3.0.3",
     "planck": "^1.5.1",
     "socket.io-client": "^4.8.4",
     "tsdown": "^0.23.1",
-    "typescript": "^5.9.2"
+    "typescript": "6.0.3"
   }
 }

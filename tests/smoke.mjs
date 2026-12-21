@@ -9,10 +9,25 @@ const dist = path.join(root, 'dist')
 const bootScript = `
 <script>
 window.__boot = function (cc, renderMode) {
-  if (!globalThis.cc || globalThis.cc !== cc) throw new Error('global cc bridge missing');
-  if (!cc.planck) throw new Error('planck export missing');
-  if (!cc.io) throw new Error('io export missing');
+  if (!cc.u.planck) throw new Error('planck export missing');
+  if (!cc.u.io) throw new Error('io export missing');
+  if (!cc.u.unzipBase64AsArray) throw new Error('unzipBase64AsArray export missing');
   if (cc.gaf !== undefined) throw new Error('legacy gaf bridge should be removed');
+  // u.use() 插件注册：链式、幂等、UI/Studio 命名空间挂载。
+  if (typeof cc.use !== 'function') throw new Error('use() export missing');
+  var installCount = 0;
+  var probe = { install: function (host) { installCount++; host.__probeInstalled = true; } };
+  var chained = cc.use(probe).use(probe);
+  if (installCount !== 1 || !cc.u.__probeInstalled || chained !== cc.u) {
+    throw new Error('u.use() idempotence/chain failed: ' + installCount);
+  }
+  cc.use(cc.u.uUI).use(cc.u.uStudio);
+  if (!cc.u.UI || !cc.u.Studio) throw new Error('u.use() UI/Studio mount failed');
+  var unzipped = cc.u.unzipBase64AsArray('H4sIAAAAAAAAA2NkYmZhZWPnAADFiMo/CAAAAA==', 4);
+  if (unzipped.length !== 2 || unzipped[0] !== 0x04030201 || unzipped[1] !== 0x08070605) {
+    throw new Error('pako decompression failed in browser: ' + unzipped);
+  }
+  document.body.setAttribute('data-compression-smoke', 'ok');
   cc.game.config = {
     id: 'gameCanvas',
     width: 800,
@@ -23,27 +38,27 @@ window.__boot = function (cc, renderMode) {
     debugMode: 0,
     frameRate: 60
   };
-  document.body.setAttribute('data-engine-version', cc.ENGINE_VERSION);
+  document.body.setAttribute('data-engine-version', cc.u.ENGINE_VERSION);
   cc.game.onStart = function () {
     var scene = new cc.Scene();
-    var layer = new cc.LayerColor(cc.color(40, 40, 40, 255));
+    var layer = new cc.u.LayerColor(cc.u.color(40, 40, 40, 255));
     scene.addChild(layer);
 
-    var world = new cc.planck.World({ gravity: cc.planck.Vec2(0, -10) });
-    var body = world.createDynamicBody(cc.planck.Vec2(0, 0));
-    body.createFixture(new cc.planck.Polygon([
-      cc.planck.Vec2(0, 0),
-      cc.planck.Vec2(1, 0),
-      cc.planck.Vec2(0, 1)
+    var world = new cc.u.planck.World({ gravity: cc.u.planck.Vec2(0, -10) });
+    var body = world.createDynamicBody(cc.u.planck.Vec2(0, 0));
+    body.createFixture(new cc.u.planck.Polygon([
+      cc.u.planck.Vec2(0, 0),
+      cc.u.planck.Vec2(1, 0),
+      cc.u.planck.Vec2(0, 1)
     ]), { density: 1, friction: 0.3 });
 
-    var sprite = new cc.PhysicsSprite();
+    var sprite = new cc.u.PhysicsSprite();
     sprite.setBody(body);
 
-    var debugNode = new cc.PhysicsDebugNode(world);
+    var debugNode = new cc.u.PhysicsDebugNode(world);
     layer.addChild(debugNode);
 
-    var detector = cc.ccs.ColliderDetector.create();
+    var detector = cc.u.uStudio.ColliderDetector.create();
     detector.addContourData({
       vertexList: [
         { x: 0, y: 0 },
@@ -58,6 +73,15 @@ window.__boot = function (cc, renderMode) {
 
     world.step(1 / 60);
     document.body.setAttribute('data-physics-smoke', 'ok');
+
+    var widget = new cc.u.uUI.Widget();
+    widget.setContentSize(cc.size(10, 10));
+    var button = new cc.u.uUI.Button();
+    button.setTitleText('ok');
+    layer.addChild(widget);
+    widget.addChild(button);
+    document.body.setAttribute('data-ui-smoke', 'ok');
+
     cc.director.runScene(scene);
   };
   cc.game.run();
@@ -70,15 +94,35 @@ function page(renderMode) {
 <canvas id="gameCanvas" width="800" height="480"></canvas>
 ${bootScript}
 <script type="module">
-import cc from '/dist/ucoco.js';
+import * as cc from '/dist/ucoco.js';
 window.__boot(cc, ${renderMode});
 </script>
 </body></html>`
 }
 
+// global（IIFE）单脚本页面：不依赖 ESM import，直接读取 window.u。
+const globalPage = `<!doctype html><html><head><meta charset="utf-8"><title>smoke-global</title></head><body>
+<canvas id="gameCanvas" width="800" height="480"></canvas>
+<script src="/dist/ucoco.global.js"></script>
+<script>
+(function () {
+  var u = window.u;
+  if (!u) throw new Error('window.u missing');
+  if (typeof u.use !== 'function') throw new Error('u.use missing');
+  if (!u.game || !u.Scene || !u.uUI || !u.uStudio) throw new Error('global exports missing');
+  if (!u.uUI.Widget || !u.uUI.Button) throw new Error('global UUI incomplete');
+  if (!u.uStudio.Armature) throw new Error('global UStudio incomplete');
+  if (typeof u.Scene !== 'function' || typeof u.Node !== 'function') throw new Error('global core classes missing');
+  document.body.setAttribute('data-global-smoke', 'ok');
+  document.body.setAttribute('data-engine-version', u.ENGINE_VERSION);
+})();
+</script>
+</body></html>`
+
 const pages = {
     '/esm-canvas.html': page(0),
     '/esm-webgl.html': page(1),
+    '/global.html': globalPage,
 }
 
 const server = http.createServer((req, res) => {
@@ -88,11 +132,13 @@ const server = http.createServer((req, res) => {
         res.end(pages[url])
         return
     }
-    if (url === '/dist/ucoco.js') {
-        const file = path.join(dist, path.basename(url))
-        if (!fs.existsSync(file)) {
+    // 单入口构建：浏览器只需 ucoco.js 与 ucoco.global.js，无共享 chunk。
+    if (url.startsWith('/dist/') && url.endsWith('.js')) {
+        const name = path.basename(url)
+        const file = path.join(dist, name)
+        if (name !== path.basename(file) || !fs.existsSync(file)) {
             res.writeHead(404)
-            res.end('missing ' + file)
+            res.end('missing ' + name)
             return
         }
         res.writeHead(200, { 'content-type': 'application/javascript; charset=utf-8' })
@@ -145,7 +191,7 @@ async function main() {
 
         if (result.code !== 0) throw new Error(`[${target}] Chrome exited with ${result.code}`)
         if (!result.stdout.includes('id="gameCanvas"')) throw new Error(`[${target}] canvas missing`)
-        if (!result.stdout.includes('data-engine-version="Cocos2d-JS v3.17"')) {
+        if (!result.stdout.includes('data-engine-version="ucoco v0.0.0"')) {
             const version = result.stdout.match(/data-engine-version="([^"]*)"/)
             console.error(`[${target}] version attr:`, version ? version[1] : 'none')
             console.error(`[${target}] stderr tail:`, stderrTail(result.stderr))
@@ -155,11 +201,37 @@ async function main() {
             console.error(`[${target}] stderr tail:`, stderrTail(result.stderr))
             throw new Error(`[${target}] physics smoke missing`)
         }
+        if (!result.stdout.includes('data-compression-smoke="ok"')) {
+            console.error(`[${target}] stderr tail:`, stderrTail(result.stderr))
+            throw new Error(`[${target}] compression smoke missing`)
+        }
+        if (!result.stdout.includes('data-ui-smoke="ok"')) {
+            console.error(`[${target}] stderr tail:`, stderrTail(result.stderr))
+            throw new Error(`[${target}] UI smoke missing`)
+        }
         if (problems.length) {
             console.error(`[${target}] stderr tail:`, stderrTail(result.stderr))
             throw new Error(`[${target}] JS errors: ${problems.join(', ')}`)
         }
 
+        console.log(`[${target}] smoke passed`)
+    }
+
+    // global IIFE 单脚本验证。
+    {
+        const target = 'global'
+        const result = await runChrome(`http://127.0.0.1:${server.address().port}/global.html`)
+        const dump = result.stdout + result.stderr
+        const problems = dump.match(/Uncaught|TypeError|ReferenceError|SyntaxError/gi) || []
+        if (result.code !== 0) throw new Error(`[${target}] Chrome exited with ${result.code}`)
+        if (!result.stdout.includes('data-global-smoke="ok"')) {
+            console.error(`[${target}] stderr tail:`, stderrTail(result.stderr))
+            throw new Error(`[${target}] global smoke missing`)
+        }
+        if (problems.length) {
+            console.error(`[${target}] stderr tail:`, stderrTail(result.stderr))
+            throw new Error(`[${target}] JS errors: ${problems.join(', ')}`)
+        }
         console.log(`[${target}] smoke passed`)
     }
 }

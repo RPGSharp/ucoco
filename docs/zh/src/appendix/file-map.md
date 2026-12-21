@@ -1,21 +1,20 @@
 # 源码映射
 
-参考文档按源码目录组织符号。下表把当前保留的源码区域映射到运行时命名空间。
+参考文档按源码目录对符号分组。下表把源码区域映射到阶段 3 重排后的运行时导出区域。
 
 | 源码路径 | 命名空间 / 符号 |
 | --- | --- |
-| `cocos2d/core/` | `cc` 核心节点、director、调度器、平台辅助 |
-| `cocos2d/actions/`、`cocos2d/actions3d/` | `cc.Action*` |
-| `cocos2d/labels/`、`cocos2d/menus/`、`cocos2d/particle/` | `cc.Label*`、`cc.Menu*`、`cc.Particle*` |
-| `cocos2d/shape-nodes/`、`cocos2d/tilemap/`、`cocos2d/transitions/` | 绘制、TMX、转场类 |
-| `cocos2d/physics/` | `cc.PhysicsSprite`、`cc.PhysicsDebugNode` 及 planck 辅助 |
-| `cocos2d/audio/` | `cc.audioEngine` |
-| `extensions/ccui/` | `ccui.*` |
-| `extensions/cocostudio/armature/` | `ccs.*` 运行时类 |
-| `extensions/gui/` | 旧 `cc.Control*`、`cc.ScrollView`、`cc.TableView` |
-| `extensions/spine/` | `sp.*` |
-| `extensions/editbox/` | `cc.EditBox`、`cc.EditBoxDelegate` |
-| `extensions/ccpool/` | `cc.pool` |
-| `src/cc.js` | 兼容命名空间与全局桥接 |
+| `src/core/`、`src/actions/`、`src/actions3d/`、`src/labels/`、`src/menus/`、`src/particle/`、`src/shape-nodes/`、`src/tilemap/`、`src/transitions/` | 核心节点、director、scheduler、动作与绘制 |
+| `src/physics/` | `PhysicsSprite`、`PhysicsDebugNode`、planck 辅助对象 |
+| `src/audio/` | `audioEngine` |
+| `src/ui/bases/` | `uUI` 控件运行时（`ucoco` 的 `uUI`） |
+| `src/ui/gui/` | 遗留 `Control*`、`ScrollView`、`TableView` |
+| `src/ui/editbox/` | `EditBox`、`EditBoxDelegate` |
+| `src/components/ustudio/` | `uStudio` 运行时类（`ucoco` 的 `uStudio`） |
+| `src/components/pool/` | `pool` |
+| `src/components/uBoot.ts`、`src/components/uDebugger.ts` | 启动与调试生命周期辅助对象 |
+| `src/u.ts` | 供 IIFE global 构建使用的全量聚合入口（无全局桥） |
 
-已移除的源码区域包括 `extensions/ccb-reader/`、`extensions/cocostudio/loader/`、`external/gaf/`、`external/box2d/`、`external/chipmunk/` 和 `external/socketio/`。
+以 `CC` 开头的文件名改为小写 `u` 前缀（例如 `CCNode.js` → `uNode.ts`）。其他导出名保持不变，例外是 `cc` → `u`、`ccs` → `uStudio`、`ccui` → `uUI`。
+
+已移除的源码区域包括 `extensions/ccb-reader/`、`extensions/cocostudio/loader/`、`extensions/spine/`、`external/gaf/`、`external/box2d/`、`external/chipmunk/` 与 `external/socketio/`。

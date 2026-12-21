@@ -7,12 +7,15 @@ bun install
 bun run build
 ```
 
-构建会生成 `dist/ucoco.js` 及其 sourcemap。TypeScript 声明手工维护在 `@types/` 中，并通过包的 `types` 字段暴露。
+构建产出单个自包含 ESM 入口 `dist/ucoco.js`，以及全量 IIFE 单脚本 `dist/ucoco.global.js`。TypeScript 声明由 TS 源码生成到 `dist/types/ucoco.d.ts`。
 
 ## 作为 ESM 模块使用
 
+完整 API 均可通过 `u` 命名空间访问，`src/main.ts` 提供了一小组可编辑的具名导出作为示例。没有默认导出，也没有全局对象。可以从 `u` 解构以获得完整访问能力，也可以在 `src/main.ts` 中为应用直接导入的符号添加具名导出。
+
 ```js
-import cc, { game, director, planck } from 'ucoco'
+import { u } from 'ucoco'
+const { game, director, Scene, LayerColor, color } = u
 
 game.config = {
   id: 'gameCanvas',
@@ -22,8 +25,8 @@ game.config = {
 }
 
 game.onStart = () => {
-  const scene = new cc.Scene()
-  const layer = new cc.LayerColor(cc.color(40, 40, 40, 255))
+  const scene = new Scene()
+  const layer = new LayerColor(color(40, 40, 40, 255))
   scene.addChild(layer)
   director.runScene(scene)
 }
@@ -31,10 +34,26 @@ game.onStart = () => {
 game.run()
 ```
 
-导入 ESM 入口时会同时写入 `globalThis.cc` 与 `window.cc`，因此依赖全局 `cc` 的旧代码可以在模块加载后继续运行。
+如需使用完整的旧命名空间，显式导入 `u` 即可——它只是一个普通的具名导出，不是全局对象：
+
+```js
+import { u } from 'ucoco'
+const scene = new u.Scene()
+```
+
+## UI、Studio 与物理
+
+UI 控件、Cocos Studio 运行时类与物理辅助对象位于 `u` 命名空间（通过 `u.use()` 激活）：
+
+```js
+import { u, use } from 'ucoco'
+use(u.uUI)
+use(u.uStudio)
+// u.planck 与 u.PhysicsSprite 同样可用
+```
 
 ## 运行环境
 
-ucoco 的构建目标是 `es2015`，面向现代浏览器。项目不再支持 IE9 时代浏览器，也不再兼容 native JS-Binding Engine。
+ucoco 以 `es2015` 为构建目标，面向现代浏览器。不在支持范围内：旧版 IE9 时代特性，以及 native JS-Binding Engine 兼容。
 
 完整升级清单见[迁移指南](./migration.md)。

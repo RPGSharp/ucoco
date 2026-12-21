@@ -1,11 +1,12 @@
-# planck 物理
+# Planck 物理
 
-Box2D 与 Chipmunk 已被 `planck@1.x` 替代。旧的全局 `Box2D` 与 `cp` 对象不再存在。
+Box2D 与 Chipmunk 已由 `planck@1.x` 取代。旧的全局 `Box2D` 与 `cp` 对象不再存在。
 
-## 访问
+## 访问方式
 
 ```js
-import cc, { planck } from 'ucoco'
+import { u } from 'ucoco'
+const { planck, PhysicsDebugNode } = u
 
 const world = new planck.World({ gravity: planck.Vec2(0, -10) })
 const body = world.createDynamicBody(planck.Vec2(0, 0))
@@ -15,25 +16,25 @@ body.createFixture(
 )
 ```
 
-`cc.planck` 与包级 `planck` 导出是同一个模块对象。
+`PhysicsSprite` 与 `PhysicsDebugNode` 由同一入口导出。
 
 ## 单位
 
-planck 使用米制，Cocos 节点使用点。`cc.PhysicsSprite` 通过 `PTMRatio`（默认 32）换算：
+Planck 使用米，Cocos 节点使用点。`PhysicsSprite` 通过 `PTMRatio`（默认 32）换算：
 
-- body 位置（米）→ sprite 位置（点）；
+- 刚体位置（米）→ 精灵位置（点）；
 - `setPosition(x, y)` → `body.setPosition(Vec2(x / PTMRatio, y / PTMRatio))`；
-- body 角度 → sprite 旋转，符号取反。
+- 刚体角度 → 精灵旋转，符号取反。
 
 ## 调试渲染
 
 ```js
-const debug = new cc.PhysicsDebugNode(world)
+const debug = new PhysicsDebugNode(world)
 layer.addChild(debug)
 ```
 
-`PhysicsDebugNode` 遍历 `world.getBodyList()` / `getFixtureList()` 与 `world.getJointList()`。支持绘制 distance、revolute 和 prismatic joint；groove 与 spring joint 不绘制。
+`PhysicsDebugNode` 遍历 `world.getBodyList()` / `getFixtureList()` 与 `world.getJointList()`。距离关节、旋转关节与棱柱关节会被绘制；groove 与 spring 关节不会。
 
 ## ColliderDetector
 
-`ccs.ColliderDetector` 从代码定义的轮廓创建 planck polygon fixture。fixture 保存在 collider body 上，通过 `setFilterData` 写入过滤参数，并在 `updateTransform` 中用 `Polygon._set()` 重建顶点。
+`uStudio.ColliderDetector` 根据代码定义的轮廓创建 planck 多边形 fixture。它把 fixture 保存在碰撞刚体上，通过 `setFilterData` 应用过滤数据，并在 `updateTransform` 期间用 `Polygon._set()` 重建多边形顶点。

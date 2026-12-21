@@ -11,6 +11,13 @@ if (probe.error || probe.status !== 0) {
   process.exit(1)
 }
 
+const api = spawnSync(process.execPath, [path.join(import.meta.dir, 'generate-api-docs.mjs')], { stdio: 'inherit' })
+if (api.error) {
+  console.error(api.error)
+  process.exit(1)
+}
+if (api.status !== 0) process.exit(api.status ?? 1)
+
 await rm(site, { recursive: true, force: true })
 await mkdir(site, { recursive: true })
 
