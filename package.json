@@ -1,6 +1,6 @@
 {
   "name": "ucoco",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "type": "module",
   "description": "",
@@ -18,9 +18,10 @@
   "scripts": {
     "dev": "tsdown --watch",
     "build": "tsdown",
-    "test": "bun test && bun run test:types",
+    "test": "bun test && bun run test:types && bun run typecheck:tests",
     "test:types": "tsc -p tsconfig.types.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck:tests": "tsc -p tsconfig.tests.json --noEmit",
     "smoke": "bun tests/smoke.mjs",
     "docs:api": "bun docs/scripts/generate-api-docs.mjs",
     "docs:translate": "bun docs/scripts/translate-api-docs.mjs",
@@ -30,10 +31,11 @@
   },
   "devDependencies": {
     "@microsoft/tsdoc": "^0.17.1",
+    "bun-types": "1.5.0",
     "pako": "^3.0.3",
     "planck": "^1.5.1",
     "socket.io-client": "^4.8.4",
     "tsdown": "^0.23.1",
-    "typescript": "6.0.3"
+    "typescript": "6"
   }
 }

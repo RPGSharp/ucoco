@@ -135,7 +135,7 @@ ContentStrategy class is the root strategy class of content's scale strategy, it
 ## DEFAULT_ENGINE
 
 ```ts
-const DEFAULT_ENGINE: "ucoco v0.0.0-canvas"
+const DEFAULT_ENGINE: "ucoco v0.0.1-canvas"
 ```
 
 默认渲染后端标识。
@@ -271,7 +271,7 @@ const ENABLE_STACKABLE_ACTIONS: 1
 ## ENGINE_VERSION
 
 ```ts
-const ENGINE_VERSION: "ucoco v0.0.0"
+const ENGINE_VERSION: "ucoco v0.0.1"
 ```
 
 引擎版本标记；使用 ucoco 自有品牌与版本号。

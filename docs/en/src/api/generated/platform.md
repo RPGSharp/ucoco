@@ -135,7 +135,7 @@ ContentStrategy class is the root strategy class of content's scale strategy, it
 ## DEFAULT_ENGINE
 
 ```ts
-const DEFAULT_ENGINE: "ucoco v0.0.0-canvas"
+const DEFAULT_ENGINE: "ucoco v0.0.1-canvas"
 ```
 
 Default rendering backend identifier.
@@ -271,7 +271,7 @@ Whether position-based actions may stack.
 ## ENGINE_VERSION
 
 ```ts
-const ENGINE_VERSION: "ucoco v0.0.0"
+const ENGINE_VERSION: "ucoco v0.0.1"
 ```
 
 Engine version marker; uses the ucoco brand and version number.

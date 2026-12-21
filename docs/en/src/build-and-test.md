@@ -6,8 +6,9 @@
 bun install
 bun run build        # tsdown -> dist/ucoco.js + ucoco.global.js (each with a .d.ts)
 bun test             # artifact/source checks + type checks
-bun run typecheck    # strict tsc over src/
-bun run smoke        # Canvas and WebGL headless smoke tests
+bun run typecheck       # strict tsc over src/
+bun run typecheck:tests # strict tsc over tests/ and tsdown.config.ts
+bun run smoke           # Canvas and WebGL headless smoke tests
 bun run docs:api     # regenerate API pages (offline; uses the translation cache)
 bun run docs:translate # update the zh cache with an LLM (needs UCOCO_LLM_API_KEY)
 bun run docs:build   # build English and Chinese mdBooks
@@ -22,7 +23,7 @@ offline); cache misses fall back to English with a warning. Set
 `UCOCO_LLM_API_KEY` (and optionally `UCOCO_LLM_BASE_URL` / `UCOCO_LLM_MODEL`)
 then run `docs:translate` to incrementally fill missing translations.
 
-`tsdown` bundles npm dependencies into both outputs. `tsdown.config.js` emits
+`tsdown` bundles npm dependencies into both outputs. `tsdown.config.ts` emits
 `dist/ucoco.js` + `dist/ucoco.d.ts` and `dist/ucoco.global.js` +
 `dist/ucoco.global.d.ts`; the declarations are generated from the TypeScript
 sources rather than hand-maintained, and both d.ts files describe the same

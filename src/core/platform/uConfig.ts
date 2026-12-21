@@ -4,7 +4,7 @@ import type { Point } from '../cocoa/uGeometry.js'
 /**
  * Engine version marker; uses the ucoco brand and version number.
  */
-export const ENGINE_VERSION = 'ucoco v0.0.0'
+export const ENGINE_VERSION = 'ucoco v0.0.1'
 
 /**
  * Window marker for legacy launcher compatibility; no new global namespace is introduced.

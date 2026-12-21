@@ -34,6 +34,7 @@ jobs:
       - run: bun run build
       - run: bun test
       - run: bun run test:types
+      - run: bun run typecheck:tests
 
   smoke:
     name: Browser smoke (ESM Canvas/WebGL + global)

@@ -28,7 +28,7 @@ const Player = Class.extend({
 
 ## Common helpers
 
-`p`, `size`, `rect` and `color` construct plain geometry and rendering values. `ENGINE_VERSION` reports the engine version (`ucoco v0.0.0`).
+`p`, `size`, `rect` and `color` construct plain geometry and rendering values. `ENGINE_VERSION` reports the engine version (`ucoco v0.0.1`).
 
 ## Long-tail members
 

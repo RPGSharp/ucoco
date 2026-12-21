@@ -28,7 +28,7 @@ const Player = Class.extend({
 
 ## 常用辅助函数
 
-`p`、`size`、`rect` 和 `color` 用于构造几何与渲染值。`ENGINE_VERSION` 返回引擎版本（`ucoco v0.0.0`）。
+`p`、`size`、`rect` 和 `color` 用于构造几何与渲染值。`ENGINE_VERSION` 返回引擎版本（`ucoco v0.0.1`）。
 
 ## 长尾成员
 

@@ -204,7 +204,7 @@ async function main() {
 
         if (result.code !== 0) throw new Error(`[${target}] Chrome exited with ${result.code}`)
         if (!result.stdout.includes('id="gameCanvas"')) throw new Error(`[${target}] canvas missing`)
-        if (!result.stdout.includes('data-engine-version="ucoco v0.0.0"')) {
+        if (!result.stdout.includes('data-engine-version="ucoco v0.0.1"')) {
             const version = result.stdout.match(/data-engine-version="([^"]*)"/)
             console.error(`[${target}] version attr:`, version ? version[1] : 'none')
             console.error(`[${target}] stderr tail:`, stderrTail(result.stderr))

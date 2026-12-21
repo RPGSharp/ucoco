@@ -17,4 +17,4 @@ This page summarizes ucoco-specific changes. `CHANGELOG.txt` in the repository r
 
 ## Compatibility baseline
 
-The engine version string is now `ucoco v0.0.0`, and the distribution and several runtime APIs are intentionally incompatible with upstream v3.17. Treat ucoco as a separate fork with its own release line.
+The engine version string is now `ucoco v0.0.1`, and the distribution and several runtime APIs are intentionally incompatible with upstream v3.17. Treat ucoco as a separate fork with its own release line.

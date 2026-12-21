@@ -291,7 +291,7 @@ describe('ESM + global build', () => {
 })
 
 // 源文件在 TS 化过程中会改扩展名，测试按 .ts 优先解析。
-function readSource(relative) {
+function readSource(relative: string): string {
     for (const ext of ['.ts', '.js']) {
         const file = path.join(root, relative + ext)
         if (fs.existsSync(file)) return file
@@ -300,7 +300,7 @@ function readSource(relative) {
 }
 
 // 拼接 dist 下所有产物 JS，供内容断言使用（多入口会拆分共享 chunk）。
-function readDistBundle(dist) {
+function readDistBundle(dist: string): string {
     return fs.readdirSync(dist)
         .filter((name) => name.endsWith('.js'))
         .map((name) => fs.readFileSync(path.join(dist, name), 'utf8'))
@@ -309,12 +309,12 @@ function readDistBundle(dist) {
 
 // Extract the named export surface from the bundled ESM JS entry.
 // tsdown emits a single `export { ... }` statement at the end of the bundle.
-function readEsmExportNames(content) {
-    const names = new Set()
+function readEsmExportNames(content: string): Set<string> {
+    const names = new Set<string>()
     const pattern = /export\s*\{([^}]*)\}\s*;?/g
     for (const match of content.matchAll(pattern)) {
-        for (const part of match[1].split(',')) {
-            const name = part.trim().split(/\s+as\s+/).pop().trim()
+        for (const part of match[1]!.split(',')) {
+            const name = part.trim().split(/\s+as\s+/).pop()!.trim()
             if (name && /^[A-Za-z_$][\w$]*$/.test(name)) names.add(name)
         }
     }
@@ -325,14 +325,14 @@ function readEsmExportNames(content) {
 // tsdown emits top-level `export declare ...` per symbol plus a final
 // top-level `export { ... }`; indented exports live inside `declare namespace`
 // blocks and must be ignored.
-function readDtsExportNames(content) {
-    const names = new Set()
+function readDtsExportNames(content: string): Set<string> {
+    const names = new Set<string>()
     const declared = /^export\s+declare\s+(?:const|let|var|function|class|type|interface|enum)\s+([A-Za-z_$][\w$]*)/gm
     for (const match of content.matchAll(declared)) names.add(match[1])
     const exported = /^export\s*\{([^}]*)\}\s*;?/gm
     for (const match of content.matchAll(exported)) {
-        for (const part of match[1].split(',')) {
-            const name = part.trim().split(/\s+as\s+/).pop().trim()
+        for (const part of match[1]!.split(',')) {
+            const name = part.trim().split(/\s+as\s+/).pop()!.trim()
             if (name && /^[A-Za-z_$][\w$]*$/.test(name)) names.add(name)
         }
     }
@@ -340,7 +340,7 @@ function readDtsExportNames(content) {
 }
 
 // 源文件在 TS 化过程中会改扩展名，同时覆盖 .ts 与 .js。
-function walkJs(dir) {
+function walkJs(dir: string): string[] {
     if (!fs.existsSync(dir)) return []
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(dir, entry.name)
