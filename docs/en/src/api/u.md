@@ -1,6 +1,6 @@
 # u Core
 
-The complete API is available on the `u` object, a named export that groups the full symbol set. It is not a global and not the default export. `src/main.ts` exports a small example set of named exports that you can extend or trim to fit your app.
+The complete API is available on the `u` object, a named export that groups the full symbol set. It is not a global and not the default export. `src/ucoco.ts` exports a small example set of named exports that you can extend or trim to fit your app.
 
 ```js
 import { u } from 'ucoco'
@@ -32,4 +32,4 @@ const Player = Class.extend({
 
 ## Long-tail members
 
-The `u` namespace object exposes roughly a thousand getters, all valid at runtime. Add a package-level named export in `src/main.ts` for a symbol you want to import directly and type-check strictly.
+The `u` namespace object exposes roughly a thousand getters, all valid at runtime. Add a package-level named export in `src/ucoco.ts` for a symbol you want to import directly and type-check strictly.

@@ -9,7 +9,7 @@ The signature-level [generated API reference](./generated/README.md) is derived 
 ## Package exports
 
 The full API is available on `u`; destructure the symbols you use. The small set
-of named exports in `src/main.ts` is an editable example — add a named export
+of named exports in `src/ucoco.ts` is an editable example — add a named export
 there when you want to import a symbol directly:
 
 ```js
@@ -27,4 +27,4 @@ There is no `cc` export and nothing is installed on `globalThis` or `window`. UI
 
 ## Types
 
-The package `types` field points to `dist/types/ucoco.d.ts`, generated from the TypeScript sources. Where the legacy runtime remains dynamic, members fall back to `any`.
+The package `types` field points to `dist/ucoco.d.ts`, generated from the TypeScript sources. Where the legacy runtime remains dynamic, members fall back to `any`.

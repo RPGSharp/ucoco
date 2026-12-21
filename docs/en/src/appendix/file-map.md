@@ -13,7 +13,7 @@ The reference documentation grouped symbols by source directory. This table maps
 | `src/components/ustudio/` | `uStudio` runtime classes (`uStudio` from `ucoco`) |
 | `src/components/pool/` | `pool` |
 | `src/components/uBoot.ts`, `src/components/uDebugger.ts` | boot and debugger lifecycle helpers |
-| `src/u.ts` | full aggregate entry for the IIFE global build (no global bridge) |
+| `src/ucoco.global.ts` | full aggregate entry for the IIFE global build (no global bridge) |
 
 File names that started with `CC` were renamed to a lowercase `u` prefix (for example `CCNode.js` → `uNode.ts`). Other export names are unchanged, except `cc` → `u`, `ccs` → `uStudio` and `ccui` → `uUI`.
 

@@ -20,18 +20,22 @@ bun run dev          # watch build
 Artifacts:
 
 - `dist/ucoco.js` — ESM on-demand entry: a small set of example named exports plus the full `u` namespace.
+- `dist/ucoco.d.ts` — declarations for the ESM entry, generated from TS sources.
 - `dist/ucoco.global.js` — full IIFE single-script build; loading it exposes the
   complete 997-symbol API on `window.u` (Vue-style `<script>` usage).
-- `dist/types/ucoco.d.ts` — TypeScript declarations generated from the TS sources.
+- `dist/ucoco.global.d.ts` — declarations for the global build. Both d.ts files
+  describe the same example export set (generated from `src/ucoco.ts`); the
+  global JS runtime still exposes all 997 symbols on `u`.
 
 Source files under `src/` are TypeScript ESM modules with named exports. The ESM
-entry `src/main.ts` exports the `u` namespace plus a small **example** list of
+entry `src/ucoco.ts` exports the `u` namespace plus a small **example** list of
 common named exports; it is intentionally a template — edit it to expose exactly
 the symbols your project imports by name. Every symbol is always reachable at
 runtime through `u` (e.g. `u.Node`, `u.uUI`, `u.planck`, `u.io`). The full IIFE
-entry `src/u.ts` aggregates all 997 symbols from four domain barrels
-(`CoreExports`, `UIExports`, `ComponentsExports`, `PhysicsExports`). There is no
-default export. The former `ccs` / `ccui` namespaces are now `uStudio` / `uUI`.
+entry `src/ucoco.global.ts` aggregates all 997 symbols from four domain barrels
+(`CoreExports`, `UIExports`, `ComponentsExports`, `PhysicsExports`). Each entry
+produces a same-named `.js` + `.d.ts` pair. There is no default export. The former
+`ccs` / `ccui` namespaces are now `uStudio` / `uUI`.
 
 Two consumption styles:
 
@@ -44,7 +48,7 @@ Two consumption styles:
 ```js
 // ESM: the u namespace exposes the full API; named exports are only a convenience.
 import { u } from 'ucoco'
-// import { game, director } from 'ucoco' // add named exports you need in src/main.ts
+// import { game, director } from 'ucoco' // add named exports you need in src/ucoco.ts
 u.use(u.uUI) // registers uUI on u.UI; idempotent
 const world = new u.planck.World({ gravity: u.planck.Vec2(0, -10) })
 ```

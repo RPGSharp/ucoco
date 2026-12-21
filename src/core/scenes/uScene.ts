@@ -23,7 +23,11 @@ Scene = Node.extend(/** @lends Scene# */{
         Node.prototype.ctor.call(this);
         this._ignoreAnchorPointForPosition = true;
         this.setAnchorPoint(0.5, 0.5);
-        this.setContentSize(director.getWinSize());
+        // `director` itself is undefined until game.init() assigns it. Scenes
+        // created before game.run() (common in single-chunk IIFE builds where
+        // module evaluation order differs) must still get a valid contentSize.
+        // getWinSize() also guards its null _winSizeInPoints early state.
+        this.setContentSize(director ? director.getWinSize() : { width: 0, height: 0 });
     }
 });
 

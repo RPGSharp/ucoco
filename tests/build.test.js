@@ -11,9 +11,12 @@ describe('ESM + global build', () => {
         expect(fs.existsSync(esm)).toBe(true)
         expect(fs.existsSync(path.join(dist, 'ucoco.global.js'))).toBe(true)
 
-        // 单入口构建：dist 根目录只允许 ucoco.js 与 ucoco.global.js，无哈希 chunk。
+        // Paired entries: dist root holds exactly two JS + two self-contained d.ts.
         const jsFiles = fs.readdirSync(dist).filter((name) => name.endsWith('.js')).sort()
         expect(jsFiles).toEqual(['ucoco.global.js', 'ucoco.js'])
+        const dtsFiles = fs.readdirSync(dist).filter((name) => name.endsWith('.d.ts')).sort()
+        expect(dtsFiles).toEqual(['ucoco.d.ts', 'ucoco.global.d.ts'])
+        expect(fs.existsSync(path.join(dist, 'types'))).toBe(false)
 
         const content = readDistBundle(dist)
         // 阶段 2 起不再写入全局 cc，也不提供默认导出；全部通过 ESM 具名导入。
@@ -66,7 +69,7 @@ describe('ESM + global build', () => {
         expect(fs.existsSync(path.join(root, 'licenses', 'LICENSE_zlib.js.txt'))).toBe(false)
         expect(fs.existsSync(path.join(root, 'src', 'compression', 'zlib.min.js'))).toBe(false)
 
-        const ccEntry = fs.readFileSync(readSource('src/u'), 'utf8')
+        const ccEntry = fs.readFileSync(readSource('src/ucoco.global'), 'utf8')
         expect(ccEntry).not.toContain('Zlib')
         const bundle = readDistBundle(path.join(root, 'dist'))
         expect(bundle).not.toContain('Zlib.Inflate')
@@ -134,27 +137,36 @@ describe('ESM + global build', () => {
         expect(pkg.scripts['docs:translate']).toContain('translate-api-docs.mjs')
     })
 
-    test('ships generated type declarations for the single entry', () => {
+    test('ships paired type declarations alongside each JS entry', () => {
         const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
-        // 阶段 7c：声明由 TS 源码生成到 dist/types/，手写 @types/ 已删除。
-        expect(pkg.types).toBe('./dist/types/ucoco.d.ts')
+        // Declarations are generated next to their JS entry; @types/ is gone.
+        expect(pkg.types).toBe('./dist/ucoco.d.ts')
         expect(fs.existsSync(path.join(root, '@types'))).toBe(false)
         expect(fs.existsSync(path.join(root, 'LICENSE'))).toBe(true)
 
         expect(Object.keys(pkg.exports)).toEqual(['.'])
         const entry = pkg.exports['.']
-        expect(entry.types).toBe('./dist/types/ucoco.d.ts')
+        expect(entry.types).toBe('./dist/ucoco.d.ts')
         expect(fs.existsSync(path.join(root, entry.types))).toBe(true)
         expect(entry.import).toBe('./dist/ucoco.js')
         expect(fs.existsSync(path.join(root, entry.import))).toBe(true)
 
-        const declarations = readDistDeclarations(path.join(root, 'dist', 'types'))
-        for (const name of ['Class', 'director', 'game', 'loader', 'planck', 'sys', 'view']) {
-            expect(declarations).toContain(name)
+        const declarations = fs.readFileSync(path.join(root, 'dist', 'ucoco.d.ts'), 'utf8')
+        // Both d.ts files are self-contained (no re-export of a hash chunk).
+        for (const file of ['ucoco.d.ts', 'ucoco.global.d.ts']) {
+            const text = fs.readFileSync(path.join(root, 'dist', file), 'utf8')
+            expect(text).not.toMatch(/from "\.\/ucoco-[0-9a-f]+\.js"/)
         }
-        expect(declarations).toContain('declare const u')
-        const dtsFiles = fs.readdirSync(path.join(root, 'dist', 'types')).filter((name) => name.endsWith('.d.ts'))
-        expect(dtsFiles).toEqual(['ucoco.d.ts'])
+        // The d.ts export surface exactly matches the ESM JS entry (example set).
+        const jsExports = readEsmExportNames(fs.readFileSync(path.join(root, 'dist', 'ucoco.js'), 'utf8'))
+        const dtsExports = readDtsExportNames(declarations)
+        expect([...jsExports].sort()).toEqual([...dtsExports].sort())
+        expect(jsExports.has('u')).toBe(true)
+        expect(jsExports.has('use')).toBe(true)
+        // Optional modules stay on `u`, not as named exports.
+        for (const key of ['uUI', 'uStudio', 'planck', 'io']) {
+            expect(jsExports.has(key)).toBe(false)
+        }
     })
 
     test('has a bilingual mdBook skeleton', () => {
@@ -172,7 +184,7 @@ describe('ESM + global build', () => {
         expect(fs.existsSync(path.join(root, 'src', 'components', 'ustudio', 'loader'))).toBe(false)
         expect(fs.existsSync(path.join(root, 'external'))).toBe(false)
 
-        const content = fs.readFileSync(readSource('src/u'), 'utf8')
+        const content = fs.readFileSync(readSource('src/ucoco.global'), 'utf8')
         expect(content).not.toContain('ccb-reader')
         expect(content).not.toContain('ustudio/loader')
         expect(content).not.toContain('external/gaf')
@@ -182,7 +194,7 @@ describe('ESM + global build', () => {
     })
 
     test('u entry exports named symbols without a global bridge', () => {
-        const ccEntry = readSource('src/u')
+        const ccEntry = readSource('src/ucoco.global')
         expect(fs.existsSync(ccEntry)).toBe(true)
         const content = fs.readFileSync(ccEntry, 'utf8')
         expect(content).not.toContain('globalThis.cc = cc')
@@ -210,14 +222,21 @@ describe('ESM + global build', () => {
             'src/physics/PhysicsExports',
         ]
         const symbols = new Set()
+        const duplicates = new Set()
         for (const relative of barrels) {
             const content = fs.readFileSync(readSource(relative), 'utf8')
             for (const match of content.matchAll(/^export \{ ([^}]+) \}$/gm)) {
                 for (const name of match[1].split(',')) {
-                    if (name.trim()) symbols.add(name.trim())
+                    const trimmed = name.trim()
+                    if (!trimmed) continue
+                    if (symbols.has(trimmed)) duplicates.add(trimmed)
+                    symbols.add(trimmed)
                 }
             }
         }
+        // uNamespace merges the four barrels without collision; a duplicate
+        // would throw at runtime, so the barrels must stay disjoint.
+        expect([...duplicates]).toEqual([])
         symbols.add('u')
         symbols.add('use')
         expect(symbols.size).toBe(997)
@@ -229,11 +248,11 @@ describe('ESM + global build', () => {
         }
 
         // The ESM entry is a user-editable example; the full API stays on `u`.
-        const main = fs.readFileSync(readSource('src/main'), 'utf8')
+        const main = fs.readFileSync(readSource('src/ucoco'), 'utf8')
         expect(main).toContain('TODO')
         expect(main).toContain("export { u, use } from './core/uNamespace.js'")
         const exampleNames = new Set()
-        for (const match of main.matchAll(/export \{ ([^}]+) \} from '\.\/u\.js'/g)) {
+        for (const match of main.matchAll(/export \{ ([^}]+) \} from '\.\/ucoco\.global\.js'/g)) {
             for (const name of match[1].split(',')) {
                 if (name.trim()) exampleNames.add(name.trim())
             }
@@ -288,12 +307,36 @@ function readDistBundle(dist) {
         .join('\n')
 }
 
-// 拼接 dist/types 下所有声明，供内容断言使用（入口声明会 re-export 共享 chunk）。
-function readDistDeclarations(dir) {
-    return fs.readdirSync(dir)
-        .filter((name) => name.endsWith('.d.ts'))
-        .map((name) => fs.readFileSync(path.join(dir, name), 'utf8'))
-        .join('\n')
+// Extract the named export surface from the bundled ESM JS entry.
+// tsdown emits a single `export { ... }` statement at the end of the bundle.
+function readEsmExportNames(content) {
+    const names = new Set()
+    const pattern = /export\s*\{([^}]*)\}\s*;?/g
+    for (const match of content.matchAll(pattern)) {
+        for (const part of match[1].split(',')) {
+            const name = part.trim().split(/\s+as\s+/).pop().trim()
+            if (name && /^[A-Za-z_$][\w$]*$/.test(name)) names.add(name)
+        }
+    }
+    return names
+}
+
+// Extract the named export surface from a self-contained d.ts entry.
+// tsdown emits top-level `export declare ...` per symbol plus a final
+// top-level `export { ... }`; indented exports live inside `declare namespace`
+// blocks and must be ignored.
+function readDtsExportNames(content) {
+    const names = new Set()
+    const declared = /^export\s+declare\s+(?:const|let|var|function|class|type|interface|enum)\s+([A-Za-z_$][\w$]*)/gm
+    for (const match of content.matchAll(declared)) names.add(match[1])
+    const exported = /^export\s*\{([^}]*)\}\s*;?/gm
+    for (const match of content.matchAll(exported)) {
+        for (const part of match[1].split(',')) {
+            const name = part.trim().split(/\s+as\s+/).pop().trim()
+            if (name && /^[A-Za-z_$][\w$]*$/.test(name)) names.add(name)
+        }
+    }
+    return names
 }
 
 // 源文件在 TS 化过程中会改扩展名，同时覆盖 .ts 与 .js。

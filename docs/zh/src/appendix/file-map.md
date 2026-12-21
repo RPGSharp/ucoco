@@ -13,7 +13,7 @@
 | `src/components/ustudio/` | `uStudio` 运行时类（`ucoco` 的 `uStudio`） |
 | `src/components/pool/` | `pool` |
 | `src/components/uBoot.ts`、`src/components/uDebugger.ts` | 启动与调试生命周期辅助对象 |
-| `src/u.ts` | 供 IIFE global 构建使用的全量聚合入口（无全局桥） |
+| `src/ucoco.global.ts` | 供 IIFE global 构建使用的全量聚合入口（无全局桥） |
 
 以 `CC` 开头的文件名改为小写 `u` 前缀（例如 `CCNode.js` → `uNode.ts`）。其他导出名保持不变，例外是 `cc` → `u`、`ccs` → `uStudio`、`ccui` → `uUI`。
 

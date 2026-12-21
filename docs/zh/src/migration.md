@@ -7,9 +7,9 @@ ucoco 并非所有 Cocos2d-html5 v3.x 工程的直接替代品。以下变更为
 - 产出单个 ESM 产物 `dist/ucoco.js` 与全量 IIFE 单脚本 `dist/ucoco.global.js`。旧的 `dist/ucoco.iife.js` 名称已不存在。
 - IIFE 脚本将全部 API 暴露在 `window.u`（而非旧的 `cc`）。当你希望只用单个 `<script>` 标签、无需模块加载器时可使用它。
 - 源码文件为 TypeScript ESM 模块，使用具名导出。
-- `src/u.ts` 从四个领域 barrel（`CoreExports`、`UIExports`、`ComponentsExports`、`PhysicsExports`）聚合具名导出。不存在 `globalThis.cc`、`window.cc` 或默认导出。`u.use(plugin)` 可在运行时注册可选模块。
+- `src/ucoco.global.ts` 从四个领域 barrel（`CoreExports`、`UIExports`、`ComponentsExports`、`PhysicsExports`）聚合具名导出。不存在 `globalThis.cc`、`window.cc` 或默认导出。`u.use(plugin)` 可在运行时注册可选模块。
 
-从 script 标签与 `moduleConfig.json` 加载方式迁移为 ESM 导入：完整 API 均在 `u` 上，`src/main.ts` 还提供了一小组可编辑的具名导出。
+从 script 标签与 `moduleConfig.json` 加载方式迁移为 ESM 导入：完整 API 均在 `u` 上，`src/ucoco.ts` 还提供了一小组可编辑的具名导出。
 
 ```js
 import { u } from 'ucoco'
@@ -22,7 +22,7 @@ const { game, director, Scene, p } = u
 
 | 旧名称 | ucoco |
 | --- | --- |
-| `cc` | `u`（或在 `src/main.ts` 中添加独立的具名导出） |
+| `cc` | `u`（或在 `src/ucoco.ts` 中添加独立的具名导出） |
 | `ccs` | `u.uStudio` |
 | `ccui` | `u.uUI` |
 
@@ -47,6 +47,6 @@ const { game, director, Scene, p } = u
 
 ## 类型声明
 
-TypeScript 用户通过包 `types` 字段获得 `dist/types/ucoco.d.ts` 生成的声明。遗留动态运行时部分仍回退为 `any`。
+TypeScript 用户通过包 `types` 字段获得 `dist/ucoco.d.ts` 生成的声明。遗留动态运行时部分仍回退为 `any`。
 
 完整移除清单见[已移除 API](./appendix/removed-api.md)。

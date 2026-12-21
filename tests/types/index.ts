@@ -45,7 +45,8 @@ const sprite = new u.PhysicsSprite()
 sprite.setBody(body)
 const debugNode = new u.PhysicsDebugNode(body, world)
 
-// u.use() plugin registration: named import and chaining.
-const installed = use({ install(host: any) { host.__installed = true } })
-installed.use(u.uUI).use(u.uStudio)
-void [rect, armature, widget, debugNode, sprite]
+// u.use() plugin registration: named import, direct typed chaining on `u`, and idempotence.
+const installed: typeof u = use({ install(host: any) { host.__installed = true } })
+const chained: typeof u = u.use({ install(host: any) { host.__chained = true } })
+chained.use(u.uUI).use(u.uStudio)
+void [rect, armature, widget, debugNode, sprite, installed]

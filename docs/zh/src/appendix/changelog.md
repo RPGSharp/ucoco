@@ -11,7 +11,7 @@
 - 模块格式：源码全部转换为 ESM 命名导出；`src/RuntimeState.ts` 协调循环依赖与初始化顺序。
 - 编辑器资产：移除 Cocos Builder、Cocos Studio loader 与 GAF 链路；保留可纯代码创建的运行时类。
 - 依赖：vendored external 改为 `socket.io-client@4` 与 `planck@1.x`；协议文本保存在 `licenses/`。
-- 类型：声明由 TypeScript 源码生成到 `dist/types/ucoco.d.ts`。
+- 类型：声明由 TypeScript 源码生成到 `dist/ucoco.d.ts`。
 - 文档：新增 `docs/` 下的中英双语 mdBook，API 页面由 TSDoc 注释生成。
 - 命名：`cc`、`ccs`、`ccui` 命名空间现为 `u`、`uStudio`、`uUI`；示例统一使用来自 `ucoco` 的 ESM 具名导入。
 

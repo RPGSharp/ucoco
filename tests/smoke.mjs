@@ -113,6 +113,19 @@ const globalPage = `<!doctype html><html><head><meta charset="utf-8"><title>smok
   if (!u.uUI.Widget || !u.uUI.Button) throw new Error('global UUI incomplete');
   if (!u.uStudio.Armature) throw new Error('global UStudio incomplete');
   if (typeof u.Scene !== 'function' || typeof u.Node !== 'function') throw new Error('global core classes missing');
+  // Deep init: constructing a Scene before game.run() must not throw and must
+  // expose a valid (zero) contentSize (getWinSize null guard).
+  var earlyScene = new u.Scene();
+  var cs = earlyScene.getContentSize();
+  if (!cs || typeof cs.width !== 'number' || typeof cs.height !== 'number') {
+    throw new Error('global early Scene contentSize invalid');
+  }
+  // Plugin failure rollback: a throwing install must not be marked installed.
+  var attempts = 0;
+  var flaky = { install: function () { attempts++; if (attempts === 1) throw new Error('boom'); } };
+  try { u.use(flaky); } catch (e) { /* expected on first attempt */ }
+  u.use(flaky);
+  if (attempts !== 2) throw new Error('global plugin retry after failure failed: ' + attempts);
   document.body.setAttribute('data-global-smoke', 'ok');
   document.body.setAttribute('data-engine-version', u.ENGINE_VERSION);
 })();

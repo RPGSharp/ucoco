@@ -7,10 +7,10 @@ ucoco is not a drop-in replacement for every Cocos2d-html5 v3.x setup. The follo
 - An ESM bundle (`dist/ucoco.js`) and a full IIFE single-script `dist/ucoco.global.js` are produced. The legacy `dist/ucoco.iife.js` name is gone.
 - The IIFE script exposes the entire API on `window.u` (not the old `cc`). Use it when you want a single `<script>` tag with no module loader.
 - Source files are TypeScript ESM modules with named exports.
-- `src/u.ts` aggregates named exports from four domain barrels (`CoreExports`, `UIExports`, `ComponentsExports`, `PhysicsExports`). There is no `globalThis.cc`, `window.cc` or default export. `u.use(plugin)` registers optional modules at runtime.
+- `src/ucoco.global.ts` aggregates named exports from four domain barrels (`CoreExports`, `UIExports`, `ComponentsExports`, `PhysicsExports`). There is no `globalThis.cc`, `window.cc` or default export. `u.use(plugin)` registers optional modules at runtime.
 
 Move from script tags and `moduleConfig.json` loading to ESM imports. The full
-API is on `u`; `src/main.ts` also provides a small, editable set of named exports:
+API is on `u`; `src/ucoco.ts` also provides a small, editable set of named exports:
 
 ```js
 import { u } from 'ucoco'
@@ -23,7 +23,7 @@ The old global namespaces are now available on the `u` namespace:
 
 | Legacy | ucoco |
 | --- | --- |
-| `cc` | `u` (or individual named exports added in `src/main.ts`) |
+| `cc` | `u` (or individual named exports added in `src/ucoco.ts`) |
 | `ccs` | `u.uStudio` |
 | `ccui` | `u.uUI` |
 
@@ -48,6 +48,6 @@ Runtime classes that can be created entirely in code remain: `uStudio.Armature`,
 
 ## Type declarations
 
-TypeScript users get generated declarations at `dist/types/ucoco.d.ts` through the package `types` field. Where the legacy runtime remains dynamic, members fall back to `any`.
+TypeScript users get generated declarations at `dist/ucoco.d.ts` through the package `types` field. Where the legacy runtime remains dynamic, members fall back to `any`.
 
 See [Removed APIs](./appendix/removed-api.md) for the full removal list.

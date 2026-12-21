@@ -7,14 +7,14 @@ bun install
 bun run build
 ```
 
-The build produces a single self-contained ESM entry, `dist/ucoco.js`, and a full IIFE single-script build, `dist/ucoco.global.js`. TypeScript declarations are generated from the TS sources into `dist/types/ucoco.d.ts`.
+The build produces a single self-contained ESM entry, `dist/ucoco.js`, and a full IIFE single-script build, `dist/ucoco.global.js`. Each entry has a same-named `.d.ts` (`dist/ucoco.d.ts` and `dist/ucoco.global.d.ts`) generated from the TS sources; both declarations describe the same example export set.
 
 ## Use as an ESM module
 
-The complete API is available on the `u` namespace, and `src/main.ts` provides a
+The complete API is available on the `u` namespace, and `src/ucoco.ts` provides a
 small, editable set of named exports as an example. There is no default export and
 no global object. Destructure from `u` for full access, or add named exports to
-`src/main.ts` for the symbols your app imports directly.
+`src/ucoco.ts` for the symbols your app imports directly.
 
 ```js
 import { u } from 'ucoco'

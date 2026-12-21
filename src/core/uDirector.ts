@@ -301,7 +301,11 @@ Director = Class.extend(/** @lends Director# */{
      * @returns {Size}
      */
     getWinSize: function () {
-        return size(this._winSizeInPoints);
+        // `_winSizeInPoints` is null until the director / view is initialized.
+        // Guard against that early state so `new Scene()` before `game.run()`
+        // cannot throw (size(null) dereferences null) — relevant to single-chunk
+        // IIFE builds where module evaluation order differs from the ESM path.
+        return this._winSizeInPoints ? size(this._winSizeInPoints) : size(0, 0);
     },
 
     /**

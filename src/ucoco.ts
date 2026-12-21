@@ -1,4 +1,4 @@
-// On-demand ESM entry for `ucoco.js`.
+// On-demand ESM entry: this file produces `dist/ucoco.js` + `dist/ucoco.d.ts`.
 //
 // `u` is the full namespace object: every engine symbol is reachable at runtime
 // as `u.X`, including optional modules (`u.uUI`, `u.uStudio`, `u.planck`, `u.io`).
@@ -10,4 +10,4 @@
 export { u, use } from './core/uNamespace.js'
 
 // Example named exports — customize this list per project.
-export { Class, Node, Scene, Sprite, director, game, color, size, p, rect } from './u.js'
+export { Class, Node, Scene, Sprite, director, game, color, size, p, rect } from './ucoco.global.js'

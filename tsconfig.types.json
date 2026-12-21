@@ -8,7 +8,7 @@
     "skipLibCheck": true,
     "types": [],
     "paths": {
-      "ucoco": ["./dist/types/ucoco.d.ts"]
+      "ucoco": ["./dist/ucoco.d.ts"]
     }
   },
   "include": ["tests/types/index.ts"]

@@ -8,7 +8,7 @@ API 沿用原始 Cocos2d-html5 文档的命名空间分组，并按 ucoco 命名
 
 ## 包导出
 
-完整 API 均在 `u` 上，可按需解构使用。`src/main.ts` 中那小组具名导出是可编辑的示例——若希望直接导入某个符号，可在其中添加对应具名导出：
+完整 API 均在 `u` 上，可按需解构使用。`src/ucoco.ts` 中那小组具名导出是可编辑的示例——若希望直接导入某个符号，可在其中添加对应具名导出：
 
 ```js
 import { u } from 'ucoco'
@@ -25,4 +25,4 @@ import { u } from 'ucoco'
 
 ## 类型
 
-包的 `types` 字段指向由 TypeScript 源码生成的 `dist/types/ucoco.d.ts`。遗留动态运行时部分仍回退为 `any`。
+包的 `types` 字段指向由 TypeScript 源码生成的 `dist/ucoco.d.ts`。遗留动态运行时部分仍回退为 `any`。

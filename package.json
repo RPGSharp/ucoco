@@ -8,10 +8,10 @@
   "license": "MIT",
   "main": "./dist/ucoco.js",
   "module": "./dist/ucoco.js",
-  "types": "./dist/types/ucoco.d.ts",
+  "types": "./dist/ucoco.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/types/ucoco.d.ts",
+      "types": "./dist/ucoco.d.ts",
       "import": "./dist/ucoco.js"
     }
   },

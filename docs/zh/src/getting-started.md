@@ -7,11 +7,11 @@ bun install
 bun run build
 ```
 
-构建产出单个自包含 ESM 入口 `dist/ucoco.js`，以及全量 IIFE 单脚本 `dist/ucoco.global.js`。TypeScript 声明由 TS 源码生成到 `dist/types/ucoco.d.ts`。
+构建产出单个自包含 ESM 入口 `dist/ucoco.js`，以及全量 IIFE 单脚本 `dist/ucoco.global.js`。每个入口各配一个同名 `.d.ts`（`dist/ucoco.d.ts` 与 `dist/ucoco.global.d.ts`），由 TS 源码生成，两份声明描述同一示例导出集。
 
 ## 作为 ESM 模块使用
 
-完整 API 均可通过 `u` 命名空间访问，`src/main.ts` 提供了一小组可编辑的具名导出作为示例。没有默认导出，也没有全局对象。可以从 `u` 解构以获得完整访问能力，也可以在 `src/main.ts` 中为应用直接导入的符号添加具名导出。
+完整 API 均可通过 `u` 命名空间访问，`src/ucoco.ts` 提供了一小组可编辑的具名导出作为示例。没有默认导出，也没有全局对象。可以从 `u` 解构以获得完整访问能力，也可以在 `src/ucoco.ts` 中为应用直接导入的符号添加具名导出。
 
 ```js
 import { u } from 'ucoco'
