@@ -196,7 +196,7 @@ uStudio.Tween = uStudio.ProcessBase.extend(/** @lends uStudio.Tween# */{
      * Calculate the between value of _from and _to, and give it to between frame data
      * @param from - * @param to - * @param {Boolean} [limit=true]
      */
-    setBetween:function (from: any, to: any, limit: any) {   //TODO set tweenColorTo to protected in v3.1
+    setBetween:function (from: any, to: any, limit: any) {
         if(limit === undefined)
             limit = true;
         do {
@@ -223,7 +223,7 @@ uStudio.Tween = uStudio.ProcessBase.extend(/** @lends uStudio.Tween# */{
     /**
      * Update display index and process the key frame event when arrived a key frame
      * @param keyFrameData - */
-    arriveKeyFrame:function (keyFrameData: any) {                         //TODO set tweenColorTo to protected in v3.1
+    arriveKeyFrame:function (keyFrameData: any) {
         if (keyFrameData) {
             var locBone = this._bone;
             var displayManager = locBone.getDisplayManager();
@@ -254,7 +254,7 @@ uStudio.Tween = uStudio.ProcessBase.extend(/** @lends uStudio.Tween# */{
      * @param percent - * @param {uStudio.FrameData} [node]
      * @returns {uStudio.FrameData}
      */
-    tweenNodeTo:function (percent: any, node: any) {         //TODO set tweenColorTo to protected in v3.1
+    tweenNodeTo:function (percent: any, node: any) {
         if (!node)
             node = this._tweenData;
 
@@ -279,7 +279,7 @@ uStudio.Tween = uStudio.ProcessBase.extend(/** @lends uStudio.Tween# */{
     /**
      * According to the percent to calculate current color with tween effect
      * @param percent - * @param node - */
-    tweenColorTo:function(percent: any,node: any){    //TODO set tweenColorTo to protected in v3.1
+    tweenColorTo:function(percent: any,node: any){
         var locFrom = this._from;
         var locBetween = this._between;
         node.a = locFrom.a + percent * locBetween.a;
@@ -293,7 +293,7 @@ uStudio.Tween = uStudio.ProcessBase.extend(/** @lends uStudio.Tween# */{
      * Calculate which frame arrived, and if current frame have event, then call the event listener
      * @param currentPercent - * @returns {Number}
      */
-    updateFrameData:function (currentPercent: any) {                             //TODO set tweenColorTo to protected in v3.1
+    updateFrameData:function (currentPercent: any) {
         if (currentPercent > 1 && this._movementBoneData.delay !== 0)
             currentPercent = uStudio.fmodf(currentPercent,1);
 

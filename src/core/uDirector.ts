@@ -231,8 +231,7 @@ Director = Class.extend(/** @lends Director# */{
             eventManager.dispatchEvent(this._eventAfterUpdate);
         }
 
-        /* to avoid flickr, nextScene MUST be here: after tick and before draw.
-         XXX: Which bug is this one. It seems that it can't be reproduced with v0.9 */
+        /* To avoid flicker, nextScene MUST be here: after tick and before draw. */
         if (this._nextScene) {
             this.setNextScene();
         }

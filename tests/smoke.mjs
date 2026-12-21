@@ -8,27 +8,27 @@ const dist = path.join(root, 'dist')
 
 const bootScript = `
 <script>
-window.__boot = function (cc, renderMode) {
-  if (!cc.u.planck) throw new Error('planck export missing');
-  if (!cc.u.io) throw new Error('io export missing');
-  if (!cc.u.unzipBase64AsArray) throw new Error('unzipBase64AsArray export missing');
-  if (cc.gaf !== undefined) throw new Error('legacy gaf bridge should be removed');
+window.__boot = function (mod, renderMode) {
+  if (!mod.u.planck) throw new Error('planck export missing');
+  if (!mod.u.io) throw new Error('io export missing');
+  if (!mod.u.unzipBase64AsArray) throw new Error('unzipBase64AsArray export missing');
+  if (mod.gaf !== undefined) throw new Error('legacy gaf bridge should be removed');
   // u.use() 插件注册：链式、幂等、UI/Studio 命名空间挂载。
-  if (typeof cc.use !== 'function') throw new Error('use() export missing');
+  if (typeof mod.use !== 'function') throw new Error('use() export missing');
   var installCount = 0;
   var probe = { install: function (host) { installCount++; host.__probeInstalled = true; } };
-  var chained = cc.use(probe).use(probe);
-  if (installCount !== 1 || !cc.u.__probeInstalled || chained !== cc.u) {
+  var chained = mod.use(probe).use(probe);
+  if (installCount !== 1 || !mod.u.__probeInstalled || chained !== mod.u) {
     throw new Error('u.use() idempotence/chain failed: ' + installCount);
   }
-  cc.use(cc.u.uUI).use(cc.u.uStudio);
-  if (!cc.u.UI || !cc.u.Studio) throw new Error('u.use() UI/Studio mount failed');
-  var unzipped = cc.u.unzipBase64AsArray('H4sIAAAAAAAAA2NkYmZhZWPnAADFiMo/CAAAAA==', 4);
+  mod.use(mod.u.uUI).use(mod.u.uStudio);
+  if (!mod.u.UI || !mod.u.Studio) throw new Error('u.use() UI/Studio mount failed');
+  var unzipped = mod.u.unzipBase64AsArray('H4sIAAAAAAAAA2NkYmZhZWPnAADFiMo/CAAAAA==', 4);
   if (unzipped.length !== 2 || unzipped[0] !== 0x04030201 || unzipped[1] !== 0x08070605) {
     throw new Error('pako decompression failed in browser: ' + unzipped);
   }
   document.body.setAttribute('data-compression-smoke', 'ok');
-  cc.game.config = {
+  mod.game.config = {
     id: 'gameCanvas',
     width: 800,
     height: 480,
@@ -38,27 +38,27 @@ window.__boot = function (cc, renderMode) {
     debugMode: 0,
     frameRate: 60
   };
-  document.body.setAttribute('data-engine-version', cc.u.ENGINE_VERSION);
-  cc.game.onStart = function () {
-    var scene = new cc.Scene();
-    var layer = new cc.u.LayerColor(cc.u.color(40, 40, 40, 255));
+  document.body.setAttribute('data-engine-version', mod.u.ENGINE_VERSION);
+  mod.game.onStart = function () {
+    var scene = new mod.Scene();
+    var layer = new mod.u.LayerColor(mod.u.color(40, 40, 40, 255));
     scene.addChild(layer);
 
-    var world = new cc.u.planck.World({ gravity: cc.u.planck.Vec2(0, -10) });
-    var body = world.createDynamicBody(cc.u.planck.Vec2(0, 0));
-    body.createFixture(new cc.u.planck.Polygon([
-      cc.u.planck.Vec2(0, 0),
-      cc.u.planck.Vec2(1, 0),
-      cc.u.planck.Vec2(0, 1)
+    var world = new mod.u.planck.World({ gravity: mod.u.planck.Vec2(0, -10) });
+    var body = world.createDynamicBody(mod.u.planck.Vec2(0, 0));
+    body.createFixture(new mod.u.planck.Polygon([
+      mod.u.planck.Vec2(0, 0),
+      mod.u.planck.Vec2(1, 0),
+      mod.u.planck.Vec2(0, 1)
     ]), { density: 1, friction: 0.3 });
 
-    var sprite = new cc.u.PhysicsSprite();
+    var sprite = new mod.u.PhysicsSprite();
     sprite.setBody(body);
 
-    var debugNode = new cc.u.PhysicsDebugNode(world);
+    var debugNode = new mod.u.PhysicsDebugNode(world);
     layer.addChild(debugNode);
 
-    var detector = cc.u.uStudio.ColliderDetector.create();
+    var detector = mod.u.uStudio.ColliderDetector.create();
     detector.addContourData({
       vertexList: [
         { x: 0, y: 0 },
@@ -74,17 +74,17 @@ window.__boot = function (cc, renderMode) {
     world.step(1 / 60);
     document.body.setAttribute('data-physics-smoke', 'ok');
 
-    var widget = new cc.u.uUI.Widget();
-    widget.setContentSize(cc.size(10, 10));
-    var button = new cc.u.uUI.Button();
+    var widget = new mod.u.uUI.Widget();
+    widget.setContentSize(mod.size(10, 10));
+    var button = new mod.u.uUI.Button();
     button.setTitleText('ok');
     layer.addChild(widget);
     widget.addChild(button);
     document.body.setAttribute('data-ui-smoke', 'ok');
 
-    cc.director.runScene(scene);
+    mod.director.runScene(scene);
   };
-  cc.game.run();
+  mod.game.run();
 };
 </script>
 `
@@ -94,8 +94,8 @@ function page(renderMode) {
 <canvas id="gameCanvas" width="800" height="480"></canvas>
 ${bootScript}
 <script type="module">
-import * as cc from '/dist/ucoco.js';
-window.__boot(cc, ${renderMode});
+import * as mod from '/dist/ucoco.js';
+window.__boot(mod, ${renderMode});
 </script>
 </body></html>`
 }

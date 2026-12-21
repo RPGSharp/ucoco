@@ -1,11 +1,4 @@
-lib
-/web.config
-.idea
-build
-aspnet_client
 node_modules
-/package
-/.project
 dist
 docs/site
 todos/

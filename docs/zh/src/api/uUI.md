@@ -1,6 +1,6 @@
 # uUI 控件
 
-来自 `ucoco` 的 `uUI` 导出包含 Cocos GUI 布局所用的控件运行时。控件可直接在代码中构造；Cocos Studio UI 解析器已不可用。
+`u.uUI` 包含 Cocos GUI 布局所用的控件运行时。控件可直接在代码中构造；Cocos Studio UI 解析器已不可用。
 
 ```js
 import { u, use } from 'ucoco'
@@ -18,10 +18,8 @@ use(u.uUI)
 ## 示例
 
 ```js
-import { u, use } from 'ucoco'
-use(u.uUI)
 import { u } from 'ucoco'
-const { size } = u
+const { uUI, size } = u
 
 const root = new uUI.Layout()
 root.setContentSize(size(320, 200))

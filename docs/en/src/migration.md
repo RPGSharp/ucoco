@@ -42,7 +42,7 @@ Runtime classes that can be created entirely in code remain: `uStudio.Armature`,
 ## Dependencies and physics
 
 - `io` now comes from `socket.io-client@4`; servers must support the v4 protocol.
-- Box2D and Chipmunk globals are gone. Physics uses `planck`, exported at package level.
+- Box2D and Chipmunk globals are gone. Physics uses `u.planck` on the namespace.
 - Planck uses metres internally while nodes use points. `PhysicsSprite` applies a default PTM ratio of 32 through `PTMRatio`.
 - Existing `b2*` or `cp.*` code must be rewritten against planck world, body, fixture and joint APIs.
 

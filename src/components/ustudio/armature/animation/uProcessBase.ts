@@ -271,7 +271,7 @@ uStudio.ProcessBase = uStudio.Class.extend(/** @lends uStudio.ProcessBase# */{
      * Returns animation interval of uStudio.ProcessBase
      * @returns {number}
      */
-    getAnimationInternal: function () {            //TODO rename getAnimationInternal to getAnimationInterval in v3.1
+    getAnimationInternal: function () {
         return this.animationInternal;
     },
 

@@ -61,8 +61,6 @@ _p._registerAccelerometerEvent = function(){
     var w = window, _t = this;
     _t._acceleration = new Acceleration();
     _t._accelDeviceEvent = w.DeviceMotionEvent || w.DeviceOrientationEvent;
-
-    //TODO fix DeviceMotionEvent bug on QQ Browser version 4.1 and below.
     if (sys.browserType === sys.BROWSER_TYPE_MOBILE_QQ)
         _t._accelDeviceEvent = window.DeviceOrientationEvent;
 

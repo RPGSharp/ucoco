@@ -19,7 +19,7 @@ PointObject = Class.extend(/** @lends PointObject# */{
     _child:null,
 
     ctor: function(ratio: any, offset: any){
-        this.initWithCCPoint(ratio, offset);
+        this.initWithPoint(ratio, offset);
     },
 
     /**
@@ -72,7 +72,7 @@ PointObject = Class.extend(/** @lends PointObject# */{
      * @param ratio - Not point, this is a ratio.
      * @param offset - * @returns {Boolean}
      */
-    initWithCCPoint:function (ratio: any, offset: any) {
+    initWithPoint:function (ratio: any, offset: any) {
         this._ratio = ratio;
         this._offset = offset;
         this._child = null;

@@ -25,27 +25,27 @@ import { rect } from '../cocoa/uGeometry.js'
  * @class * @name spriteFrameCache
  */
 spriteFrameCache = /** @lends spriteFrameCache# */{
-    _CCNS_REG1: /^\s*\{\s*([\-]?\d+[.]?\d*)\s*,\s*([\-]?\d+[.]?\d*)\s*\}\s*$/,
-    _CCNS_REG2: /^\s*\{\s*\{\s*([\-]?\d+[.]?\d*)\s*,\s*([\-]?\d+[.]?\d*)\s*\}\s*,\s*\{\s*([\-]?\d+[.]?\d*)\s*,\s*([\-]?\d+[.]?\d*)\s*\}\s*\}\s*$/,
+    _nsReg1: /^\s*\{\s*([\-]?\d+[.]?\d*)\s*,\s*([\-]?\d+[.]?\d*)\s*\}\s*$/,
+    _nsReg2: /^\s*\{\s*\{\s*([\-]?\d+[.]?\d*)\s*,\s*([\-]?\d+[.]?\d*)\s*\}\s*,\s*\{\s*([\-]?\d+[.]?\d*)\s*,\s*([\-]?\d+[.]?\d*)\s*\}\s*\}\s*$/,
 
     _spriteFrames: {},
     _spriteFramesAliases: {},
     _frameConfigCache: {},
 
     _rectFromString: function (content: any) {
-        var result = this._CCNS_REG2.exec(content);
+        var result = this._nsReg2.exec(content);
         if (!result) return rect(0, 0, 0, 0);
         return rect(parseFloat(result[1]), parseFloat(result[2]), parseFloat(result[3]), parseFloat(result[4]));
     },
 
     _pointFromString: function (content: any) {
-        var result = this._CCNS_REG1.exec(content);
+        var result = this._nsReg1.exec(content);
         if (!result) return p(0, 0);
         return p(parseFloat(result[1]), parseFloat(result[2]));
     },
 
     _sizeFromString: function (content: any) {
-        var result = this._CCNS_REG1.exec(content);
+        var result = this._nsReg1.exec(content);
         if (!result) return size(0, 0);
         return size(parseFloat(result[1]), parseFloat(result[2]));
     },

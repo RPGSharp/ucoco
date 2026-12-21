@@ -154,7 +154,7 @@ ControlSlider = Control.extend(/** @lends ControlSlider# */{
             this._thumbSprite = thumbSprite;
 
             // Defines the content size
-            var maxRect = ControlUtils.CCRectUnion(backgroundSprite.getBoundingBox(), thumbSprite.getBoundingBox());
+            var maxRect = ControlUtils.rectUnion(backgroundSprite.getBoundingBox(), thumbSprite.getBoundingBox());
             this.setContentSize(maxRect.width, maxRect.height);
 
             // Add the slider background

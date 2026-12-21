@@ -426,7 +426,7 @@ uStudio.ArmatureAnimation = uStudio.ProcessBase.extend(/** @lends uStudio.Armatu
     /**
      * Updates will call this handler, you can handle your logic here
      */
-    updateHandler: function () {      //TODO set it to protected in v3.1
+    updateHandler: function () {
         var locCurrentPercent = this._currentPercent;
         if (locCurrentPercent >= 1) {
             switch (this._loopType) {

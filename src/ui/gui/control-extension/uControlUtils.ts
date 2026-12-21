@@ -141,6 +141,6 @@ ControlUtils.RGBfromHSV = function(hsvValue: any){
     return out;
 };
 
-ControlUtils.CCRectUnion = function(rect1: any, rect2: any){
+ControlUtils.rectUnion = function(rect1: any, rect2: any){
     return rectUnion(rect1,rect2);
 };

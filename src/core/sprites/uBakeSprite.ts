@@ -47,7 +47,7 @@ BakeSprite = Sprite.extend(/** @lends BakeSprite# */{
             sizeOrWidth = sizeOrWidth.width;
         }
         locCanvas.width = sizeOrWidth;
-        locCanvas.height = height;   //TODO note baidu browser      reset the context after set width or height
+        locCanvas.height = height; // Resetting width/height clears the canvas context.
         if(strokeStyle !== locContext._context.strokeStyle)
             locContext._context.strokeStyle = strokeStyle;
         if(fillStyle !== locContext._context.fillStyle)

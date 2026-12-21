@@ -345,7 +345,7 @@ cmd.visit(parentCmd);
      * creates a new CCImage from with the texture's data. Caller is responsible for releasing it by calling delete.
      * @returns {*}
      */
-    newCCImage: function (flipImage: any) {
+    createImage: function (flipImage: any) {
         log("saveToFile isn't supported on cocos2d-html5");
         return null;
     },

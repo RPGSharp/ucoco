@@ -1,4 +1,4 @@
-// Components domain barrel split from cc.ts; getter descriptors preserve lazy binding.
+// Components domain barrel for the ucoco namespace; getter descriptors preserve lazy binding.
 
 import { AsyncPool, _canvas, _drawingUtil, _engineLoaded, _gameDiv, _renderContext, _renderType, _supportRender, async, container, create3DContext, director, each, extend, formatStr, game, glExt, inherits, initEngine, isArray, isCrossOrigin, isFunction, isNumber, isObject, isString, isUndefined, loader, path, renderer, sys, view, webglContext, winSize } from './uBoot.js'
 import { _LogInfos, _formatString, _initDebugSetting, _logList, _logToWebPage, assert, error, log, warn } from './uDebugger.js'

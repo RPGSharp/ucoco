@@ -1,7 +1,7 @@
 import { _tmp } from '../platform/uCommon.js'
 import { getNode } from '../../RuntimeState.js'
 import { defineGetterSetter } from '../platform/uClass.js'
-_tmp.PrototypeCCNode = function () {
+_tmp.prototypeNode = function () {
 
     var _p = getNode()!.prototype;
 

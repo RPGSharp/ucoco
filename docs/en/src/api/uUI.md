@@ -1,6 +1,6 @@
 # uUI Widgets
 
-The `uUI` export from `ucoco` contains the widget runtime used by Cocos GUI layouts. Widgets can be constructed directly in code; the Cocos Studio UI parser is no longer available.
+`u.uUI` contains the widget runtime used by Cocos GUI layouts. Widgets can be constructed directly in code; the Cocos Studio UI parser is no longer available.
 
 ```js
 import { u, use } from 'ucoco'
@@ -18,10 +18,8 @@ use(u.uUI)
 ## Example
 
 ```js
-import { u, use } from 'ucoco'
-use(u.uUI)
 import { u } from 'ucoco'
-const { size } = u
+const { uUI, size } = u
 
 const root = new uUI.Layout()
 root.setContentSize(size(320, 200))

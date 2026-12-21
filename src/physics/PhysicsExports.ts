@@ -1,4 +1,4 @@
-// Physics domain barrel split from cc.ts; getter descriptors preserve lazy binding.
+// Physics domain barrel for the ucoco namespace; getter descriptors preserve lazy binding.
 
 import { PhysicsSprite } from './uPhysicsSprite.js'
 import { CONSTRAINT_COLOR, ColorForBody, DrawConstraint, DrawShape, PhysicsDebugNode, __convertVerts } from './uPhysicsDebugNode.js'

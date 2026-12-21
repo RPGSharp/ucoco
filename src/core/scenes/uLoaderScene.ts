@@ -1,4 +1,4 @@
-// Shared LoaderScene.preload instance; avoids the removed global cc.
+// Shared LoaderScene.preload instance (module-local singleton).
 let sharedLoaderScene: any = null
 export let LoaderScene: any
 import { Scene } from './uScene.js'

@@ -979,7 +979,7 @@ _t._additionalTransform = affineTransformMakeIdentity();
      *    You can set everything in UserData reference, a data block, a structure or an object, etc.
      * </p>
      * @function
-     * @warning Don't forget to release the memory manually in JSB, especially before you change this data pointer, and before this node is autoreleased.
+     * In the Web-only build this is a plain data reference with no manual memory management.
      * @param Var - A custom user data
      */
     setUserData: function (Var: any) {
@@ -1000,8 +1000,8 @@ _t._additionalTransform = affineTransformMakeIdentity();
      * <p>
      *      Sets a user assigned cocos2d object                                                                                       <br/>
      *      Similar to UserData, but instead of holding all kinds of data it can only hold a cocos2d object                        <br/>
-     *      In JSB, the UserObject will be retained once in this method, and the previous UserObject (if existed) will be release. <br/>
-     *      The UserObject will be released in CCNode's destruction.
+     *      Replaces the previously assigned user object (if any). <br/>
+     *      The user object is discarded when the node is destroyed.
      * </p>
      * @param newValue - A user cocos2d object
      */
@@ -2014,9 +2014,7 @@ _t._additionalTransform = affineTransformMakeIdentity();
     },
 
     /**
-     * <p>Currently JavaScript Bindings (JSB), in some cases, needs to use retain and release. This is a bug in JSB,
-     * and the ugly workaround is to use retain/release. So, these 2 methods were added to be compatible with JSB.
-     * This is a hack, and should be removed once JSB fixes the retain/release bug<br/>
+     * <p>Reference-counting helpers kept for API compatibility (safe no-ops in the Web-only build).<br/>
      * You will need to retain an object if you created an engine object and haven't added it into the scene graph during the same frame.<br/>
      * when you want to use it later, a "Invalid Native Object" error will be raised.<br/>
      * The retain function can increase a reference count for the native object to avoid it being released,<br/>
@@ -2028,9 +2026,7 @@ _t._additionalTransform = affineTransformMakeIdentity();
     retain: function () {
     },
     /**
-     * <p>Currently JavaScript Bindings (JSB), in some cases, needs to use retain and release. This is a bug in JSB,
-     * and the ugly workaround is to use retain/release. So, these 2 methods were added to be compatible with JSB.
-     * This is a hack, and should be removed once JSB fixes the retain/release bug<br/>
+     * <p>Reference-counting helpers kept for API compatibility (safe no-ops in the Web-only build).<br/>
      * You will need to retain an object if you created an engine object and haven't added it into the scene graph during the same frame.<br/>
      * when you want to use it later, a "Invalid Native Object" error will be raised.<br/>
      * The retain function can increase a reference count for the native object to avoid it being released,<br/>
@@ -2332,7 +2328,6 @@ cmd.visit(parentCmd);
      * @function
      * @param parentOpacity - */
     updateDisplayedOpacity: function (parentOpacity: any) {
-        //TODO  this API shouldn't be public.
         this._renderCmd._updateDisplayOpacity(parentOpacity);
     },
 
@@ -2396,7 +2391,6 @@ cmd.visit(parentCmd);
      * @function
      * @param parentColor - */
     updateDisplayedColor: function (parentColor: any) {
-        //TODO  this API shouldn't be public.
         this._renderCmd._updateDisplayColor(parentColor);
     },
 
@@ -2581,9 +2575,9 @@ Node._stateCallbackType = {
 Node._performStacks = [[]];
 Node._performing = 0;
 
-assert(isFunction(_tmp.PrototypeCCNode), _LogInfos.MissingFile, "BaseNodesPropertyDefine.js");
-_tmp.PrototypeCCNode!();
-delete _tmp.PrototypeCCNode;
+assert(isFunction(_tmp.prototypeNode), _LogInfos.MissingFile, "BaseNodesPropertyDefine.js");
+_tmp.prototypeNode!();
+delete _tmp.prototypeNode;
 
 export function incSGlobalOrderOfArrival(step?: number): number {
   const old = s_globalOrderOfArrival

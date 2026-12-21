@@ -120,7 +120,7 @@ ControlStepper = Control.extend(/** @lends ControlStepper# */{
             this._plusSprite.addChild(this._plusLabel);
 
             // Defines the content size
-            var maxRect = ControlUtils.CCRectUnion(this._minusSprite.getBoundingBox(), this._plusSprite.getBoundingBox());
+            var maxRect = ControlUtils.rectUnion(this._minusSprite.getBoundingBox(), this._plusSprite.getBoundingBox());
             this.setContentSize(this._minusSprite.getContentSize().width + this._plusSprite.getContentSize().height, maxRect.height);
             return true;
         }

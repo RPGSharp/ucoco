@@ -7,10 +7,10 @@ The reference documentation grouped symbols by source directory. This table maps
 | `src/core/`, `src/actions/`, `src/actions3d/`, `src/labels/`, `src/menus/`, `src/particle/`, `src/shape-nodes/`, `src/tilemap/`, `src/transitions/` | core nodes, director, scheduler, actions and drawing |
 | `src/physics/` | `PhysicsSprite`, `PhysicsDebugNode`, planck-backed helpers |
 | `src/audio/` | `audioEngine` |
-| `src/ui/bases/` | `uUI` widget runtime (`uUI` from `ucoco`) |
+| `src/ui/bases/` | `uUI` widget runtime (`u.uUI`) |
 | `src/ui/gui/` | legacy `Control*`, `ScrollView`, `TableView` |
 | `src/ui/editbox/` | `EditBox`, `EditBoxDelegate` |
-| `src/components/ustudio/` | `uStudio` runtime classes (`uStudio` from `ucoco`) |
+| `src/components/ustudio/` | `uStudio` runtime classes (`u.uStudio`) |
 | `src/components/pool/` | `pool` |
 | `src/components/uBoot.ts`, `src/components/uDebugger.ts` | boot and debugger lifecycle helpers |
 | `src/ucoco.global.ts` | full aggregate entry for the IIFE global build (no global bridge) |

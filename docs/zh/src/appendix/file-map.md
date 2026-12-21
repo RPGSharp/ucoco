@@ -7,10 +7,10 @@
 | `src/core/`、`src/actions/`、`src/actions3d/`、`src/labels/`、`src/menus/`、`src/particle/`、`src/shape-nodes/`、`src/tilemap/`、`src/transitions/` | 核心节点、director、scheduler、动作与绘制 |
 | `src/physics/` | `PhysicsSprite`、`PhysicsDebugNode`、planck 辅助对象 |
 | `src/audio/` | `audioEngine` |
-| `src/ui/bases/` | `uUI` 控件运行时（`ucoco` 的 `uUI`） |
+| `src/ui/bases/` | `uUI` 控件运行时（`u.uUI`） |
 | `src/ui/gui/` | 遗留 `Control*`、`ScrollView`、`TableView` |
 | `src/ui/editbox/` | `EditBox`、`EditBoxDelegate` |
-| `src/components/ustudio/` | `uStudio` 运行时类（`ucoco` 的 `uStudio`） |
+| `src/components/ustudio/` | `uStudio` 运行时类（`u.uStudio`） |
 | `src/components/pool/` | `pool` |
 | `src/components/uBoot.ts`、`src/components/uDebugger.ts` | 启动与调试生命周期辅助对象 |
 | `src/ucoco.global.ts` | 供 IIFE global 构建使用的全量聚合入口（无全局桥） |

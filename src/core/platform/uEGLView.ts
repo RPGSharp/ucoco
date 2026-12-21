@@ -652,7 +652,7 @@ EGLView = Class.extend({
         if (resolutionPolicy instanceof ResolutionPolicy) {
             _t._resolutionPolicy = resolutionPolicy;
         }
-        // Ensure compatibility with JSB
+        // Fall back to the default resolution policy.
         else {
             var _locPolicy = ResolutionPolicy;
             if (resolutionPolicy === _locPolicy.EXACT_FIT)

@@ -1042,7 +1042,6 @@ uUI.Widget = uUI.ProtectedNode.extend(/** @lends uUI.Widget# */{
     },
 
     longClickEvent: function () {
-        //TODO it will implement in v3.1
     },
 
     /**
@@ -1721,7 +1720,7 @@ uUI.Widget = uUI.ProtectedNode.extend(/** @lends uUI.Widget# */{
      * Set a event handler to the widget in order to use cocostudio editor and framework
      * @since v3.3
      * @param callback - */
-    addCCSEventListener: function (callback: any) {
+    addStudioEventListener: function (callback: any) {
         this._ccEventCallback = callback;
     },
 

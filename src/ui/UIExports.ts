@@ -1,4 +1,4 @@
-// UI domain barrel split from cc.ts; getter descriptors preserve lazy binding.
+// UI domain barrel for the ucoco namespace; getter descriptors preserve lazy binding.
 
 import { CONTROL_EVENT_TOTAL_NUMBER, CONTROL_EVENT_TOUCH_CANCEL, CONTROL_EVENT_TOUCH_DOWN, CONTROL_EVENT_TOUCH_DRAG_ENTER, CONTROL_EVENT_TOUCH_DRAG_EXIT, CONTROL_EVENT_TOUCH_DRAG_INSIDE, CONTROL_EVENT_TOUCH_DRAG_OUTSIDE, CONTROL_EVENT_TOUCH_UP_INSIDE, CONTROL_EVENT_TOUCH_UP_OUTSIDE, CONTROL_EVENT_VALUECHANGED, CONTROL_STATE_DISABLED, CONTROL_STATE_HIGHLIGHTED, CONTROL_STATE_INITIAL, CONTROL_STATE_NORMAL, CONTROL_STATE_SELECTED, Control } from './gui/control-extension/uControl.js'
 import { CONTROL_ZOOM_ACTION_TAG, ControlButton } from './gui/control-extension/uControlButton.js'

@@ -16,7 +16,7 @@ body.createFixture(
 )
 ```
 
-`PhysicsSprite` 与 `PhysicsDebugNode` 由同一入口导出。
+`u.PhysicsSprite` 与 `u.PhysicsDebugNode` 可通过命名空间访问。
 
 ## 单位
 

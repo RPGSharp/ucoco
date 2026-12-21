@@ -16,7 +16,7 @@ body.createFixture(
 )
 ```
 
-`PhysicsSprite` and `PhysicsDebugNode` are exported from the same entry.
+`u.PhysicsSprite` and `u.PhysicsDebugNode` are available on the namespace.
 
 ## Units
 

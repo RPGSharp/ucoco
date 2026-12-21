@@ -1,4 +1,4 @@
-// Core domain barrel split from cc.ts; getter descriptors preserve lazy binding.
+// Core domain barrel for the ucoco namespace; getter descriptors preserve lazy binding.
 
 import { EventHelper } from './event-manager/uEventHelper.js'
 import { _convertResponseBodyToText } from './utils/BinaryLoader.js'

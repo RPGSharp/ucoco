@@ -46,7 +46,7 @@ pool = /** @lends pool# */{
         if (!this._pool[pid]) {
             this._pool[pid] = [];
         }
-        // JSB retain to avoid being auto released
+        // Keep a reference while the object is pooled.
         obj.retain && obj.retain();
         // User implementation for disable the object
         obj.unuse && obj.unuse();
@@ -78,7 +78,7 @@ pool = /** @lends pool# */{
             if (list) {
                 for (var i = 0; i < list.length; i++) {
                     if (obj === list[i]) {
-                        // JSB release to avoid memory leak
+                        // Release the pooled reference.
                         obj.release && obj.release();
                         list.splice(i, 1);
                     }
@@ -112,7 +112,7 @@ pool = /** @lends pool# */{
         for (var i in this._pool) {
             for (var j = 0; j < this._pool[i].length; j++) {
                 var obj = this._pool[i][j];
-                // JSB release to avoid memory leak
+                // Release the pooled reference.
                 obj.release && obj.release();
             }
         }

@@ -11,7 +11,7 @@ Build
 
 ```bash
 bun install
-bun run build        # generate dist/ucoco.js
+bun run build        # generate dist/ucoco.js, ucoco.global.js and their .d.ts files
 bun test             # artifact/source checks and TypeScript checks
 bun run smoke        # headless Chrome smoke test for Canvas and WebGL
 bun run dev          # watch build
@@ -72,8 +72,8 @@ the same chapter path.
 Dependencies and compatibility
 ------------------------------
 
-- Dependencies are bundled into `dist/ucoco.js`; license texts are kept in
-  `licenses/`.
+- Dependencies are bundled into both `dist/ucoco.js` and `dist/ucoco.global.js`;
+  license texts are kept in `licenses/`.
 - `socket.io-client@4` supplies `u.io`; servers must speak the Socket.IO v4
   protocol.
 - `planck@1.x` replaces vendored Box2D/Chipmunk and is available as `u.planck`.

@@ -41,7 +41,7 @@ const { game, director, Scene, p } = u
 ## 依赖与物理
 
 - `io` 现基于 `socket.io-client@4`；服务端必须支持 v4 协议。
-- Box2D 与 Chipmunk 全局对象已移除。物理使用 `planck`，在包级导出。
+- Box2D 与 Chipmunk 全局对象已移除。物理使用命名空间上的 `u.planck`。
 - Planck 内部使用米，而节点使用点。`PhysicsSprite` 通过 `PTMRatio` 应用默认 PTM 比例 32。
 - 现有 `b2*` 或 `cp.*` 代码需按 planck 的 world、body、fixture 与 joint API 重写。
 
